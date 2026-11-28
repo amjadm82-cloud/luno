@@ -2006,6 +2006,9 @@ Antworte NUR mit JSON in genau dieser Form:
 .rg-drive{position:absolute;left:50%;bottom:112px;transform:translateX(-50%);font:900 clamp(1.4rem,3.6vw,2rem) Nunito,sans-serif;border:5px solid #fff;border-radius:999px;padding:12px 30px;background:#5ee6c4;color:#2a2160;box-shadow:0 7px 0 #0005;z-index:3;animation:rgHint 1.4s infinite}
 .rg-drive.out{background:#ffd36e;animation:none}
 .rg-btn.gas{background:#9ff3a8}.rg-btn.brake{background:#ffb0b0}
+.rg-taler{position:absolute;left:12px;top:82px;background:#000a;color:#ffe066;border:3px solid #ffd36e;border-radius:16px;padding:4px 12px;font:900 1.3rem Nunito,sans-serif;pointer-events:none;display:flex;align-items:center;gap:6px}
+.rg-taler small{color:#fff;font-size:.75rem;font-weight:800}
+.rg-coin{position:absolute;z-index:7;font:900 1.7rem Nunito,sans-serif;color:#2a2160;background:#ffe066;border:3px solid #fff;padding:4px 12px;border-radius:16px;pointer-events:none;box-shadow:0 5px 0 #0005;transition:transform .9s cubic-bezier(.3,.7,.3,1),opacity .9s}
 .rg-loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font:800 1.6rem Nunito,sans-serif;background:#2d6fb5;text-align:center}
 `; document.head.append(st); }
   // Pixel-Texturen (eigene, prozedural; mit Kanten-Schattierung für echten Block-Look)
@@ -2040,7 +2043,7 @@ Antworte NUR mit JSON in genau dieser Form:
     root.innerHTML='<div class="rg-loading">🧱 Die Block-Welt lädt …</div>';
     const ok=await rgLoadThree(); if(!ok||!window.THREE){ root.innerHTML='<div class="rg-loading">Die 3D-Welt konnte nicht laden. Bitte Internet prüfen.<br><br><button class="rg-close" onclick="document.getElementById(\'rg\').remove()">✕</button></div>'; return; }
     root.innerHTML=`<div class="rg-top"><div class="rg-word" id="rg-word"></div><div class="rg-mid"><div class="rg-time" id="rg-time"></div><div class="rg-hearts" id="rg-hearts"></div><div class="rg-boss" id="rg-boss" hidden></div></div><div class="rg-right"><button class="rg-help" id="rg-help">🛟<small>Hilfe</small></button><button class="rg-close" id="rg-close">✕</button></div></div>
-      <div class="rg-talk" id="rg-talk" hidden></div><div class="rg-michint" id="rg-michint" hidden></div><div class="rg-boost" id="rg-boost" hidden></div>
+      <div class="rg-taler" id="rg-taler"></div><div class="rg-talk" id="rg-talk" hidden></div><div class="rg-michint" id="rg-michint" hidden></div><div class="rg-boost" id="rg-boost" hidden></div>
       <div class="rg-banner" id="rg-banner" style="opacity:0"></div>
       <button class="rg-drive" id="rg-drive" hidden></button>
       <div class="rg-joy" id="rg-joy"><div class="rg-knob" id="rg-knob"></div></div>
@@ -2265,7 +2268,7 @@ Antworte NUR mit JSON in genau dieser Form:
       rgStop(); rgSay("Neues Wort: "+cap(w)+"!"); rgSayL(w); rgSay("Finde zuerst das "+Lwie(w[0])+"!"); }
     function collect(l){ const nd=S.word[S.idx]; scene.remove(l.m); scene.remove(l.ring); S.letters=S.letters.filter(o=>o!==l);
       if(l.ch===nd){ sfx("good"); S.idx++; wordHUD();
-        if(S.idx>=S.word.length){ S.budget+=26; S.wordsToday++; S.words.push(S.word); S.swordLvl++; setSword(); celebrate(); clearLetters();
+        if(S.idx>=S.word.length){ earnTaler(15,"Wort fertig!"); if(isHost()) netSend({t:"taler",n:15,w:"Wort fertig!"}); S.budget+=26; S.wordsToday++; S.words.push(S.word); S.swordLvl++; setSword(); celebrate(); clearLetters();
           banner("🎉 "+cap(S.word)+"! +26 Blöcke 🧱<br>⚔️ Dein Schwert wird größer und stärker!",3.5);
           rgStop(); rgSay("Super! "+cap(S.word)+"! Du bekommst sechsundzwanzig Blöcke, und dein Schwert wird größer und stärker!");
           setTimeout(()=>{ if(S.on && S.phase==="day") newWord(); },2800); setTimeout(()=>micHint(),1200); return; }
@@ -2420,6 +2423,15 @@ Antworte NUR mit JSON in genau dieser Form:
     const OWN_KEY="rg.cars"+RG_PLAYER; S.owned=store.get(OWN_KEY,[]);
     addCar("buggy","w-buggy",5,8,0); addCar("roller","w-roller",-5,8,0);
     S.owned.forEach((t,i)=>addCar(t,"own"+RG_PLAYER+"-"+t,12,7-i*4.5,0));
+    // ---------- Mond-Taler: Spielgeld (nie mit echtem Geld kaufbar), pro Gerät gespeichert ----------
+    const TALER_KEY="rg.taler"+RG_PLAYER; S.taler=store.get(TALER_KEY,0);
+    function talerHUD(){ $("#rg-taler").innerHTML=`🪙 ${S.taler} <small>Mond-Taler</small>`; }
+    function earnTaler(n,why){ S.taler+=n; store.set(TALER_KEY,S.taler); talerHUD(); const el=document.createElement("div"); el.className="rg-coin"; el.textContent="+"+n+" 🪙"+(why?" "+why:"");
+      const rr=root.getBoundingClientRect(); el.style.left=(rr.width/2-60)+"px"; el.style.top=(rr.height*.45)+"px"; root.append(el); const tr=$("#rg-taler").getBoundingClientRect();
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{ el.style.transform=`translate(${tr.left-rr.left-rr.width/2+80}px,${tr.top-rr.top-rr.height*.45}px) scale(.7)`; el.style.opacity=".3"; })); setTimeout(()=>el.remove(),1000);
+      try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); const t0=actx.currentTime; [988,1319,1568].forEach((f,i)=>{ const o=actx.createOscillator(), g=actx.createGain(); o.type="triangle"; o.frequency.value=f; g.gain.setValueAtTime(.0001,t0+i*.08); g.gain.exponentialRampToValueAtTime(.18,t0+i*.08+.02); g.gain.exponentialRampToValueAtTime(.0001,t0+i*.08+.25); o.connect(g); g.connect(actx.destination); o.start(t0+i*.08); o.stop(t0+i*.08+.3); }); }catch{} }
+    function spendTaler(n){ if(S.taler<n) return false; S.taler-=n; store.set(TALER_KEY,S.taler); talerHUD(); return true; }
+    talerHUD();
     // Hilfe-Knopf: sofort an einen sicheren, freien Platz (nachts möglichst unter ein Dach)
     function help(){ if(S.phase==="end"||S.phase==="intro"||(S.helpT||0)>performance.now()) return; S.helpT=performance.now()+1500;
       const night=S.phase==="night"; if(S.drive){ carSafe(S.drive,0,10); S.drive.h=0; carMesh(S.drive,0); player.position.set(S.drive.x,0,S.drive.z); sfx("good"); bannerLocal("🛟 Hier bist du sicher!",2); return; } placeSafe(night?0:0,night?0:7,night); S.yaw=Math.PI; sfx("good"); bannerLocal("🛟 Hier bist du sicher!",2); stopSpeaking(); sayChunk("Hier bist du sicher!"); }
@@ -2764,6 +2776,7 @@ Antworte NUR mit JSON in genau dieser Form:
       else if(o.t==="say") sayChunk(o.x,o.r); else if(o.t==="sayL") sayLetters(o.x); else if(o.t==="stop") stopSpeaking();
       else if(o.t==="hurt") hurt(o.n);
       else if(o.t==="pick" && NET.role==="client") clientPick(o.m);
+      else if(o.t==="taler" && NET.role==="client") earnTaler(o.n,o.w);
       else if(o.t==="bonusfx" && NET.role==="client") bonusFx(o.a,o.w);
       else if(o.t==="end"){ endScreen(o.win); }
       // Gastgeber: Wünsche von Spieler 2
@@ -2806,7 +2819,7 @@ Antworte NUR mit JSON in genau dieser Form:
           if(m.boom){ const f=m.fuse; if(f>=0){ const sc=1+f*.35; m.g.scale.set(sc,1+f*.2,sc); m.v.cap.material.emissive.setHex(Math.floor(f*8)%2?0xffffff:0); } }
           m.hit=Math.max(0,(m.hit||0)-dt); m.g.traverse(q=>{ if(q.isMesh&&q.material.emissive&&!q.userData.keepE) q.material.emissive.setHex(m.hit>0?0x662222:0); }); }
         if(cGolem&&cGolem.tgt){ const g=cGolem.g.position; g.x+=(cGolem.tgt[0]-g.x)*Math.min(1,dt*10); g.z+=(cGolem.tgt[1]-g.z)*Math.min(1,dt*10); cGolem.g.rotation.y=cGolem.tgt[2]; } } }
-    S.net=NET; S.player=player; S.dbg={trees,treeSolid,freeAt,camera,scene,renderer,other:()=>other,spawnLetter}; S.setPhase=setPhase; S.enterCar=enterCar; S.spawnSign=spawnSign; S.onRoad=onRoad; S.isRoadCell=isRoadCell; S.SITES=SITES; S.spawnLetter=spawnLetter; S.chunks=chunks; S.exitCar=exitCar; S.nearCar=nearCar; S.addCar=addCar; S.carFree=carFree; S.askRound=askRound; S.addBonus=addBonus; S.help=help; S.talkOk=talkOk; S.micHelp=micHelp; S.setMic=setMic; S.talk=null; S.tapWorld=tapWorld; S.tryPlace=tryPlace; S.PLAN=PLAN; window.__rg=S;
+    S.net=NET; S.player=player; S.dbg={trees,treeSolid,freeAt,camera,scene,renderer,other:()=>other,spawnLetter}; S.setPhase=setPhase; S.enterCar=enterCar; S.earnTaler=earnTaler; S.spendTaler=spendTaler; S.spawnSign=spawnSign; S.onRoad=onRoad; S.isRoadCell=isRoadCell; S.SITES=SITES; S.spawnLetter=spawnLetter; S.chunks=chunks; S.exitCar=exitCar; S.nearCar=nearCar; S.addCar=addCar; S.carFree=carFree; S.askRound=askRound; S.addBonus=addBonus; S.help=help; S.talkOk=talkOk; S.micHelp=micHelp; S.setMic=setMic; S.talk=null; S.tapWorld=tapWorld; S.tryPlace=tryPlace; S.PLAN=PLAN; window.__rg=S;
     try{ const tmp=Object.keys(mk).map(k=>{ const m=mk[k](); m.g.position.set(0,-40,0); scene.add(m.g); return m.g; }); const vis=[]; for(const gh of ghosts.values()) if(!gh.visible){ gh.visible=true; vis.push(gh); }
       renderer.compile(scene,camera); tmp.forEach(dropObj); vis.forEach(gh=>gh.visible=false); }catch(e){}
     S.raf=requestAnimationFrame(loop);
