@@ -2241,7 +2241,7 @@ Antworte NUR mit JSON in genau dieser Form:
           if(other && other.visible && Math.hypot(x-other.position.x,z-other.position.z)<1.2) continue;
           if(preferCover && !coveredAt(x,z)){ if(!fallback) fallback=[x,z]; continue; } return [x,z]; } }
       return fallback||[0,7]; }
-    function placeSafe(px,pz,preferCover){ const [x,z]=safeSpot(px,pz,preferCover); player.position.set(x,0,z); S.vy=0; S.climb=null; S.onGround=true; }
+    function placeSafe(px,pz,preferCover){ if(typeof updateChunks==='function') updateChunks(px,pz,true); const [x,z]=safeSpot(px,pz,preferCover); player.position.set(x,0,z); S.vy=0; S.climb=null; S.onGround=true; }
     const onRoad=(x,z)=>isRoadCell(cell(x),cell(z));
     const freeAt=(px,py,pz)=>{ if(py<-.01||!inWorld(px,pz)) return false; if(carBlock(px,py,pz)) return false; for(const [ox,oz] of BOX){ const cx=cell(px+ox), cz=cell(pz+oz);
         for(let y=Math.floor(py+.05);y<=Math.floor(py+1.75);y++) if(pSolid(cx,y,cz)) return false; } return true; };
@@ -2426,7 +2426,7 @@ Antworte NUR mit JSON in genau dieser Form:
       return true; }
     // Autos sind fest: Spieler können nicht durch geparkte oder fahrende Autos laufen
     function carBlock(px,py,pz){ if(py>1.5||!S.cars||!S.cars.length) return false; for(const c of S.cars){ if(c===S.drive) continue; for(const [cx,cz,r] of carCircles(c,c.x,c.z,c.h)) if(Math.hypot(px-cx,pz-cz)<r+.26) return true; } return false; }
-    function carSafe(c,px,pz){ for(let r=0;r<=20;r+=.5){ const n=r===0?1:Math.max(8,Math.round(r*6)); for(let i=0;i<n;i++){ const a=i/n*Math.PI*2, x=px+Math.sin(a)*r, z=pz+Math.cos(a)*r; for(const h of [c.h,0,Math.PI/2,Math.PI,-Math.PI/2]) if(carFree(c,x,z,h)){ c.x=x; c.z=z; c.h=h; c.spd=0; return true; } } } return false; }
+    function carSafe(c,px,pz){ updateChunks(px,pz,true); for(let r=0;r<=20;r+=.5){ const n=r===0?1:Math.max(8,Math.round(r*6)); for(let i=0;i<n;i++){ const a=i/n*Math.PI*2, x=px+Math.sin(a)*r, z=pz+Math.cos(a)*r; for(const h of [c.h,0,Math.PI/2,Math.PI,-Math.PI/2]) if(carFree(c,x,z,h)){ c.x=x; c.z=z; c.h=h; c.spd=0; return true; } } } return false; }
     function carHead(c,cap){ c.v.head.visible=!!cap; if(cap) c.v.cap.material.color.setHex(cap); }
     function vroom(type){ try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); const n=actx.currentTime, o=actx.createOscillator(), g=actx.createGain(), f=actx.createBiquadFilter();
         o.type="sawtooth"; f.type="lowpass"; f.frequency.value=type==="truck"?500:900; const a=type==="truck"?45:type==="roller"?110:80; o.frequency.setValueAtTime(a,n); o.frequency.exponentialRampToValueAtTime(a*3.2,n+.35); o.frequency.exponentialRampToValueAtTime(a*1.6,n+(type==="truck"?1.2:.7));
@@ -2437,7 +2437,7 @@ Antworte NUR mit JSON in genau dieser Form:
       vroom(c.type); bannerLocal(VEH[c.type].e+" "+VEH[c.type].n+" – los geht's!<br><small>Joystick lenken, ⬆️ Gas, 🛑 Bremse</small>",2.5); carUI(); }
     function exitCar(quiet){ const c=S.drive; if(!c) return; S.drive=null; c.driver=null; c.spd=0; carHead(c,0); S.gas=S.brake=false; player.visible=true;
       const sx=Math.cos(c.h), sz=-Math.sin(c.h), r=carCirc[c.type].r+.8; placeSafe(c.x+sx*r,c.z+sz*r); carUI(); if(!quiet) sfx("tick"); }
-    function carUI(){ const d=S.drive; $("#rg-jump").className="rg-btn "+(d?"gas":"jump"); $("#rg-jump").innerHTML=d?"⬆️<small>Gas</small>":"🦘<small>Springen</small>"; $("#rg-sword").className="rg-btn "+(d?"brake":"sword"); $("#rg-sword").innerHTML=d?"🛑<small>Bremse</small>":"⚔️<small>Schlagen</small>"; S.driveBtn=""; }
+    function carUI(){ const d=S.drive; $("#rg-jump").className="rg-btn "+(d?"gas":"jump"); $("#rg-jump").innerHTML=d?"⬆️<small>Gas</small>":"🦘<small>Springen</small>"; $("#rg-sword").className="rg-btn "+(d?"brake":"sword"); $("#rg-sword").innerHTML=d?"🛑<small>Bremse</small>":"⚔️<small>Schlagen</small>"; S.driveBtn=""; driveBtn(); }
     function driveBtn(){ const b=$("#rg-drive"); let txt="", out=false; if(S.drive){ txt="🚪 Aussteigen"; out=true; } else if(!S.ko&&S.phase!=="end"&&S.phase!=="intro"){ const c=nearCar(); if(c){ txt=VEH[c.type].e+" Fahren"; S.nearC=c; } }
       if(S.driveBtn===txt) return; S.driveBtn=txt; b.hidden=!txt; b.textContent=txt; b.className="rg-drive"+(out?" out":""); }
     function carMesh(c,dt){ c.g.position.set(c.x,0,c.z); c.g.rotation.y=c.h; for(const w of c.v.wheels) w.q.rotation.x+=c.spd*dt/w.r; for(const f of c.v.front) f.rotation.y=(c.steer||0)*.45;
@@ -2773,6 +2773,7 @@ Antworte NUR mit JSON in genau dieser Form:
       scene.background.copy(DAY).lerp(DUSK,dusk*.6).lerp(NIGHT,night); scene.fog.color.copy(scene.background); sun.intensity=1.1*(1-night*.6); hemi.intensity=.7*(1-night*.3); torch.intensity=night*1.6; torch.position.set(player.position.x,player.position.y+2.5,player.position.z); moon.visible=night>.5; sunBall.visible=night<.5; stars.material.opacity=Math.max(0,night-.4)*1.6;
       // Bewegung & Springen
       const pp=player.position;
+      S.chT=(S.chT||0)-dt; if(S.chT<=0){ S.chT=.25; updateChunks(pp.x,pp.z); } // Welt vor der Kollision laden, damit nie ein Baum im Spieler erscheint
       S.hvx=0; S.hvz=0;
       if(S.phase!=="end" && S.phase!=="intro" && !S.ko && !S.climb && !(S.sleepT>0)){ let mx=S.joy.x, mz=S.joy.y; if(keys["a"]||keys["arrowleft"]) mx=-1; if(keys["d"]||keys["arrowright"]) mx=1; if(keys["w"]||keys["arrowup"]) mz=-1; if(keys["s"]||keys["arrowdown"]) mz=1;
         if(keys["q"]) S.yaw+=dt*2; if(keys["e"]) S.yaw-=dt*2;
@@ -2801,7 +2802,6 @@ Antworte NUR mit JSON in genau dieser Form:
       // Autos: andere bewegen, Fahren-Knopf
       S.dbT=(S.dbT||0)-dt; if(S.dbT<=0){ S.dbT=.15; driveBtn(); siteBtn(); }
       tickTreats(dt); tickBars(rdt); if(castleG&&castleG.userData.crown) castleG.userData.crown.rotation.y+=dt;
-      S.chT=(S.chT||0)-dt; if(S.chT<=0){ S.chT=.25; updateChunks(pp.x,pp.z); }
       // Buchstaben, die weit weg sind (Spieler ist weggefahren), wandern zu den Spielern
       S.lfT=(S.lfT||0)-dt; if(S.lfT<=0 && S.phase==="day" && !isClient() && S.word){ S.lfT=2; const far=S.letters.filter(l=>Math.hypot(l.m.position.x-pp.x,l.m.position.z-pp.z)>42 && !(otherNear()&&Math.hypot(l.m.position.x-other.position.x,l.m.position.z-other.position.z)<=42));
         if(far.length){ for(const l of far){ scene.remove(l.m); scene.remove(l.ring); } S.letters=S.letters.filter(l=>!far.includes(l)); ensureLetters(); } }
@@ -2809,7 +2809,7 @@ Antworte NUR mit JSON in genau dieser Form:
       { const dx=pp.x-dog.position.x, dz=pp.z-dog.position.z, d=Math.hypot(dx,dz); if(d>2.2){ const s=Math.min(d-2,7*dt); const nx=dog.position.x+dx/d*s, nz=dog.position.z+dz/d*s; if(mFree(nx,nz)||d>8){ dog.position.x=nx; dog.position.z=nz; } dog.rotation.y=Math.atan2(dx,dz); dv.legs.forEach((l,i)=>l.rotation.x=Math.sin(now/70+(i%2)*3)*.6); } else dv.legs.forEach(l=>l.rotation.x*=.8); dv.tail.rotation.y=Math.sin(now/90)*.8; }
       // Buchstaben
       for(const l of S.letters){ l.ph+=dt; l.m.position.y=l.by+Math.sin(l.ph*2)*.15; l.m.rotation.y+=dt*1.2; }
-      if(S.phase==="day"){ const hit=S.letters.find(l=>!l.sent && Math.hypot(l.m.position.x-pp.x,l.m.position.z-pp.z)<(S.drive?1.8:l.by>2?1.3:1) && Math.abs(l.by-(pp.y+.9))<1.5); if(hit){ if(isClient()){ hit.sent=1; netSend({t:"grab",i:hit.id}); } else collect(hit); } }
+      if(S.phase==="day"){ const hit=S.letters.find(l=>!l.sent && (!S.drive||l.ch===S.word[S.idx]) && Math.hypot(l.m.position.x-pp.x,l.m.position.z-pp.z)<(S.drive?1.8:l.by>2?1.3:1) && Math.abs(l.by-(pp.y+.9))<1.5); if(hit){ if(isClient()){ hit.sent=1; netSend({t:"grab",i:hit.id}); } else collect(hit); } }
       // Blöcke wachsen (Bau-Animation)
       for(const b of S.blocks.values()){ if(b.grow<1){ if(b.delay>0){ b.delay-=dt; continue; } b.grow=Math.min(1,b.grow+dt*6); const s=b.grow; b.m.scale.set(s,s,s); } }
       // Dach durchsichtig, wenn Ryan drinnen ist
@@ -2963,7 +2963,7 @@ Antworte NUR mit JSON in genau dieser Form:
           if(m.boom){ const f=m.fuse; if(f>=0){ const sc=1+f*.35; m.g.scale.set(sc,1+f*.2,sc); m.v.cap.material.emissive.setHex(Math.floor(f*8)%2?0xffffff:0); } }
           m.hit=Math.max(0,(m.hit||0)-dt); m.g.traverse(q=>{ if(q.isMesh&&q.material.emissive&&!q.userData.keepE) q.material.emissive.setHex(m.hit>0?0x662222:0); }); }
         if(cGolem&&cGolem.tgt){ const g=cGolem.g.position; g.x+=(cGolem.tgt[0]-g.x)*Math.min(1,dt*10); g.z+=(cGolem.tgt[1]-g.z)*Math.min(1,dt*10); cGolem.g.rotation.y=cGolem.tgt[2]; } } }
-    S.net=NET; S.player=player; S.dbg={trees,treeSolid,freeAt,camera,scene,renderer,other:()=>other,spawnLetter}; S.setPhase=setPhase; S.enterCar=enterCar; S.updateChunks=updateChunks; S.sentOk=sentOk; S.levelUp=levelUp; S.castleUI=castleUI; S.shopUI=shopUI; S.eat=eat; S.SWEETS=SWEETS; S.buyCar=buyCar; S.feed=feed; S.earnTaler=earnTaler; S.spendTaler=spendTaler; S.spawnSign=spawnSign; S.onRoad=onRoad; S.isRoadCell=isRoadCell; S.SITES=SITES; S.spawnLetter=spawnLetter; S.chunks=chunks; S.exitCar=exitCar; S.nearCar=nearCar; S.addCar=addCar; S.carFree=carFree; S.askRound=askRound; S.addBonus=addBonus; S.help=help; S.talkOk=talkOk; S.micHelp=micHelp; S.setMic=setMic; S.talk=null; S.tapWorld=tapWorld; S.tryPlace=tryPlace; S.PLAN=PLAN; window.__rg=S;
+    S.net=NET; S.player=player; S.dbg={trees,treeSolid,siteSolid,carBlock,unstuck,freeAt,camera,scene,renderer,other:()=>other,spawnLetter}; S.setPhase=setPhase; S.enterCar=enterCar; S.updateChunks=updateChunks; S.sentOk=sentOk; S.levelUp=levelUp; S.castleUI=castleUI; S.shopUI=shopUI; S.eat=eat; S.SWEETS=SWEETS; S.buyCar=buyCar; S.feed=feed; S.earnTaler=earnTaler; S.spendTaler=spendTaler; S.spawnSign=spawnSign; S.onRoad=onRoad; S.isRoadCell=isRoadCell; S.SITES=SITES; S.spawnLetter=spawnLetter; S.chunks=chunks; S.exitCar=exitCar; S.nearCar=nearCar; S.addCar=addCar; S.carFree=carFree; S.askRound=askRound; S.addBonus=addBonus; S.help=help; S.talkOk=talkOk; S.micHelp=micHelp; S.setMic=setMic; S.talk=null; S.tapWorld=tapWorld; S.tryPlace=tryPlace; S.PLAN=PLAN; window.__rg=S;
     try{ const tmp=Object.keys(mk).map(k=>{ const m=mk[k](); m.g.position.set(0,-40,0); scene.add(m.g); return m.g; }); const vis=[]; for(const gh of ghosts.values()) if(!gh.visible){ gh.visible=true; vis.push(gh); }
       renderer.compile(scene,camera); tmp.forEach(dropObj); vis.forEach(gh=>gh.visible=false); }catch(e){}
     S.raf=requestAnimationFrame(loop);
