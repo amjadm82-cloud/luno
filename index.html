@@ -1916,6 +1916,10 @@ Antworte NUR mit JSON in genau dieser Form:
     .split(" ").map(s=>{ const m=s.match(/^([A-Za-zÄÖÜäöüß]+)(.*)$/); return [m[1].toUpperCase(),m[2]]; });
   const RG_PAL=[["diamond","Diamant"],["obsidian","Obsidian"],["iron","Eisen"],["stone","Stein"],["planks","Holz"],["dirt","Erde"],["glass","Glas"],["roof","Dach"],["door","Tür"]];
   const RG_SWORDS=[{n:"Holz",c:0x9b6a3a},{n:"Stein",c:0x8a8f99},{n:"Eisen",c:0xe6e9ee},{n:"Gold",c:0xffd34d},{n:"Diamant",c:0x5fe6e0},{n:"Obsidian",c:0x7a4fc0},{n:"Super",c:0xff4d6d}];
+  const RG_PLAYER=window.LUNO_PLAYER===2?2:1, RG_ROOM="luno-familie-blockwelt-host";
+  function rgLoadPeer(){ if(window.Peer) return Promise.resolve(true); if(window.__rgP) return window.__rgP;
+    window.__rgP=new Promise(res=>{ const s=document.createElement("script"); s.src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"; s.onload=()=>res(true); s.onerror=()=>{ const s2=document.createElement("script"); s2.src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"; s2.onload=()=>res(true); s2.onerror=()=>res(false); document.head.append(s2); }; document.head.append(s); setTimeout(()=>res(!!window.Peer),15000); });
+    return window.__rgP; }
   function rgLoadThree(){ if(window.THREE) return Promise.resolve(true); if(window.__rgT) return window.__rgT;
     window.__rgT=new Promise(res=>{ const s=document.createElement("script"); s.src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"; s.onload=()=>res(true); s.onerror=()=>res(false); document.head.append(s); setTimeout(()=>res(!!window.THREE),15000); });
     return window.__rgT; }
@@ -2016,10 +2020,11 @@ Antworte NUR mit JSON in genau dieser Form:
     const ground=new T.Mesh(new T.PlaneGeometry(70,70),new T.MeshLambertMaterial({map:gt})); ground.rotation.x=-Math.PI/2; ground.receiveShadow=true; scene.add(ground);
     const inst=(mats,list)=>{ if(!list.length) return; const im=new T.InstancedMesh(box,mats,list.length); const o=new T.Object3D(); list.forEach((p,i)=>{ o.position.set(p[0],p[1],p[2]); o.updateMatrix(); im.setMatrixAt(i,o.matrix); }); im.castShadow=im.receiveShadow=true; scene.add(im); return im; };
     const grassMats=[new T.MeshLambertMaterial({map:tex.grassSide}),new T.MeshLambertMaterial({map:tex.grassSide}),new T.MeshLambertMaterial({map:tex.grass}),blockMat.dirt,new T.MeshLambertMaterial({map:tex.grassSide}),new T.MeshLambertMaterial({map:tex.grassSide})];
-    const hillPos=[]; for(let i=0;i<140;i++){ const a=Math.random()*Math.PI*2, r=29+Math.random()*5, x=Math.round(Math.cos(a)*r), z=Math.round(Math.sin(a)*r), h=1+Math.floor(Math.random()*4); for(let y=0;y<h;y++) hillPos.push([x,y+.5,z]); }
+    let wseed=424242; const srand=()=>{ wseed=(wseed*16807)%2147483647; return wseed/2147483647; }; // gleiche Welt für beide Spieler
+    const hillPos=[]; for(let i=0;i<140;i++){ const a=srand()*Math.PI*2, r=29+srand()*5, x=Math.round(Math.cos(a)*r), z=Math.round(Math.sin(a)*r), h=1+Math.floor(srand()*4); for(let y=0;y<h;y++) hillPos.push([x,y+.5,z]); }
     inst(grassMats,hillPos);
     const trees=[], woodPos=[], leafPos=[];
-    for(let i=0;i<18;i++){ let x,z; do{ x=Math.round((Math.random()-.5)*50); z=Math.round((Math.random()-.5)*50); }while(Math.hypot(x,z)<13 || trees.some(t=>Math.hypot(t.x-x,t.z-z)<4));
+    for(let i=0;i<18;i++){ let x,z; do{ x=Math.round((srand()-.5)*50); z=Math.round((srand()-.5)*50); }while(Math.hypot(x,z)<13 || trees.some(t=>Math.hypot(t.x-x,t.z-z)<4));
       for(let y=0;y<4;y++) woodPos.push([x,y+.5,z]);
       for(let dx=-1;dx<=1;dx++) for(let dz=-1;dz<=1;dz++) for(let dy=0;dy<2;dy++){ if(dy===1&&Math.abs(dx)+Math.abs(dz)===2) continue; leafPos.push([x+dx,4+dy+.5,z+dz]); }
       leafPos.push([x,6.5,z]); trees.push({x,z}); }
@@ -2032,18 +2037,20 @@ Antworte NUR mit JSON in genau dieser Form:
     // Figuren aus Blöcken
     const part=(w,h,d,col,x,y,z,parent,opt)=>{ const m=new T.Mesh(new T.BoxGeometry(w,h,d),opt?new T.MeshStandardMaterial(Object.assign({color:col},opt)):new T.MeshLambertMaterial({color:col})); m.position.set(x,y,z); m.castShadow=true; parent.add(m); return m; };
     const pivot=(par,x,y,z=0)=>{ const p=new T.Group(); p.position.set(x,y,z); par.add(p); return p; };
-    // Spieler
-    const player=new T.Group(); scene.add(player); const pv={};
-    pv.legL=pivot(player,-.16,.75); part(.28,.75,.28,0x2b4c9b,0,-.375,0,pv.legL); pv.legR=pivot(player,.16,.75); part(.28,.75,.28,0x2b4c9b,0,-.375,0,pv.legR);
-    part(.62,.75,.36,0x2fb8a0,0,1.12,0,player);
-    pv.armL=pivot(player,-.44,1.45); part(.24,.72,.24,0x2fb8a0,0,-.3,0,pv.armL); part(.22,.18,.22,0xf8c9a0,0,-.7,0,pv.armL);
-    pv.armR=pivot(player,.44,1.45); part(.24,.72,.24,0x2fb8a0,0,-.3,0,pv.armR); part(.22,.18,.22,0xf8c9a0,0,-.7,0,pv.armR);
-    part(.56,.56,.56,0xf8c9a0,0,1.78,0,player); part(.6,.18,.6,0x3b2418,0,2.02,0,player); part(.62,.12,.62,0xd7263d,0,2.12,0,player); part(.4,.06,.3,0xd7263d,0,2.07,.42,player);
-    part(.09,.09,.02,0x1d1846,-.13,1.82,.29,player); part(.09,.09,.02,0x1d1846,.13,1.82,.29,player); part(.18,.04,.02,0xa0522d,0,1.64,.29,player);
-    pv.sword=pivot(pv.armR,0,-.72,.12); pv.sword.rotation.x=-1.2;
-    const bladeMat=new T.MeshStandardMaterial({color:0x9b6a3a,metalness:.3,roughness:.4,emissive:0x000000});
-    const blade=new T.Mesh(new T.BoxGeometry(.1,.75,.05),bladeMat); blade.position.set(0,-.42,0); blade.castShadow=true; pv.sword.add(blade);
-    part(.3,.07,.1,0x6b4a2b,0,-.04,0,pv.sword); part(.06,.18,.06,0x4a3220,0,.08,0,pv.sword);
+    // Spieler (eigene Figur) – Spieler 1: rote Kappe, Spieler 2: blaue Kappe
+    function makeBoy(cap,shirt){ const g=new T.Group(); scene.add(g); const pv={};
+      pv.legL=pivot(g,-.16,.75); part(.28,.75,.28,0x2b4c9b,0,-.375,0,pv.legL); pv.legR=pivot(g,.16,.75); part(.28,.75,.28,0x2b4c9b,0,-.375,0,pv.legR);
+      part(.62,.75,.36,shirt,0,1.12,0,g);
+      pv.armL=pivot(g,-.44,1.45); part(.24,.72,.24,shirt,0,-.3,0,pv.armL); part(.22,.18,.22,0xf8c9a0,0,-.7,0,pv.armL);
+      pv.armR=pivot(g,.44,1.45); part(.24,.72,.24,shirt,0,-.3,0,pv.armR); part(.22,.18,.22,0xf8c9a0,0,-.7,0,pv.armR);
+      part(.56,.56,.56,0xf8c9a0,0,1.78,0,g); part(.6,.18,.6,0x3b2418,0,2.02,0,g); part(.62,.12,.62,cap,0,2.12,0,g); part(.4,.06,.3,cap,0,2.07,.42,g);
+      part(.09,.09,.02,0x1d1846,-.13,1.82,.29,g); part(.09,.09,.02,0x1d1846,.13,1.82,.29,g); part(.18,.04,.02,0xa0522d,0,1.64,.29,g);
+      pv.sword=pivot(pv.armR,0,-.72,.12); pv.sword.rotation.x=-1.2;
+      pv.blade=new T.MeshStandardMaterial({color:0x9b6a3a,metalness:.3,roughness:.4,emissive:0x000000});
+      const blade=new T.Mesh(new T.BoxGeometry(.1,.75,.05),pv.blade); blade.position.set(0,-.42,0); blade.castShadow=true; pv.sword.add(blade);
+      part(.3,.07,.1,0x6b4a2b,0,-.04,0,pv.sword); part(.06,.18,.06,0x4a3220,0,.08,0,pv.sword); return {g,pv}; }
+    const me=RG_PLAYER===2?makeBoy(0x2f6fd6,0xff9f1c):makeBoy(0xd7263d,0x2fb8a0); const player=me.g, pv=me.pv, bladeMat=pv.blade;
+    let other=null; // Avatar des anderen Spielers
     // Hund
     const dog=new T.Group(); scene.add(dog); const dv={};
     part(.5,.4,.9,0xc8955a,0,.55,0,dog); part(.42,.4,.42,0xc8955a,0,.85,.55,dog); part(.12,.18,.08,0x6e4524,-.15,1.1,.5,dog); part(.12,.18,.08,0x6e4524,.15,1.1,.5,dog);
@@ -2054,9 +2061,17 @@ Antworte NUR mit JSON in genau dieser Form:
     const S={phase:"intro", t:0, day:0, dayLen:120, duskLen:10, nightLen:60, hearts:10, idx:0, word:"", letters:[], wordsToday:0, words:[], swordLvl:0, blocks:new Map(), houseKeys:[], monsters:[], arrows:[], golem:null,
       yaw:Math.PI, pitch:.55, joy:{x:0,y:0}, hurtT:0, swing:0, vy:0, onGround:true, raf:0, last:performance.now(), on:true, wrong:0, faceYaw:0, deck:[...RG_WORDS].sort(()=>Math.random()-.5), budget:0, spawnT:0, kills:0, tool:"build", sel:"diamond", plan:false, buildLen:120};
     const key=(x,y,z)=>x+","+y+","+z, cell=v=>Math.round(v);
+    // ---------- Netzwerk (privater Familien-Raum, nur Spieldaten, kein Chat) ----------
+    const NET={role:RG_PLAYER===2?"client":"host", peer:null, conn:null, connected:false, poseT:0, stateT:0, last:{}};
+    const isHost=()=>NET.role==="host"&&NET.connected, isClient=()=>NET.role==="client"&&NET.connected;
+    const netSend=o=>{ try{ if(NET.conn&&NET.conn.open) NET.conn.send(o); }catch{} };
+    const rgSay=(t,r)=>{ sayChunk(t,r); if(isHost()) netSend({t:"say",x:t,r}); };
+    const rgSayL=w=>{ sayLetters(w); if(isHost()) netSend({t:"sayL",x:w}); };
+    const rgStop=()=>{ stopSpeaking(); if(isHost()) netSend({t:"stop"}); };
     // HUD
     const hearts=()=>{ $("#rg-hearts").textContent="❤️".repeat(Math.min(10,S.hearts))+"🖤".repeat(Math.max(0,10-S.hearts)); };
-    let bannerT=0; const banner=(txt,sec=3)=>{ const b=$("#rg-banner"); b.innerHTML=txt; b.style.opacity=1; bannerT=sec; };
+    let bannerT=0; const bannerLocal=(txt,sec=3)=>{ const b=$("#rg-banner"); b.innerHTML=txt; b.style.opacity=1; bannerT=sec; };
+    const banner=(txt,sec=3)=>{ bannerLocal(txt,sec); if(isHost()) netSend({t:"ui",b:txt,s:sec}); };
     const iconURL={}; for(const [k] of RG_PAL) iconURL[k]=tex[k].image.toDataURL();
     const info=()=>{ const sw=RG_SWORDS[Math.min(S.swordLvl,RG_SWORDS.length-1)]; $("#rg-info").innerHTML=`🧱 <b>${S.budget}</b> Blöcke · 📝 ${S.words.length} Wörter · ⚔️ ${sw.n}-Schwert`; };
     const palette=()=>{ const p=$("#rg-pal"); p.innerHTML=RG_PAL.map(([k,n])=>`<button class="${S.sel===k?"sel":""}" data-k="${k}" style="background-image:url(${iconURL[k]})"><i>${n}</i></button>`).join("");
@@ -2067,8 +2082,8 @@ Antworte NUR mit JSON in genau dieser Form:
     hearts(); setSword(); palette();
     // Blöcke (Ryan baut selbst)
     function addBlock(x,y,z,k){ if(S.blocks.has(key(x,y,z))) return null; const m=new T.Mesh(box,blockMat[k]); m.position.set(x,y+.5,z); m.castShadow=true; m.receiveShadow=true; m.scale.set(.01,.01,.01); scene.add(m);
-      const b={m,k,x,y,z,door:k==="door",grow:0,delay:0}; m.userData.b=b; S.blocks.set(key(x,y,z),b); planHide(x,y,z,true); return b; }
-    function removeBlock(b){ scene.remove(b.m); S.blocks.delete(key(b.x,b.y,b.z)); planHide(b.x,b.y,b.z,false); }
+      const b={m,k,x,y,z,door:k==="door",grow:0,delay:0}; m.userData.b=b; S.blocks.set(key(x,y,z),b); planHide(x,y,z,true); if(isHost()) netSend({t:"add",x,y,z,k}); return b; }
+    function removeBlock(b){ scene.remove(b.m); S.blocks.delete(key(b.x,b.y,b.z)); planHide(b.x,b.y,b.z,false); if(isHost()) netSend({t:"rm",x:b.x,y:b.y,z:b.z}); }
     // Bauplan: ein schönes Haus (7x7, Fenster, Tür, rotes Spitzdach, Kamin) als durchsichtige Vorlage
     const PLAN=[]; { const R=3;
       for(let y=0;y<3;y++) for(let x=-R;x<=R;x++) for(let z=-R;z<=R;z++){ if(Math.max(Math.abs(x),Math.abs(z))!==R) continue;
@@ -2082,16 +2097,18 @@ Antworte NUR mit JSON in genau dieser Form:
       const ed=new T.LineSegments(new T.EdgesGeometry(ghostGeo),new T.LineBasicMaterial({color:ghostCol[k],transparent:true,opacity:.7})); m.add(ed); scene.add(m); ghosts.set(key(x,y,z),m); }
     function planHide(x,y,z,filled){ const g=ghosts.get(key(x,y,z)); if(g) g.userData.filled=filled; planShow(); }
     function planShow(){ for(const g of ghosts.values()) g.visible=S.plan && !g.userData.filled; }
-    function tryPlace(x,y,z,k){ if(S.budget<=0){ banner("Keine Blöcke mehr! Finde morgen mehr Wörter. 📝",2); sfx("bad"); return; }
+    function tryPlace(x,y,z,k,remote){ if(isClient()){ if(S.budget<=0){ banner("Keine Blöcke mehr! 📝",2); return; } const pp=player.position; if(cell(pp.x)===x&&cell(pp.z)===z&&y>=Math.floor(pp.y)&&y<=Math.floor(pp.y+1.8)) return; netSend({t:"place",x,y,z,k}); sfx("tick"); return; }
+      if(S.budget<=0){ banner("Keine Blöcke mehr! Finde morgen mehr Wörter. 📝",2); sfx("bad"); return; }
       if(y<0||y>24||Math.hypot(x,z)>27) return; if(trees.some(t=>t.x===x&&t.z===z)&&y<7) return;
       const pp=player.position; if(cell(pp.x)===x&&cell(pp.z)===z&&y>=Math.floor(pp.y)&&y<=Math.floor(pp.y+1.8)) return;
+      if(other && other.visible){ const op=other.position; if(cell(op.x)===x&&cell(op.z)===z&&y>=Math.floor(op.y)&&y<=Math.floor(op.y+1.8)) return; }
       if(addBlock(x,y,z,k)){ S.budget--; sfx("tick"); info(); } }
     // Tippen auf die Welt: Block setzen oder abbauen
     const ray=new T.Raycaster(), ndc=new T.Vector2();
     function tapWorld(cx,cy){ if(S.phase==="intro"||S.phase==="end") return; const r=renderer.domElement.getBoundingClientRect(); ndc.set((cx-r.left)/r.width*2-1,-(cy-r.top)/r.height*2+1); ray.setFromCamera(ndc,camera);
       const objs=[ground]; for(const b of S.blocks.values()) objs.push(b.m); if(S.plan&&S.tool==="build") for(const g of ghosts.values()) if(g.visible) objs.push(g);
       const hit=ray.intersectObjects(objs,false)[0]; if(!hit) return;
-      if(S.tool==="dig"){ const b=hit.object.userData.b; if(b){ removeBlock(b); S.budget++; info(); sfx("tick"); } return; }
+      if(S.tool==="dig"){ const b=hit.object.userData.b; if(b){ if(isClient()){ netSend({t:"dig",x:b.x,y:b.y,z:b.z}); sfx("tick"); return; } removeBlock(b); S.budget++; info(); sfx("tick"); } return; }
       if(hit.object.userData.ghost){ const g=hit.object.userData.ghost; return tryPlace(g.x,g.y,g.z,g.k); }
       if(hit.object===ground){ return tryPlace(cell(hit.point.x),0,cell(hit.point.z),S.sel); }
       const b=hit.object.userData.b; if(!b) return; const n=hit.face.normal; tryPlace(b.x+Math.round(n.x),b.y+Math.round(n.y),b.z+Math.round(n.z),S.sel); }
@@ -2108,21 +2125,22 @@ Antworte NUR mit JSON in genau dieser Form:
     function spawnLetter(ch){ let x,z,tries=0; do{ const a=Math.random()*Math.PI*2, r=5+Math.random()*16; x=Math.cos(a)*r; z=Math.sin(a)*r; tries++; }while(tries<40 && (trees.some(t=>Math.hypot(t.x-x,t.z-z)<2) || (Math.abs(x)<5 && Math.abs(z)<5) || S.blocks.has(key(cell(x),0,cell(z))) || S.letters.some(l=>Math.hypot(l.m.position.x-x,l.m.position.z-z)<2.5)));
       const m=new T.Mesh(letterGeo,new T.MeshStandardMaterial({map:rgLetterTex(ch),roughness:.4,emissive:0x222244,emissiveIntensity:.25})); m.position.set(x,1,z); m.castShadow=true; scene.add(m);
       const ring=new T.Mesh(new T.RingGeometry(.55,.75,24),new T.MeshBasicMaterial({color:0xffd36e,transparent:true,opacity:.6,side:T.DoubleSide})); ring.rotation.x=-Math.PI/2; ring.position.set(x,.04,z); scene.add(ring);
-      S.letters.push({ch,m,ring,ph:Math.random()*6}); }
+      const l={ch,m,ring,ph:Math.random()*6,id:(S.lid=(S.lid||0)+1)}; S.letters.push(l); return l; }
     function clearLetters(){ for(const l of S.letters){ scene.remove(l.m); scene.remove(l.ring); } S.letters=[]; }
     function ensureLetters(){ const nd=S.word[S.idx]; if(!nd) return; if(!S.letters.some(l=>l.ch===nd)) spawnLetter(nd);
       while(S.letters.length<7){ let ch; if(Math.random()<.45){ ch=S.word[S.idx+1+Math.floor(Math.random()*Math.max(1,S.word.length-S.idx-1))]||nd; } else { do{ ch=ALPHA[Math.floor(Math.random()*26)]; }while(ch===nd); } spawnLetter(ch); } }
     function newWord(){ if(!S.deck.length) S.deck=[...RG_WORDS].sort(()=>Math.random()-.5); const [w,e]=S.deck.pop(); S.word=w; S.emoji=e; S.idx=0; clearLetters(); ensureLetters(); wordHUD();
-      stopSpeaking(); sayChunk("Neues Wort: "+cap(w)+"!"); sayLetters(w); sayChunk("Finde zuerst das "+Lwie(w[0])+"!"); }
+      rgStop(); rgSay("Neues Wort: "+cap(w)+"!"); rgSayL(w); rgSay("Finde zuerst das "+Lwie(w[0])+"!"); }
     function collect(l){ const nd=S.word[S.idx]; scene.remove(l.m); scene.remove(l.ring); S.letters=S.letters.filter(o=>o!==l);
       if(l.ch===nd){ sfx("good"); S.idx++; wordHUD();
         if(S.idx>=S.word.length){ S.budget+=26; S.wordsToday++; S.words.push(S.word); S.swordLvl++; setSword(); celebrate(); clearLetters();
           banner("🎉 "+cap(S.word)+"! +26 Blöcke 🧱<br>⚔️ Dein Schwert wird größer und stärker!",3.5);
-          stopSpeaking(); sayChunk("Super! "+cap(S.word)+"! Du bekommst sechsundzwanzig Blöcke, und dein Schwert wird größer und stärker!");
+          rgStop(); rgSay("Super! "+cap(S.word)+"! Du bekommst sechsundzwanzig Blöcke, und dein Schwert wird größer und stärker!");
           setTimeout(()=>{ if(S.on && S.phase==="day") newWord(); },2800); return; }
-        stopSpeaking(); sayChunk("Gut gemacht! Jetzt suchst du das "+Lwie(S.word[S.idx])+".", .9); ensureLetters(); }
-      else { hurt(1); S.wrong++; banner("✗ Das war "+l.ch+" – wir brauchen "+nd+"!",2.2); stopSpeaking(); sayChunk("Hoppla! Das war ein "+Lsay(l.ch)+". Wir brauchen ein "+Lwie(nd)+".", .85); ensureLetters(); } }
-    function hurt(n){ if(S.hearts<=0 || S.phase==="end") return; S.hearts=Math.max(0,S.hearts-n); hearts(); sfx("bad"); S.hurtT=.4; if(S.hearts<=0) endScreen(false); }
+        rgStop(); rgSay("Gut gemacht! Jetzt suchst du das "+Lwie(S.word[S.idx])+".", .9); ensureLetters(); }
+      else { if(S.grabRemote) netSend({t:"hurt",n:1}); else hurt(1); S.wrong++; banner("✗ Das war "+l.ch+" – wir brauchen "+nd+"!",2.2); rgStop(); rgSay("Hoppla! Das war ein "+Lsay(l.ch)+". Wir brauchen ein "+Lwie(nd)+".", .85); ensureLetters(); } }
+    function hurt(n){ if(S.hearts<=0 || S.phase==="end") return; S.hearts=Math.max(0,S.hearts-n); hearts(); sfx("bad"); S.hurtT=.4;
+      if(S.hearts<=0){ if(NET.connected){ S.ko=true; bannerLocal("💤 Du bist erschöpft und schläfst bis zum Morgen.<br>Dein Freund kämpft weiter!",4); if(isHost() && NET.otherKo){ endScreen(false); } } else endScreen(false); } }
     // ---------- Monster (eigene Entwürfe) ----------
     const ball=(r,col,x,y,z,par,opt)=>{ const m=new T.Mesh(new T.SphereGeometry(r,20,14),opt?new T.MeshStandardMaterial(Object.assign({color:col,roughness:.45},opt)):new T.MeshStandardMaterial({color:col,roughness:.5})); m.position.set(x,y,z); m.castShadow=true; par.add(m); return m; };
     const cyl=(r1,r2,h,col,x,y,z,par,opt)=>{ const m=new T.Mesh(new T.CylinderGeometry(r1,r2,h,14),new T.MeshStandardMaterial(Object.assign({color:col,roughness:.5},opt||{}))); m.position.set(x,y,z); m.castShadow=true; par.add(m); return m; };
@@ -2167,7 +2185,7 @@ Antworte NUR mit JSON in genau dieser Form:
         v.wL=wing(-1); v.wR=wing(1); g.scale.set(1.4,1.4,1.4);
         return {g,v,hp:20,speed:7,dmg:2,name:"Feuer-Drache",fly:true,ang:Math.random()*6,swoopT:7,fireT:3}; }
     };
-    function spawnMob(type){ const a=Math.random()*Math.PI*2, r=24+Math.random()*3; const m=mk[type](); m.type=type; m.g.position.set(Math.cos(a)*r,m.fly?14:0,Math.sin(a)*r); m.g.traverse(o=>{ if(o.isMesh) o.castShadow=true; }); scene.add(m.g); m.hit=0; m.atk=0; m.ph=Math.random()*6; m.maxhp=m.hp; S.monsters.push(m); return m; }
+    function spawnMob(type){ const a=Math.random()*Math.PI*2, r=24+Math.random()*3; const m=mk[type](); m.type=type; m.g.position.set(Math.cos(a)*r,m.fly?14:0,Math.sin(a)*r); m.g.traverse(o=>{ if(o.isMesh) o.castShadow=true; }); scene.add(m.g); m.hit=0; m.atk=0; m.ph=Math.random()*6; m.maxhp=m.hp; m.id=(S.mid=(S.mid||0)+1); S.monsters.push(m); return m; }
     function spawnGolem(){ const g=new T.Group(); const v={}; const iron=0xd5d8dc;
       v.lL=pivot(g,-.3,1.0); part(.45,1.0,.45,iron,0,-.5,0,v.lL); v.lR=pivot(g,.3,1.0); part(.45,1.0,.45,iron,0,-.5,0,v.lR);
       part(1.3,1.1,.7,iron,0,1.6,0,g,{metalness:.6,roughness:.4}); part(1.3,.2,.72,0x5a8f3a,0,2.0,0,g);
@@ -2176,14 +2194,14 @@ Antworte NUR mit JSON in genau dieser Form:
       g.position.set(5.5,0,0); g.traverse(o=>{ if(o.isMesh) o.castShadow=true; }); scene.add(g); S.golem={g,v,atk:0}; }
     function killMob(m){ scene.remove(m.g); m.dead=1; S.kills++; sfx("good"); }
     function explode(m){ const p=m.g.position; let holes=0; for(const b of [...S.blocks.values()]){ if(Math.hypot(b.x-p.x,b.z-p.z)<2.1 && b.y<=2){ removeBlock(b); holes++; } }
-      const d=Math.hypot(player.position.x-p.x,player.position.z-p.z); if(d<3.2) hurt(2);
+      const d=Math.hypot(player.position.x-p.x,player.position.z-p.z); if(d<3.2) hurt(2); if(isHost()&&other&&other.visible&&Math.hypot(other.position.x-p.x,other.position.z-p.z)<3.2) netSend({t:"hurt",n:2});
       const fl=new T.Mesh(new T.SphereGeometry(1,16,12),new T.MeshBasicMaterial({color:0xffb347,transparent:true,opacity:.9})); fl.position.set(p.x,1,p.z); scene.add(fl); S.fx=(S.fx||[]).concat([{m:fl,t:0}]);
       scene.remove(m.g); m.dead=1; sfx("bad"); if(holes){ banner("💥 BUMM! Der Zisch-Blob hat ein Loch gesprengt! Repariere es mit 🧱",2.8); } }
-    function swingSword(){ if(S.swing>0) return; S.swing=.32; const lv=Math.min(S.swordLvl,6), range=2.2+lv*.35, dmg=1+lv*.7; let hit=false;
+    function swingSword(){ if(S.swing>0||S.ko) return; S.swing=.32; const lv=Math.min(S.swordLvl,6), range=2.2+lv*.35, dmg=1+lv*.7; let hit=false;
       for(const m of S.monsters){ if(m.dead) continue; const p=m.g.position, dx=p.x-player.position.x, dz=p.z-player.position.z, dy=p.y-player.position.y, d=Math.hypot(dx,dz);
-        if(d<range+(m.fly?2:0) && Math.abs(dy)<(m.fly?4:2.5)){ m.hp-=dmg; m.hit=.3; hit=true; if(!m.fly){ p.x+=dx/d*1.4; p.z+=dz/d*1.4; } if(m.boom) m.fuse=-1; if(m.hp<=0) killMob(m); } }
+        if(d<range+(m.fly?2:0) && Math.abs(dy)<(m.fly?4:2.5)){ if(isClient()){ netSend({t:"hit",i:m.id,d:dmg}); m.hit=.3; hit=true; continue; } m.hp-=dmg; m.hit=.3; hit=true; if(!m.fly){ p.x+=dx/d*1.4; p.z+=dz/d*1.4; } if(m.boom) m.fuse=-1; if(m.hp<=0) killMob(m); } }
       S.monsters=S.monsters.filter(m=>!m.dead); sfx(hit?"good":"tick"); }
-    function jump(){ if(!S.onGround || S.phase==="end") return; S.vy=23; S.onGround=false; sfx("tick"); }
+    function jump(){ if(!S.onGround || S.phase==="end" || S.ko) return; S.vy=23; S.onGround=false; sfx("tick"); }
     // Steuerung
     const joy=$("#rg-joy"), knob=$("#rg-knob"); let joyId=null, camId=null, camLast=null; const jr=()=>joy.getBoundingClientRect();
     root.addEventListener("pointerdown",e=>{ if(e.target.closest(".rg-btn,.rg-close,.rg-end")) return; const r=jr(), cx=r.left+r.width/2, cy=r.top+r.height/2;
@@ -2198,39 +2216,41 @@ Antworte NUR mit JSON in genau dieser Form:
     $("#rg-t-build").onpointerdown=e=>{ e.stopPropagation(); S.tool="build"; tools(); };
     $("#rg-t-dig").onpointerdown=e=>{ e.stopPropagation(); S.tool="dig"; tools(); };
     $("#rg-t-plan").onpointerdown=e=>{ e.stopPropagation(); S.plan=!S.plan; tools(); planShow(); if(S.plan) banner("📐 Bauplan an: Tippe auf die durchsichtigen Blöcke!",2.5); };
-    $("#rg-done").onpointerdown=e=>{ e.stopPropagation(); if(S.phase==="build") setPhase("night"); };
+    $("#rg-done").onpointerdown=e=>{ e.stopPropagation(); if(S.phase!=="build") return; if(isClient()) { netSend({t:"done"}); bannerLocal("✅ Spieler 1 bekommt Bescheid.",2); } else setPhase("night"); };
     const buildUI=on=>{ $("#rg-pal").hidden=!on; document.querySelector(".rg-tools").hidden=!on; $("#rg-done").hidden=S.phase!=="build"; };
     $("#rg-jump").onpointerdown=e=>{ e.stopPropagation(); jump(); };
     $("#rg-sword").onpointerdown=e=>{ e.stopPropagation(); swingSword(); };
     const onResize=()=>{ renderer.setSize(W(),H()); camera.aspect=W()/H(); camera.updateProjectionMatrix(); }; addEventListener("resize",onResize);
-    function stop(){ S.on=false; cancelAnimationFrame(S.raf); removeEventListener("keydown",kd); removeEventListener("keyup",ku); removeEventListener("resize",onResize); stopSpeaking(); renderer.dispose(); root.remove(); }
+    function stop(){ S.on=false; cancelAnimationFrame(S.raf); try{ NET.conn&&NET.conn.close(); NET.peer&&NET.peer.destroy(); }catch{} removeEventListener("keydown",kd); removeEventListener("keyup",ku); removeEventListener("resize",onResize); rgStop(); renderer.dispose(); root.remove(); }
     $("#rg-close").onclick=stop;
-    function endScreen(win){ if(S.phase==="end") return; S.phase="end"; const stars=win?(S.hearts>=8?3:S.hearts>=4?2:1):0; if(win) bank.add(S.words.length*10,1);
+    function endScreen(win){ if(S.phase==="end") return; S.phase="end"; if(isHost()) netSend({t:"end",win}); const stars=win?(S.hearts>=8?3:S.hearts>=4?2:1):0; if(win) bank.add(S.words.length*10,1);
       const d=document.createElement("div"); d.className="rg-end"; d.innerHTML=`<div class="st">${win?"🏆 "+"⭐".repeat(stars)+"☆".repeat(3-stars):"💔"}</div><p>${win?(cfg.name||"Du")+" hat alle 4 Nächte überlebt! 🐉 Sogar den Drachen!":"Oh nein, die Monster haben dich erwischt! (Tag "+(S.day+1)+" von 4)"}<br>📝 ${S.words.length} Wörter: ${S.words.map(cap).join(", ")||"–"}<br>⚔️ ${S.kills} Monster besiegt</p><div><button id="rg-again">Nochmal</button><button id="rg-quit">Zurück zu Luno</button></div>`;
       root.append(d); $("#rg-again").onclick=()=>{ stop(); startRyan(); }; $("#rg-quit").onclick=stop;
-      stopSpeaking(); sayChunk(win?"Juhu! Du hast alle vier Nächte überlebt! Du bist ein echter Block-Held!":"Oh nein! Die Monster haben dich erwischt. Probier es nochmal!");
+      rgStop(); rgSay(win?"Juhu! Du hast alle vier Nächte überlebt! Du bist ein echter Block-Held!":"Oh nein! Die Monster haben dich erwischt. Probier es nochmal!");
       if(win){ for(let i=0;i<stars;i++) setTimeout(()=>celebrate(),i*300); for(const w of S.words){ const f="kann "+cap(w)+" buchstabieren"; if(!facts.includes(f)) facts.push(f); } if(facts.length>30) facts=facts.slice(-30); store.set("facts",facts); } }
     // ---------- Ablauf: 4 Tage ----------
     function setPhase(p){ S.phase=p; S.t=0;
-      if(p==="day"){ S.wordsToday=0; S.hearts=10; hearts(); info(); buildUI(false); for(const m of S.monsters) scene.remove(m.g); S.monsters=[]; for(const a of S.arrows) scene.remove(a.m); S.arrows=[]; if(S.golem){ scene.remove(S.golem.g); S.golem=null; }
+      if(p==="day"){ S.wordsToday=0; S.hearts=10; S.ko=false; hearts(); info(); buildUI(false); for(const m of S.monsters) scene.remove(m.g); S.monsters=[]; for(const a of S.arrows) scene.remove(a.m); S.arrows=[]; if(S.golem){ scene.remove(S.golem.g); S.golem=null; }
         banner("☀️ Tag "+(S.day+1)+" von 4<br>Finde Wörter! Jedes Wort = 26 Blöcke 🧱",4);
-        stopSpeaking(); sayChunk("Tag "+(S.day+1)+"! Finde so viele Wörter wie du kannst. Jedes Wort gibt dir sechsundzwanzig Blöcke für dein Haus!"); setTimeout(()=>{ if(S.on&&S.phase==="day") newWord(); },300); }
+        rgStop(); rgSay("Tag "+(S.day+1)+"! Finde so viele Wörter wie du kannst. Jedes Wort gibt dir sechsundzwanzig Blöcke für dein Haus!"); setTimeout(()=>{ if(S.on&&S.phase==="day") newWord(); },300); }
       if(p==="build"){ clearLetters(); S.word=""; wordHUD(); buildUI(true); S.pitch=.6; S.yaw=0; S.tool="build"; S.plan=true; tools(); planShow(); player.position.set(0,0,7); S.vy=0; dog.position.set(2,0,8);
         banner("🏗️ Bauzeit: 2 Minuten!<br>Tippe auf die durchsichtigen Blöcke vom 📐 Bauplan – oder baue frei!",5);
-        stopSpeaking(); sayChunk("Bauzeit! Du hast zwei Minuten. Wähle unten deinen Block und tippe auf den Boden, um zu bauen. Mit dem Bauplan baust du ein schönes Haus. Wenn du fertig bist, drück auf Fertig."); }
+        rgStop(); rgSay("Bauzeit! Du hast zwei Minuten. Wähle unten deinen Block und tippe auf den Boden, um zu bauen. Mit dem Bauplan baust du ein schönes Haus. Wenn du fertig bist, drück auf Fertig."); }
       if(p==="night"){ buildUI(true); $("#rg-done").hidden=true; const d=S.day; const waves=[{skeleton:2,blob:1},{skeleton:3,blob:2,warden:1},{skeleton:3,blob:2,warden:1,dragon:1},{skeleton:4,blob:3,warden:2,dragon:1}][d]; S.waveTypes=Object.keys(waves);
         for(const [t,n] of Object.entries(waves)) for(let i=0;i<n;i++) spawnMob(t); spawnGolem();
         const names={skeleton:"Knochen-Grinser",blob:"Zisch-Blobs",warden:"Schatten-Wächter",dragon:"der FEUER-DRACHE"};
         banner("🌙 Nacht "+(d+1)+": "+Object.keys(waves).map(k=>names[k]).join(", ")+"!<br>🤖 Der Eisen-Riese hilft dir!",4.5);
-        stopSpeaking(); sayChunk("Achtung, die Nacht beginnt! Geh in dein Haus! "+(d>=2?"Der Feuer-Drache kommt! Bleib unter einem Dach! ":"")+"Pass auf die Zisch-Blobs auf, nur sie können dein Haus sprengen. Der Eisen-Riese hilft dir."); }
+        rgStop(); rgSay("Achtung, die Nacht beginnt! Geh in dein Haus! "+(d>=2?"Der Feuer-Drache kommt! Bleib unter einem Dach! ":"")+"Pass auf die Zisch-Blobs auf, nur sie können dein Haus sprengen. Der Eisen-Riese hilft dir."); }
       if(p==="morning"){ S.day++; if(S.day>=4){ endScreen(true); return; } setPhase("day"); } }
-    stopSpeaking(); sayChunk("Willkommen in deiner Block-Welt"+(cfg.name?", "+cfg.name:"")+"! Das Spiel dauert vier Tage. Am Tag sammelst du Wörter und bekommst Blöcke. Dann baust du selbst dein Haus. In der Nacht kommen Monster. Lauf mit dem Kreis links, spring mit dem Känguru und kämpfe mit dem Schwert!"); buildUI(false);
+    rgStop(); rgSay("Willkommen in deiner Block-Welt"+(cfg.name?", "+cfg.name:"")+"! Das Spiel dauert vier Tage. Am Tag sammelst du Wörter und bekommst Blöcke. Dann baust du selbst dein Haus. In der Nacht kommen Monster. Lauf mit dem Kreis links, spring mit dem Känguru und kämpfe mit dem Schwert!"); buildUI(false);
     banner("🧱 Ryans Block-Welt",3);
-    Promise.race([speechDone(), new Promise(r=>setTimeout(r,18000))]).then(()=>{ if(S.on && S.phase==="intro") setPhase("day"); });
+    Promise.race([speechDone(), new Promise(r=>setTimeout(r,18000))]).then(()=>{ if(S.on && S.phase==="intro" && NET.role!=="client") setPhase("day"); });
+    netStart();
     const tmpV=new T.Vector3();
     function loop(now){ if(!S.on) return; const dt=Math.min(.05,(now-S.last)/1000); S.last=now; if(S.phase!=="end") S.t+=dt;
-      const tl=$("#rg-time"), dl="<small>Tag "+(S.day+1)+"/4</small>";
-      if(S.phase==="day"){ const r=Math.max(0,S.dayLen-S.t), rs=Math.ceil(r); tl.innerHTML="☀️ "+Math.floor(rs/60)+":"+String(rs%60).padStart(2,"0")+dl; if(r<=0) setPhase("build"); }
+      const tl=$("#rg-time"), dl="<small>Tag "+(S.day+1)+"/4"+(NET.connected?" · 👥 2 Spieler":(NET.role==="client"?" · ⏳ warte auf Spieler 1":""))+"</small>";
+      if(isClient()){ const r=Math.max(0,NET.tl||0), rs=Math.ceil(r); tl.innerHTML=(S.phase==="day"?"☀️ ":S.phase==="build"?"🏗️ ":S.phase==="night"?"🌙 ":"⏳ ")+(S.phase==="night"?rs+" s":Math.floor(rs/60)+":"+String(rs%60).padStart(2,"0"))+dl; NET.tl=r-dt; }
+      else if(S.phase==="day"){ const r=Math.max(0,S.dayLen-S.t), rs=Math.ceil(r); tl.innerHTML="☀️ "+Math.floor(rs/60)+":"+String(rs%60).padStart(2,"0")+dl; if(r<=0) setPhase("build"); }
       else if(S.phase==="build"){ const r=Math.max(0,S.buildLen-S.t), rs=Math.ceil(r); tl.innerHTML="🏗️ "+Math.floor(rs/60)+":"+String(rs%60).padStart(2,"0")+dl; if(r<=0) setPhase("night"); }
       else if(S.phase==="night"){ const r=Math.max(0,S.nightLen-S.t); tl.innerHTML="🌙 "+Math.ceil(r)+" s"+dl; if(r<=0){ banner("🌅 Geschafft! Die Sonne geht auf!",2.5); sfx("win"); celebrate(); setPhase("morning"); } }
       else if(S.phase==="intro") tl.innerHTML="☀️ 2:00"+dl;
@@ -2239,7 +2259,7 @@ Antworte NUR mit JSON in genau dieser Form:
       scene.background.copy(DAY).lerp(DUSK,dusk*.6).lerp(NIGHT,night); scene.fog.color.copy(scene.background); sun.intensity=1.1*(1-night*.6); hemi.intensity=.7*(1-night*.3); torch.intensity=night*1.6; torch.position.set(player.position.x,player.position.y+2.5,player.position.z); moon.visible=night>.5; sunBall.visible=night<.5; stars.material.opacity=Math.max(0,night-.4)*1.6;
       // Bewegung & Springen
       const pp=player.position;
-      if(S.phase!=="end" && S.phase!=="intro"){ let mx=S.joy.x, mz=S.joy.y; if(keys["a"]||keys["arrowleft"]) mx=-1; if(keys["d"]||keys["arrowright"]) mx=1; if(keys["w"]||keys["arrowup"]) mz=-1; if(keys["s"]||keys["arrowdown"]) mz=1;
+      if(S.phase!=="end" && S.phase!=="intro" && !S.ko){ let mx=S.joy.x, mz=S.joy.y; if(keys["a"]||keys["arrowleft"]) mx=-1; if(keys["d"]||keys["arrowright"]) mx=1; if(keys["w"]||keys["arrowup"]) mz=-1; if(keys["s"]||keys["arrowdown"]) mz=1;
         if(keys["q"]) S.yaw+=dt*2; if(keys["e"]) S.yaw-=dt*2;
         const len=Math.hypot(mx,mz); if(len>.12){ const sp=8*Math.min(1,len), sx=Math.sin(S.yaw), cz=Math.cos(S.yaw); const vx=(-mz)*(-sx)+mx*cz, vz=(-mz)*(-cz)-mx*sx, vl=Math.hypot(vx,vz)||1;
           const nx=pp.x+vx/vl*sp*dt, nz=pp.z+vz/vl*sp*dt; if(freeAt(nx,pp.y,pp.z)) pp.x=nx; if(freeAt(pp.x,pp.y,nz)) pp.z=nz;
@@ -2254,14 +2274,14 @@ Antworte NUR mit JSON in genau dieser Form:
       { const dx=pp.x-dog.position.x, dz=pp.z-dog.position.z, d=Math.hypot(dx,dz); if(d>2.2){ const s=Math.min(d-2,7*dt); const nx=dog.position.x+dx/d*s, nz=dog.position.z+dz/d*s; if(mFree(nx,nz)||d>8){ dog.position.x=nx; dog.position.z=nz; } dog.rotation.y=Math.atan2(dx,dz); dv.legs.forEach((l,i)=>l.rotation.x=Math.sin(now/70+(i%2)*3)*.6); } else dv.legs.forEach(l=>l.rotation.x*=.8); dv.tail.rotation.y=Math.sin(now/90)*.8; }
       // Buchstaben
       for(const l of S.letters){ l.ph+=dt; l.m.position.y=1+Math.sin(l.ph*2)*.15; l.m.rotation.y+=dt*1.2; }
-      if(S.phase==="day"){ const hit=S.letters.find(l=>Math.hypot(l.m.position.x-pp.x,l.m.position.z-pp.z)<1 && pp.y<2.5); if(hit) collect(hit); }
+      if(S.phase==="day"){ const hit=S.letters.find(l=>!l.sent && Math.hypot(l.m.position.x-pp.x,l.m.position.z-pp.z)<1 && pp.y<2.5); if(hit){ if(isClient()){ hit.sent=1; netSend({t:"grab",i:hit.id}); } else collect(hit); } }
       // Blöcke wachsen (Bau-Animation)
       for(const b of S.blocks.values()){ if(b.grow<1){ if(b.delay>0){ b.delay-=dt; continue; } b.grow=Math.min(1,b.grow+dt*6); const s=b.grow; b.m.scale.set(s,s,s); } }
       // Dach durchsichtig, wenn Ryan drinnen ist
       S.fadeT=(S.fadeT||0)-dt; let inside=S.inside; if(S.fadeT<=0){ S.fadeT=.2; inside=S.inside=coveredAbove(); for(const b of S.blocks.values()){ const f=inside && b.y>=pp.y+2.2; const want=f?fadeMat[b.k]:blockMat[b.k]; if(b.m.material!==want) b.m.material=want; } }
       // Monster
-      if(S.phase==="night"){ S.spawnT-=dt; const alive=S.monsters.length; if(S.spawnT<=0 && alive<5+S.day*2){ S.spawnT=8; const ty=(S.waveTypes||["skeleton"]).filter(t=>t!=="dragon"); spawnMob(ty[Math.floor(Math.random()*ty.length)]); } }
-      for(const m of S.monsters){ if(m.dead) continue; m.ph+=dt; const p=m.g.position; let dx=pp.x-p.x, dz=pp.z-p.z, d=Math.hypot(dx,dz)||.01; m.hit=Math.max(0,m.hit-dt);
+      if(S.phase==="night" && !isClient()){ S.spawnT-=dt; const alive=S.monsters.length; if(S.spawnT<=0 && alive<5+S.day*2){ S.spawnT=8; const ty=(S.waveTypes||["skeleton"]).filter(t=>t!=="dragon"); spawnMob(ty[Math.floor(Math.random()*ty.length)]); } }
+      if(!isClient()) for(const m of S.monsters){ if(m.dead) continue; m.ph+=dt; const p=m.g.position; const tg=mTarget(p); let dx=tg.x-p.x, dz=tg.z-p.z, d=Math.hypot(dx,dz)||.01; m.hit=Math.max(0,m.hit-dt);
         m.g.traverse(o=>{ if(o.isMesh && o.material.emissive && !o.userData.keepE){ o.material.emissive.setHex(m.hit>0?0x662222:0); } });
         if(m.fly){ // Drache kreist und stößt herab, wenn Ryan nicht unter einem Dach ist
           m.v.wL.rotation.z=Math.sin(m.ph*4)*.6; m.v.wR.rotation.z=-Math.sin(m.ph*4)*.6; m.swoopT-=dt;
@@ -2276,24 +2296,26 @@ Antworte NUR mit JSON in genau dieser Form:
           if(m.fuse>=0){ m.fuse+=dt; const s=1+m.fuse*.35; m.g.scale.set(s,1+m.fuse*.2,s); m.v.cap.material.emissive.setHex(Math.floor(m.fuse*8)%2?0xffffff:0); m.v.cap.userData.keepE=true; if(m.fuse>1.6){ explode(m); } continue; }
           let nearWall=false; for(const b of S.blocks.values()){ if(b.y<=1 && Math.hypot(b.x-p.x,b.z-p.z)<1.4){ nearWall=true; break; } }
           if(nearWall || d<1.6){ m.fuse=0; continue; } }
-        if(m.ranged){ m.shootT-=dt; const want=d>9; if(m.shootT<=0 && d<16){ m.shootT=2.6; shoot(m); } if(!want){ continue; } }
-        if(d<1.0 && Math.abs(pp.y-p.y)<1.5 && !m.boom){ m.atk-=dt; if(m.atk<=0){ m.atk=1.1; hurt(m.dmg); } continue; }
+        if(m.ranged){ m.shootT-=dt; const want=d>9; if(m.shootT<=0 && d<16){ m.shootT=2.6; shoot(m,tg); } if(!want){ continue; } }
+        if(d<1.0 && Math.abs(tg.y-p.y)<1.5 && !m.boom){ m.atk-=dt; if(m.atk<=0){ m.atk=1.1; if(tg.remote) netSend({t:"hurt",n:m.dmg}); else hurt(m.dmg); } continue; }
         // Weg suchen: direkt, sonst seitlich ausweichen (Monster laufen ums Haus herum)
         const st=m.speed*dt, base=Math.atan2(dx,dz); let moved=false;
         for(const off of [0,.6,-.6,1.2,-1.2,1.8,-1.8,2.5,-2.5]){ const a=base+off*(m.side||1), nx=p.x+Math.sin(a)*st, nz=p.z+Math.cos(a)*st; if(mFree(nx,nz)){ p.x=nx; p.z=nz; moved=true; if(Math.abs(off)>1) m.side=Math.sign(off)*(m.side||1)>0?1:-1; break; } }
         if(!moved) m.side=-(m.side||1); }
       S.monsters=S.monsters.filter(m=>!m.dead);
       // Pfeile
-      for(const a of S.arrows){ a.t+=dt; const s=a.v*dt; a.m.position.x+=a.dx*s; a.m.position.y+=a.dy*s; a.m.position.z+=a.dz*s; const ax=cell(a.m.position.x), ay=Math.floor(a.m.position.y), az=cell(a.m.position.z);
+      if(!isClient()) for(const a of S.arrows){ a.t+=dt; const s=a.v*dt; a.m.position.x+=a.dx*s; a.m.position.y+=a.dy*s; a.m.position.z+=a.dz*s; const ax=cell(a.m.position.x), ay=Math.floor(a.m.position.y), az=cell(a.m.position.z);
         if(S.blocks.has(key(ax,ay,az))||a.m.position.y<0||a.t>4){ a.dead=1; scene.remove(a.m); continue; }
-        if(Math.hypot(a.m.position.x-pp.x,a.m.position.z-pp.z)<(a.fire?.9:.5) && a.m.position.y>pp.y-.3 && a.m.position.y<pp.y+2.2){ hurt(a.dmg||1); a.dead=1; scene.remove(a.m); } }
+        if(Math.hypot(a.m.position.x-pp.x,a.m.position.z-pp.z)<(a.fire?.9:.5) && a.m.position.y>pp.y-.3 && a.m.position.y<pp.y+2.2){ hurt(a.dmg||1); a.dead=1; scene.remove(a.m); continue; }
+        if(isHost()&&other&&other.visible){ const op=other.position; if(Math.hypot(a.m.position.x-op.x,a.m.position.z-op.z)<(a.fire?.9:.5) && a.m.position.y>op.y-.3 && a.m.position.y<op.y+2.2){ netSend({t:"hurt",n:a.dmg||1}); a.dead=1; scene.remove(a.m); } } }
       S.arrows=S.arrows.filter(a=>!a.dead);
       // Eisen-Riese (Helfer)
-      if(S.golem){ const G=S.golem, gp=G.g.position; let tgt=null, td=99; for(const m of S.monsters){ if(m.fly) continue; const dd=Math.hypot(m.g.position.x-gp.x,m.g.position.z-gp.z); if(dd<td){ td=dd; tgt=m; } }
+      if(S.golem && !isClient()){ const G=S.golem, gp=G.g.position; let tgt=null, td=99; for(const m of S.monsters){ if(m.fly) continue; const dd=Math.hypot(m.g.position.x-gp.x,m.g.position.z-gp.z); if(dd<td){ td=dd; tgt=m; } }
         if(tgt){ const dx=tgt.g.position.x-gp.x, dz=tgt.g.position.z-gp.z; G.g.rotation.y=Math.atan2(dx,dz);
           if(td>1.8){ const st=2.2*dt, nx=gp.x+dx/td*st, nz=gp.z+dz/td*st; if(mFree(nx,nz)){ gp.x=nx; gp.z=nz; } else { const a=Math.atan2(dx,dz)+1.2, ax=gp.x+Math.sin(a)*st, az=gp.z+Math.cos(a)*st; if(mFree(ax,az)){ gp.x=ax; gp.z=az; } } const w=Math.sin(now/120)*.5; G.v.lL.rotation.x=w; G.v.lR.rotation.x=-w; }
           else { G.atk-=dt; G.v.aR.rotation.x=G.atk>.7?-1.8:0; if(G.atk<=0){ G.atk=1.1; tgt.hp-=2; tgt.hit=.3; if(tgt.boom) tgt.fuse=-1; if(tgt.hp<=0) killMob(tgt); } } } }
       for(const f of (S.fx||[])){ f.t+=dt; const s=1+f.t*6; f.m.scale.set(s,s,s); f.m.material.opacity=Math.max(0,.9-f.t*2); if(f.t>.5) scene.remove(f.m); } S.fx=(S.fx||[]).filter(f=>f.t<=.5);
+      netTick(dt,now);
       // Kamera
       { const dist=S.inside?11:8, h=Math.sin(S.pitch)*dist, r=Math.cos(S.pitch)*dist; tmpV.set(pp.x+Math.sin(S.yaw)*r, pp.y+1.6+h, pp.z+Math.cos(S.yaw)*r); camera.position.lerp(tmpV,Math.min(1,dt*8)); if(S.shake>0){ camera.position.x+=(Math.random()-.5)*S.shake; camera.position.y+=(Math.random()-.5)*S.shake; S.shake=Math.max(0,S.shake-dt*.2); } camera.lookAt(pp.x,pp.y+1.4,pp.z); }
       sun.position.set(pp.x+18,32,pp.z+12); sun.target.position.set(pp.x,0,pp.z);
@@ -2304,9 +2326,92 @@ Antworte NUR mit JSON in genau dieser Form:
     const arrowGeo=new T.BoxGeometry(.05,.05,.6), arrowMat=new T.MeshLambertMaterial({color:0xe9e6dc});
     const fireGeo=new T.SphereGeometry(.35,12,10), fireMat=new T.MeshBasicMaterial({color:0xff7a1a});
     function fire(m){ const p=m.g.position, pp=player.position; const dx=pp.x-p.x, dy=pp.y+1-p.y, dz=pp.z-p.z, d=Math.hypot(dx,dy,dz); const f=new T.Mesh(fireGeo,fireMat); f.position.copy(p); scene.add(f); S.arrows.push({m:f,dx:dx/d,dy:dy/d,dz:dz/d,v:13,t:0,dmg:2,fire:1}); }
-    function shoot(m){ const p=m.g.position, pp=player.position; const sx=p.x, sy=p.y+1.4, sz=p.z, tx=pp.x, ty=pp.y+1.2, tz=pp.z; const dx=tx-sx, dy=ty-sy, dz=tz-sz, d=Math.hypot(dx,dy,dz);
+    function shoot(m,tg){ const p=m.g.position, pp=tg||player.position; const sx=p.x, sy=p.y+1.4, sz=p.z, tx=pp.x, ty=pp.y+1.2, tz=pp.z; const dx=tx-sx, dy=ty-sy, dz=tz-sz, d=Math.hypot(dx,dy,dz);
       const a=new T.Mesh(arrowGeo,arrowMat); a.position.set(sx,sy,sz); a.lookAt(tx,ty,tz); scene.add(a); S.arrows.push({m:a,dx:dx/d,dy:dy/d,dz:dz/d,v:16,t:0}); }
-    S.player=player; S.setPhase=setPhase; S.tapWorld=tapWorld; S.tryPlace=tryPlace; S.PLAN=PLAN; window.__rg=S; S.raf=requestAnimationFrame(loop);
+    function mTarget(p){ const pp=player.position; let best={x:pp.x,y:pp.y,z:pp.z,remote:false}, bd=S.ko?1e9:Math.hypot(pp.x-p.x,pp.z-p.z);
+      if(isHost()&&other&&other.visible&&!NET.otherKo){ const op=other.position, d=Math.hypot(op.x-p.x,op.z-p.z); if(d<bd) best={x:op.x,y:op.y,z:op.z,remote:true}; } return best; }
+    function poseOf(){ const p=player.position; return {t:"p",x:+p.x.toFixed(2),y:+p.y.toFixed(2),z:+p.z.toFixed(2),r:+player.rotation.y.toFixed(2),w:Math.abs(pv.legL.rotation.x)>.15?1:0,s:S.swing>0?1:0,l:S.swordLvl,ko:S.ko?1:0}; }
+    function applyPose(o){ if(!other){ other=(RG_PLAYER===2?makeBoy(0xd7263d,0x2fb8a0):makeBoy(0x2f6fd6,0xff9f1c)); other.g.userData.pv=other.pv; other=other.g; }
+      other.visible=true; other.userData.target=o; NET.otherKo=!!o.ko; }
+    function stateOf(){ const tl=S.phase==="day"?S.dayLen-S.t:S.phase==="build"?S.buildLen-S.t:S.phase==="night"?S.nightLen-S.t:0;
+      return {t:"s",ph:S.phase,tl:+tl.toFixed(1),day:S.day,word:S.word,em:S.emoji||"",idx:S.idx,bu:S.budget,sw:S.swordLvl,wn:S.words.length,
+        L:S.letters.map(l=>[l.id,l.ch,+l.m.position.x.toFixed(2),+l.m.position.z.toFixed(2)]),
+        M:S.monsters.filter(m=>!m.dead).map(m=>[m.id,m.type,+m.g.position.x.toFixed(2),+m.g.position.y.toFixed(2),+m.g.position.z.toFixed(2),+m.g.rotation.y.toFixed(2),m.fuse>=0?+m.fuse.toFixed(2):-1,m.hit>0?1:0]),
+        G:S.golem?[+S.golem.g.position.x.toFixed(2),+S.golem.g.position.z.toFixed(2),+S.golem.g.rotation.y.toFixed(2)]:null,
+        A:S.arrows.map(a=>[+a.m.position.x.toFixed(2),+a.m.position.y.toFixed(2),+a.m.position.z.toFixed(2),a.fire?1:0])}; }
+    function fullOf(){ return {t:"full",B:[...S.blocks.values()].map(b=>[b.x,b.y,b.z,b.k])}; }
+    // Client: Zustand vom Gastgeber übernehmen
+    const cMobs=new Map(); const cLetters=new Map(); let cGolem=null; const cArrows=[];
+    function clientPhase(p){ if(S.phase===p) return; S.phase=p; S.t=0;
+      if(p==="day"){ S.hearts=10; S.ko=false; hearts(); buildUI(false); bannerLocal("☀️ Tag "+(S.day+1)+" von 4 – sucht zusammen Wörter!",3); }
+      if(p==="build"){ buildUI(true); S.plan=true; S.tool="build"; tools(); planShow(); player.position.set(3,0,7); S.vy=0; S.pitch=.6; S.yaw=0; }
+      if(p==="night"){ buildUI(true); $("#rg-done").hidden=true; } }
+    function applyState(o){ S.day=o.day; clientPhase(o.ph); NET.tl=o.tl;
+      if(o.word!==S.word||o.idx!==S.idx){ S.word=o.word; S.idx=o.idx; S.emoji=o.em; wordHUD(); }
+      if(o.bu!==S.budget||o.sw!==S.swordLvl||o.wn!==S.words.length){ S.budget=o.bu; if(o.sw!==S.swordLvl){ S.swordLvl=o.sw; setSword(); } S.words.length=o.wn; info(); }
+      // Buchstaben
+      const seenL=new Set(); for(const [id,ch,x,z] of o.L){ seenL.add(id); if(!cLetters.has(id)){ const l=spawnLetterAt(ch,x,z); l.id=id; cLetters.set(id,l); } }
+      for(const [id,l] of cLetters) if(!seenL.has(id)){ scene.remove(l.m); scene.remove(l.ring); S.letters=S.letters.filter(o2=>o2!==l); cLetters.delete(id); }
+      // Monster
+      const seenM=new Set(); for(const [id,ty,x,y,z,r,fu,hit] of o.M){ seenM.add(id); let m=cMobs.get(id); if(!m){ m=mk[ty](); m.type=ty; m.id=id; m.g.position.set(x,y,z); m.g.traverse(q=>{ if(q.isMesh) q.castShadow=true; }); scene.add(m.g); m.ph=0; m.hit=0; cMobs.set(id,m); S.monsters.push(m); }
+        m.tgt=[x,y,z,r]; m.fuse=fu; if(hit) m.hit=.3; }
+      for(const [id,m] of cMobs) if(!seenM.has(id)){ scene.remove(m.g); m.dead=1; cMobs.delete(id); }
+      S.monsters=S.monsters.filter(m=>!m.dead);
+      // Eisen-Riese
+      if(o.G){ if(!cGolem){ spawnGolem(); cGolem=S.golem; } cGolem.tgt=o.G; } else if(cGolem){ scene.remove(cGolem.g); cGolem=null; S.golem=null; }
+      // Pfeile / Feuerbälle
+      while(cArrows.length>o.A.length){ scene.remove(cArrows.pop()); }
+      o.A.forEach((a,i)=>{ let m=cArrows[i]; if(!m || !!m.userData.fire!==!!a[3]){ if(m) scene.remove(m); m=new T.Mesh(a[3]?fireGeo:arrowGeo,a[3]?fireMat:arrowMat); m.userData.fire=!!a[3]; scene.add(m); cArrows[i]=m; } m.position.set(a[0],a[1],a[2]); }); }
+    function spawnLetterAt(ch,x,z){ const m=new T.Mesh(letterGeo,new T.MeshStandardMaterial({map:rgLetterTex(ch),roughness:.4,emissive:0x222244,emissiveIntensity:.25})); m.position.set(x,1,z); m.castShadow=true; scene.add(m);
+      const ring=new T.Mesh(new T.RingGeometry(.55,.75,24),new T.MeshBasicMaterial({color:0xffd36e,transparent:true,opacity:.6,side:T.DoubleSide})); ring.rotation.x=-Math.PI/2; ring.position.set(x,.04,z); scene.add(ring);
+      const l={ch,m,ring,ph:Math.random()*6}; S.letters.push(l); return l; }
+    function onData(o){ if(!o||!S.on) return;
+      if(o.t==="p") applyPose(o);
+      else if(o.t==="s" && NET.role==="client") applyState(o);
+      else if(o.t==="full" && NET.role==="client"){ for(const b of [...S.blocks.values()]) removeBlock(b); for(const [x,y,z,k] of o.B) addBlock(x,y,z,k); }
+      else if(o.t==="add" && NET.role==="client") addBlock(o.x,o.y,o.z,o.k);
+      else if(o.t==="rm" && NET.role==="client"){ const b=S.blocks.get(key(o.x,o.y,o.z)); if(b) removeBlock(b); }
+      else if(o.t==="ui") bannerLocal(o.b,o.s);
+      else if(o.t==="say") sayChunk(o.x,o.r); else if(o.t==="sayL") sayLetters(o.x); else if(o.t==="stop") stopSpeaking();
+      else if(o.t==="hurt") hurt(o.n);
+      else if(o.t==="end"){ endScreen(o.win); }
+      // Gastgeber: Wünsche von Spieler 2
+      else if(NET.role==="host"){
+        if(o.t==="place") tryPlace(o.x,o.y,o.z,o.k,true);
+        else if(o.t==="dig"){ const b=S.blocks.get(key(o.x,o.y,o.z)); if(b){ removeBlock(b); S.budget++; info(); } }
+        else if(o.t==="grab"){ const l=S.letters.find(q=>q.id===o.i); if(l && S.phase==="day"){ S.grabRemote=true; collect(l); S.grabRemote=false; } }
+        else if(o.t==="hit"){ const m=S.monsters.find(q=>q.id===o.i); if(m&&!m.dead){ m.hp-=o.d; m.hit=.3; if(m.boom) m.fuse=-1; if(m.hp<=0){ killMob(m); S.monsters=S.monsters.filter(q=>!q.dead); } } }
+        else if(o.t==="done" && S.phase==="build") setPhase("night"); } }
+    function hookConn(c){ NET.conn=c;
+      c.on("open",()=>{ NET.connected=true; sfx("win"); bannerLocal(NET.role==="host"?"👥 Spieler 2 ist da! Ihr spielt jetzt zusammen.":"👥 Verbunden mit Spieler 1!",3);
+        const w=$("#rg-wait"); if(w) w.remove(); if(NET.role==="host"){ netSend(fullOf()); netSend(stateOf()); netSend(poseOf()); } });
+      c.on("data",onData);
+      c.on("close",()=>{ NET.connected=false; NET.conn=null; if(other) other.visible=false; if(S.on && S.phase!=="end"){ bannerLocal(NET.role==="host"?"👋 Spieler 2 hat das Spiel verlassen. Du spielst alleine weiter.":"👋 Verbindung zu Spieler 1 verloren.",3.5); if(NET.role==="client") waitHost(); } }); }
+    function peerOpts(){ return Object.assign({debug:0,config:{iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:global.stun.twilio.com:3478"}]}}, window.LUNO_PEER||{}); }
+    async function netStart(){ const ok=await rgLoadPeer(); if(!ok||!window.Peer||!S.on){ if(NET.role==="client") waitHost(true); return; }
+      if(NET.role==="host"){ try{ NET.peer=new Peer(RG_ROOM,peerOpts()); }catch{ NET.role="solo"; return; }
+        NET.peer.on("connection",c=>{ if(NET.conn&&NET.conn.open){ c.on("open",()=>c.close()); return; } hookConn(c); });
+        NET.peer.on("error",e=>{ if(e&&e.type==="unavailable-id"){ NET.role="solo"; } }); }
+      else { NET.peer=new Peer(undefined,peerOpts()); NET.peer.on("open",()=>connectHost()); NET.peer.on("error",()=>{}); waitHost(); } }
+    function connectHost(){ if(!S.on||NET.connected||NET.role!=="client"||!NET.peer||NET.peer.destroyed) return; try{ const c=NET.peer.connect(RG_ROOM,{reliable:true}); hookConn(c); }catch{} setTimeout(()=>{ if(!NET.connected) connectHost(); },5000); }
+    function waitHost(failed){ if($("#rg-wait")||NET.role!=="client") return; const d=document.createElement("div"); d.id="rg-wait"; d.className="rg-end"; d.style.background="#000a";
+      d.innerHTML='<div class="st">👥</div><p>'+(failed?"Mehrspieler ist gerade nicht erreichbar.":"Spieler 2: Warte auf Spieler 1 …<br><small>Spieler 1 öffnet „Ryan – Block-Welt“ auf dem anderen Gerät.</small>")+'</p><div><button id="rg-solo">▶️ Alleine spielen</button></div>';
+      root.append(d); $("#rg-solo").onclick=()=>{ d.remove(); NET.role="solo"; try{ NET.peer&&NET.peer.destroy(); }catch{} if(S.phase==="intro") setPhase("day"); }; }
+    function netTick(dt,now){ if(!NET.connected) return; if(NET.role==="host" && S.ko && NET.otherKo && S.phase!=="end") endScreen(false); NET.poseT-=dt; if(NET.poseT<=0){ NET.poseT=.08; netSend(poseOf()); }
+      if(NET.role==="host"){ NET.stateT-=dt; if(NET.stateT<=0){ NET.stateT=.12; netSend(stateOf()); } }
+      // anderen Spieler weich bewegen
+      if(other&&other.userData.target){ const o=other.userData.target, k=Math.min(1,dt*12); other.position.x+=(o.x-other.position.x)*k; other.position.y+=(o.y-other.position.y)*k; other.position.z+=(o.z-other.position.z)*k; other.rotation.y=o.r;
+        const opv=other.userData.pv, w=o.w?Math.sin(now/70)*.8:0; opv.legL.rotation.x=w; opv.legR.rotation.x=-w; opv.armL.rotation.x=-w*.8; opv.armR.rotation.x=o.s?-2.2:w*.8;
+        if(opv.lvl!==o.l){ opv.lvl=o.l; const lv=Math.min(o.l,RG_SWORDS.length-1); opv.blade.color.setHex(RG_SWORDS[lv].c); const sc=1+lv*.22; opv.sword.scale.set(1+lv*.12,sc,1+lv*.12); }
+        other.rotation.z=o.ko?1.4:0; }
+      if(NET.role==="client"){ // Monster/Riese weich bewegen
+        for(const m of S.monsters){ if(!m.tgt) continue; const p=m.g.position, k=Math.min(1,dt*10); const mv=Math.hypot(m.tgt[0]-p.x,m.tgt[2]-p.z); p.x+=(m.tgt[0]-p.x)*k; p.y+=(m.tgt[1]-p.y)*k; p.z+=(m.tgt[2]-p.z)*k;
+          if(m.fly){ m.g.lookAt(m.tgt[0]+Math.sin(m.tgt[3])*5,m.tgt[1],m.tgt[2]+Math.cos(m.tgt[3])*5); m.ph+=dt; m.v.wL.rotation.z=Math.sin(m.ph*4)*.6; m.v.wR.rotation.z=-Math.sin(m.ph*4)*.6; }
+          else { m.g.rotation.y=m.tgt[3]; m.ph+=dt; const wv=mv>.01?Math.sin(m.ph*7)*.6:0; if(m.v.lL){ m.v.lL.rotation.x=wv; m.v.lR.rotation.x=-wv; } if(m.v.heart){ const pu=1+Math.sin(m.ph*5)*.25; m.v.heart.scale.set(pu,pu,pu); } }
+          if(m.boom){ const f=m.fuse; if(f>=0){ const sc=1+f*.35; m.g.scale.set(sc,1+f*.2,sc); m.v.cap.material.emissive.setHex(Math.floor(f*8)%2?0xffffff:0); } }
+          m.hit=Math.max(0,(m.hit||0)-dt); m.g.traverse(q=>{ if(q.isMesh&&q.material.emissive&&!q.userData.keepE) q.material.emissive.setHex(m.hit>0?0x662222:0); }); }
+        if(cGolem&&cGolem.tgt){ const g=cGolem.g.position; g.x+=(cGolem.tgt[0]-g.x)*Math.min(1,dt*10); g.z+=(cGolem.tgt[1]-g.z)*Math.min(1,dt*10); cGolem.g.rotation.y=cGolem.tgt[2]; } } }
+    S.net=NET; S.player=player; S.setPhase=setPhase; S.tapWorld=tapWorld; S.tryPlace=tryPlace; S.PLAN=PLAN; window.__rg=S; S.raf=requestAnimationFrame(loop);
   }
 
   /* ---------- Buchstaben-Rennen (pseudo-3D road) ---------- */
@@ -2526,6 +2631,10 @@ Antworte NUR mit JSON in genau dieser Form:
     }
     if(mode==="claude"){ $("#p-auto").closest("label").hidden=true; }
   })();
+  // Spieler 2 (Link …/luno/2): direkt in die Block-Welt, nach einem Tipp (für Ton)
+  if(window.LUNO_PLAYER===2){ const b=document.createElement("button"); b.id="p2-start"; b.textContent="🧱 Spieler 2 – Los geht’s!";
+    b.style.cssText="position:fixed;inset:0;z-index:70;border:0;background:linear-gradient(#2d6fb5,#13305e);color:#fff;font:800 clamp(1.6rem,5vw,2.6rem) Nunito,sans-serif";
+    b.onclick=()=>{ b.remove(); startRyan(); }; document.body.append(b); }
 })();
 </script>
 

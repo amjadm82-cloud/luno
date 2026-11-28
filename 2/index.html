@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#141a3d">
+<title>Luno – Spieler 2</title>
+<style>html,body{margin:0;height:100%;background:#13305e;color:#fff;font:800 1.4rem system-ui,sans-serif;display:flex;align-items:center;justify-content:center}</style>
+</head>
+<body>
+<div>🧱 Luno lädt …</div>
+<script>
+// Spieler 2: lädt dasselbe Spiel wie die Hauptseite und tritt dem privaten Familien-Raum bei.
+window.LUNO_PLAYER=2;
+fetch("../index.html",{cache:"no-store"}).then(r=>r.text()).then(h=>{
+  h=h.replace("<head>","<head>\n<base href=\"../\">\n<script>window.LUNO_PLAYER=2<\/script>");
+  document.open(); document.write(h); document.close();
+}).catch(()=>{ document.body.textContent="Luno konnte nicht laden. Bitte Internet prüfen."; });
+</script>
+</body>
+</html>
