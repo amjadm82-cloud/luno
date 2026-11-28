@@ -2003,6 +2003,9 @@ Antworte NUR mit JSON in genau dieser Form:
 .rg-pick .skip{font:800 1rem Nunito,sans-serif;border:0;border-radius:14px;padding:10px 16px;background:#ffffff33;color:#fff}
 .rg-plus{position:absolute;z-index:7;font:900 2rem Nunito,sans-serif;color:#fff;padding:6px 14px;border-radius:16px;pointer-events:none;box-shadow:0 5px 0 #0005;transition:transform .9s cubic-bezier(.3,.7,.3,1),opacity .9s;white-space:nowrap}
 .rg-plus small{display:block;font-size:.8rem}
+.rg-drive{position:absolute;left:50%;bottom:112px;transform:translateX(-50%);font:900 clamp(1.4rem,3.6vw,2rem) Nunito,sans-serif;border:5px solid #fff;border-radius:999px;padding:12px 30px;background:#5ee6c4;color:#2a2160;box-shadow:0 7px 0 #0005;z-index:3;animation:rgHint 1.4s infinite}
+.rg-drive.out{background:#ffd36e;animation:none}
+.rg-btn.gas{background:#9ff3a8}.rg-btn.brake{background:#ffb0b0}
 .rg-loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font:800 1.6rem Nunito,sans-serif;background:#2d6fb5;text-align:center}
 `; document.head.append(st); }
   // Pixel-Texturen (eigene, prozedural; mit Kanten-Schattierung für echten Block-Look)
@@ -2038,6 +2041,7 @@ Antworte NUR mit JSON in genau dieser Form:
     root.innerHTML=`<div class="rg-top"><div class="rg-word" id="rg-word"></div><div class="rg-mid"><div class="rg-time" id="rg-time"></div><div class="rg-hearts" id="rg-hearts"></div><div class="rg-boss" id="rg-boss" hidden></div></div><div class="rg-right"><button class="rg-help" id="rg-help">🛟<small>Hilfe</small></button><button class="rg-close" id="rg-close">✕</button></div></div>
       <div class="rg-talk" id="rg-talk" hidden></div><div class="rg-michint" id="rg-michint" hidden></div><div class="rg-boost" id="rg-boost" hidden></div>
       <div class="rg-banner" id="rg-banner" style="opacity:0"></div>
+      <button class="rg-drive" id="rg-drive" hidden></button>
       <div class="rg-joy" id="rg-joy"><div class="rg-knob" id="rg-knob"></div></div>
       <div class="rg-btns"><button class="rg-btn mic" id="rg-mic">🎤<small>Sprechen</small><i class="mst" id="rg-mst"></i></button><button class="rg-btn jump" id="rg-jump">🦘<small>Springen</small></button><button class="rg-btn sword" id="rg-sword">⚔️<small>Schlagen</small></button></div>
       <div class="rg-tools"><button class="rg-tool on" id="rg-t-build">🧱 Bauen</button><button class="rg-tool" id="rg-t-dig">⛏️ Abbauen</button><button class="rg-tool" id="rg-t-plan">📐 Bauplan</button></div>
@@ -2176,7 +2180,9 @@ Antworte NUR mit JSON in genau dieser Form:
           if(preferCover && !coveredAt(x,z)){ if(!fallback) fallback=[x,z]; continue; } return [x,z]; } }
       return fallback||[0,7]; }
     function placeSafe(px,pz,preferCover){ const [x,z]=safeSpot(px,pz,preferCover); player.position.set(x,0,z); S.vy=0; S.climb=null; S.onGround=true; }
-    const freeAt=(px,py,pz)=>{ if(py<-.01||Math.hypot(px,pz)>28.5) return false; for(const [ox,oz] of BOX){ const cx=cell(px+ox), cz=cell(pz+oz);
+    const inWorld=(x,z,r=0)=>Math.hypot(x,z)+r<=28.5;
+    const onRoad=()=>false;
+    const freeAt=(px,py,pz)=>{ if(py<-.01||!inWorld(px,pz)) return false; if(carBlock(px,py,pz)) return false; for(const [ox,oz] of BOX){ const cx=cell(px+ox), cz=cell(pz+oz);
         for(let y=Math.floor(py+.05);y<=Math.floor(py+1.75);y++) if(pSolid(cx,y,cz)) return false; } return true; };
     // Spieler gegen Spieler: feste Körper (Radius je .38)
     const P_R=.76; const otherNear=()=>other&&other.visible&&NET.connected;
@@ -2216,7 +2222,7 @@ Antworte NUR mit JSON in genau dieser Form:
         rgStop(); rgSay("Gut gemacht! Jetzt suchst du das "+Lwie(S.word[S.idx])+".", .9); ensureLetters(); }
       else { if(S.grabRemote) netSend({t:"hurt",n:1}); else hurt(1); S.wrong++; banner("✗ Das war "+l.ch+" – wir brauchen "+nd+"!",2.2); rgStop(); rgSay("Hoppla! Das war ein "+Lsay(l.ch)+". Wir brauchen ein "+Lwie(nd)+".", .85); ensureLetters(); } }
     function hurt(n){ if(S.hearts<=0 || S.phase==="end") return; S.hearts=Math.max(0,S.hearts-n); hearts(); sfx("bad"); S.hurtT=.4;
-      if(S.hearts<=0){ if(NET.connected){ S.ko=true; bannerLocal("💤 Du bist erschöpft und schläfst bis zum Morgen.<br>Dein Freund kämpft weiter!",4); if(isHost() && NET.otherKo){ endScreen(false); } } else endScreen(false); } }
+      if(S.hearts<=0){ exitCar(true); if(NET.connected){ S.ko=true; bannerLocal("💤 Du bist erschöpft und schläfst bis zum Morgen.<br>Dein Freund kämpft weiter!",4); if(isHost() && NET.otherKo){ endScreen(false); } } else endScreen(false); } }
     // ---------- Monster (eigene Entwürfe) ----------
     const ball=(r,col,x,y,z,par,opt)=>{ const m=new T.Mesh(new T.SphereGeometry(r,20,14),opt?new T.MeshStandardMaterial(Object.assign({color:col,roughness:.45},opt)):new T.MeshStandardMaterial({color:col,roughness:.5})); m.position.set(x,y,z); m.castShadow=true; par.add(m); return m; };
     const cyl=(r1,r2,h,col,x,y,z,par,opt)=>{ const m=new T.Mesh(new T.CylinderGeometry(r1,r2,h,14),new T.MeshStandardMaterial(Object.assign({color:col,roughness:.5},opt||{}))); m.position.set(x,y,z); m.castShadow=true; par.add(m); return m; };
@@ -2286,9 +2292,87 @@ Antworte NUR mit JSON in genau dieser Form:
       // Unter einer Baumkrone: Ryan klettert am Stamm hoch und steht dann oben auf dem Baum
       const t=trees.find(t=>Math.hypot(t.x-pp.x,t.z-pp.z)<2.4); if(t && pp.y<4 && [...Array(4)].some((_,i)=>FOOT.some(([ox,oz])=>treeSolid.has(key(cell(pp.x+ox),Math.floor(pp.y+1.85)+i,cell(pp.z+oz)))))){ S.climb={t,ph:0}; S.vy=0; S.onGround=false; sfx("tick"); return; }
       S.vy=23*BOOST[S.boost].j; S.onGround=false; sfx("tick"); }
+    // ---------- Fahrzeuge (eigene Luno-Entwürfe, keine echten Marken) ----------
+    const VEH={buggy:{n:"Mond-Buggy",e:"🚙",price:0,max:13,acc:10,len:2.5,wid:1.6,seat:[0,1.3,-.25]},
+      roller:{n:"Raketen-Roller",e:"🛴",price:30,max:15,acc:13,len:2.0,wid:1.0,seat:[0,1.35,-.25]},
+      flitzer:{n:"Sternen-Flitzer",e:"🏎️",price:60,max:18,acc:14,len:2.7,wid:1.6,seat:[0,1.05,-.15]},
+      truck:{n:"Mond-Truck",e:"🚚",price:150,max:15,acc:9,len:3.6,wid:2.3,seat:[0,2.35,.75],premium:true}};
+    const carCirc={}; for(const k in VEH){ const V=VEH[k], r=V.wid/2, n=Math.max(2,Math.ceil(V.len/V.wid)+1), a=[]; for(let i=0;i<n;i++) a.push(-V.len/2+r+(V.len-2*r)*i/(n-1)); carCirc[k]={r,offs:a}; }
+    S.cars=[]; S.drive=null; S.gas=false; S.brake=false;
+    function mkCar(type){ const g=new T.Group(), v={wheels:[],front:[]};
+      const wheel=(x,z,r,w,front)=>{ const p=pivot(g,x,r,z), q=pivot(p,0,0,0); const t=new T.Mesh(new T.CylinderGeometry(r,r,w,20),new T.MeshStandardMaterial({color:0x26264a,roughness:.85})); t.rotation.z=Math.PI/2; t.castShadow=true; q.add(t);
+        const hub=new T.Mesh(new T.CylinderGeometry(r*.48,r*.48,w+.03,14),new T.MeshStandardMaterial({color:0xe8ecff,metalness:.6,roughness:.3})); hub.rotation.z=Math.PI/2; q.add(hub);
+        for(let i=0;i<8;i++){ const tr=new T.Mesh(new T.BoxGeometry(w*1.02,r*.18,r*.3),new T.MeshStandardMaterial({color:0x14142a})); const a=i/8*Math.PI*2; tr.position.set(0,Math.cos(a)*r*.97,Math.sin(a)*r*.97); tr.rotation.x=-a; q.add(tr); }
+        v.wheels.push({q,r}); if(front) v.front.push(p); return p; };
+      const strip=(w,h,d,col,x,y,z)=>{ const m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshBasicMaterial({color:col})); m.position.set(x,y,z); g.add(m); (v.strips=v.strips||[]).push(m); return m; };
+      if(type==="buggy"){ const b=ball(.95,0x5ee6c4,0,.8,0,g,{roughness:.35}); b.scale.set(.82,.42,1.25); ball(.5,0x2a2160,0,1.05,-.25,g).scale.set(.9,.35,.9);
+        for(const x of [-.55,.55]){ const r=new T.Mesh(new T.TorusGeometry(.55,.06,8,20,Math.PI),new T.MeshStandardMaterial({color:0xffd36e,metalness:.5,roughness:.3})); r.position.set(x,1.0,-.2); r.rotation.y=Math.PI/2; g.add(r); }
+        for(const x of [-.42,.42]) glow(ball(.13,0xfff7c0,x,.85,1.12,g,{emissive:0xfff2a0,emissiveIntensity:2}));
+        strip(1.5,.05,.05,0xff7ab6,0,.62,1.05); for(const [x,z] of [[-.9,.78],[.9,.78],[-.9,-.78],[.9,-.78]]) wheel(x,z,.45,.4,z>0); }
+      else if(type==="roller"){ const b=ball(.5,0xff7ab6,0,.65,0,g,{roughness:.3}); b.scale.set(.6,.38,1.6); ball(.3,0x2a2160,0,.95,-.25,g).scale.set(1,.4,1.2);
+        cyl(.04,.04,.8,0xdfe6ff,0,1.1,.62,g,{metalness:.6}).rotation.x=-.35; cyl(.04,.04,.55,0xdfe6ff,0,1.48,.75,g,{metalness:.6}).rotation.z=Math.PI/2;
+        const rk=cyl(.2,.26,.8,0xc9d2ff,0,.75,-.85,g,{metalness:.6,roughness:.3}); rk.rotation.x=Math.PI/2;
+        const fl=new T.Mesh(new T.ConeGeometry(.2,.6,14),new T.MeshBasicMaterial({color:0x6ef0ff})); fl.position.set(0,.75,-1.5); fl.rotation.x=-Math.PI/2; g.add(fl); v.flame=fl;
+        glow(ball(.11,0xfff7c0,0,.95,.85,g,{emissive:0xfff2a0,emissiveIntensity:2})); wheel(0,.72,.34,.24,true); wheel(0,-.62,.36,.28,false); }
+      else if(type==="flitzer"){ const b=ball(1,0xffd36e,0,.58,0,g,{roughness:.25,metalness:.2}); b.scale.set(.8,.3,1.4); const cn=ball(.52,0x9fe8ff,0,.86,-.15,g,{roughness:.1,transparent:true,opacity:.55}); cn.scale.set(.9,.55,1.2);
+        for(let i=0;i<5;i++){ const a=i/5*Math.PI*2; glow(ball(.07,0xffffff,Math.sin(a)*.22,.9,.95+Math.cos(a)*.22,g,{emissive:0xffffff,emissiveIntensity:1.5})); } glow(ball(.1,0xff7ab6,0,.9,.95,g,{emissive:0xff4d9a,emissiveIntensity:1.5}));
+        part(1.4,.08,.35,0x2a2160,0,1.05,-1.25,g); strip(1.5,.05,.05,0x5ee6c4,0,.45,1.3); strip(.05,.05,2.2,0x5ee6c4,.8,.5,0); strip(.05,.05,2.2,0x5ee6c4,-.8,.5,0);
+        for(const [x,z] of [[-.85,.85],[.85,.85],[-.85,-.85],[.85,-.85]]) wheel(x,z,.36,.32,z>0); }
+      else { // Mond-Truck: gross, stark, riesige runde Gelände-Räder, Leuchtstreifen, Ladefläche für Buchstaben
+        const ch=ball(1,0x5b4bd6,0,1.45,.3,g,{roughness:.35,metalness:.25}); ch.scale.set(1.15,.55,1.75);
+        const cab=ball(.8,0x6a5cff,0,2.0,.8,g,{roughness:.3,metalness:.2}); cab.scale.set(1.25,.75,.95); const ws=ball(.62,0x9fe8ff,0,2.12,1.25,g,{roughness:.1,emissive:0x1d6f8a,emissiveIntensity:.6}); ws.scale.set(1.25,.55,.5);
+        part(2.1,.14,1.7,0x2a2160,0,1.55,-1.05,g); part(.1,.5,1.7,0x2a2160,-1.02,1.85,-1.05,g); part(.1,.5,1.7,0x2a2160,1.02,1.85,-1.05,g); part(2.1,.5,.1,0x2a2160,0,1.85,-1.9,g);
+        for(const sd of [-1.18,1.18]){ strip(.06,.08,3.3,0x5ee6c4,sd,1.3,0); strip(.06,.06,3.0,0xff7ab6,sd,1.12,0); }
+        for(let i=0;i<4;i++) glow(ball(.1,0xfff2a8,-.45+i*.3,2.62,.85,g,{emissive:0xffe066,emissiveIntensity:2}));
+        for(const x of [-.75,.75]) glow(ball(.17,0xfff7c0,x,1.4,2.05,g,{emissive:0xfff2a0,emissiveIntensity:2}));
+        const moon=new T.Mesh(new T.TorusGeometry(.28,.07,8,20,Math.PI*1.25),new T.MeshStandardMaterial({color:0xffe066,emissive:0xffcc00,emissiveIntensity:1.4})); moon.userData.keepE=true; moon.position.set(1.0,1.95,.8); moon.rotation.y=Math.PI/2; g.add(moon);
+        v.cargo=pivot(g,0,1.62,-1.05); for(const [x,z] of [[-1.2,1.2],[1.2,1.2],[-1.2,-1.2],[1.2,-1.2]]) wheel(x,z,.75,.6,z>0); }
+      v.head=pivot(g,...VEH[type].seat); ball(.26,0xf8c9a0,0,0,0,v.head); v.cap=ball(.27,0xd7263d,0,.1,0,v.head); v.cap.scale.set(1,.55,1); v.head.visible=false;
+      g.traverse(o=>{ if(o.isMesh) o.castShadow=true; }); scene.add(g); return {g,v}; }
+    function addCar(type,id,x,z,h){ const {g,v}=mkCar(type); const c={id,type,g,v,x,z,h:h||0,spd:0,driver:null,cargoN:0}; g.position.set(x,0,z); g.rotation.y=c.h; S.cars.push(c); return c; }
+    const carCircles=(c,x,z,h)=>{ const C=carCirc[c.type], sx=Math.sin(h), cz=Math.cos(h); return C.offs.map(o=>[x+sx*o,z+cz*o,C.r]); };
+    function carFree(c,x,z,h){ for(const [cx,cz,r] of carCircles(c,x,z,h)){ if(!inWorld(cx,cz,r)) return false;
+        for(let i=0;i<9;i++){ const a=i/8*Math.PI*2, rr=i===8?0:r*.95, px=cx+Math.sin(a)*rr, pz=cz+Math.cos(a)*rr, gx=cell(px), gz=cell(pz); if(pSolid(gx,0,gz)||pSolid(gx,1,gz)) return false; }
+        for(const o of S.cars){ if(o===c) continue; for(const [ox,oz,orr] of carCircles(o,o.x,o.z,o.h)) if(Math.hypot(ox-cx,oz-cz)<r+orr) return false; }
+        if(otherNear() && !other.userData.car && Math.hypot(other.position.x-cx,other.position.z-cz)<r+.3 && other.position.y<1.6) return false; }
+      return true; }
+    // Autos sind fest: Spieler können nicht durch geparkte oder fahrende Autos laufen
+    function carBlock(px,py,pz){ if(py>1.5||!S.cars||!S.cars.length) return false; for(const c of S.cars){ if(c===S.drive) continue; for(const [cx,cz,r] of carCircles(c,c.x,c.z,c.h)) if(Math.hypot(px-cx,pz-cz)<r+.26) return true; } return false; }
+    function carSafe(c,px,pz){ for(let r=0;r<=20;r+=.5){ const n=r===0?1:Math.max(8,Math.round(r*6)); for(let i=0;i<n;i++){ const a=i/n*Math.PI*2, x=px+Math.sin(a)*r, z=pz+Math.cos(a)*r; for(const h of [c.h,0,Math.PI/2,Math.PI,-Math.PI/2]) if(carFree(c,x,z,h)){ c.x=x; c.z=z; c.h=h; c.spd=0; return true; } } } return false; }
+    function carHead(c,cap){ c.v.head.visible=!!cap; if(cap) c.v.cap.material.color.setHex(cap); }
+    function vroom(type){ try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); const n=actx.currentTime, o=actx.createOscillator(), g=actx.createGain(), f=actx.createBiquadFilter();
+        o.type="sawtooth"; f.type="lowpass"; f.frequency.value=type==="truck"?500:900; const a=type==="truck"?45:type==="roller"?110:80; o.frequency.setValueAtTime(a,n); o.frequency.exponentialRampToValueAtTime(a*3.2,n+.35); o.frequency.exponentialRampToValueAtTime(a*1.6,n+(type==="truck"?1.2:.7));
+        g.gain.setValueAtTime(.0001,n); g.gain.exponentialRampToValueAtTime(type==="truck"?.35:.2,n+.08); g.gain.exponentialRampToValueAtTime(.0001,n+(type==="truck"?1.4:.8)); o.connect(f); f.connect(g); g.connect(actx.destination); o.start(n); o.stop(n+1.5);
+        if(type==="truck"){ const o2=actx.createOscillator(), g2=actx.createGain(); o2.type="triangle"; o2.frequency.setValueAtTime(660,n+.5); o2.frequency.setValueAtTime(880,n+.65); o2.frequency.setValueAtTime(1100,n+.8); g2.gain.setValueAtTime(.0001,n); g2.gain.setValueAtTime(.12,n+.5); g2.gain.exponentialRampToValueAtTime(.0001,n+1.1); o2.connect(g2); g2.connect(actx.destination); o2.start(n+.5); o2.stop(n+1.2); } }catch{} }
+    function nearCar(){ const pp=player.position; let best=null, bd=3.4; for(const c of S.cars){ if(c.driver) continue; const d=Math.hypot(c.x-pp.x,c.z-pp.z)-carCirc[c.type].r; if(d<bd&&pp.y<2){ bd=d; best=c; } } return best; }
+    function enterCar(c){ if(!c||S.drive||c.driver||S.ko||S.phase==="end"||S.phase==="intro") return; S.drive=c; c.driver="me"; c.spd=0; player.visible=false; carHead(c,RG_PLAYER===2?0x2f6fd6:0xd7263d); S.climb=null; S.vy=0;
+      vroom(c.type); bannerLocal(VEH[c.type].e+" "+VEH[c.type].n+" – los geht's!<br><small>Joystick lenken, ⬆️ Gas, 🛑 Bremse</small>",2.5); carUI(); }
+    function exitCar(quiet){ const c=S.drive; if(!c) return; S.drive=null; c.driver=null; c.spd=0; carHead(c,0); S.gas=S.brake=false; player.visible=true;
+      const sx=Math.cos(c.h), sz=-Math.sin(c.h), r=carCirc[c.type].r+.8; placeSafe(c.x+sx*r,c.z+sz*r); carUI(); if(!quiet) sfx("tick"); }
+    function carUI(){ const d=S.drive; $("#rg-jump").className="rg-btn "+(d?"gas":"jump"); $("#rg-jump").innerHTML=d?"⬆️<small>Gas</small>":"🦘<small>Springen</small>"; $("#rg-sword").className="rg-btn "+(d?"brake":"sword"); $("#rg-sword").innerHTML=d?"🛑<small>Bremse</small>":"⚔️<small>Schlagen</small>"; S.driveBtn=""; }
+    function driveBtn(){ const b=$("#rg-drive"); let txt="", out=false; if(S.drive){ txt="🚪 Aussteigen"; out=true; } else if(!S.ko&&S.phase!=="end"&&S.phase!=="intro"){ const c=nearCar(); if(c){ txt=VEH[c.type].e+" Fahren"; S.nearC=c; } }
+      if(S.driveBtn===txt) return; S.driveBtn=txt; b.hidden=!txt; b.textContent=txt; b.className="rg-drive"+(out?" out":""); }
+    function carMesh(c,dt){ c.g.position.set(c.x,0,c.z); c.g.rotation.y=c.h; for(const w of c.v.wheels) w.q.rotation.x+=c.spd*dt/w.r; for(const f of c.v.front) f.rotation.y=(c.steer||0)*.45;
+      if(c.v.flame){ const k=.6+Math.min(1.4,Math.abs(c.spd)/8)+Math.random()*.2; c.v.flame.scale.set(1,k,1); } if(c.v.strips&&c.type==="truck"){ const k=.6+.4*Math.sin(performance.now()/180); for(const m of c.v.strips) m.material.color.setHSL(m.position.y>1.2?.47:.9,.9,.45+.15*k); } }
+    function driveTick(dt){ const c=S.drive, V=VEH[c.type], pp=player.position; const [mx,mz]=S.carIn||[0,0]; S.carIn=[0,0];
+      let thr=-mz; if(S.gas) thr=1; if(S.brake) thr=c.spd>.5?-1.8:-1;
+      const road=onRoad(c.x,c.z), maxF=V.max*(road?1.35:(S.roadsOn?.75:1))*(S.boost?1.15:1), maxR=V.max*.4;
+      if(Math.abs(thr)>.05) c.spd+=thr*V.acc*dt*(thr<0&&c.spd>0?2:1); else c.spd*=Math.pow(.3,dt);
+      if(c.spd>maxF) c.spd=Math.max(maxF,c.spd-V.acc*2*dt); if(c.spd<-maxR) c.spd=-maxR;
+      c.steer=Math.abs(mx)>.1?mx:0; const nh=c.h-c.steer*2.3*Math.max(-1,Math.min(1,c.spd/5))*dt; if(carFree(c,c.x,c.z,nh)) c.h=nh;
+      const dist=Math.abs(c.spd)*dt, n=Math.min(60,Math.max(1,Math.ceil(dist/.1))), h=dt/n; let hit=false;
+      for(let i=0;i<n;i++){ const nx=c.x+Math.sin(c.h)*c.spd*h; if(carFree(c,nx,c.z,c.h)) c.x=nx; else hit=true; const nz=c.z+Math.cos(c.h)*c.spd*h; if(carFree(c,c.x,nz,c.h)) c.z=nz; else hit=true; }
+      if(hit && Math.abs(c.spd)>2){ c.spd*=-.25; if((S.bumpT||0)<=0){ S.bumpT=.6; sfx("bad"); S.shake=Math.max(S.shake||0,.08); } }
+      if(!carFree(c,c.x,c.z,c.h)){ carSafe(c,c.x,c.z); S.unstuckN=(S.unstuckN||0)+1; } // nie stecken bleiben
+      carMesh(c,dt); pp.set(c.x,0,c.z); player.rotation.y=c.h; S.faceYaw=c.h; S.vy=0; S.onGround=true;
+      if(Math.abs(c.spd)>1){ let d=(c.h+Math.PI)-S.yaw; d=Math.atan2(Math.sin(d),Math.cos(d)); S.yaw+=d*Math.min(1,dt*2.5); } }
+    // Startautos stehen vor dem Haus, gekaufte in der Garage
+    const OWN_KEY="rg.cars"+RG_PLAYER; S.owned=store.get(OWN_KEY,[]);
+    addCar("buggy","w-buggy",5,8,0); addCar("roller","w-roller",-5,8,0);
+    S.owned.forEach((t,i)=>addCar(t,"own"+RG_PLAYER+"-"+t,12,7-i*4.5,0));
     // Hilfe-Knopf: sofort an einen sicheren, freien Platz (nachts möglichst unter ein Dach)
     function help(){ if(S.phase==="end"||S.phase==="intro"||(S.helpT||0)>performance.now()) return; S.helpT=performance.now()+1500;
-      const night=S.phase==="night"; placeSafe(night?0:0,night?0:7,night); S.yaw=Math.PI; sfx("good"); bannerLocal("🛟 Hier bist du sicher!",2); stopSpeaking(); sayChunk("Hier bist du sicher!"); }
+      const night=S.phase==="night"; if(S.drive){ carSafe(S.drive,0,10); S.drive.h=0; carMesh(S.drive,0); player.position.set(S.drive.x,0,S.drive.z); sfx("good"); bannerLocal("🛟 Hier bist du sicher!",2); return; } placeSafe(night?0:0,night?0:7,night); S.yaw=Math.PI; sfx("good"); bannerLocal("🛟 Hier bist du sicher!",2); stopSpeaking(); sayChunk("Hier bist du sicher!"); }
     // ---------- Sprech-Boost & Wort-Zauber gegen Bosse ----------
     const BOOST=[{n:"",sp:1,j:1},{n:"Schnell!",sp:1.3,j:1.15},{n:"Sehr schnell!",sp:1.65,j:1.3},{n:"SUPER SCHNELL!",sp:2,j:1.5}], BOOST_T=12; S.boost=0; S.boostT=0;
     const LV={A:["a","ah","aa"],B:["b","be","beh","bee","bä"],C:["c","ce","ze","zeh","tse","tseh","see","zee","zeh"],D:["d","de","deh","dee"],E:["e","eh","ee"],F:["f","ef","eff"],G:["g","ge","geh","gee"],H:["h","ha","hah","haa"],I:["i","ih","ie","ii"],J:["j","jot","jott","yot","jod"],K:["k","ka","kah","kaa"],L:["l","el","ell"],M:["m","em","emm"],N:["n","en","enn"],O:["o","oh","oo"],P:["p","pe","peh","pee"],Q:["q","ku","kuh","kuu"],R:["r","er","err","ähr","ehr"],S:["s","es","ess"],T:["t","te","teh","tee"],U:["u","uh","uu"],V:["v","vau","fau","pfau","fao"],W:["w","we","weh","wee"],X:["x","ix","iks","ics"],Y:["y","ypsilon","üpsilon","upsilon"],Z:["z","zet","zett","set","tset"]};
@@ -2399,22 +2483,24 @@ Antworte NUR mit JSON in genau dieser Form:
       if(avg>.034 && P.lvl<2){ P.lvl++; if(P.lvl===1&&renderer.getPixelRatio()>1){ renderer.setPixelRatio(1); renderer.setSize(W(),H()); } else { P.lvl=2; sun.shadow.mapSize.set(512,512); if(sun.shadow.map){ sun.shadow.map.dispose(); sun.shadow.map=null; } } } }
     // Steuerung
     const joy=$("#rg-joy"), knob=$("#rg-knob"); let joyId=null, camId=null, camLast=null; const jr=()=>joy.getBoundingClientRect();
-    root.addEventListener("pointerdown",e=>{ if(e.target.closest(".rg-btn,.rg-close,.rg-end,.rg-help,.rg-micask,.rg-mhelp")) return; const r=jr(), cx=r.left+r.width/2, cy=r.top+r.height/2;
+    root.addEventListener("pointerdown",e=>{ if(e.target.closest(".rg-btn,.rg-close,.rg-end,.rg-help,.rg-micask,.rg-mhelp,.rg-drive,.rg-pick")) return; const r=jr(), cx=r.left+r.width/2, cy=r.top+r.height/2;
       if(Math.hypot(e.clientX-cx,e.clientY-cy)<r.width*.85 && joyId===null){ joyId=e.pointerId; moveJoy(e); } else if(camId===null){ camId=e.pointerId; camLast={x:e.clientX,y:e.clientY}; camStart={x:e.clientX,y:e.clientY,t:performance.now()}; } });
     let camStart=null;
     const moveJoy=e=>{ const r=jr(), cx=r.left+r.width/2, cy=r.top+r.height/2; let dx=e.clientX-cx, dy=e.clientY-cy; const d=Math.hypot(dx,dy), mx=r.width/2; if(d>mx){ dx*=mx/d; dy*=mx/d; } knob.style.transform=`translate(${dx}px,${dy}px)`; S.joy={x:dx/mx,y:dy/mx}; };
     root.addEventListener("pointermove",e=>{ if(e.pointerId===joyId) moveJoy(e); else if(e.pointerId===camId){ S.yaw-=(e.clientX-camLast.x)*.008; S.pitch=Math.max(.15,Math.min(1.3,S.pitch+(e.clientY-camLast.y)*.005)); camLast={x:e.clientX,y:e.clientY}; } });
     const up=e=>{ if(e.pointerId===joyId){ joyId=null; S.joy={x:0,y:0}; knob.style.transform=""; } if(e.pointerId===camId){ camId=null; if(camStart && Math.hypot(e.clientX-camStart.x,e.clientY-camStart.y)<14 && performance.now()-camStart.t<450 && (S.phase==="build"||S.phase==="night")) tapWorld(e.clientX,e.clientY); camStart=null; } };
     root.addEventListener("pointerup",up); root.addEventListener("pointercancel",up);
-    const keys={}; const kd=e=>{ const k=e.key.toLowerCase(); if(k===" "||k==="enter"||k.startsWith("arrow")){ e.preventDefault(); if(document.activeElement&&document.activeElement!==document.body) document.activeElement.blur(); } keys[k]=true; if(k===" ") jump(); if(k==="f"||k==="enter") swingSword(); if(k==="m"&&!e.repeat) talk(); if(k==="h"&&!e.repeat) help(); }, ku=e=>{ keys[e.key.toLowerCase()]=false; };
+    const keys={}; const kd=e=>{ const k=e.key.toLowerCase(); if(k===" "||k==="enter"||k.startsWith("arrow")){ e.preventDefault(); if(document.activeElement&&document.activeElement!==document.body) document.activeElement.blur(); } keys[k]=true; if(k==="c"&&!e.repeat){ if(S.drive) exitCar(); else enterCar(nearCar()); } if(S.drive){ if(k===" ") S.brake=true; } else { if(k===" ") jump(); if(k==="f"||k==="enter") swingSword(); } if(k==="m"&&!e.repeat) talk(); if(k==="h"&&!e.repeat) help(); }, ku=e=>{ keys[e.key.toLowerCase()]=false; if(e.key===" ") S.brake=false; };
     addEventListener("keydown",kd); addEventListener("keyup",ku);
     $("#rg-t-build").onpointerdown=e=>{ e.stopPropagation(); S.tool="build"; tools(); };
     $("#rg-t-dig").onpointerdown=e=>{ e.stopPropagation(); S.tool="dig"; tools(); };
     $("#rg-t-plan").onpointerdown=e=>{ e.stopPropagation(); S.plan=!S.plan; tools(); planShow(); if(S.plan) banner("📐 Bauplan an: Tippe auf die durchsichtigen Blöcke!",2.5); };
     $("#rg-done").onpointerdown=e=>{ e.stopPropagation(); if(S.phase!=="build") return; if(isClient()) { netSend({t:"done"}); bannerLocal("✅ Spieler 1 bekommt Bescheid.",2); } else setPhase("night"); };
     const buildUI=on=>{ $("#rg-pal").hidden=!on; document.querySelector(".rg-tools").hidden=!on; $("#rg-done").hidden=S.phase!=="build"; };
-    $("#rg-jump").onpointerdown=e=>{ e.stopPropagation(); jump(); };
-    $("#rg-sword").onpointerdown=e=>{ e.stopPropagation(); swingSword(); };
+    $("#rg-jump").onpointerdown=e=>{ e.stopPropagation(); if(S.drive){ S.gas=true; return; } jump(); };
+    $("#rg-sword").onpointerdown=e=>{ e.stopPropagation(); if(S.drive){ S.brake=true; return; } swingSword(); };
+    for(const [id,k] of [["#rg-jump","gas"],["#rg-sword","brake"]]) for(const ev of ["pointerup","pointercancel","pointerleave"]) $(id).addEventListener(ev,()=>{ S[k]=false; });
+    $("#rg-drive").onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); if(S.drive) exitCar(); else enterCar(nearCar()); };
     $("#rg-mic").onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); talk(true); };
     $("#rg-help").onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); help(); };
     const onResize=()=>{ renderer.setSize(W(),H()); camera.aspect=W()/H(); camera.updateProjectionMatrix(); }; addEventListener("resize",onResize);
@@ -2452,7 +2538,7 @@ Antworte NUR mit JSON in genau dieser Form:
       if(p==="day"){ S.wordsToday=0; S.hearts=10; S.ko=false; hearts(); info(); buildUI(false); for(const m of S.monsters) dropObj(m.g); S.monsters=[]; for(const a of S.arrows) scene.remove(a.m); S.arrows=[]; if(S.golem){ dropObj(S.golem.g); S.golem=null; }
         banner("☀️ Tag "+(S.day+1)+" von 4 · ⏱️ "+S.roundMin+" Minuten<br>Finde Wörter! Jedes Wort = 26 Blöcke 🧱<br><small>Schau auch hinter die Bäume! 🌳</small>",4.5);
         setTimeout(()=>micHint(),5000); rgStop(); rgSay("Tag "+(S.day+1)+"! Du hast "+({3:"drei",5:"fünf",7:"sieben"}[S.roundMin]||S.roundMin)+" Minuten. Jedes Wort, das du richtig sagst, gibt dir zehn Sekunden extra! Finde so viele Wörter wie du kannst. Manche Buchstaben verstecken sich hinter den Bäumen. Jedes Wort gibt dir sechsundzwanzig Blöcke für dein Haus!"); setTimeout(()=>{ if(S.on&&S.phase==="day") newWord(); },300); }
-      if(p==="build"){ clearLetters(); S.word=""; wordHUD(); buildUI(true); S.pitch=.6; S.yaw=0; S.tool="build"; S.plan=true; tools(); planShow(); placeSafe(0,7); dog.position.set(2,0,8);
+      if(p==="build"){ clearLetters(); S.word=""; wordHUD(); buildUI(true); S.pitch=.6; S.yaw=0; S.tool="build"; S.plan=true; tools(); planShow(); exitCar(true); placeSafe(0,7); dog.position.set(2,0,8);
         banner("🏗️ Bauzeit: 2 Minuten!<br>Tippe auf die durchsichtigen Blöcke vom 📐 Bauplan – oder baue frei!",5);
         rgStop(); rgSay("Bauzeit! Du hast zwei Minuten. Wähle unten deinen Block und tippe auf den Boden, um zu bauen. Mit dem Bauplan baust du ein schönes Haus. Wenn du fertig bist, drück auf Fertig."); }
       if(p==="night"){ buildUI(true); $("#rg-done").hidden=true; const d=S.day; const waves=[{skeleton:2,blob:1},{skeleton:3,blob:2,warden:1},{skeleton:3,blob:2,dragon:1},{skeleton:3,blob:2,warden:1,dragon:1}][d]; S.waveTypes=Object.keys(waves);
@@ -2489,11 +2575,12 @@ Antworte NUR mit JSON in genau dieser Form:
       S.hvx=0; S.hvz=0;
       if(S.phase!=="end" && S.phase!=="intro" && !S.ko && !S.climb){ let mx=S.joy.x, mz=S.joy.y; if(keys["a"]||keys["arrowleft"]) mx=-1; if(keys["d"]||keys["arrowright"]) mx=1; if(keys["w"]||keys["arrowup"]) mz=-1; if(keys["s"]||keys["arrowdown"]) mz=1;
         if(keys["q"]) S.yaw+=dt*2; if(keys["e"]) S.yaw-=dt*2;
-        const len=Math.hypot(mx,mz); if(len>.12){ const sp=8*BOOST[S.boost].sp*Math.min(1,len), sx=Math.sin(S.yaw), cz=Math.cos(S.yaw); const vx=(-mz)*(-sx)+mx*cz, vz=(-mz)*(-cz)-mx*sx, vl=Math.hypot(vx,vz)||1;
+        if(S.drive) S.carIn=[mx,mz]; const len=S.drive?0:Math.hypot(mx,mz); if(len>.12){ const sp=8*BOOST[S.boost].sp*Math.min(1,len), sx=Math.sin(S.yaw), cz=Math.cos(S.yaw); const vx=(-mz)*(-sx)+mx*cz, vz=(-mz)*(-cz)-mx*sx, vl=Math.hypot(vx,vz)||1;
           S.hvx=vx/vl*sp; S.hvz=vz/vl*sp;
           S.faceYaw=Math.atan2(vx,vz); player.rotation.y=S.faceYaw; const w=Math.sin(now/70)*.8; pv.legL.rotation.x=w; pv.legR.rotation.x=-w; pv.armL.rotation.x=-w*.8; if(S.swing<=0) pv.armR.rotation.x=w*.8; }
         else { pv.legL.rotation.x*=.8; pv.legR.rotation.x*=.8; pv.armL.rotation.x*=.8; if(S.swing<=0) pv.armR.rotation.x*=.8; } }
-      if(S.climb){ const c=S.climb, cdt=pdt; c.ph+=cdt; if(c.ph<.7){ pp.y=Math.min(7.6,pp.y+cdt*12); const k=Math.min(1,cdt*3); pp.x+=(c.t.x-pp.x)*k*.5; pp.z+=(c.t.z-pp.z)*k*.5; } else { const k=Math.min(1,cdt*10); pp.x+=(c.t.x-pp.x)*k; pp.z+=(c.t.z-pp.z)*k; pp.y=Math.max(7,pp.y-cdt*4); if(Math.hypot(c.t.x-pp.x,c.t.z-pp.z)<.05&&pp.y<=7){ pp.set(c.t.x,7,c.t.z); S.climb=null; S.onGround=true; S.vy=0; } }
+      if(S.drive){ if(S.phase==="end"||S.ko) S.carIn=[0,0]; driveTick(Math.min(pdt,.25)); }
+      else if(S.climb){ const c=S.climb, cdt=pdt; c.ph+=cdt; if(c.ph<.7){ pp.y=Math.min(7.6,pp.y+cdt*12); const k=Math.min(1,cdt*3); pp.x+=(c.t.x-pp.x)*k*.5; pp.z+=(c.t.z-pp.z)*k*.5; } else { const k=Math.min(1,cdt*10); pp.x+=(c.t.x-pp.x)*k; pp.z+=(c.t.z-pp.z)*k; pp.y=Math.max(7,pp.y-cdt*4); if(Math.hypot(c.t.x-pp.x,c.t.z-pp.z)<.05&&pp.y<=7){ pp.set(c.t.x,7,c.t.z); S.climb=null; S.onGround=true; S.vy=0; } }
         pv.armL.rotation.x=-2.6+Math.sin(now/60)*.5; pv.armR.rotation.x=-2.6-Math.sin(now/60)*.5; }
       else { // Physik in kleinen Teilschritten (max. 0,1 m), Achse für Achse: X, dann Z, dann Y
         const dist=Math.max(Math.hypot(S.hvx,S.hvz)*pdt, Math.abs(S.vy)*pdt+15*pdt*pdt), n=Math.min(60,Math.max(1,Math.ceil(dist/.1))), h=pdt/n; let bump=false;
@@ -2510,11 +2597,13 @@ Antworte NUR mit JSON in genau dieser Form:
       if(otherNear()){ const op=other.position, dx=pp.x-op.x, dz=pp.z-op.z, dn=Math.hypot(dx,dz); if(dn<P_R-.02 && Math.abs(pp.y-op.y)<1.8){ const ux=dn>.01?dx/dn:Math.sin(S.faceYaw+1.6), uz=dn>.01?dz/dn:Math.cos(S.faceYaw+1.6), s=Math.min(P_R-dn,4*dt); if(freeAt(pp.x+ux*s,pp.y,pp.z+uz*s)){ pp.x+=ux*s; pp.z+=uz*s; } } }
       if(S.bounce>0){ S.bounce-=dt; player.scale.set(1+S.bounce*.4,1-S.bounce*.4,1+S.bounce*.4); } else player.scale.set(1,1,1);
       if(S.swing>0){ S.swing-=dt; pv.armR.rotation.x=-2.4+(.32-S.swing)*7; }
+      // Autos: andere bewegen, Fahren-Knopf
+      S.dbT=(S.dbT||0)-dt; if(S.dbT<=0){ S.dbT=.15; driveBtn(); }
       // Hund
       { const dx=pp.x-dog.position.x, dz=pp.z-dog.position.z, d=Math.hypot(dx,dz); if(d>2.2){ const s=Math.min(d-2,7*dt); const nx=dog.position.x+dx/d*s, nz=dog.position.z+dz/d*s; if(mFree(nx,nz)||d>8){ dog.position.x=nx; dog.position.z=nz; } dog.rotation.y=Math.atan2(dx,dz); dv.legs.forEach((l,i)=>l.rotation.x=Math.sin(now/70+(i%2)*3)*.6); } else dv.legs.forEach(l=>l.rotation.x*=.8); dv.tail.rotation.y=Math.sin(now/90)*.8; }
       // Buchstaben
       for(const l of S.letters){ l.ph+=dt; l.m.position.y=1+Math.sin(l.ph*2)*.15; l.m.rotation.y+=dt*1.2; }
-      if(S.phase==="day"){ const hit=S.letters.find(l=>!l.sent && Math.hypot(l.m.position.x-pp.x,l.m.position.z-pp.z)<1 && pp.y<2.5); if(hit){ if(isClient()){ hit.sent=1; netSend({t:"grab",i:hit.id}); } else collect(hit); } }
+      if(S.phase==="day"){ const hit=S.letters.find(l=>!l.sent && Math.hypot(l.m.position.x-pp.x,l.m.position.z-pp.z)<(S.drive?1.8:1) && pp.y<2.5); if(hit){ if(isClient()){ hit.sent=1; netSend({t:"grab",i:hit.id}); } else collect(hit); } }
       // Blöcke wachsen (Bau-Animation)
       for(const b of S.blocks.values()){ if(b.grow<1){ if(b.delay>0){ b.delay-=dt; continue; } b.grow=Math.min(1,b.grow+dt*6); const s=b.grow; b.m.scale.set(s,s,s); } }
       // Dach durchsichtig, wenn Ryan drinnen ist
@@ -2572,9 +2661,14 @@ Antworte NUR mit JSON in genau dieser Form:
       const a=new T.Mesh(arrowGeo,arrowMat); a.position.set(sx,sy,sz); a.lookAt(tx,ty,tz); scene.add(a); S.arrows.push({m:a,dx:dx/d,dy:dy/d,dz:dz/d,v:16,t:0}); }
     function mTarget(p){ const pp=player.position; let best={x:pp.x,y:pp.y,z:pp.z,remote:false}, bd=S.ko?1e9:Math.hypot(pp.x-p.x,pp.z-p.z);
       if(isHost()&&other&&other.visible&&!NET.otherKo){ const op=other.position, d=Math.hypot(op.x-p.x,op.z-p.z); if(d<bd) best={x:op.x,y:op.y,z:op.z,remote:true}; } return best; }
-    function poseOf(){ const p=player.position; return {t:"p",x:+p.x.toFixed(2),y:+p.y.toFixed(2),z:+p.z.toFixed(2),r:+player.rotation.y.toFixed(2),w:Math.abs(pv.legL.rotation.x)>.15?1:0,s:S.swing>0?1:0,l:S.swordLvl,ko:S.ko?1:0}; }
+    function poseOf(){ const p=player.position; return {t:"p",x:+p.x.toFixed(2),y:+p.y.toFixed(2),z:+p.z.toFixed(2),r:+player.rotation.y.toFixed(2),w:Math.abs(pv.legL.rotation.x)>.15?1:0,s:S.swing>0?1:0,l:S.swordLvl,ko:S.ko?1:0,cv:S.drive?[S.drive.id,S.drive.type,+S.drive.h.toFixed(2),+S.drive.spd.toFixed(1)]:0}; }
     function applyPose(o){ if(!other){ other=(RG_PLAYER===2?makeBoy(0xd7263d,0x2fb8a0):makeBoy(0x2f6fd6,0xff9f1c)); other.g.userData.pv=other.pv; other=other.g; }
-      other.visible=true; other.userData.target=o; NET.otherKo=!!o.ko; }
+      other.visible=true; other.userData.target=o; NET.otherKo=!!o.ko;
+      const oc=other.userData.car; if(o.cv){ let c=S.cars.find(q=>q.id===o.cv[0]); if(!c) c=addCar(o.cv[1],o.cv[0],o.x,o.z,o.cv[2]);
+        if(c===S.drive){ if(RG_PLAYER===2) exitCar(); else return; } // beide im selben Auto: Spieler 2 steigt aus
+        if(oc&&oc!==c){ oc.driver=null; carHead(oc,0); } c.driver="other"; c.oh=o.cv[2]; c.ospd=o.cv[3]||0; other.userData.car=c; carHead(c,RG_PLAYER===2?0xd7263d:0x2f6fd6); }
+      else if(oc){ oc.driver=null; oc.spd=0; carHead(oc,0); other.userData.car=null; }
+      for(const ch of other.children) ch.visible=!o.cv; }
     function stateOf(){ const tl=S.phase==="day"?S.dayLen+S.bonus-S.t:S.phase==="build"?S.buildLen-S.t:S.phase==="night"?S.nightLen-S.t:0;
       return {t:"s",ph:S.phase,tl:+tl.toFixed(1),dl:S.dayLen+S.bonus,day:S.day,word:S.word,em:S.emoji||"",idx:S.idx,bu:S.budget,sw:S.swordLvl,wn:S.words.length,
         L:S.letters.map(l=>[l.id,l.ch,+l.m.position.x.toFixed(2),+l.m.position.z.toFixed(2)]),
@@ -2587,7 +2681,7 @@ Antworte NUR mit JSON in genau dieser Form:
     function clientPhase(p){ if(S.phase===p) return; S.phase=p; S.t=0; S.climb=null;
       if(p!=="pick") closePick();
       if(p==="day"){ S.hearts=10; S.ko=false; hearts(); buildUI(false); bannerLocal("☀️ Tag "+(S.day+1)+" von 4 – sucht zusammen Wörter!",3); setTimeout(()=>micHint(),3500); }
-      if(p==="build"){ buildUI(true); S.plan=true; S.tool="build"; tools(); planShow(); placeSafe(3,7); S.pitch=.6; S.yaw=0; }
+      if(p==="build"){ buildUI(true); S.plan=true; S.tool="build"; tools(); planShow(); exitCar(true); placeSafe(3,7); S.pitch=.6; S.yaw=0; }
       if(p==="night"){ buildUI(true); $("#rg-done").hidden=true; } }
     function applyState(o){ S.day=o.day; if(o.dl){ S.dayLen=o.dl; S.bonus=0; } clientPhase(o.ph); NET.tl=o.tl;
       if(o.word!==S.word||o.idx!==S.idx){ S.word=o.word; S.idx=o.idx; S.emoji=o.em; wordHUD(); }
@@ -2634,7 +2728,7 @@ Antworte NUR mit JSON in genau dieser Form:
       c.on("open",()=>{ NET.connected=true; sfx("win"); bannerLocal(NET.role==="host"?"👥 Spieler 2 ist da! Ihr spielt jetzt zusammen.":"👥 Verbunden mit Spieler 1!",3);
         const w=$("#rg-wait"); if(w) w.remove(); if(NET.role==="host"){ netSend(fullOf()); netSend(stateOf()); netSend(poseOf()); if(S.phase==="pick"&&S.picked){ netSend({t:"pick",m:S.picked}); } else if(S.phase==="pick") askRound(); } });
       c.on("data",onData);
-      c.on("close",()=>{ NET.connected=false; NET.conn=null; if(other) other.visible=false; if(NET.role==="host"&&S.phase==="pick"&&S.picked) startRound(S.picked); if(NET.role==="client") closePick(); if(S.on && S.phase!=="end"){ bannerLocal(NET.role==="host"?"👋 Spieler 2 hat das Spiel verlassen. Du spielst alleine weiter.":"👋 Verbindung zu Spieler 1 verloren.",3.5); if(NET.role==="client") waitHost(); } }); }
+      c.on("close",()=>{ NET.connected=false; NET.conn=null; if(other){ other.visible=false; const oc=other.userData.car; if(oc){ oc.driver=null; carHead(oc,0); other.userData.car=null; } } if(NET.role==="host"&&S.phase==="pick"&&S.picked) startRound(S.picked); if(NET.role==="client") closePick(); if(S.on && S.phase!=="end"){ bannerLocal(NET.role==="host"?"👋 Spieler 2 hat das Spiel verlassen. Du spielst alleine weiter.":"👋 Verbindung zu Spieler 1 verloren.",3.5); if(NET.role==="client") waitHost(); } }); }
     function peerOpts(){ return Object.assign({debug:0,config:{iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:global.stun.twilio.com:3478"}]}}, window.LUNO_PEER||{}); }
     async function netStart(){ const ok=await rgLoadPeer(); if(!ok||!window.Peer||!S.on){ if(NET.role==="client") waitHost(true); return; }
       if(NET.role==="host"){ try{ NET.peer=new Peer(RG_ROOM,peerOpts()); }catch{ NET.role="solo"; return; }
@@ -2651,7 +2745,8 @@ Antworte NUR mit JSON in genau dieser Form:
       if(other&&other.userData.target){ const o=other.userData.target, k=Math.min(1,dt*12); other.position.x+=(o.x-other.position.x)*k; other.position.y+=(o.y-other.position.y)*k; other.position.z+=(o.z-other.position.z)*k; other.rotation.y=o.r;
         const opv=other.userData.pv, w=o.w?Math.sin(now/70)*.8:0; opv.legL.rotation.x=w; opv.legR.rotation.x=-w; opv.armL.rotation.x=-w*.8; opv.armR.rotation.x=o.s?-2.2:w*.8;
         if(opv.lvl!==o.l){ opv.lvl=o.l; const lv=Math.min(o.l,RG_SWORDS.length-1); opv.blade.color.setHex(RG_SWORDS[lv].c); const sc=1+lv*.22; opv.sword.scale.set(1+lv*.12,sc,1+lv*.12); }
-        other.rotation.z=o.ko?1.4:0; }
+        other.rotation.z=o.ko?1.4:0;
+        const oc=other.userData.car; if(oc){ oc.x=other.position.x; oc.z=other.position.z; let d=(oc.oh||0)-oc.h; d=Math.atan2(Math.sin(d),Math.cos(d)); oc.h+=d*Math.min(1,dt*12); oc.spd=oc.ospd||0; carMesh(oc,dt); } }
       if(NET.role==="client"){ // Monster/Riese weich bewegen
         for(const m of S.monsters){ if(!m.tgt) continue; const p=m.g.position, k=Math.min(1,dt*10); const mv=Math.hypot(m.tgt[0]-p.x,m.tgt[2]-p.z); p.x+=(m.tgt[0]-p.x)*k; p.y+=(m.tgt[1]-p.y)*k; p.z+=(m.tgt[2]-p.z)*k;
           if(m.fly){ m.g.lookAt(m.tgt[0]+Math.sin(m.tgt[3])*5,m.tgt[1],m.tgt[2]+Math.cos(m.tgt[3])*5); m.ph+=dt; m.v.wL.rotation.z=Math.sin(m.ph*4)*.6; m.v.wR.rotation.z=-Math.sin(m.ph*4)*.6; }
@@ -2659,7 +2754,7 @@ Antworte NUR mit JSON in genau dieser Form:
           if(m.boom){ const f=m.fuse; if(f>=0){ const sc=1+f*.35; m.g.scale.set(sc,1+f*.2,sc); m.v.cap.material.emissive.setHex(Math.floor(f*8)%2?0xffffff:0); } }
           m.hit=Math.max(0,(m.hit||0)-dt); m.g.traverse(q=>{ if(q.isMesh&&q.material.emissive&&!q.userData.keepE) q.material.emissive.setHex(m.hit>0?0x662222:0); }); }
         if(cGolem&&cGolem.tgt){ const g=cGolem.g.position; g.x+=(cGolem.tgt[0]-g.x)*Math.min(1,dt*10); g.z+=(cGolem.tgt[1]-g.z)*Math.min(1,dt*10); cGolem.g.rotation.y=cGolem.tgt[2]; } } }
-    S.net=NET; S.player=player; S.dbg={trees,treeSolid,freeAt,camera,scene,renderer,other:()=>other,spawnLetter}; S.setPhase=setPhase; S.askRound=askRound; S.addBonus=addBonus; S.help=help; S.talkOk=talkOk; S.micHelp=micHelp; S.setMic=setMic; S.talk=null; S.tapWorld=tapWorld; S.tryPlace=tryPlace; S.PLAN=PLAN; window.__rg=S;
+    S.net=NET; S.player=player; S.dbg={trees,treeSolid,freeAt,camera,scene,renderer,other:()=>other,spawnLetter}; S.setPhase=setPhase; S.enterCar=enterCar; S.exitCar=exitCar; S.nearCar=nearCar; S.addCar=addCar; S.carFree=carFree; S.askRound=askRound; S.addBonus=addBonus; S.help=help; S.talkOk=talkOk; S.micHelp=micHelp; S.setMic=setMic; S.talk=null; S.tapWorld=tapWorld; S.tryPlace=tryPlace; S.PLAN=PLAN; window.__rg=S;
     try{ const tmp=Object.keys(mk).map(k=>{ const m=mk[k](); m.g.position.set(0,-40,0); scene.add(m.g); return m.g; }); const vis=[]; for(const gh of ghosts.values()) if(!gh.visible){ gh.visible=true; vis.push(gh); }
       renderer.compile(scene,camera); tmp.forEach(dropObj); vis.forEach(gh=>gh.visible=false); }catch(e){}
     S.raf=requestAnimationFrame(loop);
