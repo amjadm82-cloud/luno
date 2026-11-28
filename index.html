@@ -1950,6 +1950,23 @@ Antworte NUR mit JSON in genau dieser Form:
 .rg-btn.jump{background:#9ff3a8}
 .rg-btn.mic{grid-column:1 / span 2;justify-self:center;background:#ffd36e;width:92px;height:92px}
 .rg-btn.mic.on{background:#ff7ab6;animation:rgMic 1s infinite}
+.rg-btn{position:relative}.rg-btn .mst{position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;border:3px solid #fff;background:#b8b8b8;box-shadow:0 1px 3px #0006}
+.rg-btn .mst.ok{background:#22c55e}.rg-btn .mst.bad{background:#ff3b3b}
+.rg-btn.mic.hint{animation:rgHint .7s 6;background:#fff07a}
+@keyframes rgHint{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+.rg-michint{position:absolute;right:120px;bottom:150px;background:#fff07a;color:#2a2160;font:900 1.05rem Nunito,sans-serif;padding:10px 14px;border-radius:18px;box-shadow:0 5px 0 #0004;pointer-events:none;max-width:260px;text-align:center}
+.rg-michint:after{content:"";position:absolute;right:-12px;bottom:18px;border:8px solid transparent;border-left:12px solid #fff07a}
+.rg-mhelp{position:absolute;inset:0;background:#0b1640ee;z-index:8;overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:18px}
+.rg-mhelp .box{background:#fffdf5;color:#2a2160;border-radius:26px;padding:18px 20px;max-width:760px;width:100%;font:700 1rem Nunito,sans-serif}
+.rg-mhelp h2{margin:0 0 4px;font:900 1.5rem Nunito,sans-serif}.rg-mhelp .mh-kid{font:900 1.2rem Nunito,sans-serif;background:#fff07a;border-radius:14px;padding:8px 12px;margin:8px 0}
+.rg-mhelp h3{margin:14px 0 6px;font:900 1.1rem Nunito,sans-serif}
+.rg-mhelp .steps{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.rg-mhelp .mh-st{background:#eef2ff;border:2px solid #c9d2ff;border-radius:14px;padding:6px 10px;text-align:center;min-width:76px}.rg-mhelp .mh-st b{display:block;font-size:1.9rem;line-height:1.1}
+.rg-mhelp .ar{font-size:1.3rem;color:#7a86c2}
+.rg-mhelp .warn{background:#ffe1e1;border-radius:12px;padding:8px 12px;margin-top:10px}
+.rg-mhelp details{margin-top:10px}.rg-mhelp summary{cursor:pointer;font-weight:900}
+.rg-mhelp .bt{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.rg-mhelp .bt button{color:#2a2160;font:900 1.1rem Nunito,sans-serif;border:0;border-radius:16px;padding:12px 18px}
+.rg-mhelp .bt .a{background:#5ee6c4}.rg-mhelp .bt .b{background:#ffd36e}.rg-mhelp .bt .c{background:#e8e8e8}
 @keyframes rgMic{0%,100%{box-shadow:0 0 0 0 #ff7ab699}50%{box-shadow:0 0 0 16px #ff7ab600}}
 .rg-right{display:flex;gap:8px;align-items:flex-start;pointer-events:none}
 .rg-help{pointer-events:auto;width:66px;height:66px;border-radius:50%;border:4px solid #fff;background:#ff9f1c;color:#fff;font-size:1.7rem;box-shadow:0 4px 0 #0005;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
@@ -2010,10 +2027,10 @@ Antworte NUR mit JSON in genau dieser Form:
     root.innerHTML='<div class="rg-loading">🧱 Die Block-Welt lädt …</div>';
     const ok=await rgLoadThree(); if(!ok||!window.THREE){ root.innerHTML='<div class="rg-loading">Die 3D-Welt konnte nicht laden. Bitte Internet prüfen.<br><br><button class="rg-close" onclick="document.getElementById(\'rg\').remove()">✕</button></div>'; return; }
     root.innerHTML=`<div class="rg-top"><div class="rg-word" id="rg-word"></div><div class="rg-mid"><div class="rg-time" id="rg-time"></div><div class="rg-hearts" id="rg-hearts"></div><div class="rg-boss" id="rg-boss" hidden></div></div><div class="rg-right"><button class="rg-help" id="rg-help">🛟<small>Hilfe</small></button><button class="rg-close" id="rg-close">✕</button></div></div>
-      <div class="rg-talk" id="rg-talk" hidden></div><div class="rg-boost" id="rg-boost" hidden></div>
+      <div class="rg-talk" id="rg-talk" hidden></div><div class="rg-michint" id="rg-michint" hidden></div><div class="rg-boost" id="rg-boost" hidden></div>
       <div class="rg-banner" id="rg-banner" style="opacity:0"></div>
       <div class="rg-joy" id="rg-joy"><div class="rg-knob" id="rg-knob"></div></div>
-      <div class="rg-btns"><button class="rg-btn mic" id="rg-mic">🎤<small>Sprechen</small></button><button class="rg-btn jump" id="rg-jump">🦘<small>Springen</small></button><button class="rg-btn sword" id="rg-sword">⚔️<small>Schlagen</small></button></div>
+      <div class="rg-btns"><button class="rg-btn mic" id="rg-mic">🎤<small>Sprechen</small><i class="mst" id="rg-mst"></i></button><button class="rg-btn jump" id="rg-jump">🦘<small>Springen</small></button><button class="rg-btn sword" id="rg-sword">⚔️<small>Schlagen</small></button></div>
       <div class="rg-tools"><button class="rg-tool on" id="rg-t-build">🧱 Bauen</button><button class="rg-tool" id="rg-t-dig">⛏️ Abbauen</button><button class="rg-tool" id="rg-t-plan">📐 Bauplan</button></div>
       <button class="rg-done" id="rg-done" hidden>✅ Fertig – die Nacht kann kommen</button>
       <div class="rg-pal" id="rg-pal"></div>
@@ -2186,7 +2203,7 @@ Antworte NUR mit JSON in genau dieser Form:
         if(S.idx>=S.word.length){ S.budget+=26; S.wordsToday++; S.words.push(S.word); S.swordLvl++; setSword(); celebrate(); clearLetters();
           banner("🎉 "+cap(S.word)+"! +26 Blöcke 🧱<br>⚔️ Dein Schwert wird größer und stärker!",3.5);
           rgStop(); rgSay("Super! "+cap(S.word)+"! Du bekommst sechsundzwanzig Blöcke, und dein Schwert wird größer und stärker!");
-          setTimeout(()=>{ if(S.on && S.phase==="day") newWord(); },2800); return; }
+          setTimeout(()=>{ if(S.on && S.phase==="day") newWord(); },2800); setTimeout(()=>micHint(),1200); return; }
         rgStop(); rgSay("Gut gemacht! Jetzt suchst du das "+Lwie(S.word[S.idx])+".", .9); ensureLetters(); }
       else { if(S.grabRemote) netSend({t:"hurt",n:1}); else hurt(1); S.wrong++; banner("✗ Das war "+l.ch+" – wir brauchen "+nd+"!",2.2); rgStop(); rgSay("Hoppla! Das war ein "+Lsay(l.ch)+". Wir brauchen ein "+Lwie(nd)+".", .85); ensureLetters(); } }
     function hurt(n){ if(S.hearts<=0 || S.phase==="end") return; S.hearts=Math.max(0,S.hearts-n); hearts(); sfx("bad"); S.hurtT=.4;
@@ -2282,44 +2299,79 @@ Antworte NUR mit JSON in genau dieser Form:
       el.hidden=false; el.className="rg-talk"+(st==="listen"?" listen":""); const w=t.letter?t.text.toUpperCase()+" "+t.text.toLowerCase():cap(t.text);
       el.innerHTML=`<div class="em">${t.emoji||""}</div><div class="w">${w}</div><div class="st">${st==="say"?"🔊 Hör gut zu …":st==="listen"?"🎤 Jetzt du! Sag es laut!":st==="tap"?"👆 Tippe auf 🎤 und sag es!":"🙂 Fast! Nochmal!"}</div>`; mic.classList.toggle("on",st==="listen"); }
     function hearOnce(t,ms){ return new Promise(res=>{
-      const viaAI=()=>{ if(!(cfg.okey&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder)) return res({err:"none"});
+      const viaAI=()=>{ if(!(hasRec()&&(cfg.okey||mode==="proxy"))) return res({err:"none"});
         navigator.mediaDevices.getUserMedia({audio:true}).then(st=>{ const ch=[]; const mr=new MediaRecorder(st); mr.ondataavailable=e=>ch.push(e.data);
-          mr.onstop=async()=>{ st.getTracks().forEach(x=>x.stop()); try{ const fd=new FormData(); fd.append("file",new Blob(ch,{type:mr.mimeType||"audio/webm"}),"wort.webm"); fd.append("model","gpt-4o-mini-transcribe"); fd.append("language","de"); fd.append("prompt","Ein Kind sagt ein deutsches Wort oder einen Buchstaben, zum Beispiel: "+talkSay(t));
+          mr.onstop=async()=>{ st.getTracks().forEach(x=>x.stop()); setMic("ok");
+            if(mode==="proxy"){ try{ const blob=new Blob(ch,{type:mr.mimeType||"audio/webm"}); const b64=await new Promise(ok=>{ const fr=new FileReader(); fr.onload=()=>ok(String(fr.result).split(",")[1]||""); fr.readAsDataURL(blob); });
+                const r=await fetch(PROXY_URL+"?action=stt",{method:"POST",headers:{"Content-Type":"application/json","X-Luno-Code":accessCode},body:JSON.stringify({audio:b64,mime:blob.type,prompt:talkSay(t)})}); const j=await r.json(); return res({alts:j.text?[j.text]:[]}); }catch{ return res({alts:[]}); } }
+            try{ const fd=new FormData(); fd.append("file",new Blob(ch,{type:mr.mimeType||"audio/webm"}),"wort.webm"); fd.append("model","gpt-4o-mini-transcribe"); fd.append("language","de"); fd.append("prompt","Ein Kind sagt ein deutsches Wort oder einen Buchstaben, zum Beispiel: "+talkSay(t));
             const r=await fetch("https://api.openai.com/v1/audio/transcriptions",{method:"POST",headers:{Authorization:"Bearer "+cfg.okey},body:fd}); const j=await r.json(); res({alts:j.text?[j.text]:[]}); }catch{ res({alts:[]}); } };
-          mr.start(); setTimeout(()=>{ if(mr.state==="recording") mr.stop(); },2800); }).catch(()=>res({err:"not-allowed"})); };
+          mr.start(); setTimeout(()=>{ if(mr.state==="recording") mr.stop(); },2800); }).catch(e=>{ setMic("bad"); res({err:e&&e.name==="NotFoundError"?"audio-capture":"not-allowed"}); }); };
       if(!SR || S.useAI) return viaAI();
       let r; try{ r=new SR(); }catch{ return viaAI(); } r.lang="de-DE"; r.interimResults=true; r.maxAlternatives=5; r.continuous=false;
       let alts=[], done=false; const fin=v=>{ if(done) return; done=true; try{ r.abort(); }catch{} res(v); };
       r.onresult=e=>{ alts=[]; for(const x of e.results) for(const y of x) alts.push(y.transcript); if(talkOk(t,alts)||e.results[e.results.length-1].isFinal) fin({alts}); };
-      r.onerror=e=>{ if((e.error==="service-not-allowed"||e.error==="network")&&cfg.okey){ done=true; S.useAI=true; return viaAI(); } fin({alts,err:e.error}); }; r.onend=()=>fin({alts});
+      r.onstart=()=>setMic("ok");
+      r.onerror=e=>{ if(e.error==="not-allowed"||e.error==="service-not-allowed") setMic("bad"); if((e.error==="service-not-allowed"||e.error==="network")&&(cfg.okey||mode==="proxy")){ done=true; S.useAI=true; return viaAI(); } fin({alts,err:e.error}); }; r.onend=()=>fin({alts});
       try{ r.start(); }catch{ fin({err:"start"}); } setTimeout(()=>fin({alts}),ms); }); }
-    function micIntro(){ return new Promise(res=>{ if(store.get("rg.mic",0)) return res(true);
+    function micIntro(){ return new Promise(res=>{
       const d=document.createElement("div"); d.className="rg-micask"; d.innerHTML=`<div class="box"><div class="big">🎤</div><b>Darf ich dich hören?</b><p>Sag die Wörter laut – dann rennst du schneller, springst höher und besiegst die Bosse!</p><p class="sm">Gleich fragt das Gerät einmal nach dem Mikrofon. Tippe dann auf «Erlauben».</p><button class="yes">✅ Ja, los!</button><button class="no">Später</button></div>`;
       root.append(d); stopSpeaking(); sayChunk("Darf ich dich hören? Dann kannst du mit deiner Stimme schneller rennen und die Bosse besiegen. Tippe auf Ja!");
-      d.querySelector(".yes").onpointerdown=e=>{ e.stopPropagation(); d.remove(); stopSpeaking();
-        if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){ store.set("rg.mic",1); return res(true); }
-        navigator.mediaDevices.getUserMedia({audio:true}).then(st=>{ st.getTracks().forEach(x=>x.stop()); store.set("rg.mic",1); res(true); })
-          .catch(()=>{ bannerLocal("🎤 Das Mikrofon ist noch gesperrt.<br>Frag Mama oder Papa, es zu erlauben.",4); res(false); }); };
+      d.querySelector(".yes").onpointerdown=e=>{ e.stopPropagation(); d.remove(); stopSpeaking(); res(true); };
       d.querySelector(".no").onpointerdown=e=>{ e.stopPropagation(); d.remove(); res(false); }; }); }
-    const canHear=()=>!!SR||!!(cfg.okey&&window.MediaRecorder);
+    const hasRec=()=>!!(window.MediaRecorder&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
+    const canHear=()=>!!SR||(hasRec()&&!!(cfg.okey||mode==="proxy"));
+    // Mikrofon-Status: grün = bereit, rot = gesperrt, grau = noch unbekannt
+    function setMic(st){ S.mic=st; const d=$("#rg-mst"); if(d) d.className="mst"+(st==="ok"?" ok":(st==="bad"||st==="none")?" bad":""); }
+    (async()=>{ if(!canHear()){ setMic("none"); return; } try{ const p=await navigator.permissions.query({name:"microphone"}); const f=()=>setMic(p.state==="granted"?"ok":p.state==="denied"?"bad":"unknown"); f(); p.onchange=f; }catch{ setMic(store.get("rg.mic",0)?"ok":"unknown"); } })();
+    // Hinweis bei Belohnungs-Momenten
+    function micHint(txt){ const h=$("#rg-michint"), b=$("#rg-mic"); if(!h) return; h.textContent=txt||"🎤 Sag das Wort und du wirst schneller!"; h.hidden=false; b.classList.remove("hint"); void b.offsetWidth; b.classList.add("hint"); clearTimeout(S.mhT); S.mhT=setTimeout(()=>{ h.hidden=true; b.classList.remove("hint"); },4500); }
+    // Eltern-Hilfe (mit einfachen Schritten und Bildern)
+    function micHelp(kind){ if(root.querySelector(".rg-mhelp")) return; const ua=navigator.userAgent, ios=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1), android=/Android/.test(ua), badBrowser=/SamsungBrowser|Firefox|FxiOS/.test(ua);
+      const steps=a=>'<div class="steps">'+a.map(([e,t],i)=>(i?'<span class="ar">➜</span>':'')+'<div class="mh-st"><b>'+e+'</b>'+t+'</div>').join("")+'</div>';
+      const andr='<h3>🤖 Android / Samsung-Tablet (Chrome)</h3>'+steps([["⚙️","Einstellungen"],["📱","Apps"],["🌐","Chrome"],["🔐","Berechtigungen"],["🎤","Mikrofon"],["✅","Zulassen"]])
+        +'<p style="margin:8px 0 4px">Dann in Chrome:</p>'+steps([["🔒","Schloss neben der Adresse"],["🎤","Mikrofon"],["✅","Zulassen"],["🔄","Neu laden"]]);
+      const iosT='<h3>🍎 iPad / iPhone (Safari)</h3>'+steps([["⚙️","Einstellungen"],["🧭","Safari"],["🎤","Mikrofon"],["✅","Erlauben"],["🔄","Seite neu laden"]])
+        +'<p style="margin:8px 0 4px">Oder direkt in Safari:</p>'+steps([["ᴀA","Links in der Adressleiste"],["⚙️","Website-Einstellungen"],["🎤","Mikrofon: Erlauben"]]);
+      const desk='<h3>💻 Computer (Chrome / Edge / Safari)</h3>'+steps([["🔒","Schloss neben der Adresse"],["🎤","Mikrofon"],["✅","Zulassen"],["🔄","Neu laden"]]);
+      const first=ios?iosT:android?andr:desk, rest=[iosT,andr,desk].filter(x=>x!==first).join("");
+      const why=kind==="none"?"Dieser Browser kann nicht zuhören.":kind==="nodevice"?"Es wurde kein Mikrofon gefunden.":"Das Mikrofon ist gesperrt.";
+      const d=document.createElement("div"); d.className="rg-mhelp"; d.innerHTML='<div class="box"><h2>👨‍👩‍👦 Für Mama und Papa: Mikrofon erlauben</h2><div class="mh-kid">🙂 Hol bitte Mama oder Papa! '+why+'</div>'
+        +first+(badBrowser||kind==="none"?'<div class="warn">💡 Bitte <b>Chrome</b> (Android/Samsung) oder <b>Safari</b> (iPad/iPhone) benutzen – nicht Samsung Internet oder Firefox.</div>':'')
+        +'<details><summary>Andere Geräte</summary>'+rest+'</details>'
+        +'<div class="bt"><button class="a">🎤 Nochmal versuchen</button><button class="b">🔄 Seite neu laden</button><button class="c">▶️ Ohne Mikrofon weiterspielen</button></div></div>';
+      root.append(d); stopSpeaking(); sayChunk("Hol bitte Mama oder Papa. Sie können das Mikrofon erlauben.");
+      d.querySelector(".a").onpointerdown=e=>{ e.stopPropagation(); d.remove(); S.talk=null; showTalk(null); talk(true); };
+      d.querySelector(".b").onpointerdown=e=>{ e.stopPropagation(); location.reload(); };
+      d.querySelector(".c").onpointerdown=e=>{ e.stopPropagation(); d.remove(); S.noMic=true; }; }
+    // Jedes Tippen fragt das Mikrofon neu an (so kann der Browser wieder um Erlaubnis bitten)
+    async function ensureMic(){ if(!canHear()){ setMic("none"); return "none"; }
+      if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)) return SR?"ok":"none";
+      let perm=null; try{ perm=(await navigator.permissions.query({name:"microphone"})).state; }catch{}
+      if(perm!=="granted" && !store.get("rg.mic",0) && !(await micIntro())) return "later";
+      try{ const st=await navigator.mediaDevices.getUserMedia({audio:true}); st.getTracks().forEach(x=>x.stop()); setMic("ok"); store.set("rg.mic",1); return "ok"; }
+      catch(e){ setMic("bad"); return e&&e.name==="NotFoundError"?"nodevice":"denied"; } }
     async function talk(fromTap){ if(S.phase==="end"||S.phase==="intro"||S.ko) return;
       if(S.talk){ if(S.talk.wait&&fromTap){ S.talk.wait(); } return; }
-      if(canHear() && !(await micIntro())) return;
+      if(!canHear()){ setMic("none"); if(!S.noMic){ micHelp("none"); return; } }
+      else { const m=await ensureMic(); if(m==="later") return; if(m!=="ok"){ if(cfg.okey||mode==="proxy"){ S.useAI=true; } else { micHelp(m); return; } } }
       const t=pickTalk(); S.talk=t; showTalk(t,"say"); stopSpeaking(); sayChunk("Sag: "+talkSay(t)+"!");
       await Promise.race([speechDone(), new Promise(r=>setTimeout(r,3500))]); await new Promise(r=>setTimeout(r,150));
       if(!canHear()){ showTalk(t,"listen"); await new Promise(r=>setTimeout(r,3200)); if(S.talk===t) talkWin(t); return; } // ohne Spracherkennung: Ehrlich-Modus
       for(let tries=0;tries<2;tries++){ if(!S.on||S.talk!==t) return; showTalk(t,"listen"); let r=await hearOnce(t,6000);
         if(r.err==="not-allowed"||r.err==="start"){ // iPad: Mikrofon nur direkt nach dem Tippen
-          showTalk(t,"tap"); await new Promise(ok=>{ t.wait=ok; setTimeout(ok,8000); }); t.wait=null; if(S.talk!==t) return; showTalk(t,"listen"); r=await hearOnce(t,6000); }
+          showTalk(t,"tap"); await new Promise(ok=>{ t.wait=ok; setTimeout(ok,8000); }); t.wait=null; if(S.talk!==t) return; showTalk(t,"listen"); r=await hearOnce(t,6000);
+          if(r.err==="not-allowed"||r.err==="service-not-allowed"){ setMic("bad"); S.talk=null; showTalk(null); micHelp("denied"); return; } }
+        if(r.err==="service-not-allowed"||r.err==="audio-capture"){ setMic("bad"); S.talk=null; showTalk(null); micHelp(r.err==="audio-capture"?"nodevice":"denied"); return; }
         if(S.talk!==t) return;
         if(talkOk(t,r.alts)){ talkWin(t); return; }
         if(tries===0){ showTalk(t,"again"); sayChunk("Fast! Nochmal: "+talkSay(t)+"!"); await Promise.race([speechDone(), new Promise(r=>setTimeout(r,2600))]); await new Promise(r=>setTimeout(r,150)); } }
       if(S.talk===t){ S.talk=null; showTalk(null); sayChunk("Gut probiert! Drück nochmal auf das Mikrofon."); } }
     function boostHUD(){ const el=$("#rg-boost"); el.hidden=!S.boost; if(S.boost) el.innerHTML=`${"⚡".repeat(S.boost)} ${BOOST[S.boost].n}<small>${S.boost>=3?"🦘 Riesen-Sprünge!":"🦘 Höhere Sprünge"}</small><i></i>`; }
-    function tickBoost(dt){ if(!S.boost) return; S.boostT-=dt; if(S.boostT<=0){ S.boost--; S.boostT=S.boost?BOOST_T:0; boostHUD(); if(!S.boost) bannerLocal("🎤 Sag ein Wort, dann wirst du wieder schnell!",2.5); }
+    function tickBoost(dt){ if(!S.boost) return; S.boostT-=dt; if(S.boostT<=0){ S.boost--; S.boostT=S.boost?BOOST_T:0; boostHUD(); if(!S.boost) micHint("🎤 Sag ein Wort, dann wirst du wieder schnell!"); }
       const bi=document.querySelector("#rg-boost i"); if(bi){ const w=Math.round(S.boostT/BOOST_T*50)*2+"%"; if(bi.style.width!==w) bi.style.width=w; } }
     function nearBoss(){ const pp=player.position; let best=null, bd=40; for(const m of S.monsters){ if(!m.boss||m.dead) continue; const d=Math.hypot(m.g.position.x-pp.x,m.g.position.z-pp.z); if(d<bd){ bd=d; best=m; } } return best; }
-    function talkWin(t){ S.talk=null; showTalk(null); S.boost=Math.min(3,S.boost+1); S.boostT=BOOST_T; boostHUD(); sfx("good");
+    function talkWin(t){ S.talk=null; showTalk(null); if(!S.useAI&&SR) setMic("ok"); S.boost=Math.min(3,S.boost+1); S.boostT=BOOST_T; boostHUD(); sfx("good");
       const boss=S.phase==="night"?nearBoss():null; if(boss){ beam(boss); if(isClient()) netSend({t:"zap",i:boss.id}); else bossDamage(boss); }
       bannerLocal((boss?"✨ TREFFER mit dem Wort-Zauber!<br>":"")+"⚡ "+BOOST[S.boost].n,2.2); stopSpeaking(); sayChunk(boss?"Treffer! Dein Wort-Zauber wirkt!":["Super!","Toll gesagt!","Klasse!","Richtig!"][Math.floor(Math.random()*4)]); }
     function bossDamage(m){ m.hp-=1; m.hit=.4; poof(m.g.position,8); if(m.hp<=0){ banner("🌟 Du hast "+(m.fly?"den Mond-Drachen":"den Schattenwächter")+" besiegt!",3.5); rgSay("Hurra! "+(m.fly?"Der Mond-Drache":"Der Schattenwächter")+" ist besiegt!"); killMob(m); S.monsters=S.monsters.filter(q=>!q.dead); } }
@@ -2337,7 +2389,7 @@ Antworte NUR mit JSON in genau dieser Form:
       if(avg>.034 && P.lvl<2){ P.lvl++; if(P.lvl===1&&renderer.getPixelRatio()>1){ renderer.setPixelRatio(1); renderer.setSize(W(),H()); } else { P.lvl=2; sun.shadow.mapSize.set(512,512); if(sun.shadow.map){ sun.shadow.map.dispose(); sun.shadow.map=null; } } } }
     // Steuerung
     const joy=$("#rg-joy"), knob=$("#rg-knob"); let joyId=null, camId=null, camLast=null; const jr=()=>joy.getBoundingClientRect();
-    root.addEventListener("pointerdown",e=>{ if(e.target.closest(".rg-btn,.rg-close,.rg-end,.rg-help,.rg-micask")) return; const r=jr(), cx=r.left+r.width/2, cy=r.top+r.height/2;
+    root.addEventListener("pointerdown",e=>{ if(e.target.closest(".rg-btn,.rg-close,.rg-end,.rg-help,.rg-micask,.rg-mhelp")) return; const r=jr(), cx=r.left+r.width/2, cy=r.top+r.height/2;
       if(Math.hypot(e.clientX-cx,e.clientY-cy)<r.width*.85 && joyId===null){ joyId=e.pointerId; moveJoy(e); } else if(camId===null){ camId=e.pointerId; camLast={x:e.clientX,y:e.clientY}; camStart={x:e.clientX,y:e.clientY,t:performance.now()}; } });
     let camStart=null;
     const moveJoy=e=>{ const r=jr(), cx=r.left+r.width/2, cy=r.top+r.height/2; let dx=e.clientX-cx, dy=e.clientY-cy; const d=Math.hypot(dx,dy), mx=r.width/2; if(d>mx){ dx*=mx/d; dy*=mx/d; } knob.style.transform=`translate(${dx}px,${dy}px)`; S.joy={x:dx/mx,y:dy/mx}; };
@@ -2367,12 +2419,12 @@ Antworte NUR mit JSON in genau dieser Form:
     function setPhase(p){ S.phase=p; S.t=0; S.climb=null; if(p==="end"){ S.talk=null; }
       if(p==="day"){ S.wordsToday=0; S.hearts=10; S.ko=false; hearts(); info(); buildUI(false); for(const m of S.monsters) dropObj(m.g); S.monsters=[]; for(const a of S.arrows) scene.remove(a.m); S.arrows=[]; if(S.golem){ dropObj(S.golem.g); S.golem=null; }
         banner("☀️ Tag "+(S.day+1)+" von 4 · ⏱️ 5 Minuten<br>Finde Wörter! Jedes Wort = 26 Blöcke 🧱<br><small>Schau auch hinter die Bäume! 🌳</small>",4.5);
-        rgStop(); rgSay("Tag "+(S.day+1)+"! Du hast fünf Minuten. Finde so viele Wörter wie du kannst. Manche Buchstaben verstecken sich hinter den Bäumen. Jedes Wort gibt dir sechsundzwanzig Blöcke für dein Haus!"); setTimeout(()=>{ if(S.on&&S.phase==="day") newWord(); },300); }
+        setTimeout(()=>micHint(),5000); rgStop(); rgSay("Tag "+(S.day+1)+"! Du hast fünf Minuten. Finde so viele Wörter wie du kannst. Manche Buchstaben verstecken sich hinter den Bäumen. Jedes Wort gibt dir sechsundzwanzig Blöcke für dein Haus!"); setTimeout(()=>{ if(S.on&&S.phase==="day") newWord(); },300); }
       if(p==="build"){ clearLetters(); S.word=""; wordHUD(); buildUI(true); S.pitch=.6; S.yaw=0; S.tool="build"; S.plan=true; tools(); planShow(); placeSafe(0,7); dog.position.set(2,0,8);
         banner("🏗️ Bauzeit: 2 Minuten!<br>Tippe auf die durchsichtigen Blöcke vom 📐 Bauplan – oder baue frei!",5);
         rgStop(); rgSay("Bauzeit! Du hast zwei Minuten. Wähle unten deinen Block und tippe auf den Boden, um zu bauen. Mit dem Bauplan baust du ein schönes Haus. Wenn du fertig bist, drück auf Fertig."); }
       if(p==="night"){ buildUI(true); $("#rg-done").hidden=true; const d=S.day; const waves=[{skeleton:2,blob:1},{skeleton:3,blob:2,warden:1},{skeleton:3,blob:2,dragon:1},{skeleton:3,blob:2,warden:1,dragon:1}][d]; S.waveTypes=Object.keys(waves);
-        for(const [t,n] of Object.entries(waves)) for(let i=0;i<n;i++) spawnMob(t); spawnGolem();
+        for(const [t,n] of Object.entries(waves)) for(let i=0;i<n;i++) spawnMob(t); spawnGolem(); setTimeout(()=>micHint(waves.warden||waves.dragon?"🎤 Sag Wörter – so besiegst du die Bosse!":"🎤 Sag das Wort und du wirst schneller!"),5200);
         const names={skeleton:"Knochen-Grinser",blob:"Zisch-Blobs",warden:"BOSS Schattenwächter",dragon:"BOSS Mond-Drache"};
         banner("🌙 Nacht "+(d+1)+": "+Object.keys(waves).map(k=>names[k]).join(", ")+"!<br>🤖 Der Eisen-Riese hilft dir!"+(waves.warden||waves.dragon?"<br>🎤 Bosse besiegst du mit Wörtern!":""),5);
         rgStop(); rgSay("Achtung, die Nacht beginnt! Geh in dein Haus! "+(waves.dragon&&waves.warden?"Der Mond-Drache und der Schattenwächter kommen! ":waves.dragon?"Der Mond-Drache kommt! Bleib unter einem Dach! ":waves.warden?"Der Schattenwächter kommt! ":"")+(waves.warden||waves.dragon?"Bosse besiegst du nur mit Wörtern: Drück auf das Mikrofon und sag das Wort laut! ":"")+"Pass auf die Zisch-Blobs auf, nur sie können dein Haus sprengen. Der Eisen-Riese hilft dir."); }
@@ -2501,7 +2553,7 @@ Antworte NUR mit JSON in genau dieser Form:
     // Client: Zustand vom Gastgeber übernehmen
     const cMobs=new Map(); const cLetters=new Map(); let cGolem=null; const cArrows=[];
     function clientPhase(p){ if(S.phase===p) return; S.phase=p; S.t=0; S.climb=null;
-      if(p==="day"){ S.hearts=10; S.ko=false; hearts(); buildUI(false); bannerLocal("☀️ Tag "+(S.day+1)+" von 4 – sucht zusammen Wörter!",3); }
+      if(p==="day"){ S.hearts=10; S.ko=false; hearts(); buildUI(false); bannerLocal("☀️ Tag "+(S.day+1)+" von 4 – sucht zusammen Wörter!",3); setTimeout(()=>micHint(),3500); }
       if(p==="build"){ buildUI(true); S.plan=true; S.tool="build"; tools(); planShow(); placeSafe(3,7); S.pitch=.6; S.yaw=0; }
       if(p==="night"){ buildUI(true); $("#rg-done").hidden=true; } }
     function applyState(o){ S.day=o.day; clientPhase(o.ph); NET.tl=o.tl;
@@ -2570,7 +2622,7 @@ Antworte NUR mit JSON in genau dieser Form:
           if(m.boom){ const f=m.fuse; if(f>=0){ const sc=1+f*.35; m.g.scale.set(sc,1+f*.2,sc); m.v.cap.material.emissive.setHex(Math.floor(f*8)%2?0xffffff:0); } }
           m.hit=Math.max(0,(m.hit||0)-dt); m.g.traverse(q=>{ if(q.isMesh&&q.material.emissive&&!q.userData.keepE) q.material.emissive.setHex(m.hit>0?0x662222:0); }); }
         if(cGolem&&cGolem.tgt){ const g=cGolem.g.position; g.x+=(cGolem.tgt[0]-g.x)*Math.min(1,dt*10); g.z+=(cGolem.tgt[1]-g.z)*Math.min(1,dt*10); cGolem.g.rotation.y=cGolem.tgt[2]; } } }
-    S.net=NET; S.player=player; S.dbg={trees,treeSolid,freeAt,camera,scene,renderer,other:()=>other,spawnLetter}; S.setPhase=setPhase; S.help=help; S.talkOk=talkOk; S.talk=null; S.tapWorld=tapWorld; S.tryPlace=tryPlace; S.PLAN=PLAN; window.__rg=S;
+    S.net=NET; S.player=player; S.dbg={trees,treeSolid,freeAt,camera,scene,renderer,other:()=>other,spawnLetter}; S.setPhase=setPhase; S.help=help; S.talkOk=talkOk; S.micHelp=micHelp; S.setMic=setMic; S.talk=null; S.tapWorld=tapWorld; S.tryPlace=tryPlace; S.PLAN=PLAN; window.__rg=S;
     try{ const tmp=Object.keys(mk).map(k=>{ const m=mk[k](); m.g.position.set(0,-40,0); scene.add(m.g); return m.g; }); const vis=[]; for(const gh of ghosts.values()) if(!gh.visible){ gh.visible=true; vis.push(gh); }
       renderer.compile(scene,camera); tmp.forEach(dropObj); vis.forEach(gh=>gh.visible=false); }catch(e){}
     S.raf=requestAnimationFrame(loop);

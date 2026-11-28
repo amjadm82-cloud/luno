@@ -133,6 +133,24 @@ if ($action === 'tts') {
   header('Content-Type: audio/mpeg'); echo $res; exit;
 }
 
+if ($action === 'stt') {   // Spracherkennung (Fallback, wenn der Browser selbst nicht zuhören kann)
+  if (!$OPENAI_KEY) fail(404, 'no stt');
+  $audio = base64_decode((string)($in['audio'] ?? ''), true);
+  if ($audio === false || strlen($audio) < 200 || strlen($audio) > 3000000) fail(400, 'audio');
+  $mime = preg_match('#^audio/[a-z0-9.+-]+#', (string)($in['mime'] ?? ''), $mm) ? $mm[0] : 'audio/webm';
+  $ext = strpos($mime, 'mp4') !== false ? 'mp4' : (strpos($mime, 'ogg') !== false ? 'ogg' : 'webm');
+  $tmp = tempnam(sys_get_temp_dir(), 'lstt'); file_put_contents($tmp, $audio);
+  $hint = mb_substr((string)($in['prompt'] ?? ''), 0, 120);
+  $ch = curl_init('https://api.openai.com/v1/audio/transcriptions');
+  curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 30,
+    CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . $OPENAI_KEY],
+    CURLOPT_POSTFIELDS => ['file' => new CURLFile($tmp, $mime, 'wort.' . $ext), 'model' => 'gpt-4o-mini-transcribe', 'language' => 'de',
+      'prompt' => 'Ein Kind sagt ein deutsches Wort, einen Buchstaben oder einen kurzen Satz, zum Beispiel: ' . $hint]]);
+  $res = curl_exec($ch); $st = curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch); @unlink($tmp);
+  if ($st !== 200) fail($st ?: 502, 'stt upstream');
+  $j = json_decode($res, true); header('Content-Type: application/json'); echo json_encode(['text' => (string)($j['text'] ?? '')]); exit;
+}
+
 if ($action === 'info') {
   header('Content-Type: application/json');
   echo json_encode(['ok' => true, 'tts' => $GEMINI_KEY ? 'gemini' : (($ELEVEN_KEY && $ELEVEN_VOICE) ? 'eleven' : ($OPENAI_KEY ? 'openai' : 'browser'))]); exit;
