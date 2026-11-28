@@ -2242,6 +2242,22 @@ Antworte NUR mit JSON in genau dieser Form:
         tries++; }while(tries<45 && (!inWorld(x,z,2) || (y<2&&trees.some(t=>Math.hypot(t.x-x,t.z-z)<1.4)) || (Math.abs(x)<5 && Math.abs(z)<5) || S.blocks.has(key(cell(x),0,cell(z))) || S.blocks.has(key(cell(x),Math.floor(y),cell(z))) || S.letters.some(l=>Math.hypot(l.m.position.x-x,l.m.position.z-z)<2.5&&Math.abs(l.by-y)<2)));
       return spawnLetterAt(ch,x,z,y,(S.lid=(S.lid||0)+1)); }
     const LMAT={}; const letterMat=ch=>LMAT[ch]||(LMAT[ch]=new T.MeshStandardMaterial({map:rgLetterTex(ch),roughness:.4,emissive:0x222244,emissiveIntensity:.25}));
+    // ---------- Wort-Bäume: ein Wort hängt oben im Baum – hinaufspringen und laut sagen ----------
+    function signTex(w,e){ const c=document.createElement("canvas"); c.width=512; c.height=256; const g=c.getContext("2d");
+      g.fillStyle="#fff3c4"; g.strokeStyle="#c58b2a"; g.lineWidth=14; const r=40; g.beginPath(); g.moveTo(r,8); g.arcTo(504,8,504,248,r); g.arcTo(504,248,8,248,r); g.arcTo(8,248,8,8,r); g.arcTo(8,8,504,8,r); g.closePath(); g.fill(); g.stroke();
+      g.textAlign="center"; g.textBaseline="middle"; g.font="110px sans-serif"; g.fillText(e||"📜",100,132); g.fillStyle="#2a2160"; g.font="900 "+(w.length>7?70:92)+"px Nunito, Arial Black, sans-serif"; g.fillText(w,320,136);
+      const t=new T.CanvasTexture(c); t.anisotropy=4; return t; }
+    function spawnSign(){ if(S.sign||S.phase!=="day") return; const pp=player.position; const ts=trees.filter(t=>{ const d=Math.hypot(t.x-pp.x,t.z-pp.z); return d>6&&d<24; }); if(!ts.length) return;
+      const t=ts[Math.floor(Math.random()*ts.length)], [w,e]=RG_WORDS[Math.floor(Math.random()*RG_WORDS.length)];
+      const g=new T.Group(); const tx=signTex(cap(w),e); const pl=new T.Mesh(new T.PlaneGeometry(2.4,1.2),new T.MeshBasicMaterial({map:tx,transparent:true,side:T.DoubleSide})); g.add(pl);
+      const st=new T.Mesh(new T.CylinderGeometry(.05,.05,1,6),new T.MeshLambertMaterial({color:0x8a5a2b})); st.position.y=-1.0; g.add(st);
+      const ring=new T.Mesh(new T.TorusGeometry(1.0,.06,8,28),new T.MeshBasicMaterial({color:0xffe066})); ring.rotation.x=Math.PI/2; ring.position.y=-1.35; g.add(ring);
+      g.position.set(t.x,8.5,t.z); scene.add(g); S.sign={g,tx,x:t.x,z:t.z,w,e,ring}; bannerLocal("📜 Ein Wort-Baum! Spring hinauf und sag das Wort.",3); }
+    function dropSign(){ if(!S.sign) return; dropObj(S.sign.g); S.sign.tx.dispose(); S.sign=null; }
+    function tickSign(dt){ if(S.phase!=="day"){ dropSign(); return; } S.signT=(S.signT||20)-dt; if(!S.sign&&S.signT<=0){ S.signT=35; spawnSign(); }
+      const sg=S.sign; if(!sg) return; sg.g.lookAt(camera.position.x,sg.g.position.y,camera.position.z); sg.ring.rotation.z+=dt*2; sg.g.position.y=8.5+Math.sin(performance.now()/400)*.12;
+      const pp=player.position; if(Math.hypot(pp.x-sg.x,pp.z-sg.z)>30){ dropSign(); return; }
+      if(!S.talk && pp.y>5.5 && Math.hypot(pp.x-sg.x,pp.z-sg.z)<1.8 && (S.signAsk||0)<performance.now()){ S.signAsk=performance.now()+6000; S.forceTalk={text:sg.w,letter:false,emoji:sg.e,sign:true}; talk(true); } }
     function clearLetters(){ for(const l of S.letters){ scene.remove(l.m); scene.remove(l.ring); } S.letters=[]; }
     function ensureLetters(){ const nd=S.word[S.idx]; if(!nd) return; if(!S.letters.some(l=>l.ch===nd)) spawnLetter(nd);
       while(S.letters.length<7){ let ch; if(Math.random()<.45){ ch=S.word[S.idx+1+Math.floor(Math.random()*Math.max(1,S.word.length-S.idx-1))]||nd; } else { do{ ch=ALPHA[Math.floor(Math.random()*26)]; }while(ch===nd); } spawnLetter(ch); } }
@@ -2419,7 +2435,7 @@ Antworte NUR mit JSON in genau dieser Form:
           if(toks.some(g=>g===w||(g.length>=2&&lrLev(g,w)<=tol))||lrLev(joined,w)<=tol) return true;
           for(let i=0;i<toks.length-1;i++) if(lrLev(toks[i]+toks[i+1],w)<=tol) return true; } }
       return false; }
-    function pickTalk(){ const nd=S.phase==="day"&&S.word?S.word[S.idx]:null; if(nd&&Math.random()<.35) return {text:nd,letter:true,emoji:"🔤"};
+    function pickTalk(){ if(S.forceTalk){ const f=S.forceTalk; S.forceTalk=null; return f; } const nd=S.phase==="day"&&S.word?S.word[S.idx]:null; if(nd&&Math.random()<.35) return {text:nd,letter:true,emoji:"🔤"};
       const [w,e]=RG_WORDS[Math.floor(Math.random()*RG_WORDS.length)]; return {text:w,letter:false,emoji:e}; }
     const talkSay=t=>t.letter?Lsay(t.text):cap(t.text);
     function showTalk(t,st){ const el=$("#rg-talk"), mic=$("#rg-mic"); if(!t){ el.hidden=true; mic.classList.remove("on"); return; }
@@ -2499,6 +2515,7 @@ Antworte NUR mit JSON in genau dieser Form:
       const bi=document.querySelector("#rg-boost i"); if(bi){ const w=Math.round(S.boostT/BOOST_T*50)*2+"%"; if(bi.style.width!==w) bi.style.width=w; } }
     function nearBoss(){ const pp=player.position; let best=null, bd=40; for(const m of S.monsters){ if(!m.boss||m.dead) continue; const d=Math.hypot(m.g.position.x-pp.x,m.g.position.z-pp.z); if(d<bd){ bd=d; best=m; } } return best; }
     function talkWin(t){ S.talk=null; showTalk(null); if(!S.useAI&&SR) setMic("ok"); S.boost=Math.min(3,S.boost+1); S.boostT=BOOST_T; boostHUD(); sfx("good");
+      if(t.sign&&S.sign){ poof(S.sign.g.position,16); dropSign(); S.boost=Math.min(3,S.boost+1); boostHUD(); setTimeout(()=>bannerLocal("📜 Wort-Baum geschafft! Extra-Tempo! ⚡",2.5),2300); if(typeof earnTaler==="function") earnTaler(5,"Wort-Baum"); }
       if(S.phase==="day"){ const sec=t.sentence?20:10; if(isClient()) netSend({t:"bonus",s:sec}); else addBonus(sec,RG_PLAYER); }
       const boss=S.phase==="night"?nearBoss():null; if(boss){ beam(boss); if(isClient()) netSend({t:"zap",i:boss.id}); else bossDamage(boss); }
       bannerLocal((boss?"✨ TREFFER mit dem Wort-Zauber!<br>":"")+"⚡ "+BOOST[S.boost].n,2.2); stopSpeaking(); sayChunk(boss?"Treffer! Dein Wort-Zauber wirkt!":["Super!","Toll gesagt!","Klasse!","Richtig!"][Math.floor(Math.random()*4)]); }
@@ -2593,7 +2610,7 @@ Antworte NUR mit JSON in genau dieser Form:
       if(S.phase==="day"||S.phase==="build"||S.phase==="night"){ const w=S.phase+S.day; if(rs===30&&S.warn!==w+"30"){ S.warn=w+"30"; rgSay(S.phase==="night"?"Noch dreißig Sekunden, dann geht die Sonne auf!":"Noch dreißig Sekunden!"); }
         if(rs===10&&S.warn!==w+"10"){ S.warn=w+"10"; rgSay("Noch zehn Sekunden!"); } } }
     function loop(now){ if(!S.on) return; const rdt=Math.min(.25,Math.max(0,(now-S.last)/1000)), dt=Math.min(.05,rdt), pdt=rdt; /* Physik nutzt die echte Zeit, in Teilschritten von max. 0,1 m */ S.last=now; if(S.phase!=="end") S.t+=rdt; // Uhr = echte Zeit, auch wenn das Tablet ruckelt
-      adaptQuality(rdt); tickBoost(rdt); bossHUD(dt); tickSparks(dt);
+      adaptQuality(rdt); tickBoost(rdt); bossHUD(dt); tickSparks(dt); tickSign(dt);
       const tl=$("#rg-time"), dl="<small>Tag "+(S.day+1)+"/4"+(NET.connected?" · 👥 2 Spieler":(NET.role==="client"?" · ⏳ warte auf Spieler 1":""))+"</small>";
       const TOT={day:S.dayLen+S.bonus,build:S.buildLen,night:S.nightLen};
       if(isClient()){ const r=Math.max(0,NET.tl||0); showTime(tl,S.phase==="day"?"☀️":S.phase==="build"?"🏗️":S.phase==="night"?"🌙":"⏳",r,TOT[S.phase]||0,dl); NET.tl=r-rdt; }
@@ -2789,7 +2806,7 @@ Antworte NUR mit JSON in genau dieser Form:
           if(m.boom){ const f=m.fuse; if(f>=0){ const sc=1+f*.35; m.g.scale.set(sc,1+f*.2,sc); m.v.cap.material.emissive.setHex(Math.floor(f*8)%2?0xffffff:0); } }
           m.hit=Math.max(0,(m.hit||0)-dt); m.g.traverse(q=>{ if(q.isMesh&&q.material.emissive&&!q.userData.keepE) q.material.emissive.setHex(m.hit>0?0x662222:0); }); }
         if(cGolem&&cGolem.tgt){ const g=cGolem.g.position; g.x+=(cGolem.tgt[0]-g.x)*Math.min(1,dt*10); g.z+=(cGolem.tgt[1]-g.z)*Math.min(1,dt*10); cGolem.g.rotation.y=cGolem.tgt[2]; } } }
-    S.net=NET; S.player=player; S.dbg={trees,treeSolid,freeAt,camera,scene,renderer,other:()=>other,spawnLetter}; S.setPhase=setPhase; S.enterCar=enterCar; S.onRoad=onRoad; S.isRoadCell=isRoadCell; S.SITES=SITES; S.spawnLetter=spawnLetter; S.chunks=chunks; S.exitCar=exitCar; S.nearCar=nearCar; S.addCar=addCar; S.carFree=carFree; S.askRound=askRound; S.addBonus=addBonus; S.help=help; S.talkOk=talkOk; S.micHelp=micHelp; S.setMic=setMic; S.talk=null; S.tapWorld=tapWorld; S.tryPlace=tryPlace; S.PLAN=PLAN; window.__rg=S;
+    S.net=NET; S.player=player; S.dbg={trees,treeSolid,freeAt,camera,scene,renderer,other:()=>other,spawnLetter}; S.setPhase=setPhase; S.enterCar=enterCar; S.spawnSign=spawnSign; S.onRoad=onRoad; S.isRoadCell=isRoadCell; S.SITES=SITES; S.spawnLetter=spawnLetter; S.chunks=chunks; S.exitCar=exitCar; S.nearCar=nearCar; S.addCar=addCar; S.carFree=carFree; S.askRound=askRound; S.addBonus=addBonus; S.help=help; S.talkOk=talkOk; S.micHelp=micHelp; S.setMic=setMic; S.talk=null; S.tapWorld=tapWorld; S.tryPlace=tryPlace; S.PLAN=PLAN; window.__rg=S;
     try{ const tmp=Object.keys(mk).map(k=>{ const m=mk[k](); m.g.position.set(0,-40,0); scene.add(m.g); return m.g; }); const vis=[]; for(const gh of ghosts.values()) if(!gh.visible){ gh.visible=true; vis.push(gh); }
       renderer.compile(scene,camera); tmp.forEach(dropObj); vis.forEach(gh=>gh.visible=false); }catch(e){}
     S.raf=requestAnimationFrame(loop);
