@@ -1914,8 +1914,8 @@ Antworte NUR mit JSON in genau dieser Form:
     "Hut🎩 Schuh👟 Hose👖 Jacke🧥 Mütze🧢 Socke🧦 Hand✋ Fuß🦶 Nase👃 Ohr👂 Auge👁️ Mund👄 Zahn🦷 Herz❤️ Burg🏰 Krone👑 Ring💍 Geld💰 Schatz💎 Drache🐉 "+
     "Ritter🛡️ König🤴 Rakete🚀 Kerze🕯️ Glocke🔔 Trommel🥁 Gitarre🎸 Puppe🪆 Roboter🤖 Pilz🍄 Blatt🍃 Berg⛰️ Meer🌊 Insel🏝️ Feuer🔥 Brücke🌉 Stein🪨 Sand🏖️ Zelt⛺ Kran🏗️ Tor🥅 Zwerg🧙 Pirat🏴‍☠️ Hexe🧹 Nest🪺 Kamel🐫")
     .split(" ").map(s=>{ const m=s.match(/^([A-Za-zÄÖÜäöüß]+)(.*)$/); return [m[1].toUpperCase(),m[2]]; });
-  const RG_PAL=[["diamond","Diamant"],["obsidian","Obsidian"],["iron","Eisen"],["stone","Stein"],["planks","Holz"],["dirt","Erde"],["glass","Glas"],["roof","Dach"],["door","Tür"]];
-  const RG_SWORDS=[{n:"Holz",c:0x9b6a3a},{n:"Stein",c:0x8a8f99},{n:"Eisen",c:0xe6e9ee},{n:"Gold",c:0xffd34d},{n:"Diamant",c:0x5fe6e0},{n:"Obsidian",c:0x7a4fc0},{n:"Super",c:0xff4d6d}];
+  const RG_PAL=[["diamond","Kristall"],["obsidian","Mondstein"],["iron","Silber"],["stone","Stein"],["planks","Holz"],["dirt","Erde"],["glass","Glas"],["roof","Dach"],["door","Tür"]];
+  const RG_SWORDS=[{n:"Holz",c:0x9b6a3a},{n:"Stein",c:0x8a8f99},{n:"Silber",c:0xe6e9ee},{n:"Gold",c:0xffd34d},{n:"Kristall",c:0xb9a8ff},{n:"Mondstein",c:0x5b4bd6},{n:"Super",c:0xff4d6d}];
   const RG_PLAYER=window.LUNO_PLAYER===2?2:1, RG_ROOM="luno-familie-blockwelt-host";
   function rgLoadPeer(){ if(window.Peer) return Promise.resolve(true); if(window.__rgP) return window.__rgP;
     window.__rgP=new Promise(res=>{ const s=document.createElement("script"); s.src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"; s.onload=()=>res(true); s.onerror=()=>{ const s2=document.createElement("script"); s2.src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"; s2.onload=()=>res(true); s2.onerror=()=>res(false); document.head.append(s2); }; document.head.append(s); setTimeout(()=>res(!!window.Peer),15000); });
@@ -1942,7 +1942,7 @@ Antworte NUR mit JSON in genau dieser Form:
 .rg-close{pointer-events:auto;width:46px;height:46px;border-radius:50%;border:0;background:#0008;color:#fff;font-size:1.4rem}
 .rg-banner{position:absolute;left:50%;top:24%;transform:translate(-50%,-50%);background:#000b;color:#fff;font:800 clamp(1.2rem,3.6vw,2.1rem) Nunito,sans-serif;padding:14px 24px;border-radius:20px;text-align:center;pointer-events:none;max-width:90vw;transition:opacity .4s}
 .rg-info{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:10px;align-items:center;background:#0007;padding:8px 14px;border-radius:16px;color:#fff;font:800 1.05rem Nunito,sans-serif}
-.rg-info img{width:42px;height:42px;image-rendering:pixelated;border-radius:6px;border:2px solid #fff8}
+.rg-info img{width:42px;height:42px;border-radius:6px;border:2px solid #fff8}
 .rg-btns{position:absolute;right:16px;bottom:26px;display:grid;grid-template-columns:auto auto;gap:12px}
 .rg-btn{width:82px;height:82px;border-radius:50%;border:0;font-size:2.1rem;background:#ffffffdd;box-shadow:0 5px 0 #0005;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .rg-btn:active{transform:translateY(4px);box-shadow:0 1px 0 #0005}
@@ -1987,10 +1987,10 @@ Antworte NUR mit JSON in genau dieser Form:
 .rg-end .st{font-size:3rem}.rg-end p{font:800 1.4rem Nunito,sans-serif;max-width:680px}
 .rg-end button{font:800 1.2rem Nunito,sans-serif;border:0;border-radius:999px;padding:12px 26px;margin:4px;background:#5ee6c4;color:#2a2160}
 .rg-pal{position:absolute;left:50%;bottom:62px;transform:translateX(-50%);display:flex;gap:6px;background:#0007;padding:6px;border-radius:14px}
-.rg-pal button{width:52px;height:52px;border-radius:9px;border:3px solid #ffffff44;background-size:cover;image-rendering:pixelated;padding:0;position:relative}
+.rg-pal button{width:52px;height:52px;border-radius:14px;border:3px solid #ffffff44;background-size:cover;padding:0;position:relative}
 .rg-pal button.sel{border-color:#ffd36e;box-shadow:0 0 12px #ffd36e;transform:translateY(-4px)}
 .rg-pal button i{position:absolute;left:0;right:0;bottom:-16px;color:#fff;font:800 .6rem Nunito,sans-serif;font-style:normal;text-shadow:0 1px 2px #000}
-.rg-tools{position:absolute;left:16px;top:120px;display:flex;flex-direction:column;gap:10px}
+.rg-tools{position:absolute;left:16px;top:232px;display:flex;flex-direction:column;gap:10px}
 .rg-tool{min-width:64px;height:56px;border-radius:14px;border:3px solid #ffffff66;background:#000a;color:#fff;font:800 .85rem Nunito,sans-serif;padding:0 10px}
 .rg-tool.on{background:#ffd36e;color:#2a2160;border-color:#fff}
 .rg-done{position:absolute;right:16px;top:70px;font:800 1.15rem Nunito,sans-serif;border:0;border-radius:999px;padding:12px 22px;background:#5ee6c4;color:#2a2160;box-shadow:0 5px 0 #0005}
@@ -2032,29 +2032,36 @@ Antworte NUR mit JSON in genau dieser Form:
 .rg-sleep{position:absolute;inset:0;z-index:7;background:#0b1640;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;font:900 clamp(1.4rem,4vw,2.2rem) Nunito,sans-serif;opacity:0;transition:opacity .8s;pointer-events:none}
 .rg-sleep .z{font-size:5rem;animation:rgZ 1.6s infinite}@keyframes rgZ{50%{transform:translateY(-14px) rotate(-6deg)}}
 .rg-hearts .lb{font:800 .7rem Nunito,sans-serif;color:#fff;margin-left:4px;opacity:.85}
+@media (max-height:520px){ .rg-taler{top:62px;font-size:1rem;padding:2px 10px}.rg-bars{top:98px;padding:3px 8px;gap:3px}.rg-bars i{width:80px;height:10px}.rg-bars .b{font-size:.95rem}
+  .rg-tools{top:146px;flex-direction:row;left:12px}.rg-tool{height:44px;min-width:56px;font-size:.75rem}.rg-word b{font-size:1.4rem}.rg-word span{min-width:28px;height:36px;font-size:1.3rem;line-height:30px}
+  .rg-btn{width:66px;height:66px;font-size:1.7rem}.rg-btn.sword{width:78px;height:78px}.rg-btn.mic{width:74px;height:74px}.rg-joy{width:130px;height:130px}.rg-drive{bottom:84px;font-size:1.2rem;padding:8px 20px}.rg-site{bottom:140px}.rg-boost{bottom:170px}.rg-michint{bottom:120px;right:140px;font-size:.9rem}
+  .rg-time .rg-tbig{font-size:1.6rem}.rg-time{min-width:120px;padding:4px 12px}.rg-help{width:54px;height:54px;font-size:1.3rem}.rg-info{font-size:.85rem;padding:5px 10px;bottom:6px}.rg-pal{bottom:44px}.rg-pal button{width:40px;height:40px} }
 .rg-loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font:800 1.6rem Nunito,sans-serif;background:#2d6fb5;text-align:center}
 `; document.head.append(st); }
   // Pixel-Texturen (eigene, prozedural; mit Kanten-Schattierung für echten Block-Look)
-  function rgTex(kind){ const c=document.createElement("canvas"); c.width=c.height=16; const g=c.getContext("2d");
+  // Eigene, weiche Luno-Texturen (glatte Verläufe, runde Kanten – kein Pixel-Look)
+  function rgTex(kind){ const N=64, c=document.createElement("canvas"); c.width=c.height=N; const g=c.getContext("2d");
     let seed=kind.length*97+kind.charCodeAt(0); const rnd=()=>{ seed=(seed*16807)%2147483647; return seed/2147483647; };
-    const px=(x,y,col)=>{ g.fillStyle=col; g.fillRect(x,y,1,1); };
-    const fill=cols=>{ for(let y=0;y<16;y++) for(let x=0;x<16;x++) px(x,y,cols[Math.floor(rnd()*cols.length)]); };
-    const edge=(dark,light)=>{ g.fillStyle=light; g.fillRect(0,0,16,1); g.fillRect(0,0,1,16); g.fillStyle=dark; g.fillRect(0,15,16,1); g.fillRect(15,0,1,16); };
-    if(kind==="grass") fill(["#5aa93c","#4f9a34","#66b846","#4a8f30","#5fae40"]);
-    else if(kind==="dirt"){ fill(["#8a5a32","#7a4e2a","#956239","#6e4524","#835530"]); for(let i=0;i<10;i++) px(Math.floor(rnd()*16),Math.floor(rnd()*16),"#a8a29a"); edge("#4a2f18","#a8774a"); }
-    else if(kind==="grassSide"){ fill(["#8a5a32","#7a4e2a","#956239","#6e4524"]); for(let x=0;x<16;x++){ const h=3+Math.floor(rnd()*2); for(let y=0;y<h;y++) px(x,y,["#5aa93c","#4f9a34","#66b846"][Math.floor(rnd()*3)]); } }
-    else if(kind==="iron"){ fill(["#d9dde2","#cfd4da","#e4e7eb","#c6ccd3"]); g.fillStyle="#b4bcc5"; g.fillRect(0,7,16,2); g.fillRect(7,0,2,16); for(let i=0;i<4;i++){ const x=i%2?11:3, y=i<2?3:11; px(x,y,"#7e8792"); px(x+1,y,"#7e8792"); } edge("#7e8792","#f4f6f8"); }
-    else if(kind==="diamond"){ fill(["#5fe6e0","#4fd6d2","#7af2ec","#3fc4c0"]); for(let i=0;i<10;i++) px(2+Math.floor(rnd()*12),2+Math.floor(rnd()*12),"#ffffff"); edge("#1f8c89","#c8fffc"); }
-    else if(kind==="obsidian"){ fill(["#1a1026","#140c1f","#22142f","#0f0918"]); for(let i=0;i<18;i++) px(Math.floor(rnd()*16),Math.floor(rnd()*16),["#4b2a73","#3a2060","#6a3fa0"][Math.floor(rnd()*3)]); edge("#05030a","#3a2a52"); }
-    else if(kind==="wood"){ for(let y=0;y<16;y++) for(let x=0;x<16;x++) px(x,y,(x%4===0)?"#5a3d22":["#7a5532","#6e4b2c","#835b36"][Math.floor(rnd()*3)]); }
-    else if(kind==="planks"){ for(let y=0;y<16;y++) for(let x=0;x<16;x++) px(x,y,(y%4===3)?"#6b4a2b":["#b8864f","#a97a46","#c29257"][Math.floor(rnd()*3)]); }
-    else if(kind==="door"){ for(let y=0;y<16;y++) for(let x=0;x<16;x++) px(x,y,["#8a5a2b","#7d5227","#946232"][Math.floor(rnd()*3)]); edge("#3e2712","#b07a40"); g.fillStyle="#3e2712"; g.fillRect(3,3,4,4); g.fillRect(9,3,4,4); g.fillStyle="#ffd34d"; g.fillRect(12,9,2,2); }
-    else if(kind==="glass"){ g.clearRect(0,0,16,16); g.fillStyle="rgba(190,235,255,.35)"; g.fillRect(0,0,16,16); edge("#d8f3ff","#ffffff"); g.fillStyle="#ffffffaa"; g.fillRect(3,3,1,4); g.fillRect(4,3,1,2); }
-    else if(kind==="stone"){ fill(["#8f949b","#858a91","#9aa0a7","#7b8087"]); for(let i=0;i<6;i++){ const x=Math.floor(rnd()*13), y=Math.floor(rnd()*13); g.fillStyle="#6d7178"; g.fillRect(x,y,3,1); } edge("#5c6066","#b4b9bf"); }
-    else if(kind==="roof"){ for(let y=0;y<16;y++) for(let x=0;x<16;x++) px(x,y,(y%4===3)?"#7a1f1f":["#c0392b","#b03024","#cc4433"][Math.floor(rnd()*3)]); for(let y=0;y<16;y+=4) for(let x=(y/4%2)*4;x<16;x+=8){ g.fillStyle="#7a1f1f"; g.fillRect(x,y,1,4); } }
-    else if(kind==="leaves") fill(["#2f7d2a","#38902f","#276b23","#3f9a35","#24601f"]);
-    else if(kind==="road"){ fill(["#5f6c8f","#58658a","#66739a","#535f82"]); g.fillStyle="#3f4a68"; g.fillRect(0,0,16,1); g.fillRect(0,0,1,16); g.fillRect(8,0,1,8); g.fillRect(0,8,16,1); g.fillRect(4,8,1,8); g.fillRect(12,8,1,8); for(let i=0;i<7;i++) px(Math.floor(rnd()*16),Math.floor(rnd()*16),["#b9c6ff","#e6ecff","#9fe8ff"][Math.floor(rnd()*3)]); }
-    const t=new THREE.CanvasTexture(c); t.magFilter=THREE.NearestFilter; t.minFilter=THREE.NearestFilter; return t; }
+    const C={grass:["#86dc62","#72cc55"],dirt:["#c08a5c","#a8744a"],grassSide:["#c08a5c","#a8744a"],iron:["#f1f4fa","#d3dbea"],diamond:["#d8ccff","#9ff3ea"],obsidian:["#4a3c96","#2a2066"],
+      wood:["#a8743f","#8c5f33"],planks:["#e8b877","#d39a5a"],door:["#bd7d43","#9a6234"],glass:["rgba(200,240,255,.45)","rgba(170,225,255,.35)"],leaves:["#62c873","#45ad5c"],stone:["#c3cde0","#a7b4cc"],roof:["#ff8676","#ea6356"],road:["#7486bd","#5f70a6"]}[kind]||["#ccc","#aaa"];
+    const gr=g.createLinearGradient(0,0,N,N); gr.addColorStop(0,C[0]); gr.addColorStop(1,C[1]); g.fillStyle=kind==="grass"?C[0]:gr; g.fillRect(0,0,N,N);
+    const blob=(n,col,a,r0,r1)=>{ g.globalAlpha=a; g.fillStyle=col; for(let i=0;i<n;i++){ g.beginPath(); g.arc(rnd()*N,rnd()*N,r0+rnd()*(r1-r0),0,7); g.fill(); } g.globalAlpha=1; };
+    const bevel=()=>{ g.lineWidth=5; g.strokeStyle="rgba(255,255,255,.45)"; g.beginPath(); g.moveTo(6,N-8); g.lineTo(6,10); g.quadraticCurveTo(6,6,10,6); g.lineTo(N-8,6); g.stroke(); g.strokeStyle="rgba(0,0,40,.22)"; g.beginPath(); g.moveTo(N-6,10); g.lineTo(N-6,N-10); g.quadraticCurveTo(N-6,N-6,N-10,N-6); g.lineTo(8,N-6); g.stroke(); };
+    if(kind==="grass"){ blob(26,"#9be875",.25,2,6); blob(18,"#5fb847",.2,2,5); }
+    else if(kind==="grassSide"){ blob(14,"#d9a170",.25,2,6); g.fillStyle="#7fd65a"; g.beginPath(); g.moveTo(0,0); g.lineTo(N,0); g.lineTo(N,16); for(let x=N;x>=0;x-=8) g.quadraticCurveTo(x-4,24,x-8,16); g.closePath(); g.fill(); }
+    else if(kind==="dirt"){ blob(16,"#d9a170",.3,2,5); blob(10,"#8a5a33",.25,2,4); bevel(); }
+    else if(kind==="iron"){ blob(10,"#ffffff",.35,3,8); g.fillStyle="#b9c3d6"; for(const [x,y] of [[14,14],[50,14],[14,50],[50,50]]){ g.beginPath(); g.arc(x,y,3.5,0,7); g.fill(); } bevel(); }
+    else if(kind==="diamond"){ g.globalAlpha=.35; g.fillStyle="#ffffff"; for(let i=0;i<5;i++){ g.beginPath(); const x=rnd()*N, y=rnd()*N; g.moveTo(x,y); g.lineTo(x+10+rnd()*12,y+4); g.lineTo(x+4,y+12+rnd()*8); g.fill(); } g.globalAlpha=1; blob(6,"#ffffff",.8,1,2); bevel(); }
+    else if(kind==="obsidian"){ blob(14,"#c9d2ff",.8,.8,1.8); g.fillStyle="#ffe27a"; g.beginPath(); g.arc(44,20,7,0,7); g.fill(); g.fillStyle=C[1]; g.beginPath(); g.arc(48,17,6,0,7); g.fill(); bevel(); }
+    else if(kind==="wood"){ g.globalAlpha=.25; g.fillStyle="#5e3d1f"; for(let x=4;x<N;x+=12){ g.fillRect(x+rnd()*3,0,3,N); } g.globalAlpha=1; }
+    else if(kind==="planks"){ g.fillStyle="rgba(110,70,35,.35)"; for(let y=15;y<N;y+=16) g.fillRect(0,y,N,2.5); blob(8,"#fff3d6",.25,2,5); bevel(); }
+    else if(kind==="door"){ g.fillStyle="rgba(80,45,20,.35)"; const rr=(x,y,w,h)=>{ g.beginPath(); g.moveTo(x+5,y); g.arcTo(x+w,y,x+w,y+h,5); g.arcTo(x+w,y+h,x,y+h,5); g.arcTo(x,y+h,x,y,5); g.arcTo(x,y,x+w,y,5); g.fill(); }; rr(12,10,17,18); rr(35,10,17,18); rr(12,34,40,20); g.fillStyle="#ffd34d"; g.beginPath(); g.arc(48,40,3.5,0,7); g.fill(); bevel(); }
+    else if(kind==="glass"){ g.clearRect(0,0,N,N); g.fillStyle=C[0]; g.fillRect(0,0,N,N); g.strokeStyle="rgba(255,255,255,.9)"; g.lineWidth=4; g.strokeRect(3,3,N-6,N-6); g.globalAlpha=.7; g.fillStyle="#fff"; g.fillRect(12,12,4,18); g.fillRect(18,12,4,9); g.globalAlpha=1; }
+    else if(kind==="stone"){ blob(12,"#e6ecf7",.35,3,7); blob(8,"#8e9bb8",.25,2,5); bevel(); }
+    else if(kind==="roof"){ g.fillStyle="rgba(150,40,40,.35)"; for(let y=0;y<N;y+=16) for(let x=(y/16%2)*8;x<N+8;x+=16){ g.beginPath(); g.arc(x,y+16,8,Math.PI,0); g.fill(); } bevel(); }
+    else if(kind==="leaves"){ blob(22,"#86e08f",.35,3,7); blob(14,"#2f8f48",.25,3,6); }
+    else if(kind==="road"){ g.strokeStyle="rgba(40,50,90,.45)"; g.lineWidth=2; g.strokeRect(1,1,N-2,N-2); g.beginPath(); g.moveTo(0,32); g.lineTo(N,32); g.moveTo(32,0); g.lineTo(32,32); g.moveTo(16,32); g.lineTo(16,N); g.moveTo(48,32); g.lineTo(48,N); g.stroke(); blob(10,"#e6ecff",.8,.6,1.4); blob(6,"#9fe8ff",.8,.6,1.4); }
+    const t=new THREE.CanvasTexture(c); t.anisotropy=4; return t; }
   function rgLetterTex(ch){ const c=document.createElement("canvas"); c.width=c.height=128; const g=c.getContext("2d");
     const grd=g.createLinearGradient(0,0,128,128); grd.addColorStop(0,"#ffffff"); grd.addColorStop(1,"#d7dcff"); g.fillStyle=grd; g.fillRect(0,0,128,128);
     g.strokeStyle="#2a2160"; g.lineWidth=10; g.strokeRect(5,5,118,118);
@@ -2093,9 +2100,11 @@ Antworte NUR mit JSON in genau dieser Form:
       glass:new T.MeshLambertMaterial({map:tex.glass,transparent:true,opacity:.75,depthWrite:false}),
       stone:new T.MeshLambertMaterial({map:tex.stone}), roof:new T.MeshLambertMaterial({map:tex.roof})};
     const fadeMat={}; for(const k in blockMat){ fadeMat[k]=blockMat[k].clone(); fadeMat[k].transparent=true; fadeMat[k].opacity=.18; fadeMat[k].depthWrite=false; }
-    const box=new T.BoxGeometry(1,1,1);
+    const box=(()=>{ const gm=new T.BoxGeometry(1,1,1,4,4,4), pa=gm.attributes.position, v=new T.Vector3(), r=.12; // weiche, abgerundete Kanten
+      for(let i=0;i<pa.count;i++){ v.fromBufferAttribute(pa,i); const cx=Math.max(-.5+r,Math.min(.5-r,v.x)), cy=Math.max(-.5+r,Math.min(.5-r,v.y)), cz=Math.max(-.5+r,Math.min(.5-r,v.z)); const d=new T.Vector3(v.x-cx,v.y-cy,v.z-cz); if(d.lengthSq()>1e-8){ d.setLength(r); pa.setXYZ(i,cx+d.x,cy+d.y,cz+d.z); } }
+      gm.computeVertexNormals(); return gm; })();
     // Boden + Landschaft
-    const gt=tex.grass.clone(); gt.needsUpdate=true; gt.wrapS=gt.wrapT=T.RepeatWrapping; gt.repeat.set(400,400);
+    const gt=tex.grass.clone(); gt.needsUpdate=true; gt.wrapS=gt.wrapT=T.RepeatWrapping; gt.repeat.set(160,160);
     const ground=new T.Mesh(new T.PlaneGeometry(400,400),new T.MeshLambertMaterial({map:gt})); ground.rotation.x=-Math.PI/2; ground.receiveShadow=true; scene.add(ground);
     const inst=(mats,list)=>{ if(!list.length) return; const im=new T.InstancedMesh(box,mats,list.length); const o=new T.Object3D(); list.forEach((p,i)=>{ o.position.set(p[0],p[1],p[2]); o.updateMatrix(); im.setMatrixAt(i,o.matrix); }); im.castShadow=im.receiveShadow=true; scene.add(im); return im; };
     const grassMats=[new T.MeshLambertMaterial({map:tex.grassSide}),new T.MeshLambertMaterial({map:tex.grassSide}),new T.MeshLambertMaterial({map:tex.grass}),blockMat.dirt,new T.MeshLambertMaterial({map:tex.grassSide}),new T.MeshLambertMaterial({map:tex.grassSide})];
@@ -2349,11 +2358,14 @@ Antworte NUR mit JSON in genau dieser Form:
         return {g,v,hp:5,speed:7,dmg:2,name:"Mond-Drache",fly:true,boss:true,ang:Math.random()*6,swoopT:7,fireT:3}; }
     };
     function spawnMob(type){ const a=Math.random()*Math.PI*2, r=24+Math.random()*3; const m=mk[type](); m.type=type; m.g.position.set(Math.cos(a)*r,m.fly?14:0,Math.sin(a)*r); m.g.traverse(o=>{ if(o.isMesh) o.castShadow=true; }); scene.add(m.g); m.hit=0; m.atk=0; m.ph=Math.random()*6; m.maxhp=m.hp; m.id=(S.mid=(S.mid||0)+1); S.monsters.push(m); return m; }
-    function spawnGolem(){ const g=new T.Group(); const v={}; const iron=0xd5d8dc;
-      v.lL=pivot(g,-.3,1.0); part(.45,1.0,.45,iron,0,-.5,0,v.lL); v.lR=pivot(g,.3,1.0); part(.45,1.0,.45,iron,0,-.5,0,v.lR);
-      part(1.3,1.1,.7,iron,0,1.6,0,g,{metalness:.6,roughness:.4}); part(1.3,.2,.72,0x5a8f3a,0,2.0,0,g);
-      v.aL=pivot(g,-.8,2.05); part(.36,1.6,.36,iron,0,-.8,0,v.aL,{metalness:.6,roughness:.4}); v.aR=pivot(g,.8,2.05); part(.36,1.6,.36,iron,0,-.8,0,v.aR,{metalness:.6,roughness:.4});
-      part(.6,.65,.6,iron,0,2.5,0,g,{metalness:.5,roughness:.4}); part(.12,.12,.02,0xff5a3d,-.13,2.58,.31,g,{emissive:0xff5a3d,emissiveIntensity:.8}); part(.12,.12,.02,0xff5a3d,.13,2.58,.31,g,{emissive:0xff5a3d,emissiveIntensity:.8}); part(.14,.3,.16,iron,0,2.38,.33,g);
+    // Stein-Freund (Helfer): runder, freundlicher Fels mit Moos und Lächeln
+    function spawnGolem(){ const g=new T.Group(); const v={}; const rock=0xb7ad9c, moss=0x6cc75a;
+      v.lL=pivot(g,-.42,.9); cyl(.28,.3,.9,rock,0,-.45,0,v.lL); ball(.32,rock,0,-.88,.05,v.lL).scale.set(1,.55,1.25); v.lR=pivot(g,.42,.9); cyl(.28,.3,.9,rock,0,-.45,0,v.lR); ball(.32,rock,0,-.88,.05,v.lR).scale.set(1,.55,1.25);
+      const b=ball(1.05,rock,0,1.75,0,g,{roughness:.9}); b.scale.set(1,1.05,.85); for(const [x,y,z,r] of [[-.5,2.5,.25,.3],[.3,2.65,.1,.35],[.65,1.4,.55,.22],[-.7,1.2,.45,.2]]) ball(r,moss,x,y,z,g,{roughness:1});
+      for(const x of [-.32,.32]){ ball(.17,0xffffff,x,2.05,.83,g); ball(.09,0x2a2160,x,2.05,.97,g); glow(ball(.03,0xffffff,x+.04,2.1,1.04,g,{emissive:0xffffff,emissiveIntensity:2})); }
+      const sm=new T.Mesh(new T.TorusGeometry(.26,.05,8,16,Math.PI),new T.MeshStandardMaterial({color:0x5a3a2a})); sm.position.set(0,1.72,.88); sm.rotation.z=Math.PI; g.add(sm);
+      for(const x of [-.55,.55]) ball(.12,0xff9ab0,x,1.8,.78,g).scale.set(1,.6,.5);
+      v.aL=pivot(g,-1.05,2.1); ball(.36,rock,0,-.55,0,v.aL); ball(.3,rock,0,-1.1,0,v.aL); v.aR=pivot(g,1.05,2.1); ball(.36,rock,0,-.55,0,v.aR); ball(.3,rock,0,-1.1,0,v.aR);
       g.position.set(5.5,0,0); g.traverse(o=>{ if(o.isMesh) o.castShadow=true; }); scene.add(g); S.golem={g,v,atk:0}; }
     function killMob(m){ if(m.boss) poof(m.g.position,24); dropObj(m.g); m.dead=1; S.kills++; sfx("good"); }
     function explode(m){ const p=m.g.position; let holes=0; for(const b of [...S.blocks.values()]){ if(Math.hypot(b.x-p.x,b.z-p.z)<2.1 && b.y<=2){ removeBlock(b); holes++; } }
@@ -2729,8 +2741,8 @@ Antworte NUR mit JSON in genau dieser Form:
       if(p==="night"){ buildUI(true); $("#rg-done").hidden=true; const d=S.day; const waves=[{skeleton:2,blob:1},{skeleton:3,blob:2,warden:1},{skeleton:3,blob:2,dragon:1},{skeleton:3,blob:2,warden:1,dragon:1}][d]; S.waveTypes=Object.keys(waves);
         for(const [t,n] of Object.entries(waves)) for(let i=0;i<n;i++) spawnMob(t); spawnGolem(); setTimeout(()=>micHint(waves.warden||waves.dragon?"🎤 Sag Wörter – so besiegst du die Bosse!":"🎤 Sag das Wort und du wirst schneller!"),5200);
         const names={skeleton:"Knochen-Grinser",blob:"Zisch-Blobs",warden:"BOSS Schattenwächter",dragon:"BOSS Mond-Drache"};
-        banner("🌙 Nacht "+(d+1)+": "+Object.keys(waves).map(k=>names[k]).join(", ")+"!<br>🤖 Der Eisen-Riese hilft dir!"+(waves.warden||waves.dragon?"<br>🎤 Bosse besiegst du mit Wörtern!":""),5);
-        rgStop(); rgSay("Achtung, die Nacht beginnt! Geh in dein Haus! "+(waves.dragon&&waves.warden?"Der Mond-Drache und der Schattenwächter kommen! ":waves.dragon?"Der Mond-Drache kommt! Bleib unter einem Dach! ":waves.warden?"Der Schattenwächter kommt! ":"")+(waves.warden||waves.dragon?"Bosse besiegst du nur mit Wörtern: Drück auf das Mikrofon und sag das Wort laut! ":"")+"Pass auf die Zisch-Blobs auf, nur sie können dein Haus sprengen. Der Eisen-Riese hilft dir."); }
+        banner("🌙 Nacht "+(d+1)+": "+Object.keys(waves).map(k=>names[k]).join(", ")+"!<br>🪨 Der Stein-Freund hilft dir!"+(waves.warden||waves.dragon?"<br>🎤 Bosse besiegst du mit Wörtern!":""),5);
+        rgStop(); rgSay("Achtung, die Nacht beginnt! Geh in dein Haus! "+(waves.dragon&&waves.warden?"Der Mond-Drache und der Schattenwächter kommen! ":waves.dragon?"Der Mond-Drache kommt! Bleib unter einem Dach! ":waves.warden?"Der Schattenwächter kommt! ":"")+(waves.warden||waves.dragon?"Bosse besiegst du nur mit Wörtern: Drück auf das Mikrofon und sag das Wort laut! ":"")+"Pass auf die Zisch-Blobs auf, nur sie können dein Haus sprengen. Der Stein-Freund hilft dir."); }
       if(p==="morning"){ S.day++; if(S.day>=4){ endScreen(true); return; } setPhase("shop"); return; }
       if(p==="shop"){ clearNight(); exitCar(true); placeSafe(0,9); banner("🛍️ Einkaufspause! (höchstens 10 Minuten)<br>🍭 Naschladen · 🚗 Auto-Laden · 🏰 Schloss",4.5); rgStop(); rgSay("Einkaufspause! Fahr zu den Läden und kauf dir etwas mit deinen Mond-Talern. Wenn du fertig bist, drück auf nächste Runde."); }
       $("#rg-next").hidden=!(p==="shop"&&!isClient()); }
@@ -2838,7 +2850,7 @@ Antworte NUR mit JSON in genau dieser Form:
       for(const f of (S.fx||[])){ f.t+=dt; const s=1+f.t*6; f.m.scale.set(s,s,s); f.m.material.opacity=Math.max(0,.9-f.t*2); if(f.t>.5){ scene.remove(f.m); f.m.material.dispose(); } } S.fx=(S.fx||[]).filter(f=>f.t<=.5);
       netTick(dt,now);
       // Kamera
-      { let dist=S.inside?11:8; if(!S.inside){ const hx=pp.x, hy=pp.y+1.6, hz=pp.z, cs=Math.cos(S.pitch), sn=Math.sin(S.pitch); for(let d=.8;d<=dist;d+=.25){ const qx=hx+Math.sin(S.yaw)*cs*d, qy=hy+sn*d, qz=hz+Math.cos(S.yaw)*cs*d; const qk=key(cell(qx),Math.floor(qy),cell(qz)); if(treeSolid.has(qk)||siteSolid.has(qk)){ dist=Math.max(1.6,d-.5); break; } } }
+      { let dist=S.inside?11:8; if(!S.inside){ const hx=pp.x, hy=pp.y+1.6, hz=pp.z, cs=Math.cos(S.pitch), sn=Math.sin(S.pitch); for(let d=.8;d<=dist;d+=.25){ const qx=hx+Math.sin(S.yaw)*cs*d, qy=hy+sn*d, qz=hz+Math.cos(S.yaw)*cs*d; const qk=key(cell(qx),Math.floor(qy),cell(qz)); if(treeSolid.has(qk)||siteSolid.has(qk)||S.blocks.has(qk)){ dist=Math.max(1.6,d-.5); break; } } }
         const h=Math.sin(S.pitch)*dist, r=Math.cos(S.pitch)*dist; tmpV.set(pp.x+Math.sin(S.yaw)*r, pp.y+1.6+h, pp.z+Math.cos(S.yaw)*r); camera.position.lerp(tmpV,Math.min(1,dt*8)); if(S.shake>0){ camera.position.x+=(Math.random()-.5)*S.shake; camera.position.y+=(Math.random()-.5)*S.shake; S.shake=Math.max(0,S.shake-dt*.2); } camera.lookAt(pp.x,pp.y+1.4,pp.z); }
       sun.position.set(pp.x+18,32,pp.z+12); sun.target.position.set(pp.x,0,pp.z);
       for(const c of clouds){ c.position.x+=dt*.8; if(c.position.x>45) c.position.x=-45; }
