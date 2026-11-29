@@ -2,7 +2,7 @@
 import os,re,shutil
 R=os.path.abspath(os.path.join(os.path.dirname(__file__),"..","..")); S=os.path.join(R,"site"); O=os.path.join(R,"site-upload")
 shutil.rmtree(O,ignore_errors=True); os.makedirs(O)
-css=open(os.path.join(S,"style.css")).read(); shutil.copy(os.path.join(S,"img/icon.png"),os.path.join(O,"myna-kind.png"))
+css=open(os.path.join(S,"style.css")).read(); shutil.copy(os.path.join(R,"tools/site/figur.png") if os.path.exists(os.path.join(R,"tools/site/figur.png")) else os.path.join(S,"img/icon.png"),os.path.join(O,"myna-kind.png"))
 MAP={"":"index.html","datenschutz":"datenschutz.html","impressum":"impressum.html","nutzungsbedingungen":"nutzungsbedingungen.html","preise":"preise.html","konto-loeschen":"konto-loeschen.html","konto":"konto.html","support":"mailto:support@mynalingua.com",
      "en":"index.html","en/privacy":"en-datenschutz.html","en/account":"en-konto.html","en/imprint":"impressum.html","en/terms":"en-nutzungsbedingungen.html","en/pricing":"en-preise.html","en/delete-account":"en-konto-loeschen.html","en/support":"mailto:support@mynalingua.com"}
 WANT=["preise","nutzungsbedingungen","konto-loeschen","konto","datenschutz","en/pricing","en/terms","en/delete-account","en/account","en/privacy"]
@@ -26,7 +26,7 @@ SEITEN
 - datenschutz.html / en-datenschutz.html – ERSETZT die alte datenschutz.html (neu: Zahlung auf der Webseite über RevenueCat/Stripe)
 - nutzungsbedingungen.html / en-nutzungsbedingungen.html – mit Web-Kauf und 14 Tagen Erstattung
 - konto-loeschen.html / en-konto-loeschen.html – nötig für Google Play
-- myna-kind.png – Bild (Kind mit Fussball und Myna)
+- myna-kind.png – neues Bild der Figur (Kind mit Fussball, Myna auf der Schulter)
 
 TECHNIK (für konto.html, nicht ändern)
 - myna-web.js – Anmeldung (Firebase, gleiches Konto wie in der App) und Kauf (RevenueCat Web Billing)
