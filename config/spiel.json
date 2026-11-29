@@ -39,5 +39,10 @@
     "basisUrl": "https://portal.lenatherapy.com/clips/",
     "fehlerBisClip": 3,
     "maxProRunde": 1
+  },
+  "suche": {
+    "wiederholSek": 8,
+    "maxWiederholungen": 3,
+    "ganzesWortSprechen": true
   }
 }

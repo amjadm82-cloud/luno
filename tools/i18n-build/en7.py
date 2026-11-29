@@ -45,4 +45,12 @@ EN7={"🌟 Super! Du kannst deine ersten 10 Wörter!":"🌟 Great! You know your
 "Umhang":"Cape",
 "Helm":"Helmet",
 "Sternenbrille":"Star glasses",
-"Mond-Krone":"Moon crown"}
+"Mond-Krone":"Moon crown",
+"Sag das ganze Wort!":"Say the whole word!",
+"Buchstaben":"Letters",
+"Buchstabennamen zusätzlich zeigen":"Also show letter names",
+"Myna spricht Laute («mmm», «sss», «sch») statt Buchstabennamen. Eingeschaltet steht der Name zusätzlich daneben.":"Myna says letter sounds (“mmm”, “sss”, “sh”) instead of letter names. When switched on, the name is shown next to it.",
+"🔤 Buchstabennamen zusätzlich zeigen":"🔤 Also show letter names",
+"Myna spricht Laute («mmm», «sss», «sch») statt Buchstabennamen. Eingeschaltet steht der Name zusätzlich daneben (z. B. M «Emm»).":"Myna says letter sounds (“mmm”, “sss”, “sh”) instead of letter names. When switched on, the name is shown next to it (e.g. M “em”).",
+"Ohne Mikrofon gibt es kleine Tipp-Aufgaben statt Sprechen; Punkte gibt es nur für richtige Lösungen.":"Without a microphone there are small tap tasks instead of speaking; points only for correct answers.",
+"Myna hört nur zu, solange der Mikrofon-Knopf leuchtet. Aufnahmen werden nicht gespeichert. Ohne Mikrofon gibt es kleine Tipp-Aufgaben statt Sprechen; Punkte gibt es nur für richtige Lösungen.":"Myna only listens while the microphone button is lit. Recordings are not stored. Without a microphone there are small tap tasks instead of speaking; points only for correct answers."}

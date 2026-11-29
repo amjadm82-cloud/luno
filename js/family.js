@@ -164,6 +164,7 @@
     const micTxt=PLATFORM==="ios"?T("iPhone/iPad: Einstellungen → MynaLingua → Mikrofon und Spracherkennung einschalten."):PLATFORM==="android"?T("Android: Einstellungen → Apps → MynaLingua → Berechtigungen → Mikrofon → Zulassen."):T("Browser: beim Schloss-Symbol neben der Adresse das Mikrofon erlauben.");
     const d=overlay(`<h2>👨‍👩‍👧 ${T("Elternbereich")}</h2>
       <h3>🌐 ${T("Sprache")}</h3><select data-k="lang"><option value="de">Deutsch</option><option value="en">English</option></select>
+      <h3>🔤 ${T("Buchstaben")}</h3><label class="myna-row" style="font-weight:800"><input type="checkbox" data-k="namen" style="width:auto;margin-right:8px"> ${T("Buchstabennamen zusätzlich zeigen")}</label><p class="hint">${T("Myna spricht Laute («mmm», «sss», «sch») statt Buchstabennamen. Eingeschaltet steht der Name zusätzlich daneben.")}</p>
       <h3>🧒 ${T("Kinderprofile")} <small class="hint">(${profiles.length}/${MAXK})</small></h3>
       ${profiles.map((p,i)=>`<div class="myna-card myna-row"><span style="font-size:2rem">${esc(p.avatar)}</span><b style="flex:1">${esc(p.name||T("Kind"))}</b><button class="myna-btn ghost" data-edit="${i}">✏️</button>${profiles.length>1?`<button class="myna-btn warn" data-delk="${i}">🗑️</button>`:""}</div>`).join("")}
       ${profiles.length<MAXK?`<button class="myna-btn" data-add="1">➕ ${T("Kind hinzufügen")}</button>`:""}
@@ -171,7 +172,7 @@
       <h3>⭐ ${T("Abo")}</h3><div class="myna-card">${premium()?"✅ "+T("MynaLingua Familie ist aktiv."):T("Gratis-Version: Block-Welt mit 10 Wörtern.")}</div>
       <div class="myna-row"><button class="myna-btn gold" data-sub="1">${premium()?T("Abo ansehen"):T("Alle Spiele freischalten")}</button><button class="myna-btn ghost" data-manage="1">${T("Abo verwalten / kündigen")}</button></div>
       <h3>🔑 ${T("Elternkonto")}</h3><div data-acc></div>
-      <h3>🎤 ${T("Mikrofon")}</h3><p class="hint">${T("Myna hört nur zu, solange der Mikrofon-Knopf leuchtet. Aufnahmen werden nicht gespeichert. Ohne Mikrofon kann man auch tippen statt sprechen.")}</p><p class="hint">${micTxt}</p>
+      <h3>🎤 ${T("Mikrofon")}</h3><p class="hint">${T("Myna hört nur zu, solange der Mikrofon-Knopf leuchtet. Aufnahmen werden nicht gespeichert. Ohne Mikrofon gibt es kleine Tipp-Aufgaben statt Sprechen; Punkte gibt es nur für richtige Lösungen.")}</p><p class="hint">${micTxt}</p>
       <h3>ℹ️ ${T("Infos")}</h3><div class="myna-row"><button class="myna-btn ghost" data-l="privacy">${T("Datenschutz")}</button><button class="myna-btn ghost" data-l="terms">${T("Nutzungsbedingungen")}</button><button class="myna-btn ghost" data-l="support">${T("Hilfe & Kontakt")}</button><button class="myna-btn ghost" data-l="imprint">${T("Impressum")}</button></div>
       <p class="myna-small">MynaLingua · Medisonia GmbH, Basel</p>`);
     const sel=d.querySelector("[data-k=lang]"); sel.value=LANG; sel.onchange=()=>I18N.setLang(sel.value);
@@ -180,6 +181,7 @@
     d.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{ d.remove(); editKid(+b.dataset.edit); });
     d.querySelectorAll("[data-delk]").forEach(b=>b.onclick=()=>{ const p=profiles[+b.dataset.delk]; if(!confirmBox(T("Profil löschen?")+" "+(p.name||""))) return;
       profiles.splice(+b.dataset.delk,1); if(!profiles.some(x=>x.id==="")) { /* erstes Profil bleibt Standard */ } LS.set("profiles",profiles); if(fam()&&FB.ok) window.MynaFB.del(`families/${fam()}/kids/${p.kid}`).catch(()=>{}); d.remove(); if(p.id===activeId) switchTo(profiles[0].id); else parentsArea(); });
+    { const nm=d.querySelector("[data-k=namen]"); if(nm&&window.Laut){ nm.checked=Laut.namen(); nm.onchange=()=>Laut.setNamen(nm.checked); } }
     const add=d.querySelector("[data-add]"); if(add) add.onclick=()=>{ d.remove(); editKid(-1); };
     const acc=d.querySelector("[data-acc]");
     if(!CFG.firebase){ acc.innerHTML=`<p class="hint">${T("Konto, Synchronisierung und Familien-Code werden bei der Einrichtung der App aktiviert. Alles bleibt bis dahin auf diesem Gerät.")}</p>`; return; }

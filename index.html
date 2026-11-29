@@ -83,6 +83,7 @@ details[open]{display:grid;gap:8px}
 .fly canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .fly-hud{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;pointer-events:none}
 .fly-word{display:flex;gap:6px;flex-wrap:wrap;flex:1;min-width:0}
+.fly-hear{flex:none;border:0;border-radius:16px;background:#ffd36e;color:#2a2160;font:900 1.3rem sans-serif;height:clamp(42px,7vw,62px);padding:0 10px;box-shadow:0 4px 0 #d9a93a;cursor:pointer}
 .fly-word span{width:clamp(34px,6vw,54px);height:clamp(42px,7vw,62px);border-radius:12px;display:grid;place-items:center;font:800 clamp(1.4rem,3.6vw,2.2rem) var(--display);background:#141a3dcc;color:#ffffff88;border:3px dashed #ffffff66}
 .fly-word span.got{background:var(--glow);color:#2a2160;border:3px solid #fff;animation:pop .35s ease}
 .lr-st{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);width:min(92vw,760px);background:#fffdf6;color:#2a2160;border-radius:28px;padding:22px 20px 18px;text-align:center;box-shadow:0 14px 0 #00000033,0 0 0 6px #ffd36e;z-index:5}
@@ -311,7 +312,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
 <div class="fly" id="fly" hidden>
   <canvas id="fly-cv"></canvas>
   <div class="fly-hud">
-    <div class="fly-word" id="fly-word" aria-live="polite"></div>
+    <button class="fly-hear" id="fly-hear" type="button" aria-label="Nochmal hören">🐦🔊</button><div class="fly-word" id="fly-word" aria-live="polite"></div>
     <div class="fly-hearts" id="fly-hearts" aria-label="Leben"></div>
     <div class="fly-time" id="fly-time">0.0 s</div>
     <button type="button" class="fly-x" id="fly-x" aria-label="Spiel beenden">✕</button>
@@ -361,6 +362,8 @@ dialog p{margin:0 0 12px;color:#5a5296}
   <form class="form" id="parents-form" method="dialog">
     <label for="p-lang">🌐 Sprache · Language</label>
     <select id="p-lang"><option value="de">Deutsch</option><option value="en">English</option></select>
+    <label class="chk"><input type="checkbox" id="p-namen"> 🔤 Buchstabennamen zusätzlich zeigen</label>
+    <div class="hint">Myna spricht Laute («mmm», «sss», «sch») statt Buchstabennamen. Eingeschaltet steht der Name zusätzlich daneben (z. B. M «Emm»).</div>
     <h3>Kind</h3>
     <div class="hint">Mehr braucht es nicht. Alles andere fragt Myna selbst im Gespräch und merkt es sich.</div>
     <label for="p-name">Vorname</label>
@@ -451,7 +454,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
 
 <script src="js/native.js"></script>
 <script src="i18n/i18n.js"></script>
-<script src="js/lernplan.js"></script><script src="js/pruef.js"></script><script src="js/figur.js"></script>
+<script src="js/lernplan.js"></script><script src="js/laute.js"></script><script src="js/pruef.js"></script><script src="js/figur.js"></script>
 <script src="js/mundbild.js"></script>
 <script>
 (async () => { await I18N.ready; const WL=window.WL, T=I18N.t, LANG=I18N.lang, GC=window.MYNA_GAME||{}, TAL=Object.assign({wortGesprochen:5,satzGesprochen:15,alphabetFertig:15,wortBaum:20},GC.taler||{});
@@ -1003,7 +1006,7 @@ Antworte NUR mit JSON in genau dieser Form:
       fly.playing=true; fly.start=performance.now(); fly.last=fly.start; fly.raf=requestAnimationFrame(loop); });
     function loop(now){ if(!fly.on) return; const dt=Math.min(.05,(now-fly.last)/1000); fly.last=now; fly.t=(now-fly.start)/1000;
       $("#fly-time").textContent=fly.t.toFixed(1)+" s"; trackActive(dt);
-      fly.remindIn-=dt; if(fly.remindIn<=0){ fly.remindIn=10; if(!sqRunning) sayChunk(cap(fly.word)+"."+nextHint(), 0.85); }
+      fly.remindIn-=dt; if(fly.remindIn<=0){ fly.remindIn=SUCH().wiederholSek; fly.remN=(fly.remN||0)+1; if(!sqRunning&&fly.remN<=SUCH().maxWiederholungen) sayChunk(cap(fly.word)+"."+nextHint(), 0.85); }
       fly.chomp=Math.max(0,fly.chomp-dt*4);
       const speed=(.22+fly.idx*.045+fly.t*.002)*(fly.easy?.65:1); // gets faster
       fly.y+= (fly.targetY-fly.y)*Math.min(1,dt*8); if(fly.targetX!==undefined) fly.x+=(fly.targetX-fly.x)*Math.min(1,dt*6);
@@ -1016,7 +1019,7 @@ Antworte NUR mit JSON in genau dieser Form:
       const ar=cv.width/cv.height;
       for(const it of fly.items){ const dx=(it.x-fly.x)*ar, dy=(it.y+Math.sin(it.wob)*.02)-fly.y; if(Math.hypot(dx,dy)<it.r+.05){ it.hit=true;
         if(it.ch===fly.word[fly.idx]){ sfx("good"); const sp=$("#fly-word").querySelectorAll("span"); sp[fly.idx].className="got"; fly.idx++;
-          if(sp[fly.idx]) sp[fly.idx].className="next"; stopSpeaking(); if(fly.idx<fly.word.length) sayChunk("Gut gemacht! "+cap(fly.word)+"."+nextHint(), 0.9); fly.chomp=1; fly.remindIn=10;
+          if(sp[fly.idx]) sp[fly.idx].className="next"; stopSpeaking(); if(fly.idx<fly.word.length) sayChunk("Gut gemacht! "+cap(fly.word)+"."+nextHint(), 0.9); fly.chomp=1; fly.remindIn=SUCH().wiederholSek; fly.remN=0;
           if(fly.idx>=fly.word.length){ finish(); return; } }
         else { sfx("bad"); fly.mistakes++; el.classList.remove("shake","hurt"); void el.offsetWidth; el.classList.add("shake","hurt");
           const need=fly.word[fly.idx], oops=$("#fly-oops");
@@ -1025,7 +1028,7 @@ Antworte NUR mit JSON in genau dieser Form:
           const left=fly.hearts===0?"Letzte Chance!":fly.hearts===1?"Noch 1 Herz!":"Noch "+fly.hearts+" Herzen!";
           oops.textContent="✗ Das war "+it.ch+". Wir brauchen "+need+"! "+left; oops.hidden=false;
           clearTimeout(fly.oopsT); fly.oopsT=setTimeout(()=>{ oops.hidden=true; },1800);
-          stopSpeaking(); sayChunk("Hoppla! Das war ein "+Lsay(it.ch)+". Wir brauchen ein "+Lwie(need)+".", 0.85); } } }
+          stopSpeaking(); sayChunk("Hoppla! Das war ein "+Lsay(it.ch)+". Wir brauchen ein "+LwieW(fly.word,fly.idx)+".", 0.85); } } }
       drawFly(ctx,cv,dt); fly.raf=requestAnimationFrame(loop); }
     function finish(){ fly.playing=false; const t=fly.t, n=fly.word.length;
       const stars = calcStars();
@@ -1053,14 +1056,17 @@ Antworte NUR mit JSON in genau dieser Form:
   // Diese Buchstabennamen liest die Stimme manchmal wie eine Abkürzung (z. B. "Emm" als E-M-M) – im Satz nehmen wir den Buchstaben selbst
   const RISKY={F:1,L:1,M:1,N:1,R:1,S:1,X:1};
   const DE_WIE=WL.DE_WIE;
-  const Lsay=c=>RISKY[c]?c:(DE_LETTER[c]||c), Lwie=c=>Lsay(c)+(DE_WIE[c]?", wie "+DE_WIE[c]:"");
+  const Lsay=c=>window.Laut?Laut.say(c):(RISKY[c]?c:(DE_LETTER[c]||c)), Lwie=c=>Lsay(c)+(DE_WIE[c]?", wie "+DE_WIE[c]:""); /* Laute statt Buchstabennamen (js/laute.js) */
+  const LwieW=(w,i)=>{ const u=window.Laut?Laut.unitAt(w,i):{k:String(w)[i]}; return u.k.length>1?Lsay(u.k):Lwie(String(u.k).toUpperCase()); };
   function spellDE(word){ return [...String(word).toUpperCase()].map(Lsay).join(". "); }
   const letterMem=new Map();
-  function letterAudio(c){ if(cfg.tts==="browser" || Date.now()<ttsPauseUntil) return Promise.resolve(null);
-    const key="ltr4."+(cfg.tts||"")+"."+c; if(letterMem.has(key)) return letterMem.get(key);
+  const lautFile=new Map();
+  function letterAudio(c){ if(window.Laut){ const u=Laut.audio(c); if(!lautFile.has(u)) lautFile.set(u,fetch(u).then(r=>r.ok?r.blob():null).catch(()=>null)); return lautFile.get(u).then(b=>b||letterAudioTTS(c)); } return letterAudioTTS(c); }
+  function letterAudioTTS(c){ if(cfg.tts==="browser" || Date.now()<ttsPauseUntil) return Promise.resolve(null);
+    const key="ltr5."+(cfg.tts||"")+"."+c; if(letterMem.has(key)) return letterMem.get(key);
     const saved=store.get(key,null);
     if(saved){ try{ const bin=atob(saved.d), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); const p=Promise.resolve(new Blob([u],{type:saved.t})); letterMem.set(key,p); return p; }catch{} }
-    const tries=LETTER_TRY[c]||[(DE_LETTER[c]||c)+".", c+".", "Der Buchstabe "+c+"."];
+    const tries=window.Laut?[Lsay(c)+".",Lsay(c)+"!"]:(LETTER_TRY[c]||[(DE_LETTER[c]||c)+".", c+".", "Der Buchstabe "+c+"."]);
     const p=(async()=>{ let last=null;
       for(const t of tries){ const b=await getAudio(t, 0.75); if(!b) break; last=b; const sh=await audioShape(b);
         const carrier=/^Der Buchstabe/.test(t), maxSegs=c==="Y"?3:1;
@@ -1069,7 +1075,7 @@ Antworte NUR mit JSON in genau dieser Form:
       letterMem.delete(key); return last; })();
     letterMem.set(key,p); return p; }
   function hlLetter(i,on){ const sp=$("#fly-word")?.querySelectorAll("span"); if(sp&&sp[i]) sp[i].classList.toggle("say",on); }
-  function sayLetters(word){ [...String(word).toUpperCase()].forEach((c,i)=>{ sq.push({text:Lsay(c)+".", audio:letterAudio(c), pause:280, onstart:()=>hlLetter(i,true), onend:()=>hlLetter(i,false)}); });
+  function sayLetters(word){ const W=String(word).toUpperCase(); const us=window.Laut?Laut.units(W):[...W].map((c,i)=>({s:i,e:i,k:c})); us.forEach(u=>{ const hl=on=>{ for(let i=u.s;i<=u.e;i++) hlLetter(i,on); }; sq.push({text:Lsay(u.k)+".", audio:letterAudio(u.k), pause:280, onstart:()=>hl(true), onend:()=>hl(false)}); });
     if(!sqRunning) runQueue(speechGen); }
   function renderHearts(pop){ const h=$("#fly-hearts"); if(!h) return; h.replaceChildren();
     const gold=fly.goldHearts||0, slots=Math.max(fly.maxHearts||3, fly.hearts);
@@ -1087,7 +1093,9 @@ Antworte NUR mit JSON in genau dieser Form:
     return st===max ? w+"! Alle Sterne, perfekt!" : fly.mistakes===0 ? w+"! Kein Fehler, nur etwas langsam. Super!" : w+"! Mit weniger Fehlern schaffst du "+max+"!"; }
   function trackActive(dt){ const nd=fly.word[fly.idx]; if(!nd) return;
     if(fly.items.some(it=>it.ch===nd && !it.hit && !it.done && (it.st===undefined||it.st==="in") && (it.d===undefined||it.d<0.9) && (it.x===undefined||it.x<1))) fly.activeT=(fly.activeT||0)+dt; }
-  function nextHint(){ const nx=fly.word[fly.idx]; return nx ? " Jetzt suchst du das "+Lwie(nx)+"." : ""; }
+  document.addEventListener("click",e=>{ if(!e.target.closest("#fly-hear")) return; if(!fly.on||!fly.word) return; stopSpeaking(); fly.remindIn=SUCH().wiederholSek;
+    if(fly.mode==="robo"&&fly.round) sayChunk((fly.round.kind==="letters"?cap(fly.word)+" … ":"")+roboHint(),.85); else sayChunk(cap(fly.word)+" …"+nextHint(),.85); });
+  function nextHint(){ const nx=fly.word[fly.idx]; return nx ? " Jetzt suchst du das "+LwieW(fly.word,fly.idx)+"." : ""; }
   function cap(w){ w=String(w).toLowerCase(); return w.charAt(0).toUpperCase()+w.slice(1); }
   function drawFly(ctx,cv,dt){ const W=cv.width, H=cv.height, d=devicePixelRatio;
     ctx.fillStyle="#0b1030"; ctx.fillRect(0,0,W,H);
@@ -1132,7 +1140,7 @@ Antworte NUR mit JSON in genau dieser Form:
     const el=$("#fly"), cv=$("#fly-cv"), ctx=cv.getContext("2d"); el.hidden=false; $("#fly-end").hidden=true; $("#fly-easy").hidden=true; $("#fly-new").hidden=false; $("#fly-brake").hidden=true;
     const age=+cfg.age||6, count=easy?6:(age<=5?7:9);
     Object.assign(fly,{goldHearts:0, activeT:0, mode:"ring", on:true, word, idx:0, items:[], t:0, start:0, last:0, playing:false, raf:0, mistakes:0, hearts:5, maxHearts:5, easy:!!easy, points:0, pops:[],
-      emoji:WORD_EMOJI[word]||null, remindIn:10, swapIn:3, spin:easy?.16:.24, count, stars:Array.from({length:70},()=>({x:Math.random(),y:Math.random(),p:Math.random()*6}))});
+      emoji:WORD_EMOJI[word]||null, remindIn:SUCH().wiederholSek, remN:0, swapIn:3, spin:easy?.16:.24, count, stars:Array.from({length:70},()=>({x:Math.random(),y:Math.random(),p:Math.random()*6}))});
     if(!fly.emoji) emojiFor(word).then(e=>{ if(e && fly.word===word){ fly.emoji=e; const h=$("#fly-pic"); if(h) h.textContent=e; } });
     const box=$("#fly-word"); box.replaceChildren(); const pic=document.createElement("b"); pic.id="fly-pic"; pic.className="fly-pic"; pic.textContent=fly.emoji||"🎠"; box.append(pic);
     [...word].forEach((ch,i)=>{ const sp=document.createElement("span"); sp.textContent=ch; if(i===0) sp.className="next"; box.append(sp); });
@@ -1154,7 +1162,7 @@ Antworte NUR mit JSON in genau dieser Form:
       let best=null, bd=1e9; for(const it of fly.items){ if(it.st!=="in" || it.a<.5) continue; const p=pos(it,g), dd=Math.hypot(p.x-px,p.y-py); if(dd<g.r*1.25 && dd<bd){ bd=dd; best=it; } }
       if(!best) return; const it=best, nd=need(), oops=$("#fly-oops");
       if(it.ch===nd){ sfx("good"); const p=pos(it,g); it.st="fly"; it.t=0; it.fx=p.x; it.fy=p.y; fly.points++; fly.pops.push({x:g.cx,y:g.cy-g.R*.3,t:0,txt:"+1"});
-        const sp=$("#fly-word").querySelectorAll("span"); sp[fly.idx].className="got"; fly.idx++; if(sp[fly.idx]) sp[fly.idx].className="next"; fly.remindIn=10;
+        const sp=$("#fly-word").querySelectorAll("span"); sp[fly.idx].className="got"; fly.idx++; if(sp[fly.idx]) sp[fly.idx].className="next"; fly.remindIn=SUCH().wiederholSek; fly.remN=0;
         stopSpeaking(); if(fly.idx>=fly.word.length){ finishRing(); return; }
         sayChunk("Gut gemacht! "+cap(fly.word)+"."+nextHint(), 0.9); setTimeout(ensureNeed,500); }
       else { sfx("bad"); fly.mistakes++; it.bad=1; setTimeout(()=>{ if(it.st==="in") it.st="out"; },700); el.classList.remove("shake","hurt"); void el.offsetWidth; el.classList.add("shake","hurt");
@@ -1162,17 +1170,17 @@ Antworte NUR mit JSON in genau dieser Form:
         if(fly.hearts===0){ gameOver(); return; }
         oops.textContent="✗ Das war "+it.ch+". Wir brauchen "+nd+"! "+(fly.hearts===1?"Noch 1 Herz!":"Noch "+fly.hearts+" Herzen!"); oops.hidden=false;
         clearTimeout(fly.oopsT); fly.oopsT=setTimeout(()=>{ oops.hidden=true; },1800);
-        stopSpeaking(); sayChunk("Hoppla! Das war ein "+Lsay(it.ch)+". Wir brauchen ein "+Lwie(nd)+".", 0.85); } };
+        stopSpeaking(); sayChunk("Hoppla! Das war ein "+Lsay(it.ch)+". Wir brauchen ein "+LwieW(fly.word,fly.idx)+".", 0.85); } };
     const msg=$("#fly-msg"); msg.textContent=word; drawRing(ctx,cv,0);
     sayChunk("Unser Wort ist: "+cap(word)+"."); sayLetters(word);
-    sayChunk("Die Buchstaben drehen sich im Kreis. Tippe sie in der richtigen Reihenfolge an! Zuerst suchst du das "+Lwie(word[0])+"."+(easy?" Diesmal leuchtet der richtige Buchstabe.":" Du hast fünf Herzen.")+" Los geht's!");
+    sayChunk("Die Buchstaben drehen sich im Kreis. Tippe sie in der richtigen Reihenfolge an! Zuerst suchst du das "+LwieW(word,0)+"."+(easy?" Diesmal leuchtet der richtige Buchstabe.":" Du hast fünf Herzen.")+" Los geht's!");
     Promise.race([speechDone(), new Promise(r=>setTimeout(r,16000))]).then(async()=>{ if(!fly.on) return;
       for(const c of ["3","2","1"]){ msg.textContent=c; sfx("tick"); await new Promise(r=>setTimeout(r,700)); if(!fly.on) return; }
       msg.textContent="Los!"; setTimeout(()=>{ if(msg.textContent===T("Los!")) msg.textContent=""; },600);
       fly.playing=true; fly.start=performance.now(); fly.last=fly.start; fly.raf=requestAnimationFrame(loop); });
     function loop(now){ if(!fly.on || !fly.playing) return; const dt=Math.min(.05,(now-fly.last)/1000); fly.last=now; fly.t=(now-fly.start)/1000;
       $("#fly-time").textContent=fly.t.toFixed(1)+" s"; trackActive(dt);
-      fly.remindIn-=dt; if(fly.remindIn<=0){ fly.remindIn=10; if(!sqRunning) sayChunk(cap(fly.word)+"."+nextHint(), 0.85); }
+      fly.remindIn-=dt; if(fly.remindIn<=0){ fly.remindIn=SUCH().wiederholSek; fly.remN=(fly.remN||0)+1; if(!sqRunning&&fly.remN<=SUCH().maxWiederholungen) sayChunk(cap(fly.word)+"."+nextHint(), 0.85); }
       for(const it of fly.items){ it.ang+=fly.spin*dt*(it.ring?-1.3:1); it.bad=Math.max(0,it.bad-dt*1.5);
         if(it.st==="in") it.a=Math.min(1,it.a+dt*2);
         else if(it.st==="out"){ it.a-=dt*2.5; if(it.a<=0){ it.ch=randLetter(need()); it.hue=Math.floor(Math.random()*360); it.st="in"; it.a=0; ensureNeed(); } }
@@ -1236,7 +1244,7 @@ Antworte NUR mit JSON in genau dieser Form:
     const el=$("#fly"), cv=$("#fly-cv"), ctx=cv.getContext("2d"); el.hidden=false; $("#fly-end").hidden=true; $("#fly-easy").hidden=true; $("#fly-new").hidden=false; $("#fly-brake").hidden=true;
     Object.assign(fly,{goldHearts:0, mode:"run", on:true, items:[], scenery:[], t:0, start:0, last:0, playing:false, raf:0, mistakes:0, hearts:5, maxHearts:5, easy:!!easy,
       stage:1, stages:3, words:[word], lane:1, px:1, jumpT:0, inv:0, chase:0, coins:0, magnet:0, roadOff:0, spawnD:.35, sceneD:0,
-      base:easy?.3:.38, speed:0, remindIn:10, missRows:0, banner:null, caught:0, activeT:0});
+      base:easy?.3:.38, speed:0, remindIn:SUCH().wiederholSek, remN:0, missRows:0, banner:null, caught:0, activeT:0});
     setRunWord(word);
     $("#fly-time").textContent="🪙 0"; renderHearts(); $("#fly-oops").hidden=true;
     const fit=()=>{ cv.width=innerWidth*devicePixelRatio; cv.height=innerHeight*devicePixelRatio; }; fit(); fly.fit=fit; addEventListener("resize",fit);
@@ -1252,7 +1260,7 @@ Antworte NUR mit JSON in genau dieser Form:
     fly.key=e=>{ if(e.key==="ArrowLeft") lane(-1); if(e.key==="ArrowRight") lane(1); if(e.key==="ArrowUp"||e.key===" ") jump(); }; addEventListener("keydown",fly.key);
     const msg=$("#fly-msg"); msg.textContent=word; drawRun(ctx,cv,0);
     sayChunk("Buchstaben-Lauf! Unser erstes Wort ist: "+cap(word)+"."); sayLetters(word);
-    sayChunk("Renn durch die richtigen Buchstaben. Tippe links oder rechts, um die Spur zu wechseln, und wisch nach oben oder drück den gelben Knopf zum Springen. Sammle Goldmünzen und Magnete! Pass auf Züge und Absperrungen auf, sonst holt dich der Roboter ein. Zuerst suchst du das "+Lwie(word[0])+". Los geht's!");
+    sayChunk("Renn durch die richtigen Buchstaben. Tippe links oder rechts, um die Spur zu wechseln, und wisch nach oben oder drück den gelben Knopf zum Springen. Sammle Goldmünzen und Magnete! Pass auf Züge und Absperrungen auf, sonst holt dich der Roboter ein. Zuerst suchst du das "+LwieW(word,0)+". Los geht's!");
     Promise.race([speechDone(), new Promise(r=>setTimeout(r,20000))]).then(async()=>{ if(!fly.on) return;
       for(const c of ["3","2","1"]){ msg.textContent=c; sfx("tick"); await new Promise(r=>setTimeout(r,700)); if(!fly.on) return; }
       msg.textContent="Los!"; setTimeout(()=>{ if(msg.textContent===T("Los!")) msg.textContent=""; },600);
@@ -1284,7 +1292,7 @@ Antworte NUR mit JSON in genau dieser Form:
       fly.items=fly.items.filter(it=>it.k==="coin"); fly.banner={txt:"Etappe "+fly.stage+"!", t:0};
       sfx("win"); celebrate(); stopSpeaking();
       sayChunk("Super! "+cap(done)+" geschafft! Etappe "+fly.stage+". Jetzt wird es schneller. Das neue Wort ist: "+cap(w)+".");
-      setRunWord(w); sayLetters(w); sayChunk("Zuerst suchst du das "+Lwie(w[0])+". Los!");
+      setRunWord(w); sayLetters(w); sayChunk("Zuerst suchst du das "+LwieW(w,0)+". Los!");
       Promise.race([speechDone(), new Promise(r=>setTimeout(r,12000))]).then(()=>{ if(!fly.on) return; fly.banner=null; fly.playing=true; fly.last=performance.now(); fly.raf=requestAnimationFrame(loop); });
       const spin=now=>{ if(!fly.on || fly.playing) return; drawRun(ctx,cv,0); requestAnimationFrame(spin); }; requestAnimationFrame(spin); }
     function finishRun(){ fly.playing=false; cancelAnimationFrame(fly.raf);
@@ -1297,7 +1305,7 @@ Antworte NUR mit JSON in genau dieser Form:
       for(const w of fly.words){ const f="kann "+cap(w)+" buchstabieren"; if(!facts.includes(f)) facts.push(f); } if(facts.length>30) facts=facts.slice(-30); store.set("facts",facts); }
     function loop(now){ if(!fly.on || !fly.playing) return; const dt=Math.min(.05,(now-fly.last)/1000); fly.last=now; fly.t+=dt;
       $("#fly-time").textContent="🪙 "+fly.coins;
-      fly.remindIn-=dt; if(fly.remindIn<=0){ fly.remindIn=10; if(!sqRunning) sayChunk(cap(fly.word)+"."+nextHint(), .85); }
+      fly.remindIn-=dt; if(fly.remindIn<=0){ fly.remindIn=SUCH().wiederholSek; fly.remN=(fly.remN||0)+1; if(!sqRunning&&fly.remN<=SUCH().maxWiederholungen) sayChunk(cap(fly.word)+"."+nextHint(), .85); }
       const target=fly.base*(1+Math.min(.5,fly.t*.004)); fly.speed+=(target-fly.speed)*Math.min(1,dt*1.5);
       fly.px+=(fly.lane-fly.px)*Math.min(1,dt*10); fly.jumpT=Math.max(0,fly.jumpT-dt); fly.inv=Math.max(0,fly.inv-dt);
       fly.magnet=Math.max(0,fly.magnet-dt); fly.chase=Math.max(0,fly.chase-dt*.05); fly.roadOff=(fly.roadOff+fly.speed*dt*4)%1;
@@ -1313,10 +1321,10 @@ Antworte NUR mit JSON in genau dieser Form:
         if(it.k==="coin"){ if(!it.hi || air>.35){ it.got=1; fly.coins++; if(fly.coins%10===0) sfx("good"); } }
         else if(it.k==="magnet"){ it.got=1; fly.magnet=8; sfx("good"); fly.banner={txt:"🧲 Magnet!",t:0}; }
         else if(it.k==="letter"){ it.got=1; const nd=need();
-          if(it.ch===nd){ sfx("good"); const sp=$("#fly-word").querySelectorAll("span"); sp[fly.idx].className="got"; fly.idx++; if(sp[fly.idx]) sp[fly.idx].className="next"; fly.remindIn=10; fly.coins+=5;
+          if(it.ch===nd){ sfx("good"); const sp=$("#fly-word").querySelectorAll("span"); sp[fly.idx].className="got"; fly.idx++; if(sp[fly.idx]) sp[fly.idx].className="next"; fly.remindIn=SUCH().wiederholSek; fly.remN=0; fly.coins+=5;
             if(fly.idx>=fly.word.length){ if(fly.stage<fly.stages) nextStage(); else finishRun(); return; }
             stopSpeaking(); sayChunk("Gut gemacht! "+cap(fly.word)+"."+nextHint(), .9); }
-          else if(fly.inv<=0) stumble("✗ Das war "+it.ch+". Wir brauchen "+nd+"!", "Hoppla! Das war ein "+Lsay(it.ch)+". Wir brauchen ein "+Lwie(nd)+"."); }
+          else if(fly.inv<=0) stumble("✗ Das war "+it.ch+". Wir brauchen "+nd+"!", "Hoppla! Das war ein "+Lsay(it.ch)+". Wir brauchen ein "+LwieW(fly.word,fly.idx)+"."); }
         else if(it.k==="bar"){ if(air<.35 && fly.inv<=0){ it.got=1; stumble("💥 Spring über die Absperrung!", "Autsch! Spring über die Absperrung!"); } }
         else if(it.k==="train"){ if(fly.inv<=0){ it.got=1; stumble("🚃 Weich dem Zug aus!", "Bumm! Weich dem Zug aus, wechsle die Spur!"); } }
         if(!fly.playing) break; }
@@ -1388,7 +1396,7 @@ Antworte NUR mit JSON in genau dieser Form:
     word=String(word).toUpperCase().replace(/ß/g,"SS"); stopSpeaking(); if(listening) rec?.stop();
     const el=$("#fly"), cv=$("#fly-cv"), ctx=cv.getContext("2d"); el.hidden=false; $("#fly-end").hidden=true; $("#fly-easy").hidden=true; $("#fly-new").hidden=false; $("#fly-brake").hidden=true;
     Object.assign(fly,{mode:"balloon", on:true, word, idx:0, items:[], parts:[], t:0, start:0, last:0, playing:false, raf:0, mistakes:0, hearts:3, maxHearts:3, goldHearts:0, easy:!!easy, points:0, activeT:0,
-      emoji:WORD_EMOJI[word]||null, remindIn:10, spawnIn:.2, goldIn:12+Math.random()*6, missRows:0, splat:0, rise:easy?.055:.074, maxB:easy?4:6,
+      emoji:WORD_EMOJI[word]||null, remindIn:SUCH().wiederholSek, remN:0, spawnIn:.2, goldIn:12+Math.random()*6, missRows:0, splat:0, rise:easy?.055:.074, maxB:easy?4:6,
       clouds:Array.from({length:7},()=>({x:Math.random(),y:Math.random()*.55,s:.6+Math.random()*.9}))});
     if(!fly.emoji) emojiFor(word).then(e=>{ if(e && fly.word===word){ fly.emoji=e; const h=$("#fly-pic"); if(h) h.textContent=e; } });
     const box=$("#fly-word"); box.replaceChildren(); const pic=document.createElement("b"); pic.id="fly-pic"; pic.className="fly-pic"; pic.textContent=fly.emoji||"🎈"; box.append(pic);
@@ -1416,7 +1424,7 @@ Antworte NUR mit JSON in genau dieser Form:
         renderHearts("gold"); stopSpeaking(); sayChunk("Ein goldenes Herz!", .95); return; }
       const nd=need();
       if(b.ch===nd){ b.pop=1; sfx("good"); fly.points++; burst(b.x,b.y,"hsl("+b.hue+",85%,60%)",18);
-        const sp=$("#fly-word").querySelectorAll("span"); sp[fly.idx].className="got"; fly.idx++; if(sp[fly.idx]) sp[fly.idx].className="next"; fly.remindIn=10;
+        const sp=$("#fly-word").querySelectorAll("span"); sp[fly.idx].className="got"; fly.idx++; if(sp[fly.idx]) sp[fly.idx].className="next"; fly.remindIn=SUCH().wiederholSek; fly.remN=0;
         for(const o of fly.items) o.glow=fly.easy && !o.gold && o.ch===need();
         stopSpeaking(); if(fly.idx>=fly.word.length){ finishBalloons(); return; }
         sayChunk("Gut gemacht! "+cap(fly.word)+"."+nextHint(), .9); }
@@ -1426,10 +1434,10 @@ Antworte NUR mit JSON in genau dieser Form:
         if(fly.hearts===0){ fly.playing=false; setTimeout(()=>{ if(fly.on) gameOver(); },900); return; }
         const oops=$("#fly-oops"); oops.textContent="💥 Das war "+balDisp(b.ch, fly.idx===0?-1:1)+". Wir brauchen "+balDisp(nd,fly.idx)+"! "+(fly.hearts===1?"Noch 1 Herz!":"Noch "+fly.hearts+" Herzen!"); oops.hidden=false;
         clearTimeout(fly.oopsT); fly.oopsT=setTimeout(()=>{ oops.hidden=true; },1800);
-        stopSpeaking(); sayChunk("Puff! Das war ein "+Lsay(b.ch)+". Wir brauchen ein "+Lwie(nd)+".", .85); } };
+        stopSpeaking(); sayChunk("Puff! Das war ein "+Lsay(b.ch)+". Wir brauchen ein "+LwieW(fly.word,fly.idx)+".", .85); } };
     const msg=$("#fly-msg"); msg.textContent=cap(word); drawBalloons(ctx,cv,0);
     sayChunk("Buchstaben-Ballons! Unser Wort ist: "+cap(word)+"."); sayLetters(word);
-    sayChunk("Die Ballons fliegen langsam nach oben. Tippe die Buchstaben in der richtigen Reihenfolge an! Aber Vorsicht: Ein falscher Ballon platzt dir ins Gesicht. Goldene Ballons geben Extrapunkte. Zuerst suchst du das "+Lwie(word[0])+"."+(easy?" Diesmal leuchtet der richtige Ballon.":" Du hast drei Herzen.")+" Los geht's!");
+    sayChunk("Die Ballons fliegen langsam nach oben. Tippe die Buchstaben in der richtigen Reihenfolge an! Aber Vorsicht: Ein falscher Ballon platzt dir ins Gesicht. Goldene Ballons geben Extrapunkte. Zuerst suchst du das "+LwieW(word,0)+"."+(easy?" Diesmal leuchtet der richtige Ballon.":" Du hast drei Herzen.")+" Los geht's!");
     Promise.race([speechDone(), new Promise(r=>setTimeout(r,18000))]).then(async()=>{ if(!fly.on) return;
       for(const c of ["3","2","1"]){ msg.textContent=c; sfx("tick"); await new Promise(r=>setTimeout(r,700)); if(!fly.on) return; }
       msg.textContent="Los!"; setTimeout(()=>{ if(msg.textContent===T("Los!")) msg.textContent=""; },600);
@@ -1437,7 +1445,7 @@ Antworte NUR mit JSON in genau dieser Form:
     function loop(now){ if(!fly.on || !fly.playing){ if(fly.on && fly.splat>0){ drawBalloons(ctx,cv,.016); requestAnimationFrame(loop); } return; }
       const dt=Math.min(.05,(now-fly.last)/1000); fly.last=now; fly.t=(now-fly.start)/1000;
       $("#fly-time").textContent="🎈 "+fly.points; trackActive(dt);
-      fly.remindIn-=dt; if(fly.remindIn<=0){ fly.remindIn=10; if(!sqRunning) sayChunk(cap(fly.word)+"."+nextHint(), .85); }
+      fly.remindIn-=dt; if(fly.remindIn<=0){ fly.remindIn=SUCH().wiederholSek; fly.remN=(fly.remN||0)+1; if(!sqRunning&&fly.remN<=SUCH().maxWiederholungen) sayChunk(cap(fly.word)+"."+nextHint(), .85); }
       fly.spawnIn-=dt; const alive=fly.items.filter(b=>!b.pop && !b.gold).length;
       if(fly.spawnIn<=0 && alive<fly.maxB){ fly.spawnIn=fly.easy?2.4:1.8; spawn(); }
       fly.goldIn-=dt; if(fly.goldIn<=0){ fly.goldIn=12+Math.random()*6; fly.items.push({gold:1, x:.12+Math.random()*.76, y:1.12, wob:Math.random()*6, sp:1.15}); }
@@ -1527,7 +1535,7 @@ Antworte NUR mit JSON in genau dieser Form:
     word=String(word).toUpperCase().replace(/ß/g,"SS"); stopSpeaking(); if(listening) rec?.stop();
     const el=$("#fly"), cv=$("#fly-cv"), ctx=cv.getContext("2d"); el.hidden=false; $("#fly-end").hidden=true; $("#fly-easy").hidden=true; $("#fly-new").hidden=false; $("#fly-brake").hidden=true;
     Object.assign(fly,{goldHearts:0, mode:"robo", on:true, items:[], parts:[], t:0, start:0, last:0, playing:false, raf:0, mistakes:0, hearts:5, maxHearts:5, easy:!!easy, activeT:0,
-      plan:roboPlan(word,!!easy), ri:0, round:null, word, idx:0, sentence:null, alt:0, lane:0, inv:0, coins:0, spoken:0, spawnD:.6, scroll:0, missRows:0, remindIn:10, banner:null,
+      plan:roboPlan(word,!!easy), ri:0, round:null, word, idx:0, sentence:null, alt:0, lane:0, inv:0, coins:0, spoken:0, spawnD:.6, scroll:0, missRows:0, remindIn:SUCH().wiederholSek, remN:0, banner:null,
       speed:0, base:easy?.17:.22, hills:Array.from({length:8},(_,i)=>({x:i/7,h:.05+Math.random()*.08})), clouds:Array.from({length:6},()=>({x:Math.random(),y:.06+Math.random()*.22,s:.6+Math.random()*.8}))});
     $("#fly-time").textContent="🪙 0"; renderHearts(); $("#fly-oops").hidden=true;
     const fit=()=>{ cv.width=innerWidth*devicePixelRatio; cv.height=innerHeight*devicePixelRatio; }; fit(); fly.fit=fit; addEventListener("resize",fit);
@@ -1541,7 +1549,7 @@ Antworte NUR mit JSON in genau dieser Form:
       const stageName=["","Stufe 1: Buchstaben","Stufe 2: Wörter","Stufe 3: Sätze"][r.stage];
       if(intro) sayChunk("Robo-Flitzer! Tippe oben, dann wird dein Auto zum Roboter und fliegt in den Himmel. Tippe unten, dann landet er und wird wieder ein Auto. Sammle Münzen, und pass auf Steine und Gewitterwolken auf!");
       const prev=fly.ri>0?fly.plan[fly.ri-1]:null; if(!intro && (!prev || prev.stage!==r.stage)) fly.banner={txt:stageName,t:0};
-      if(r.kind==="letters"){ sayChunk((intro?stageName+". ":"")+"Unser Wort ist: "+cap(fly.word)+"."); sayLetters(fly.word); sayChunk("Zuerst suchst du das "+Lwie(fly.word[0])+". Los!"); }
+      if(r.kind==="letters"){ sayChunk((intro?stageName+". ":"")+"Unser Wort ist: "+cap(fly.word)+"."); sayLetters(fly.word); sayChunk("Zuerst suchst du das "+LwieW(fly.word,0)+". Los!"); }
       else { sayChunk((!prev||prev.stage!==r.stage?stageName+"! ":"")+"Jetzt sammelst du die Wörter in der richtigen Reihenfolge. Unser Satz: "+r.sentence, .85); sayChunk("Zuerst das Wort: "+roboNorm(fly.sentence[0])+". Los!"); }
       msg.textContent=r.kind==="letters"?cap(fly.word):r.sentence;
       Promise.race([speechDone(), new Promise(res=>setTimeout(res,intro?24000:14000))]).then(async()=>{ if(!fly.on) return;
@@ -1583,7 +1591,7 @@ Antworte NUR mit JSON in genau dieser Form:
       sayChunk("Ziel! Du hast den Pokal gewonnen!"); sayChunk(starWords(stars)); }
     function loop(now){ if(!fly.on || !fly.playing) return; const dt=Math.min(.05,(now-fly.last)/1000); fly.last=now; fly.t+=dt;
       $("#fly-time").textContent="🪙 "+fly.coins;
-      fly.remindIn-=dt; if(fly.remindIn<=0){ fly.remindIn=10; if(!sqRunning) sayChunk((fly.round.kind==="letters"?cap(fly.word)+".":"")+roboHint(), .85); }
+      fly.remindIn-=dt; if(fly.remindIn<=0){ fly.remindIn=SUCH().wiederholSek; fly.remN=(fly.remN||0)+1; if(!sqRunning&&fly.remN<=SUCH().maxWiederholungen) sayChunk((fly.round.kind==="letters"?cap(fly.word)+".":"")+roboHint(), .85); }
       const target=fly.base*(1+fly.ri*.05); fly.speed+=(target-fly.speed)*Math.min(1,dt*1.5); const dx=fly.speed*dt; fly.scroll+=dx;
       fly.alt+=(fly.lane-fly.alt)*Math.min(1,dt*6); fly.morph=Math.max(0,(fly.morph||0)-dt*2.5); fly.inv=Math.max(0,fly.inv-dt);
       for(const h of fly.hills){ h.x-=dx*.3; if(h.x<-.2){ h.x+=1.4; h.h=.05+Math.random()*.08; } }
@@ -1595,7 +1603,7 @@ Antworte NUR mit JSON in genau dieser Form:
         if(it.k==="coin"){ it.got=1; fly.coins++; if(fly.coins%10===0) sfx("good"); }
         else if(it.k==="tok"){ it.got=1; const tg=roboTarget();
           if(it.ok && roboNorm(it.txt)===roboNorm(tg)){ sfx("good"); fly.coins+=3; burst(PX,it.lane?.3:.74,"#ffd36e",16);
-            const sp=$("#fly-word").querySelectorAll("span"); sp[fly.idx].classList.remove("next"); sp[fly.idx].classList.add("got"); fly.idx++; if(sp[fly.idx]) sp[fly.idx].classList.add("next"); fly.remindIn=10;
+            const sp=$("#fly-word").querySelectorAll("span"); sp[fly.idx].classList.remove("next"); sp[fly.idx].classList.add("got"); fly.idx++; if(sp[fly.idx]) sp[fly.idx].classList.add("next"); fly.remindIn=SUCH().wiederholSek; fly.remN=0;
             const total=fly.round.kind==="letters"?fly.word.length:fly.sentence.length; if(fly.idx>=total){ roundDone(); return; }
             stopSpeaking(); sayChunk("Gut gemacht!"+roboHint(), .9); }
           else if(fly.inv<=0){ if(fly.round.kind==="letters") oops("✗ Das war "+it.txt+". Wir brauchen "+tg+"!", "Hoppla! Das war ein "+Lsay(it.txt)+". Wir brauchen ein "+Lwie(tg)+".");
@@ -1939,6 +1947,7 @@ Antworte NUR mit JSON in genau dieser Form:
   const RG_PAL=[["diamond","Kristall"],["obsidian","Mondstein"],["iron","Silber"],["stone","Stein"],["planks","Holz"],["dirt","Erde"],["glass","Glas"],["roof","Dach"],["door","Tür"]];
   const RG_SWORDS=[{n:"Holz",c:0x9b6a3a},{n:"Stein",c:0x8a8f99},{n:"Silber",c:0xe6e9ee},{n:"Gold",c:0xffd34d},{n:"Kristall",c:0xb9a8ff},{n:"Mondstein",c:0x5b4bd6},{n:"Super",c:0xff4d6d}];
   let RG_PLAYER=window.LUNO_PLAYER===2?2:1, RG_ROOM="luno-familie-blockwelt-host";
+  const SUCH=()=>Object.assign({wiederholSek:8,maxWiederholungen:3,ganzesWortSprechen:true},((window.MYNA_GAME||{}).suche)||{}); /* Suchwort: Wiederholung nach x s, höchstens n-mal pro Buchstabe */
   const PK=()=>STORE?"":RG_PLAYER; /* Store-App: Spielstand gehört dem Kinderprofil, nicht der Spielernummer */ window.__myna.PK=PK;
   function rgLoadPeer(){ if(window.Peer) return Promise.resolve(true); if(window.__rgP) return window.__rgP;
     window.__rgP=new Promise(res=>{ const s=document.createElement("script"); s.src="vendor/peerjs.min.js"; s.onload=()=>res(true); s.onerror=()=>{ const s1=document.createElement("script"); s1.src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"; s1.onload=()=>res(true); document.head.append(s1); s1.onerror=()=>{ const s2=document.createElement("script"); s2.src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"; s2.onload=()=>res(true); s2.onerror=()=>res(false); document.head.append(s2); }; }; document.head.append(s); setTimeout(()=>res(!!window.Peer),15000); }).then(ok=>{ if(!ok) window.__rgP=null; return ok; }); /* bei Fehler später erneut laden */
@@ -1952,7 +1961,8 @@ Antworte NUR mit JSON in genau dieser Form:
 .rg-top{position:absolute;left:0;right:0;top:0;display:flex;align-items:flex-start;justify-content:space-between;padding:10px 12px;pointer-events:none;gap:8px}
 .rg-word{display:flex;gap:5px;align-items:center;background:#0008;border-radius:16px;padding:6px 10px;pointer-events:none;flex-wrap:wrap;max-width:46vw}
 .rg-word b{font-size:2rem}.rg-word span{min-width:36px;height:46px;border-radius:10px;background:#ffffff22;border:3px solid #ffffff66;color:#fff;font:800 1.8rem/40px Nunito,sans-serif;text-align:center}
-.rg-word span.got{background:#ffd36e;color:#2a2160;border-color:#ffd36e}.rg-word span.next{border-color:#5ee6c4;box-shadow:0 0 10px #5ee6c4}
+.rg-word span.got{background:#ffd36e;color:#2a2160;border-color:#ffd36e}.rg-word span.next{border-color:#5ee6c4;box-shadow:0 0 10px #5ee6c4;background:#5ee6c4;color:#2a2160}.rg-word span.todo{color:#ffffff70;border-color:#ffffff40}
+.rg-word.pop{animation:pop .45s ease}.rg-hear{pointer-events:auto;border:0;border-radius:12px;background:#ffd36e;color:#2a2160;font:900 1.1rem sans-serif;height:44px;padding:0 8px;margin-left:4px;box-shadow:0 3px 0 #d9a93a;cursor:pointer}
 .rg-mid{display:flex;flex-direction:column;align-items:center;gap:4px}
 .rg-time{background:#000a;color:#fff;border-radius:18px;padding:6px 16px 8px;font:800 1.35rem Nunito,sans-serif;text-align:center;border:3px solid #5ee6c4;min-width:150px;transition:border-color .3s}
 .rg-time .rg-tbig{font-size:clamp(2rem,6vw,2.8rem);line-height:1.05;font-variant-numeric:tabular-nums;letter-spacing:1px}
@@ -2243,7 +2253,14 @@ Antworte NUR mit JSON in genau dieser Form:
     const palette=()=>{ const p=$("#rg-pal"); p.innerHTML=RG_PAL.map(([k,n])=>`<button class="${S.sel===k?"sel":""}" data-k="${k}" style="background-image:url(${iconURL[k]})"><i>${n}</i></button>`).join("");
       p.querySelectorAll("button").forEach(b=>b.onpointerdown=e=>{ e.stopPropagation(); S.sel=b.dataset.k; S.tool="build"; tools(); palette(); }); };
     const tools=()=>{ $("#rg-t-build").classList.toggle("on",S.tool==="build"); $("#rg-t-dig").classList.toggle("on",S.tool==="dig"); $("#rg-t-plan").classList.toggle("on",S.plan); };
-    const wordHUD=()=>{ const w=$("#rg-word"); if(!S.word){ w.innerHTML=""; return; } w.innerHTML="<b>"+S.emoji+"</b>"+[...S.word].map((c,i)=>`<span class="${i<S.idx?"got":i===S.idx?"next":""}">${i<S.idx?(i===0?c:c.toLowerCase()):""}</span>`).join(""); };
+    /* Suchwort bleibt im Kopf: Bild + ganzes Wort; gesuchter Laut farbig, übrige grau, gefundene farbig; Myna-Knopf «Nochmal hören» */
+    const wordHUD=pop=>{ const w=$("#rg-word"); if(!S.word){ w.innerHTML=""; return; } const u=window.Laut?Laut.unitAt(S.word,S.idx):{s:S.idx,e:S.idx};
+      w.innerHTML="<b>"+S.emoji+"</b>"+[...S.word].map((c,i)=>`<span class="${i<S.idx?"got":i>=u.s&&i<=u.e&&S.idx<S.word.length?"next":"todo"}">${i===0?c:c.toLowerCase()}</span>`).join("")+'<button class="rg-hear" id="rg-hear" aria-label="Nochmal hören">🐦🔊</button>';
+      if(pop){ w.classList.remove("pop"); void w.offsetWidth; w.classList.add("pop"); }
+      w.querySelector("#rg-hear").onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); sayWordSound(); S.findT=0; }; };
+    function sayWordSound(){ if(!S.word||S.idx>=S.word.length) return; const u=window.Laut?Laut.unitAt(S.word,S.idx):{k:S.word[S.idx]}; rgStop(); rgSay(cap(S.word)+" … "+Lsay(u.k)+"."); }
+    function tickSuch(dt){ const now=performance.now()/1000; if(S.phase!=="day"||!S.word||S.idx>=S.word.length||S.talk||S.drive||app.classList.contains("talking")){ S.suchLast=now; return; } /* echte Uhr */
+      S.findT=(S.findT||0)+Math.min(1,now-(S.suchLast||now)); S.suchLast=now; const C=SUCH(); if(S.findT>=C.wiederholSek){ S.findT=0; S.remN=(S.remN||0)+1; if(S.remN<=C.maxWiederholungen) sayWordSound(); } }
     const setSword=()=>{ const lv=Math.min(S.swordLvl,RG_SWORDS.length-1), sw=RG_SWORDS[lv]; bladeMat.color.setHex(sw.c); bladeMat.metalness=lv>=2?.7:.2; bladeMat.emissive.setHex(lv>=4?sw.c:0); bladeMat.emissiveIntensity=lv>=4?.35:0; const s=1+lv*.22; pv.sword.scale.set(1+lv*.12,s,1+lv*.12); info(); };
     hearts(); setSword(); palette();
     // Blöcke (Ryan baut selbst)
@@ -2347,16 +2364,19 @@ Antworte NUR mit JSON in genau dieser Form:
     function clearLetters(){ for(const l of S.letters){ scene.remove(l.m); scene.remove(l.ring); } S.letters=[]; }
     function ensureLetters(){ const nd=S.word[S.idx]; if(!nd) return; if(!S.letters.some(l=>l.ch===nd)) spawnLetter(nd);
       while(S.letters.length<7){ let ch; if(Math.random()<.45){ ch=S.word[S.idx+1+Math.floor(Math.random()*Math.max(1,S.word.length-S.idx-1))]||nd; } else { do{ ch=ALPHA[Math.floor(Math.random()*26)]; }while(ch===nd); } spawnLetter(ch); } }
-    function newWord(){ const le=window.Lern&&Lern.next("collect"); if(le){ S.word=le.w.toUpperCase(); S.emoji=le.bild; S.wordId=le.id; } else { if(!S.deck.length) S.deck=[...RG_WORDS].sort(()=>Math.random()-.5); const [w,e]=S.deck.pop(); S.word=w; S.emoji=e; } S.idx=0; clearLetters(); ensureLetters(); wordHUD();
-      const w=S.word; rgStop(); rgSay("Neues Wort: "+cap(w)+"!"); rgSayL(w); rgSay("Finde zuerst das "+Lwie(w[0])+"!"); }
+    function newWord(){ const le=window.Lern&&Lern.next("collect"); if(le){ S.word=le.w.toUpperCase(); S.emoji=le.bild; S.wordId=le.id; } else { if(!S.deck.length) S.deck=[...RG_WORDS].sort(()=>Math.random()-.5); const [w,e]=S.deck.pop(); S.word=w; S.emoji=e; } S.idx=0; S.findT=0; S.remN=0; clearLetters(); ensureLetters(); wordHUD(true);
+      const w=S.word; rgStop(); rgSay("Neues Wort: "+cap(w)+"!"); rgSay(cap(w)+" … "+Lsay((window.Laut?Laut.unitAt(w,0):{k:w[0]}).k)+"."); }
     function collect(l){ const nd=S.word[S.idx]; scene.remove(l.m); scene.remove(l.ring); S.letters=S.letters.filter(o=>o!==l);
-      if(l.ch===nd){ sfx("good"); S.idx++; wordHUD();
+      if(l.ch===nd){ sfx("good"); S.idx++; S.findT=0; S.remN=0; wordHUD(true);
         if(S.idx>=S.word.length){ earnTaler(TAL.alphabetFertig,"Wort fertig!"); if(isHost()) netSend({t:"taler",n:TAL.alphabetFertig,w:"Wort fertig!"}); S.budget+=26; S.wordsToday++; S.words.push(S.word); S.swordLvl++; setSword(); celebrate(); clearLetters();
           banner("🎉 "+cap(S.word)+"! +26 Blöcke 🧱<br>⚔️ Dein Schwert wird größer und stärker!",3.5);
           rgStop(); rgSay("Super! "+cap(S.word)+"! Du bekommst sechsundzwanzig Blöcke, und dein Schwert wird größer und stärker!");
-          setTimeout(()=>{ if(S.on && S.phase==="day") newWord(); },2800); setTimeout(()=>micHint(),1200); return; }
-        rgStop(); rgSay("Gut gemacht! Jetzt suchst du das "+Lwie(S.word[S.idx])+".", .9); ensureLetters(); }
-      else { if(S.grabRemote) netSend({t:"hurt",n:1}); else hurt(1); S.wrong++; banner("✗ Das war "+l.ch+" – wir brauchen "+nd+"!",2.2); rgStop(); rgSay("Hoppla! Das war ein "+Lsay(l.ch)+". Wir brauchen ein "+Lwie(nd)+".", .85); ensureLetters(); } }
+          const done=S.word, did=S.wordId, em=S.emoji;
+          if(SUCH().ganzesWortSprechen){ setTimeout(()=>{ if(!S.on||S.phase!=="day"||S.talk) return; S.forceTalk={text:done,id:did,letter:false,emoji:em}; bannerLocal("🎤 "+cap(done)+"!<br><small>Sag das ganze Wort!</small>",2.5); talk(true); },3000); }
+          { const t0=performance.now(); const iv=setInterval(()=>{ if(!S.on||S.phase!=="day"){ clearInterval(iv); return; } if((performance.now()-t0>3600&&!S.talk&&!S.forceTalk)||(performance.now()-t0>15000&&!S.talk)){ clearInterval(iv); S.forceTalk=null; setTimeout(()=>{ if(S.on&&S.phase==="day") newWord(); },500); } },300); }
+          return; }
+        rgStop(); rgSay("Gut gemacht! Jetzt suchst du das "+LwieW(S.word,S.idx)+".", .9); ensureLetters(); }
+      else { if(S.grabRemote) netSend({t:"hurt",n:1}); else hurt(1); S.wrong++; banner("✗ Das war "+l.ch+" – wir brauchen "+nd+"!",2.2); rgStop(); rgSay("Hoppla! Das war ein "+Lsay(l.ch)+". Wir brauchen ein "+LwieW(S.word,S.idx)+".", .85); ensureLetters(); } }
     function hurt(n){ if(S.hearts<=0 || S.phase==="end" || S.ko || (S.shieldT||0)>0) return; S.hearts=Math.max(0,S.hearts-n); hearts(); sfx("bad"); S.hurtT=.4;
       if(S.hearts<=0) knockOut(); }
     // Alle Mond-Sterne weg: kurz ausruhen, dann geht es AUTOMATISCH weiter (nie eingefroren, kein Spielende)
@@ -2723,7 +2743,7 @@ Antworte NUR mit JSON in genau dieser Form:
     function tickMyna(v,dt,talking){ if(!v) return; const t=performance.now()/1000; v.nod=Math.max(0,v.nod-dt); v.flap=Math.max(0,v.flap-dt);
       v.head.rotation.x=v.nod>0?Math.sin(v.nod*14)*.45:talking?Math.sin(t*14)*.18:Math.sin(t*1.3)*.08; v.head.rotation.y=talking?0:Math.sin(t*.7)*.5;
       const f=v.flap>0?Math.sin(v.flap*40)*.9:0; v.wl.rotation.z=f; v.wr.rotation.z=-f; v.g.position.y=1.58+(v.flap>0?Math.abs(Math.sin(v.flap*12))*.12:0); }
-    function tickTreats(dt){ tickMyna(pv.myna,dt,app.classList.contains("talking")); if(other&&other.userData.pv&&other.userData.pv.myna) tickMyna(other.userData.pv.myna,dt,false);
+    function tickTreats(dt){ if(!isClient()) tickSuch(dt); tickMyna(pv.myna,dt,app.classList.contains("talking")); if(other&&other.userData.pv&&other.userData.pv.myna) tickMyna(other.userData.pv.myna,dt,false);
       Figur.tick(pv.fig,dt,{air:!S.onGround&&!S.drive,talk:!!(S.talk&&$("#rg-talk")&&$("#rg-talk").classList.contains("listen"))}); if(other&&other.userData.pv&&other.userData.pv.fig) Figur.tick(other.userData.pv.fig,dt,{}); if(S.dealer){ S.dealer.spin.rotation.y+=dt*.5; const ft=performance.now()/400; (S.dealer.g.userData.flags||[]).forEach((f,i)=>f.rotation.y=Math.sin(ft+i)*.35); } if(S.glowT>0){ S.glowT-=dt; aura.visible=true; const k=1+Math.sin(performance.now()/180)*.08; aura.scale.set(k,k,k); if(Math.random()<dt*6) spark(player.position.x+(Math.random()-.5),player.position.y+1+Math.random(),player.position.z+(Math.random()-.5),0,1,0,.6); } else aura.visible=false; if(S.jumpT>0) S.jumpT-=dt; }
     function shopUI(kind){ closeShop(); const d=document.createElement("div"); d.className="rg-shop"; root.append(d); const draw=()=>{
         let items="";
@@ -2798,7 +2818,7 @@ Antworte NUR mit JSON in genau dieser Form:
     const nrm=t=>String(t||"").toLowerCase().replace(/ß/g,"ss").replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
     function talkOk(t,alts){ if(!alts||!alts.length) return false; if(t.sentence) return sentOk(t.text,alts);
       for(const a of alts){ const all=nrm(a); if(!all) continue; const toks=all.split(" "), joined=all.replace(/ /g,"");
-        if(t.letter){ const L=t.text.toUpperCase(); const vs=[...(LV[L]||[L.toLowerCase()]),DE_LETTER[L]||""].map(nrm).filter(Boolean); const wie=(DE_WIE&&DE_WIE[L])?nrm(String(DE_WIE[L])):""; if(wie) vs.push(...wie.split(" ").filter(w=>w.length>2));
+        if(t.letter){ const L=t.text.toUpperCase(); const vs=[...(LV[L]||[L.toLowerCase()]),DE_LETTER[L]||"",...(window.Laut?Laut.hear(L):[])].map(nrm).filter(Boolean); const wie=(DE_WIE&&DE_WIE[L])?nrm(String(DE_WIE[L])):""; if(wie) vs.push(...wie.split(" ").filter(w=>w.length>2));
           if(toks.some(g=>vs.some(v=>g===v||(v.length>=3&&lrLev(g,v)<=1)))||vs.includes(joined)) return true; }
         else { const w=nrm(t.text), tol=w.length<=4?1:w.length<=7?2:3;
           if(toks.some(g=>g===w||(g.length>=2&&lrLev(g,w)<=tol))||lrLev(joined,w)<=tol) return true;
@@ -2823,7 +2843,7 @@ Antworte NUR mit JSON in genau dieser Form:
       if(r.neueStufe!=null){ setTimeout(()=>{ celebrate(); poof(player.position,30); bannerLocal("🎉 Stufe "+r.neueStufe+" ist offen!<br>Super gelernt!",4.5); stopSpeaking(); sayChunk("Super! Stufe "+r.neueStufe+" ist offen!"); },1800); } }
     const talkSay=t=>t.letter?Lsay(t.text):t.sentence?t.text:cap(t.text);
     function showTalk(t,st){ const el=$("#rg-talk"), mic=$("#rg-mic"); if(!t){ el.hidden=true; mic.classList.remove("on"); return; }
-      el.hidden=false; el.className="rg-talk"+(st==="listen"?" listen":""); const w=t.letter?t.text.toUpperCase()+" "+t.text.toLowerCase():t.sentence?t.text:cap(t.text);
+      el.hidden=false; el.className="rg-talk"+(st==="listen"?" listen":""); const w=t.letter?t.text.toUpperCase()+" "+t.text.toLowerCase()+(window.Laut&&Laut.namen()&&DE_LETTER[t.text.toUpperCase()]?" <small>("+DE_LETTER[t.text.toUpperCase()]+")</small>":""):t.sentence?t.text:cap(t.text);
       el.innerHTML=`<div class="em">${t.emoji||""}</div><div class="w${t.sentence?" sent":""}">${w}</div><div class="st">${st==="say"?"🔊 Hör gut zu …":st==="listen"?"🎤 Jetzt du! Sag es laut!":st==="tap"?"👆 Tippe auf 🎤 und sag es!":"🙂 Fast! Nochmal versuchen!"}</div>${window.Mundbild&&Mundbild.available()&&Mundbild.keyFor(t)?'<button class="rg-mouth" aria-label="Mundbild">👄</button>':""}`; mic.classList.toggle("on",st==="listen");
       el.style.pointerEvents=el.querySelector(".rg-mouth")?"auto":""; const mb=el.querySelector(".rg-mouth"); if(mb) mb.onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); clipFor(t,Mundbild.keyFor(t)); }; }
     function hearOnce(t,ms){ return new Promise(res=>{
@@ -3302,7 +3322,7 @@ Antworte NUR mit JSON in genau dieser Form:
     fly.keyUp=e=>{ if(e.key==="ArrowDown"||e.key===" "){ fly.braking=false; br.classList.remove("on"); } }; addEventListener("keyup",fly.keyUp);
     const msg=$("#fly-msg"); msg.textContent=word; drawRace(ctx,cv,0);
     sayChunk("Unser Wort ist: "+cap(word)+"."); sayLetters(word);
-    sayChunk("Zuerst suchst du das "+Lwie(word[0])+".");
+    sayChunk("Zuerst suchst du das "+LwieW(word,0)+".");
     sayChunk("Tippe links oder rechts, um die Spur zu wechseln. Fahr in die richtigen Buchstaben! Richtige machen dich schneller, falsche bremsen dich."+" Mit dem roten Knopf kannst du bremsen."+(easy?" Diesmal leuchten die richtigen Buchstaben.":" Nach fünf Fehlern bleibt das Auto stehen.")+" Los geht's!");
     Promise.race([speechDone(), new Promise(r=>setTimeout(r,16000))]).then(async()=>{ if(!fly.on) return;
       for(const c of ["3","2","1"]){ msg.textContent=c; sfx("tick"); await new Promise(r=>setTimeout(r,700)); if(!fly.on) return; }
@@ -3310,7 +3330,7 @@ Antworte NUR mit JSON in genau dieser Form:
       fly.playing=true; fly.start=performance.now(); fly.last=fly.start; fly.raf=requestAnimationFrame(loop); });
     function loop(now){ if(!fly.on) return; const dt=Math.min(.05,(now-fly.last)/1000); fly.last=now; fly.t=(now-fly.start)/1000;
       $("#fly-time").textContent=fly.t.toFixed(1)+" s"; trackActive(dt);
-      fly.remindIn-=dt; if(fly.remindIn<=0){ fly.remindIn=10; if(!sqRunning) sayChunk(cap(fly.word)+"."+nextHint(), 0.85); }
+      fly.remindIn-=dt; if(fly.remindIn<=0){ fly.remindIn=SUCH().wiederholSek; fly.remN=(fly.remN||0)+1; if(!sqRunning&&fly.remN<=SUCH().maxWiederholungen) sayChunk(cap(fly.word)+"."+nextHint(), 0.85); }
       if(fly.stopping){ fly.speed=Math.max(0,fly.speed-dt*.6); if(fly.speed<=0.001){ drawRace(ctx,cv,dt); gameOver(); return; } }
       else { const want=fly.braking ? Math.min(fly.target,.06) : fly.target; fly.speed+=(want-fly.speed)*Math.min(1,dt*(fly.braking?4:2.5)); }
       fly.boost=Math.max(0,fly.boost-dt); fly.slow=Math.max(0,fly.slow-dt); fly.chomp=Math.max(0,fly.chomp-dt*3);
@@ -3335,14 +3355,14 @@ Antworte NUR mit JSON in genau dieser Form:
       for(const it of fly.items){ if(!it.done && it.d<0.09 && it.d>0.02 && Math.abs(it.lane-fly.carX)<0.5){ it.done=true; it.hit=true;
         if(it.ch===fly.word[fly.idx]){ sfx("good"); const sp=$("#fly-word").querySelectorAll("span"); sp[fly.idx].className="got"; fly.idx++;
           if(sp[fly.idx]) sp[fly.idx].className="next"; fly.target=Math.min(easy?.42:.55,fly.target*1.12); fly.boost=1; fly.chomp=1;
-          stopSpeaking(); if(fly.idx<fly.word.length) sayChunk("Gut gemacht! "+cap(fly.word)+"."+nextHint(), 0.9); fly.remindIn=10;
+          stopSpeaking(); if(fly.idx<fly.word.length) sayChunk("Gut gemacht! "+cap(fly.word)+"."+nextHint(), 0.9); fly.remindIn=SUCH().wiederholSek; fly.remN=0;
           if(fly.idx>=fly.word.length){ finishRace(); return; } }
         else { sfx("bad"); fly.mistakes++; fly.target=Math.max(.14,fly.target*.7); fly.speed*=.55; fly.slow=1;
           el.classList.remove("shake","hurt"); void el.offsetWidth; el.classList.add("shake","hurt");
           const need=fly.word[fly.idx], oops=$("#fly-oops"); fly.hearts=Math.max(0,fly.hearts-1); renderHearts(true);
           if(fly.hearts===0){ oops.textContent="✗ Fünf Fehler! Das Auto bleibt stehen."; oops.hidden=false; fly.stopping=true; stopSpeaking(); }
           else { oops.textContent="✗ Das war "+it.ch+". Wir brauchen "+need+"! "+(fly.hearts===1?"Noch 1 Herz!":"Noch "+fly.hearts+" Herzen!"); oops.hidden=false;
-            stopSpeaking(); sayChunk("Bremse! Das war ein "+Lsay(it.ch)+". Wir brauchen ein "+Lwie(need)+".", 0.85); }
+            stopSpeaking(); sayChunk("Bremse! Das war ein "+Lsay(it.ch)+". Wir brauchen ein "+LwieW(fly.word,fly.idx)+".", 0.85); }
           clearTimeout(fly.oopsT); fly.oopsT=setTimeout(()=>{ oops.hidden=true; },1800); } } }
       fly.items=fly.items.filter(it=>it.d>0.02 && !it.hit); // passed letters vanish at once
       drawRace(ctx,cv,dt); fly.raf=requestAnimationFrame(loop); }
@@ -3421,7 +3441,7 @@ Antworte NUR mit JSON in genau dieser Form:
   function showTTS(){ const v=$("#p-tts").value; $("#tts-browser").hidden=v!=="browser"; $("#tts-gemini").hidden=v!=="gemini"&&v!=="chirp"; $("#tts-openai").hidden=v!=="openai"; $("#tts-eleven").hidden=v!=="eleven"; }
   function renderFacts(){ const ul=$("#p-facts"); ul.replaceChildren(); for(const f of facts){ const li=document.createElement("li"); li.textContent=f; ul.append(li); } }
   $("#p-forget").onclick=()=>{ facts=[]; store.set("facts",facts); renderFacts(); };
-  function fillForm(){ renderFacts(); $("#p-tech").open = !(cfg.akey || mode==="proxy"); $("#p-name").value=cfg.name; $("#p-age").value=String(cfg.age); $("#p-auto").checked=!!cfg.auto; $("#p-akey").value=cfg.akey; $("#p-model").value=cfg.model;
+  function fillForm(){ renderFacts(); { const pn=$("#p-namen"); if(pn){ pn.checked=!!(window.Laut&&Laut.namen()); pn.onchange=()=>Laut.setNamen(pn.checked); } } $("#p-tech").open = !(cfg.akey || mode==="proxy"); $("#p-name").value=cfg.name; $("#p-age").value=String(cfg.age); $("#p-auto").checked=!!cfg.auto; $("#p-akey").value=cfg.akey; $("#p-model").value=cfg.model;
     $("#p-tts").value=cfg.tts; $("#p-okey").value=cfg.okey; $("#p-ovoice").value=cfg.ovoice; $("#p-ekey").value=cfg.ekey; $("#p-evoice").value=cfg.evoice; $("#p-gkey").value=cfg.gkey||""; $("#p-ckey").value=cfg.ckey||""; $("#p-pkey").value=cfg.pkey||""; $("#p-aiimg").checked=cfg.aiimg===true; $("#p-ukey").value=cfg.ukey||""; $("#p-xkey").value=cfg.xkey||""; $("#p-young").value=String(cfg.young||0); $("#p-young-v").textContent=cfg.young||0; loadVoices(); showTTS(); }
   $("#p-young").oninput=()=>{ $("#p-young-v").textContent=$("#p-young").value; };
   function readForm(){ cfg={name:$("#p-name").value.trim(), age:+$("#p-age").value, auto:$("#p-auto").checked, akey:$("#p-akey").value.trim(), model:$("#p-model").value,
