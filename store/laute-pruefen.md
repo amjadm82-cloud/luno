@@ -1,6 +1,6 @@
 # Laute zum Abhören (Teil A3)
 
-Am einfachsten: `store/laute-alle-de.mp3` und `store/laute-alle-en.mp3` – alle Laute in der Reihenfolge der Tabelle, vor jedem Laut ein kurzer Piepton. Oder jeden Laut einzeln anhören (Ordner `audio/de` bzw. `audio/en`). Klingt einer falsch: in `js/laute.js` die Lautschrift (IPA) anpassen, die Datei löschen und auf GitHub «Audio» (auftrag = audio) nochmal starten – es wird nur die fehlende Datei neu erzeugt.
+Am einfachsten: `store/laute-alle-de.mp3` und `store/laute-alle-en.mp3` (alle Laute in der Reihenfolge der Tabelle, vor jedem Laut ein Piepton). Oder jeden Laut einzeln anhören (Ordner `audio/de` bzw. `audio/en`). Klingt einer falsch: in `js/laute.js` die Lautschrift (IPA) anpassen, die Datei löschen und auf GitHub «Audio» (auftrag = audio) nochmal starten – es wird nur die fehlende Datei neu erzeugt.
 
 | Sprache | Laut | Ersatztext | Lautschrift | Datei | ok? |
 |---|---|---|---|---|---|
