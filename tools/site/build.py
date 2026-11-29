@@ -22,13 +22,18 @@ P={ # Seiten-Pfade je Sprache
 NAV={"de":[("privacy","Datenschutz"),("terms","Nutzungsbedingungen"),("support","Hilfe & Kontakt"),("imprint","Impressum")],"en":[("privacy","Privacy"),("terms","Terms"),("support","Help & contact"),("imprint","Imprint")]}
 def page(lang,key,title,body):
     other="en" if lang=="de" else "de"
+    depth=P[lang][key].strip("/").count("/")+(1 if P[lang][key].strip("/") else 0); up="../"*depth or "./"
+    rel=lambda u: up+u.lstrip("/") if u.startswith("/") else u
     nav="".join(f'<a href="{P[lang][k]}">{t}</a>' for k,t in NAV[lang])+f'<a class="lang" href="{P[other][key]}">{"English" if lang=="de" else "Deutsch"}</a>'
     foot=" · ".join(f'<a href="{P[lang][k]}">{t}</a>' for k,t in NAV[lang]+[("delete","Konto löschen" if lang=="de" else "Delete account")])
+    html_body=body
     html=f"""<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title} – MynaLingua</title><meta name="description" content="{'MynaLingua – Lernspiele: Lesen & Sprechen. Für Kinder von 6 bis 8 Jahren, ohne Werbung.' if lang=='de' else 'MynaLingua – Learning games: read & speak. For children aged 6 to 8, no ads.'}">
 <link rel="icon" href="/img/icon.png"><link rel="stylesheet" href="/style.css"></head><body>
 <header><div class="top"><a class="logo" href="{P[lang]['home']}"><img src="/img/icon.png" alt="">MynaLingua</a><nav>{nav}</nav></div></header>
 <main>{body}</main><footer>{foot}<br>© {datetime.date.today().year} {CO}, Basel</footer></body></html>"""
+    import re as _re
+    html=_re.sub(r'(href|src)="(/[^"]*)"',lambda m:m.group(1)+'="'+rel(m.group(2))+'"',html)
     d=os.path.join(OUT,P[lang][key].strip("/")); os.makedirs(d,exist_ok=True); open(os.path.join(d,"index.html"),"w").write(html)
 with open(os.path.join(OUT,"style.css"),"w") as f: f.write(CSS)
 os.makedirs(os.path.join(OUT,"img")); 
