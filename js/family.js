@@ -149,8 +149,8 @@
     window.MYNA_ROOM=id; window.LUNO_PLAYER=role==="client"?2:1; window.__rgRole=role; return true; }
 
   /* ---------- 6. Links nur hinter der Elternsperre ---------- */
-  const LINKS={privacy:"/datenschutz",terms:"/nutzungsbedingungen",support:"/support",imprint:"/impressum",delete:"/konto-loeschen"};
-  function openLink(k){ const url=WEB+(LANG==="en"?"/en":"")+(LINKS[k]||"/"); const B=plug("Browser"); if(B) B.open({url}); else window.open(url,"_blank","noopener"); }
+  const LINKS={de:{privacy:"/datenschutz/",terms:"/nutzungsbedingungen/",support:"/support/",imprint:"/impressum/",delete:"/konto-loeschen/"},en:{privacy:"/en/privacy/",terms:"/en/terms/",support:"/en/support/",imprint:"/en/imprint/",delete:"/en/delete-account/"}};
+  function openLink(k){ const url=WEB+((LINKS[LANG]||LINKS.en)[k]||"/"); const B=plug("Browser"); if(B) B.open({url}); else window.open(url,"_blank","noopener"); }
   function manageSub(){ const url=PLATFORM==="ios"?"https://apps.apple.com/account/subscriptions":"https://play.google.com/store/account/subscriptions"; const B=plug("Browser"); if(B) B.open({url}); else window.open(url,"_blank","noopener"); }
   function toast(t){ const d=document.createElement("div"); d.style.cssText="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2a2160;color:#fff;padding:12px 18px;border-radius:16px;z-index:9500;font:800 1rem Nunito,sans-serif;max-width:90vw;text-align:center"; d.textContent=t; document.body.append(d); setTimeout(()=>d.remove(),3500); }
 
