@@ -81,15 +81,15 @@
     for(let i=0;i<8;i++){ const c=String(rnd(100000,999999)); if(await F.get(`codes/${c}`).catch(()=>null)) continue; await F.set(`codes/${c}`,{uid,room:f.room,at:Date.now()}); await F.merge(`families/${uid}`,{familyCode:c}); LS.set("fam.code",c); return c; } throw new Error("code"); }
   let pushT=null; function schedulePush(){ if(!fam()||!FB.user) return; clearTimeout(pushT); pushT=setTimeout(pushKids,4000); }
   async function pushKids(){ const uid=fam(); if(!uid||!FB.user) return; const F=window.MynaFB, now=Date.now(); try{
-      for(const p of profiles) await F.set(`families/${uid}/kids/${p.kid}`,{name:p.name||"",avatar:p.avatar||"🦊",progress:progressKeys(p),updated:p.updated||now});
+      for(const p of profiles) await F.set(`families/${uid}/kids/${p.kid}`,{name:p.name||"",avatar:p.avatar||"🦊",lang:p.lang||"de",progress:progressKeys(p),updated:p.updated||now});
       LS.set("fam.synced",now); }catch(e){ console.warn("sync",e); } }
   async function pullKids(){ const uid=fam(); if(!uid) return; const F=window.MynaFB; let list; try{ list=await F.list(`families/${uid}/kids`); }catch(e){ return; }
     let changed=false;
     /* neues Gerät: unberührtes Start-Profil übernimmt das erste Kind der Familie */
     if(list.length&&profiles.length===1&&!profiles[0].name&&!profiles[0].updated&&!list.some(r=>r.id===profiles[0].kid)){ const own=Object.keys(progressKeys(profiles[0])).length; if(!own){ profiles[0].kid=list[0].id; changed=true; } }
     for(const r of list){ let p=profiles.find(x=>x.kid===r.id);
-      if(!p){ if(profiles.length>=MAXK) continue; p={id:profiles.length?"p"+rid(5):"",kid:r.id,name:r.name,avatar:r.avatar,updated:0}; profiles.push(p); changed=true; }
-      if((r.updated||0)>(p.updated||0)){ p.name=r.name; p.avatar=r.avatar; p.updated=r.updated; applyProgress(p,r.progress||{}); changed=true; } }
+      if(!p){ if(profiles.length>=MAXK) continue; p={id:profiles.length?"p"+rid(5):"",kid:r.id,name:r.name,avatar:r.avatar,lang:r.lang||"de",updated:0}; profiles.push(p); changed=true; }
+      if((r.updated||0)>(p.updated||0)){ p.name=r.name; p.avatar=r.avatar; if(r.lang) p.lang=r.lang; p.updated=r.updated; applyProgress(p,r.progress||{}); changed=true; } }
     LS.set("profiles",profiles); if(changed&&!LS.get("fam.reloaded",false)){ LS.set("fam.reloaded",true); location.reload(); return; } LS.set("fam.reloaded",false); pushKids(); }
   addEventListener("myna-progress",()=>{ const p=active(); p.updated=Date.now(); LS.set("profiles",profiles); schedulePush(); });
   document.addEventListener("visibilitychange",()=>{ if(document.hidden) pushKids(); });

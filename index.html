@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#141a3d">
 <meta name="mobile-web-app-capable" content="yes">
-<style>*{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}.store .ai-only{display:none!important}html:not(.store) .store-only{display:none!important}</style>
+<style>*{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}.store .ai-only{display:none!important}.langsw{display:inline-flex;border:2px solid #ffffff55;border-radius:16px;overflow:hidden;margin-right:6px}.langsw button{font:900 1rem Nunito,sans-serif;background:transparent;color:#fff;border:0;padding:8px 12px;min-height:40px}.langsw button.on{background:#ffd36e;color:#2a2160}html:not(.store) .store-only{display:none!important}</style>
 <title>MynaLingua</title>
 <style>/* Schriften lokal mitgeliefert (offline, keine Drittanbieter) */@font-face{font-family:Sniglet;font-style:normal;font-weight:400;font-display:swap;src:url(vendor/fonts/sniglet-latin-400-normal.woff2) format('woff2')}@font-face{font-family:Sniglet;font-style:normal;font-weight:800;font-display:swap;src:url(vendor/fonts/sniglet-latin-800-normal.woff2) format('woff2')}@font-face{font-family:Nunito;font-style:normal;font-weight:500;font-display:swap;src:url(vendor/fonts/nunito-latin-500-normal.woff2) format('woff2')}@font-face{font-family:Nunito;font-style:normal;font-weight:700;font-display:swap;src:url(vendor/fonts/nunito-latin-700-normal.woff2) format('woff2')}@font-face{font-family:Nunito;font-style:normal;font-weight:800;font-display:swap;src:url(vendor/fonts/nunito-latin-800-normal.woff2) format('woff2')}@font-face{font-family:Nunito;font-style:normal;font-weight:900;font-display:swap;src:url(vendor/fonts/nunito-latin-900-normal.woff2) format('woff2')}</style>
 <style>
@@ -192,6 +192,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
     <div class="pill" aria-label="Gesammelte Sterne">⭐ <b id="stars-n">0</b></div>
     <button class="pill" id="kid-pill">🚀 <span id="kid-name">Kind</span></button>
     <div class="spacer"></div>
+    <div class="langsw" id="langsw" role="group" aria-label="Sprache · Language"><button data-l="de">DE</button><button data-l="en">EN</button></div>
     <button class="hbtn" id="btn-games">Spiele</button>
     <button class="hbtn ghost" id="btn-parents">Eltern</button>
   </header>
@@ -3387,6 +3388,7 @@ Antworte NUR mit JSON in genau dieser Form:
   $("#btn-parents").onclick=()=>{ fillForm(); $("#dlg-parents").showModal(); };
   $("#kid-pill").onclick=()=>$("#btn-parents").click();
   $("#p-lang").value=LANG; $("#p-lang").onchange=e=>I18N.setLang(e.target.value);
+  document.querySelectorAll("#langsw button").forEach(b=>{ b.classList.toggle("on",b.dataset.l===LANG); b.onclick=()=>{ if(b.dataset.l!==LANG){ stopSpeaking(); I18N.setLang(b.dataset.l); } }; });
 
   renderHeader();
   if(setupDone) setBubble((cfg.name?"Hallo "+cfg.name+"! ":"Hallo! ")+"Ich bin Myna – ich spreche alles nach! Drück auf den gelben Knopf und sag mir Hallo!");

@@ -4,11 +4,14 @@
    Sprache folgt dem Gerät, im Elternbereich umstellbar (localStorage "myna.lang"). */
 (function(){
   const LANGS=["de","en"];
-  let L=null; try{ L=new URLSearchParams(location.search).get("lang")||localStorage.getItem("myna.lang"); }catch(e){}
-  if(LANGS.indexOf(L)<0){ const n=((navigator.languages&&navigator.languages[0])||navigator.language||"de").toLowerCase(); L=n.indexOf("de")===0?"de":"en"; }
+  /* Deutsch ist immer Standard. Gewählte Sprache gilt pro Kinderprofil (luno.profiles[].lang), sonst fürs Gerät (myna.lang) */
+  const prof=()=>{ try{ const id=JSON.parse(localStorage.getItem("luno.profile")||'""')||""; return (JSON.parse(localStorage.getItem("luno.profiles")||"[]")||[]).find(p=>p.id===id)||null; }catch(e){ return null; } };
+  let L=null; try{ const p=prof(); L=new URLSearchParams(location.search).get("lang")||(p&&p.lang)||localStorage.getItem("myna.lang"); }catch(e){}
+  if(LANGS.indexOf(L)<0) L="de";
   const I={lang:L, dict:{}, re:null, cache:new Map()};
   window.I18N=I; try{ document.documentElement.lang=L; }catch(e){}
-  I.setLang=function(l){ try{ localStorage.setItem("myna.lang",l); }catch(e){} location.reload(); };
+  I.setLang=function(l){ try{ localStorage.setItem("myna.lang",l); const id=JSON.parse(localStorage.getItem("luno.profile")||'""')||""; const ps=JSON.parse(localStorage.getItem("luno.profiles")||"[]")||[]; const p=ps.find(x=>x.id===id); if(p){ p.lang=l; p.updated=Date.now(); localStorage.setItem("luno.profiles",JSON.stringify(ps)); } }catch(e){}
+    try{ const u=new URL(location.href); if(u.searchParams.has("lang")){ u.searchParams.set("lang",l); location.replace(u.toString()); return; } }catch(e){} location.reload(); };
   I.speechLang=function(){ return L==="de"?"de-DE":"en-US"; };
   const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"), hasL=/[A-Za-zÄÖÜäöüß]/;
   I.t=function(s){ if(s==null||!I.re) return s; s=String(s); if(!hasL.test(s)) return s; const c=I.cache.get(s); if(c!==undefined) return c;
