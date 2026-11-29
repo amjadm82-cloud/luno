@@ -35,6 +35,12 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .bubble.thinking{color:#8a83c9}
 .kid{height:clamp(220px,52vh,440px);width:auto;max-width:45vw;animation:float 4s ease-in-out infinite;filter:drop-shadow(0 0 30px #ffd36e44);cursor:pointer;order:1;flex:none}
 @keyframes float{50%{transform:translateY(-10px)}}
+.kid .myna{transform-box:fill-box;transform-origin:50% 100%;animation:mynaBob 3.2s ease-in-out infinite}
+@keyframes mynaBob{0%,100%{transform:translate(84px,170px)}50%{transform:translate(84px,168px)}}
+.kid .myna-head{transform-box:fill-box;transform-origin:70% 80%}.kid .myna-wing{transform-box:fill-box;transform-origin:0% 60%}
+.talking .kid .myna-head{animation:mynaTalk .3s ease-in-out infinite}@keyframes mynaTalk{50%{transform:rotate(-8deg)}}
+.happy .kid .myna-head{animation:mynaNod .35s ease-in-out 3}@keyframes mynaNod{50%{transform:rotate(18deg)}}
+.happy .kid .myna-wing{animation:mynaFlap .18s ease-in-out 6}@keyframes mynaFlap{50%{transform:rotate(-55deg)}}
 .kid .eyes{transform-box:fill-box;transform-origin:center;animation:blink 5s infinite}
 @keyframes blink{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
 .kid .wave{transform-box:fill-box;transform-origin:10% 90%;animation:wave 2.8s ease-in-out infinite}
@@ -199,40 +205,78 @@ dialog p{margin:0 0 12px;color:#5a5296}
 
   <main class="stage" id="stage">
     <div class="bubble" id="bubble" aria-live="polite">Hallo, ich bin Myna – ich spreche alles nach! Drück auf den gelben Knopf und sag mir Hallo!</div>
-    <svg class="kid" id="kid" viewBox="0 0 240 340" role="img" aria-label="Myna, ein freundlicher sprechender Vogel">
-      <defs><radialGradient id="myB" cx="40%" cy="30%" r="75%"><stop offset="0" stop-color="#8a7cf5"/><stop offset=".55" stop-color="#5546c2"/><stop offset="1" stop-color="#33287f"/></radialGradient>
-        <radialGradient id="myBe" cx="45%" cy="35%" r="70%"><stop offset="0" stop-color="#ffcf5a"/><stop offset="1" stop-color="#ff9f1c"/></radialGradient></defs>
-      <ellipse cx="120" cy="330" rx="66" ry="8" fill="#00000040"/>
-      <!-- Schwanz -->
-      <path d="M150 276 Q 196 300 204 322 Q 176 318 146 296 Z" fill="#33287f"/><path d="M158 284 Q 190 300 196 316" stroke="#4b3f8f" stroke-width="3" fill="none" stroke-linecap="round"/>
-      <!-- Füsse -->
-      <g fill="#ff9f1c"><path d="M96 300 v18 l-12 8 h10 l6 -5 l6 5 h10 l-12 -8 v-18 z"/><path d="M136 300 v18 l-12 8 h10 l6 -5 l6 5 h10 l-12 -8 v-18 z"/></g>
-      <!-- Körper -->
-      <ellipse cx="120" cy="222" rx="76" ry="86" fill="url(#myB)"/>
-      <ellipse cx="120" cy="246" rx="48" ry="54" fill="#cfc8ff" opacity=".35"/>
-      <path d="M90 214 q30 -10 60 0" stroke="#5a4fb0" stroke-width="4" fill="none" stroke-linecap="round" opacity=".6"/>
-      <!-- linker Flügel (ruht) -->
-      <path d="M50 206 Q 28 250 58 288 Q 84 280 86 236 Q 78 206 50 206 Z" fill="#2e2470"/><path d="M48 250 Q 60 262 74 258" stroke="#f4f1ff" stroke-width="9" fill="none" stroke-linecap="round"/>
-      <!-- rechter Flügel (winkt) -->
-      <g class="wave"><path d="M178 214 Q 214 176 226 136 Q 236 150 224 188 Q 206 226 184 238 Z" fill="#2e2470"/><path d="M206 172 Q 216 164 222 152" stroke="#f4f1ff" stroke-width="9" fill="none" stroke-linecap="round"/></g>
-      <!-- Kopf -->
-      <circle cx="120" cy="112" r="66" fill="url(#myB)"/>
-      <path d="M104 50 Q 108 24 122 30 Q 116 40 118 50 Z" fill="#5546c2"/><path d="M118 48 Q 128 18 142 28 Q 130 36 130 50 Z" fill="#7d6ff0"/><path d="M132 52 Q 146 34 154 44 Q 142 46 140 56 Z" fill="#5546c2"/>
-      <!-- gelbe Wangen-Lappen (typisch Beo) -->
-      <path d="M62 122 Q 52 104 66 92 Q 74 112 82 120 Q 74 130 62 122 Z" fill="#ffd23f"/><path d="M178 122 Q 188 104 174 92 Q 166 112 158 120 Q 166 130 178 122 Z" fill="#ffd23f"/>
-      <g class="ears-glow"><path d="M38 96 q-12 18 0 36" stroke="#5ee6c4" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M26 88 q-18 26 0 52" stroke="#5ee6c4" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/>
-        <path d="M202 96 q12 18 0 36" stroke="#5ee6c4" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M214 88 q18 26 0 52" stroke="#5ee6c4" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/></g>
-      <!-- Augen -->
-      <g class="eyes">
-        <ellipse cx="96" cy="104" rx="19" ry="22" fill="#fff"/><ellipse cx="144" cy="104" rx="19" ry="22" fill="#fff"/>
-        <circle cx="99" cy="108" r="12" fill="#1a1430"/><circle cx="141" cy="108" r="12" fill="#1a1430"/>
-        <circle cx="103" cy="102" r="4.5" fill="#fff"/><circle cx="145" cy="102" r="4.5" fill="#fff"/><circle cx="95" cy="113" r="2" fill="#fff"/><circle cx="137" cy="113" r="2" fill="#fff"/>
+    <svg class="kid" id="kid" viewBox="0 0 240 340" role="img" aria-label="Kind mit Fussball und Myna auf der Schulter">
+      <defs>
+        <radialGradient id="kSkin" cx="45%" cy="35%" r="70%"><stop offset="0" stop-color="#fbd6b6"/><stop offset=".7" stop-color="#f0b48c"/><stop offset="1" stop-color="#e09d76"/></radialGradient>
+        <linearGradient id="kLeg" x1="0" x2="1"><stop offset="0" stop-color="#f3c09b"/><stop offset="1" stop-color="#df9f78"/></linearGradient>
+        <linearGradient id="kShirt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4fe0bf"/><stop offset=".6" stop-color="#2fbf9f"/><stop offset="1" stop-color="#1f9a80"/></linearGradient>
+        <linearGradient id="kShort" x1="0" x2="1"><stop offset="0" stop-color="#34307a"/><stop offset="1" stop-color="#211d55"/></linearGradient>
+        <radialGradient id="kHair" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#6a4330"/><stop offset=".6" stop-color="#4a2e20"/><stop offset="1" stop-color="#2e1c13"/></radialGradient>
+        <radialGradient id="kIris" cx="40%" cy="40%" r="60%"><stop offset="0" stop-color="#8a5a32"/><stop offset=".7" stop-color="#4b2c17"/><stop offset="1" stop-color="#2a170b"/></radialGradient>
+        <radialGradient id="kBall" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#eef0f6"/><stop offset="1" stop-color="#c9cddb"/></radialGradient>
+        <radialGradient id="mBody" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#4a4a68"/><stop offset=".35" stop-color="#1c1c2a"/><stop offset="1" stop-color="#0b0b12"/></radialGradient>
+      </defs>
+      <ellipse cx="120" cy="330" rx="72" ry="8" fill="#00000040"/>
+      <!-- Beine, Socken, Schuhe -->
+      <path d="M97 250 Q 95 285 98 300 L 114 300 Q 116 282 116 250 Z" fill="url(#kLeg)"/>
+      <path d="M124 250 Q 124 282 126 300 L 142 300 Q 145 285 143 250 Z" fill="url(#kLeg)"/>
+      <path d="M96 286 h20 v18 h-20 z" fill="#f7f8fc"/><path d="M124 286 h20 v18 h-20 z" fill="#eef0f8"/>
+      <path d="M96 290 h20 M124 290 h20" stroke="#2fbf9f" stroke-width="4"/><path d="M96 296 h20 M124 296 h20" stroke="#ff8a4c" stroke-width="2.5"/>
+      <path d="M88 312 Q 89 302 102 302 L 116 303 Q 120 313 114 318 L 92 318 Q 86 317 88 312 Z" fill="#23234a"/><path d="M90 316 L 115 316" stroke="#ff8a4c" stroke-width="3" stroke-linecap="round"/>
+      <path d="M124 303 L 138 302 Q 151 302 152 312 Q 154 317 148 318 L 126 318 Q 120 313 124 303 Z" fill="#23234a"/><path d="M125 316 L 150 316" stroke="#ff8a4c" stroke-width="3" stroke-linecap="round"/>
+      <!-- Fussball -->
+      <g transform="translate(186 302)"><circle r="23" fill="url(#kBall)"/><path d="M0 -8 l7.6 5.5 -2.9 9 h-9.4 l-2.9 -9 z" fill="#22223a"/>
+        <path d="M0 -8 V-22 M7.6 -2.5 L20 -8 M4.7 6.5 L12 18 M-4.7 6.5 L-12 18 M-7.6 -2.5 L-20 -8" stroke="#22223a" stroke-width="1.8"/>
+        <path d="M-6 -22 l6 -1 l6 1 l-2 4 h-8 z M14 -16 l6 4 l1 6 l-5 -1 l-3 -6 z M-14 -16 l-6 4 l-1 6 l5 -1 l3 -6 z" fill="#22223a"/><circle r="23" fill="none" stroke="#9aa0b5" stroke-width="1.2"/></g>
+      <!-- Hose -->
+      <path d="M86 236 Q 120 230 154 236 L 158 266 L 124 268 L 120 258 L 116 268 L 82 266 Z" fill="url(#kShort)"/><path d="M120 246 V 262" stroke="#14123a" stroke-width="2"/>
+      <!-- linker Arm (ruht) -->
+      <path d="M86 190 C 74 206, 70 226, 72 244" stroke="url(#kLeg)" stroke-width="17" fill="none" stroke-linecap="round"/>
+      <path d="M88 186 C 79 194, 75 202, 73 210" stroke="#2fbf9f" stroke-width="23" fill="none" stroke-linecap="round"/>
+      <ellipse cx="72" cy="249" rx="10" ry="11" fill="url(#kSkin)"/>
+      <!-- Trikot -->
+      <path d="M84 182 Q 120 168 156 182 L 160 242 Q 120 250 80 242 Z" fill="url(#kShirt)"/>
+      <path d="M100 176 L 120 196 L 140 176" fill="none" stroke="#ff8a4c" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M96 206 Q 104 226 98 240 M146 206 Q 138 226 142 240" stroke="#1f9a80" stroke-width="2" fill="none" opacity=".6"/>
+      <text x="138" y="226" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="20" fill="#fff8ea">10</text>
+      <!-- rechter Arm (winkt) -->
+      <g class="wave">
+        <path d="M152 192 C 172 182, 184 164, 188 144" stroke="url(#kLeg)" stroke-width="17" fill="none" stroke-linecap="round"/>
+        <path d="M152 190 C 162 184, 168 178, 172 172" stroke="#2fbf9f" stroke-width="23" fill="none" stroke-linecap="round"/>
+        <ellipse cx="189" cy="136" rx="11" ry="12" fill="url(#kSkin)"/><path d="M181 128 q2 -10 6 -2 M186 126 q2 -11 6 -1 M191 127 q3 -10 6 0" stroke="#e5a47c" stroke-width="5" stroke-linecap="round" fill="none"/>
       </g>
-      <path d="M80 80 Q 94 72 108 80" stroke="#1b1640" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M132 80 Q 146 72 160 80" stroke="#1b1640" stroke-width="5" fill="none" stroke-linecap="round"/>
-      <ellipse cx="78" cy="142" rx="11" ry="6" fill="#ff8f86" opacity=".55"/><ellipse cx="162" cy="142" rx="11" ry="6" fill="#ff8f86" opacity=".55"/>
-      <!-- Schnabel -->
-      <g class="m-closed"><path d="M98 132 Q 120 120 142 132 Q 136 158 120 166 Q 104 158 98 132 Z" fill="url(#myBe)"/><path d="M101 138 Q 120 146 139 138" stroke="#d9770f" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="112" cy="130" r="2" fill="#d9770f"/><circle cx="128" cy="130" r="2" fill="#d9770f"/></g>
-      <g class="m-open"><path d="M98 130 Q 120 118 142 130 Q 136 142 120 146 Q 104 142 98 130 Z" fill="url(#myBe)"/><path d="M104 146 Q 120 140 136 146 Q 132 170 120 172 Q 108 170 104 146 Z" fill="#ff9f1c"/><path d="M108 147 Q 120 144 132 147 Q 128 162 120 164 Q 112 162 108 147 Z" fill="#c83a4a"/></g>
+      <!-- Hals und Kopf -->
+      <path d="M110 160 h20 v18 q-10 6 -20 0 z" fill="#e8a983"/>
+      <ellipse cx="72" cy="114" rx="9" ry="12" fill="#eeb08a"/><ellipse cx="168" cy="114" rx="9" ry="12" fill="#eeb08a"/>
+      <g class="ears-glow"><circle cx="70" cy="114" r="17" fill="none" stroke="#5ee6c4" stroke-width="4"/><circle cx="170" cy="114" r="17" fill="none" stroke="#5ee6c4" stroke-width="4"/></g>
+      <ellipse cx="120" cy="110" rx="48" ry="54" fill="url(#kSkin)"/>
+      <!-- Haare -->
+      <path d="M72 104 C 66 66, 92 46, 122 46 C 152 46, 176 66, 168 104 C 164 88, 158 80, 150 76 C 140 84, 120 86, 98 80 C 88 84, 80 92, 72 104 Z" fill="url(#kHair)"/>
+      <path d="M96 78 Q 106 60 122 70 Q 132 56 146 74" stroke="#7a5038" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>
+      <!-- Augenbrauen, Augen -->
+      <path d="M90 92 Q 100 86 110 91" stroke="#4a2e20" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M130 91 Q 140 86 150 92" stroke="#4a2e20" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <g class="eyes">
+        <path d="M88 108 Q 100 96 112 108 Q 100 116 88 108 Z" fill="#fff"/><path d="M128 108 Q 140 96 152 108 Q 140 116 128 108 Z" fill="#fff"/>
+        <circle cx="101" cy="107" r="6.5" fill="url(#kIris)"/><circle cx="141" cy="107" r="6.5" fill="url(#kIris)"/>
+        <circle cx="101" cy="107" r="3" fill="#120a05"/><circle cx="141" cy="107" r="3" fill="#120a05"/>
+        <circle cx="103.5" cy="104.5" r="1.8" fill="#fff"/><circle cx="143.5" cy="104.5" r="1.8" fill="#fff"/>
+        <path d="M88 108 Q 100 96 112 108" stroke="#3a2418" stroke-width="2" fill="none"/><path d="M128 108 Q 140 96 152 108" stroke="#3a2418" stroke-width="2" fill="none"/>
+      </g>
+      <!-- Nase, Wangen, Mund -->
+      <path d="M118 112 Q 116 124 121 127 Q 125 127 126 124" stroke="#d48c66" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <ellipse cx="94" cy="126" rx="9" ry="5" fill="#ff8f86" opacity=".35"/><ellipse cx="146" cy="126" rx="9" ry="5" fill="#ff8f86" opacity=".35"/>
+      <g class="m-closed"><path d="M106 136 Q 120 148 134 136 Q 120 142 106 136 Z" fill="#a8463f"/><path d="M108 137 Q 120 141 132 137" stroke="#fff" stroke-width="2.4" fill="none"/></g>
+      <g class="m-open"><path d="M107 134 Q 120 134 133 134 Q 131 152 120 152 Q 109 152 107 134 Z" fill="#8a3a3a"/><path d="M110 135 h20 v3 h-20 z" fill="#fff"/><path d="M112 146 Q 120 141 128 146 Q 124 151 120 151 Q 116 151 112 146 Z" fill="#ff8f86"/></g>
+      <!-- Myna: kleiner Beo auf der linken Schulter -->
+      <g class="myna" transform="translate(84 170)">
+        <path d="M-6 6 l-3 8 M2 7 l1 8" stroke="#ff9f1c" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M14 -2 Q 24 4 26 14 Q 18 10 10 6 Z" fill="#14141f"/>
+        <ellipse cx="0" cy="-4" rx="15" ry="12" fill="url(#mBody)"/>
+        <g class="myna-wing"><path d="M-2 -10 Q 12 -12 16 0 Q 6 4 -4 -2 Z" fill="#1f1f30"/><path d="M4 -4 Q 9 -3 12 0" stroke="#f4f1ff" stroke-width="3" stroke-linecap="round"/></g>
+        <g class="myna-head"><circle cx="-11" cy="-16" r="9.5" fill="url(#mBody)"/>
+          <path d="M-6 -16 Q 0 -14 -2 -8 Q -6 -10 -7 -14 Z" fill="#ffd23f"/><path d="M-14 -24 Q -11 -27 -8 -24" stroke="#ffd23f" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+          <path d="M-19 -17 L -29 -14 L -19 -12 Z" fill="#ff9f1c"/><circle cx="-14" cy="-18" r="2.6" fill="#fff"/><circle cx="-14.6" cy="-18" r="1.5" fill="#000"/><circle cx="-14" cy="-18.8" r=".6" fill="#fff"/></g>
+      </g>
     </svg>
     <div class="starburst" id="burst"></div>
     <div class="sketch" id="sketch" hidden>
@@ -2139,17 +2183,35 @@ Antworte NUR mit JSON in genau dieser Form:
     const part=(w,h,d,col,x,y,z,parent,opt)=>{ const m=new T.Mesh(new T.BoxGeometry(w,h,d),opt?new T.MeshStandardMaterial(Object.assign({color:col},opt)):new T.MeshLambertMaterial({color:col})); m.position.set(x,y,z); m.castShadow=true; parent.add(m); return m; };
     const pivot=(par,x,y,z=0)=>{ const p=new T.Group(); p.position.set(x,y,z); par.add(p); return p; };
     // Spieler (eigene Figur) – Spieler 1: rote Kappe, Spieler 2: blaue Kappe
-    function makeBoy(cap,shirt){ const g=new T.Group(); scene.add(g); const pv={};
-      pv.legL=pivot(g,-.16,.75); part(.28,.75,.28,0x2b4c9b,0,-.375,0,pv.legL); pv.legR=pivot(g,.16,.75); part(.28,.75,.28,0x2b4c9b,0,-.375,0,pv.legR);
-      part(.62,.75,.36,shirt,0,1.12,0,g);
-      pv.armL=pivot(g,-.44,1.45); part(.24,.72,.24,shirt,0,-.3,0,pv.armL); part(.22,.18,.22,0xf8c9a0,0,-.7,0,pv.armL);
-      pv.armR=pivot(g,.44,1.45); part(.24,.72,.24,shirt,0,-.3,0,pv.armR); part(.22,.18,.22,0xf8c9a0,0,-.7,0,pv.armR);
-      part(.56,.56,.56,0xf8c9a0,0,1.78,0,g); part(.6,.18,.6,0x3b2418,0,2.02,0,g); part(.62,.12,.62,cap,0,2.12,0,g); part(.4,.06,.3,cap,0,2.07,.42,g);
-      part(.09,.09,.02,0x1d1846,-.13,1.82,.29,g); part(.09,.09,.02,0x1d1846,.13,1.82,.29,g); part(.18,.04,.02,0xa0522d,0,1.64,.29,g);
-      pv.sword=pivot(pv.armR,0,-.72,.12); pv.sword.rotation.x=-1.2;
+    /* Hauptfigur: Kind im Fussball-Trikot (runder, natürlicher 3D-Stil) mit kleiner Myna auf der Schulter */
+    const SKIN=new T.MeshStandardMaterial({color:0xf2bf9a,roughness:.65}), SHOE=new T.MeshStandardMaterial({color:0x23234a,roughness:.5}), SOCK=new T.MeshStandardMaterial({color:0xf7f8fc,roughness:.8}),
+      HAIR=new T.MeshStandardMaterial({color:0x4a2e20,roughness:.75}), SHORT=new T.MeshStandardMaterial({color:0x2a2670,roughness:.7}), WHITE=new T.MeshStandardMaterial({color:0xffffff,roughness:.3}), IRIS=new T.MeshBasicMaterial({color:0x3a2210}),
+      MBODY=new T.MeshStandardMaterial({color:0x15151f,roughness:.25,metalness:.35}), MYEL=new T.MeshStandardMaterial({color:0xffd23f,roughness:.5}), MBEAK=new T.MeshStandardMaterial({color:0xff9f1c,roughness:.4});
+    const cyl2=(r1,r2,h,mat,x,y,z,par)=>{ const m=new T.Mesh(new T.CylinderGeometry(r1,r2,h,16),mat); m.position.set(x,y,z); m.castShadow=true; par.add(m); return m; };
+    const sph=(r,mat,x,y,z,par,sx,sy,sz)=>{ const m=new T.Mesh(new T.SphereGeometry(r,20,14),mat); m.position.set(x,y,z); if(sx) m.scale.set(sx,sy,sz); m.castShadow=true; par.add(m); return m; };
+    function numTex(n,col){ const c=document.createElement("canvas"); c.width=c.height=128; const x=c.getContext("2d"); x.fillStyle="#"+col.toString(16).padStart(6,"0"); x.fillRect(0,0,128,128); x.fillStyle="#fff8ea"; x.font="900 84px Arial"; x.textAlign="center"; x.textBaseline="middle"; x.fillText(n,64,70); return new T.CanvasTexture(c); }
+    function makeMyna(par){ const g=pivot(par,.27,1.58,-.02), v={}; sph(.11,MBODY,0,0,0,g,1,.9,1.3); const tail=new T.Mesh(new T.ConeGeometry(.06,.18,8),MBODY); tail.rotation.x=-2.2; tail.position.set(0,-.02,-.17); g.add(tail);
+      v.head=pivot(g,0,.1,.08); sph(.075,MBODY,0,0,0,v.head); for(const sx of [-1,1]){ sph(.028,MYEL,sx*.055,-.01,.02,v.head,.5,1,1); sph(.018,WHITE,sx*.045,.025,.045,v.head); sph(.01,IRIS,sx*.05,.025,.058,v.head); }
+      const bk=new T.Mesh(new T.ConeGeometry(.03,.09,10),MBEAK); bk.rotation.x=Math.PI/2; bk.position.set(0,-.01,.11); v.head.add(bk);
+      v.wl=pivot(g,-.09,.03,0); sph(.07,MBODY,-.02,0,-.02,v.wl,.35,.8,1.3); sph(.02,WHITE,-.04,0,.03,v.wl); v.wr=pivot(g,.09,.03,0); sph(.07,MBODY,.02,0,-.02,v.wr,.35,.8,1.3); sph(.02,WHITE,.04,0,.03,v.wr);
+      for(const sx of [-1,1]) cyl2(.008,.008,.08,MBEAK,sx*.04,-.12,.02,g); v.g=g; v.nod=0; v.flap=0; return v; }
+    function makeBoy(cap,shirt){ const g=new T.Group(); scene.add(g); const pv={}; const SH=new T.MeshStandardMaterial({color:shirt,roughness:.6}), CAP=new T.MeshStandardMaterial({color:cap,roughness:.55});
+      for(const [k,x] of [["legL",-.14],["legR",.14]]){ pv[k]=pivot(g,x,.8); cyl2(.12,.11,.26,SHORT,0,-.1,0,pv[k]); cyl2(.085,.075,.42,SKIN,0,-.4,0,pv[k]); cyl2(.08,.075,.2,SOCK,0,-.62,0,pv[k]);
+        const st=new T.Mesh(new T.CylinderGeometry(.082,.082,.03,14),new T.MeshBasicMaterial({color:shirt})); st.position.y=-.56; pv[k].add(st); sph(.1,SHOE,0,-.74,.06,pv[k],1,.6,1.5); }
+      cyl2(.24,.2,.16,SHORT,0,.84,0,g); cyl2(.2,.26,.62,SH,0,1.16,0,g); const col=new T.Mesh(new T.TorusGeometry(.13,.025,8,20),new T.MeshStandardMaterial({color:0xff8a4c})); col.rotation.x=Math.PI/2; col.position.y=1.47; g.add(col);
+      const nb=new T.Mesh(new T.PlaneGeometry(.26,.26),new T.MeshStandardMaterial({map:numTex("10",shirt),roughness:.6})); nb.position.set(0,1.2,-.247); nb.rotation.y=Math.PI; g.add(nb);
+      for(const [k,x] of [["armL",-.3],["armR",.3]]){ pv[k]=pivot(g,x,1.42); sph(.1,SH,0,-.03,0,pv[k]); cyl2(.065,.055,.48,SKIN,0,-.32,0,pv[k]); sph(.07,SKIN,0,-.6,0,pv[k]); }
+      cyl2(.07,.07,.12,SKIN,0,1.54,0,g); const head=pivot(g,0,1.78); sph(.25,SKIN,0,0,0,head,1,1.08,1); for(const sx of [-1,1]) sph(.055,SKIN,sx*.245,-.01,0,head,.6,1,1);
+      sph(.262,HAIR,0,.07,-.02,head,1.02,.9,1.02); sph(.13,HAIR,.06,.12,.16,head,1.3,.5,.6);
+      for(const sx of [-1,1]){ sph(.048,WHITE,sx*.09,.0,.215,head,1,.8,.5); sph(.028,IRIS,sx*.09,.0,.235,head); const br=new T.Mesh(new T.BoxGeometry(.08,.016,.02),HAIR); br.position.set(sx*.09,.075,.235); br.rotation.z=sx*-.12; head.add(br); sph(.035,new T.MeshBasicMaterial({color:0xff9a8a,transparent:true,opacity:.35}),sx*.14,-.08,.2,head,1,.6,.4); }
+      sph(.03,SKIN,0,-.05,.25,head,.8,1,1); const mo=new T.Mesh(new T.TorusGeometry(.05,.012,6,14,Math.PI),new T.MeshBasicMaterial({color:0xa8463f})); mo.rotation.z=Math.PI; mo.scale.set(.8,.8,.6); mo.position.set(0,-.115,.218); head.add(mo);
+      const cp=sph(.262,CAP,0,.1,-.01,head,1.03,.62,1.03); const vis=new T.Mesh(new T.CylinderGeometry(.16,.16,.025,20,1,false,0,Math.PI),CAP); vis.rotation.y=-Math.PI/2; vis.position.set(0,.07,.2); vis.scale.set(1,1,1.3); head.add(vis); pv.head=head;
+      pv.armL.children.forEach(m=>m.rotation.z=.1); pv.armR.children.forEach(m=>m.rotation.z=-.1); /* Arme leicht abgespreizt */
+      pv.sword=pivot(pv.armR,0,-.62,.1); pv.sword.rotation.x=-1.2;
       pv.blade=new T.MeshStandardMaterial({color:0x9b6a3a,metalness:.3,roughness:.4,emissive:0x000000});
       const blade=new T.Mesh(new T.BoxGeometry(.1,.75,.05),pv.blade); blade.position.set(0,-.42,0); blade.castShadow=true; pv.sword.add(blade);
-      part(.3,.07,.1,0x6b4a2b,0,-.04,0,pv.sword); part(.06,.18,.06,0x4a3220,0,.08,0,pv.sword); return {g,pv}; }
+      part(.3,.07,.1,0x6b4a2b,0,-.04,0,pv.sword); part(.06,.18,.06,0x4a3220,0,.08,0,pv.sword);
+      pv.myna=makeMyna(g); return {g,pv}; }
     const me=RG_PLAYER===2?makeBoy(0x2f6fd6,0xff9f1c):makeBoy(0xd7263d,0x2fb8a0); const player=me.g, pv=me.pv, bladeMat=pv.blade;
     let other=null; // Avatar des anderen Spielers
     // Hund
@@ -2595,8 +2657,9 @@ Antworte NUR mit JSON in genau dieser Form:
     const TALER_KEY="rg.taler"+PK(); S.taler=store.get(TALER_KEY,0);
     function talerHUD(){ $("#rg-taler").innerHTML=`🪙 ${S.taler} <small>Mond-Taler · ${S.level>=2?"⭐ Level 2 – Sätze":"Level 1 · "+Math.min(20,S.spoken||0)+"/20 Wörter"}</small>`; }
     function earnTaler(n,why){ S.taler+=n; store.set(TALER_KEY,S.taler); talerHUD(); const el=document.createElement("div"); el.className="rg-coin"; el.textContent="+"+n+" 🪙"+(why?" "+why:"");
-      const rr=root.getBoundingClientRect(); el.style.left=(rr.width/2-60)+"px"; el.style.top=(rr.height*.45)+"px"; root.append(el); const tr=$("#rg-taler").getBoundingClientRect();
-      requestAnimationFrame(()=>requestAnimationFrame(()=>{ el.style.transform=`translate(${tr.left-rr.left-rr.width/2+80}px,${tr.top-rr.top-rr.height*.45}px) scale(.7)`; el.style.opacity=".3"; })); setTimeout(()=>el.remove(),1000);
+      const rr=root.getBoundingClientRect(); el.style.left=(rr.width/2-60)+"px"; el.style.top=(rr.height*.45)+"px"; root.append(el); let tr=$("#rg-taler").getBoundingClientRect(), tx=tr.left-rr.left-rr.width/2+80, ty=tr.top-rr.top-rr.height*.45;
+      if(player.visible&&pv.myna){ const v=new T.Vector3(); pv.myna.g.getWorldPosition(v); v.project(camera); if(v.z<1){ tx=(v.x+1)/2*rr.width-rr.width/2+60-30; ty=(1-v.y)/2*rr.height-rr.height*.45-10; } mynaFlap(); } /* Münze fliegt zu Myna */
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{ el.style.transform=`translate(${tx}px,${ty}px) scale(.7)`; el.style.opacity=".3"; })); setTimeout(()=>el.remove(),1000);
       try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); const t0=actx.currentTime; [988,1319,1568].forEach((f,i)=>{ const o=actx.createOscillator(), g=actx.createGain(); o.type="triangle"; o.frequency.value=f; g.gain.setValueAtTime(.0001,t0+i*.08); g.gain.exponentialRampToValueAtTime(.18,t0+i*.08+.02); g.gain.exponentialRampToValueAtTime(.0001,t0+i*.08+.25); o.connect(g); g.connect(actx.destination); o.start(t0+i*.08); o.stop(t0+i*.08+.3); }); }catch{} }
     function spendTaler(n){ if(S.taler<n) return false; S.taler-=n; store.set(TALER_KEY,S.taler); talerHUD(); return true; }
     talerHUD();
@@ -2653,7 +2716,11 @@ Antworte NUR mit JSON in genau dieser Form:
       if(it.good){ yum(it.e,it.heal?"Gesund! +1 ⭐":"Gesund!"); stopSpeaking(); sayChunk(["Mmmh, gesund und lecker! Das macht stark!","Super, das ist gesund!","Lecker und gesund!"][Math.floor(Math.random()*3)]); }
       else { yum(it.e,["Mmmh!","Lecker!","Hmm, fein!"][Math.floor(Math.random()*3)]); stopSpeaking(); sayChunk(["Mmmh, lecker!","Hmm, das schmeckt!","Lecker!"][Math.floor(Math.random()*3)]); } return true; }
     const aura=new T.Mesh(new T.SphereGeometry(1.1,16,12),new T.MeshBasicMaterial({color:0xfff07a,transparent:true,opacity:.28,depthWrite:false})); aura.position.y=1.1; aura.visible=false; player.add(aura);
-    function tickTreats(dt){ if(S.dealer){ S.dealer.spin.rotation.y+=dt*.5; const ft=performance.now()/400; (S.dealer.g.userData.flags||[]).forEach((f,i)=>f.rotation.y=Math.sin(ft+i)*.35); } if(S.glowT>0){ S.glowT-=dt; aura.visible=true; const k=1+Math.sin(performance.now()/180)*.08; aura.scale.set(k,k,k); if(Math.random()<dt*6) spark(player.position.x+(Math.random()-.5),player.position.y+1+Math.random(),player.position.z+(Math.random()-.5),0,1,0,.6); } else aura.visible=false; if(S.jumpT>0) S.jumpT-=dt; }
+    function mynaNod(){ if(pv.myna) pv.myna.nod=.9; } function mynaFlap(){ if(pv.myna) pv.myna.flap=.7; }
+    function tickMyna(v,dt,talking){ if(!v) return; const t=performance.now()/1000; v.nod=Math.max(0,v.nod-dt); v.flap=Math.max(0,v.flap-dt);
+      v.head.rotation.x=v.nod>0?Math.sin(v.nod*14)*.45:talking?Math.sin(t*14)*.18:Math.sin(t*1.3)*.08; v.head.rotation.y=talking?0:Math.sin(t*.7)*.5;
+      const f=v.flap>0?Math.sin(v.flap*40)*.9:0; v.wl.rotation.z=f; v.wr.rotation.z=-f; v.g.position.y=1.58+(v.flap>0?Math.abs(Math.sin(v.flap*12))*.12:0); }
+    function tickTreats(dt){ tickMyna(pv.myna,dt,app.classList.contains("talking")); if(other&&other.userData.pv&&other.userData.pv.myna) tickMyna(other.userData.pv.myna,dt,false); if(S.dealer){ S.dealer.spin.rotation.y+=dt*.5; const ft=performance.now()/400; (S.dealer.g.userData.flags||[]).forEach((f,i)=>f.rotation.y=Math.sin(ft+i)*.35); } if(S.glowT>0){ S.glowT-=dt; aura.visible=true; const k=1+Math.sin(performance.now()/180)*.08; aura.scale.set(k,k,k); if(Math.random()<dt*6) spark(player.position.x+(Math.random()-.5),player.position.y+1+Math.random(),player.position.z+(Math.random()-.5),0,1,0,.6); } else aura.visible=false; if(S.jumpT>0) S.jumpT-=dt; }
     function shopUI(kind){ closeShop(); const d=document.createElement("div"); d.className="rg-shop"; root.append(d); const draw=()=>{
         let items="";
         const food=(it,i)=>`<div class="it${it.good?" good":""}"><div class="em">${it.e}</div><b>${it.n}</b><small>${it.t}</small>${it.heal?'<span class="hb">+1 ⭐ Mond-Stern</span>':""}<button data-i="${i}" ${S.taler<it.p?"disabled":""}>🪙 ${it.p}</button></div>`;
@@ -2824,7 +2891,7 @@ Antworte NUR mit JSON in genau dieser Form:
     function tickBoost(dt){ if(!S.boost) return; S.boostT-=dt; if(S.boostT<=0){ S.boost--; S.boostT=S.boost?BOOST_T:0; boostHUD(); if(!S.boost) micHint("🎤 Sag ein Wort, dann wirst du wieder schnell!"); }
       const bi=document.querySelector("#rg-boost i"); if(bi){ const w=Math.round(S.boostT/BOOST_T*50)*2+"%"; if(bi.style.width!==w) bi.style.width=w; } }
     function nearBoss(){ const pp=player.position; let best=null, bd=40; for(const m of S.monsters){ if(!m.boss||m.dead) continue; const d=Math.hypot(m.g.position.x-pp.x,m.g.position.z-pp.z); if(d<bd){ bd=d; best=m; } } return best; }
-    function talkWin(t){ S.talk=null; showTalk(null); if(!S.useAI&&SR) setMic("ok"); S.boost=Math.min(3,S.boost+(t.sentence?2:1)); S.boostT=BOOST_T*(t.sentence?1.6:1); boostHUD(); sfx("good");
+    function talkWin(t){ S.talk=null; showTalk(null); mynaNod(); mynaFlap(); if(!S.useAI&&SR) setMic("ok"); S.boost=Math.min(3,S.boost+(t.sentence?2:1)); S.boostT=BOOST_T*(t.sentence?1.6:1); boostHUD(); sfx("good");
       if(t.sentence){ earnTaler(TAL.satzGesprochen,"Satz!"); feed(10,10); } else if(!t.letter){ earnTaler(TAL.wortGesprochen,""); S.spoken++; store.set(SPK_KEY,S.spoken); if(S.level<2&&S.spoken>=20) setTimeout(levelUp,1500); }
       if(t.letter){ feed(15,15); setTimeout(()=>yum("🔤","Buchstaben-Snack!"),300); } else feed(6,6);
       if(t.sign&&S.sign){ poof(S.sign.g.position,16); dropSign(); S.boost=Math.min(3,S.boost+1); boostHUD(); setTimeout(()=>bannerLocal("📜 Wort-Baum geschafft! Extra-Tempo! ⚡",2.5),2300); if(typeof earnTaler==="function") earnTaler(TAL.wortBaum,"Wort-Baum"); }
