@@ -292,6 +292,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
       <button class="choice" data-game="ryan"><span class="em">🧱</span>Block-Welt</button>
       <button class="choice" data-game="lese"><span class="em">🏁</span>Lese-Rallye</button>
       <button class="choice" data-game="ballons"><span class="em">🎈</span>Ballons</button>
+      <button class="choice" data-game="mynalauf"><span class="em">🦸</span>Myna-Lauf 3D</button>
     </div>
     <div class="choices" id="choices">
       <button class="choice" data-game="tiere"><span class="em">🦁</span>Tier-Rätsel</button>
@@ -348,6 +349,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
     <button class="game" data-game="lese"><span class="em">🏁</span><b>Lese-Rallye</b><small>Lesen lernen und Rennen fahren: Buchstaben, Wörter, Sätze</small></button>
     <button class="game" data-game="robo"><span class="em">🤖</span><b>Robo-Flitzer</b><small>Auto fährt, Roboter fliegt – Buchstaben, Wörter und Sätze sammeln!</small></button>
     <button class="game" data-game="ballons"><span class="em">🎈</span><b>Buchstaben-Ballons</b><small>Ballons steigen langsam – tippe die richtigen Buchstaben!</small></button>
+    <button class="game" data-game="mynalauf"><span class="em">🦸</span><b>Myna-Lauf 3D</b><small>Lauf mit deiner Figur durch die Mond-Welt: Buchstaben-Tore, Taler und Jetpack!</small></button>
     <button class="game" data-game="lauf"><span class="em">🏃</span><b>Buchstaben-Lauf</b><small>Renn, spring, sammle Buchstaben und Gold – gewinn den Pokal!</small></button>
     <button class="game" data-game="karussell"><span class="em">🎠</span><b>Buchstaben-Karussell</b><small>Die Buchstaben drehen sich – tippe die richtigen an!</small></button>
     <button class="game" data-game="flug"><span class="em">🚀</span><b>Buchstaben-Flug</b><small>Fliege durchs All und sammle die Buchstaben!</small></button>
@@ -457,7 +459,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
 
 <script src="js/native.js"></script>
 <script src="i18n/i18n.js"></script>
-<script src="js/lernplan.js"></script><script src="js/laute.js"></script><script src="js/pruef.js"></script><script src="js/figur.js"></script><script src="js/rennen.js"></script>
+<script src="js/lernplan.js"></script><script src="js/laute.js"></script><script src="js/pruef.js"></script><script src="js/figur.js"></script><script src="js/rennen.js"></script><script src="js/laeufer.js"></script>
 <script src="js/mundbild.js"></script>
 <script>
 (async () => { await I18N.ready; const WL=window.WL, T=I18N.t, LANG=I18N.lang, GC=window.MYNA_GAME||{}, TAL=Object.assign({wortGesprochen:5,satzGesprochen:15,alphabetFertig:15,wortBaum:20},GC.taler||{});
@@ -3458,7 +3460,11 @@ Antworte NUR mit JSON in genau dieser Form:
     ctx.fillStyle="#fff"; ctx.font="800 "+Math.round(H*.035)+"px Nunito, sans-serif"; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText(Math.round(fly.speed*160)+" km/h", W-W*.095, H-H*.07);
   }
 
-  function startGame(key){ $("#dlg-games").close(); setTimeout(()=>{ try{ document.activeElement&&document.activeElement.blur(); }catch{} },0); if(key==="flug"){ chooseFlightWord("flug"); return; } if(key==="rennen"){ chooseFlightWord("rennen"); return; } if(key==="karussell"){ chooseFlightWord("karussell"); return; } if(key==="lauf"){ chooseFlightWord("lauf"); return; } if(key==="ballons"){ chooseFlightWord("ballons"); return; } if(key==="robo"){ chooseFlightWord("robo"); return; } if(key==="lese"){ startLese(); return; } if(key==="laender"){ startLaender(); return; } if(key==="ryan"){ startRyan(); return; } send("Lass uns spielen! "+GAMES[key]+" Erkläre das Spiel in einem Satz und fang direkt an.", true); }
+  /* Myna-Lauf 3D (js/laeufer.js): Endlos-Läufer mit eigener Figur, Buchstaben-Toren und Jetpack */
+  async function startMynaLauf(){ if(!window.Laeufer||Laeufer.active()) return; if(!(await rgLoadThree())) return; stopSpeaking();
+    Laeufer.start({T:window.THREE,fig:window.Figur?Figur.load():null,nextWord:()=>window.Lern&&Lern.next("collect"),say:t=>{ stopSpeaking(); sayChunk(t); },sfx,
+      onEnd:r=>{ const k="rg.taler"+PK(); const n=Math.max(0,r.taler|0); if(n){ store.set(k,(+store.get(k,0)||0)+n); } setBubble(n?"Super gelaufen! Du hast "+n+" Mond-Taler gesammelt – die kannst du in der Block-Welt ausgeben.":"Super gelaufen!"); } }); }
+  function startGame(key){ $("#dlg-games").close(); setTimeout(()=>{ try{ document.activeElement&&document.activeElement.blur(); }catch{} },0); if(key==="flug"){ chooseFlightWord("flug"); return; } if(key==="rennen"){ chooseFlightWord("rennen"); return; } if(key==="karussell"){ chooseFlightWord("karussell"); return; } if(key==="lauf"){ chooseFlightWord("lauf"); return; } if(key==="ballons"){ chooseFlightWord("ballons"); return; } if(key==="robo"){ chooseFlightWord("robo"); return; } if(key==="lese"){ startLese(); return; } if(key==="laender"){ startLaender(); return; } if(key==="ryan"){ startRyan(); return; } if(key==="mynalauf"){ startMynaLauf(); return; } send("Lass uns spielen! "+GAMES[key]+" Erkläre das Spiel in einem Satz und fang direkt an.", true); }
 
   /* ---------- settings ---------- */
   function showTTS(){ const v=$("#p-tts").value; $("#tts-browser").hidden=v!=="browser"; $("#tts-gemini").hidden=v!=="gemini"&&v!=="chirp"; $("#tts-openai").hidden=v!=="openai"; $("#tts-eleven").hidden=v!=="eleven"; }

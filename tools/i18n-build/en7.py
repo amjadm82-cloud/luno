@@ -177,4 +177,17 @@ EN7={"🌟 Super! Du kannst deine ersten 10 Wörter!":"🌟 Great! You know your
 "Blitz-Renner":"Lightning racer",
 "Klein, flink und tief – ein echtes Renn-Kart":"Small, nimble and low – a real racing kart",
 "Mit Überrollbügel und Rettungsring – fährt auch im Sand":"With roll bar and life ring – drives on sand too",
-"Flach, schnell und gelb wie ein Blitz":"Flat, fast and yellow like lightning"}
+"Flach, schnell und gelb wie ein Blitz":"Flat, fast and yellow like lightning",
+"Myna-Lauf 3D":"Myna Run 3D",
+"Lauf mit deiner Figur durch die Mond-Welt: Buchstaben-Tore, Taler und Jetpack!":"Run with your character through the moon world: letter gates, coins and a jetpack!",
+"Los geht's! Lauf, spring und sammle die richtigen Buchstaben!":"Let's go! Run, jump and collect the right letters!",
+"Landung!":"Landing!",
+"Jetpack! Flieg und sammle Taler!":"Jetpack! Fly and collect coins!",
+"Jetpack! Flieg los!":"Jetpack! Take off!",
+"Hoppla! Weiter geht's!":"Oops! Keep going!",
+"Weiter laufen":"Keep running",
+"Super gelaufen!":"Great run!",
+"Wörter":"words",
+"Mond-Taler":"moon coins",
+"Super gelaufen! Du hast":"Great run! You collected",
+"Mond-Taler gesammelt – die kannst du in der Block-Welt ausgeben.":"moon coins – you can spend them in Block World."}
