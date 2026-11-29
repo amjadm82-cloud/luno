@@ -9,3 +9,4 @@ app/ios/App/Pods/
 *.mobileprovision
 konto-config.js
 *.zip
+tools/*/node_modules/

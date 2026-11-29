@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#141a3d">
 <meta name="mobile-web-app-capable" content="yes">
-<style>*{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}.store .ai-only{display:none!important}.langsw{display:inline-flex;border:2px solid #ffffff55;border-radius:16px;overflow:hidden;margin-right:6px}.langsw button{font:900 1rem Nunito,sans-serif;background:transparent;color:#fff;border:0;padding:8px 12px;min-height:40px}.langsw button.on{background:#ffd36e;color:#2a2160}html:not(.store) .store-only{display:none!important}</style>
+<style>*{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}.langsw{display:inline-flex;border:2px solid #ffffff55;border-radius:16px;overflow:hidden;margin-right:6px}.langsw button{font:900 1rem Nunito,sans-serif;background:transparent;color:#fff;border:0;padding:8px 12px;min-height:40px}.langsw button.on{background:#ffd36e;color:#2a2160}html:not(.store) .store-only{display:none!important}</style>
 <title>MynaLingua</title>
 <style>/* Schriften lokal mitgeliefert (offline, keine Drittanbieter) */@font-face{font-family:Sniglet;font-style:normal;font-weight:400;font-display:swap;src:url(vendor/fonts/sniglet-latin-400-normal.woff2) format('woff2')}@font-face{font-family:Sniglet;font-style:normal;font-weight:800;font-display:swap;src:url(vendor/fonts/sniglet-latin-800-normal.woff2) format('woff2')}@font-face{font-family:Nunito;font-style:normal;font-weight:500;font-display:swap;src:url(vendor/fonts/nunito-latin-500-normal.woff2) format('woff2')}@font-face{font-family:Nunito;font-style:normal;font-weight:700;font-display:swap;src:url(vendor/fonts/nunito-latin-700-normal.woff2) format('woff2')}@font-face{font-family:Nunito;font-style:normal;font-weight:800;font-display:swap;src:url(vendor/fonts/nunito-latin-800-normal.woff2) format('woff2')}@font-face{font-family:Nunito;font-style:normal;font-weight:900;font-display:swap;src:url(vendor/fonts/nunito-latin-900-normal.woff2) format('woff2')}</style>
 <style>
@@ -59,20 +59,12 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 details summary{cursor:pointer;font:800 1.05rem var(--body);color:#4b3fa8;margin:16px 0 6px}
 details[open]{display:grid;gap:8px}
 .facts{margin:0;padding-left:20px;color:#2a2160}.facts li{margin:2px 0}.facts:empty::before{content:"Noch nichts. Myna lernt beim Spielen dazu.";color:#6b64a3;font-size:.9rem;margin-left:-20px}
-.sketch{position:relative;order:3;flex:0 1 380px;min-width:0;background:#fffdf6;border-radius:24px;padding:12px;box-shadow:0 10px 0 #0003;z-index:3;color:#2a2160;
   }
-.sketch-head{display:flex;align-items:center;gap:8px;font:800 1.05rem var(--display)}.sketch-head b{flex:1;min-width:0}
-.sketch-head button{background:#2a2160;color:#fff;border-radius:50%;width:36px;height:36px;font-weight:800}
-.sketch-area{aspect-ratio:4/3;display:grid;place-items:center;max-width:100%;overflow:hidden;border-radius:16px}.sketch-area .pic{width:100%;height:100%;object-fit:contain;border-radius:16px;animation:pop .4s ease}
 @keyframes pop{from{transform:scale(.85);opacity:0}}
-.sketch-credit{display:block;font-size:.75rem;color:#6b64a3;text-decoration:none;margin-top:4px;overflow-wrap:anywhere}
-.sketch-wait{font:400 1.3rem var(--display);color:#6b64a3;animation:float 1.5s ease-in-out infinite}
 .stage.drawing .bubble{max-width:300px}.stage.drawing .kid{height:clamp(200px,44vh,380px)}
-@media (max-width:700px){.sketch{order:0;flex:none;width:100%;max-width:420px}.stage.drawing .kid,.stage.drawing .bubble{display:none}}
 .thinking .kid{animation:ponder 1.4s ease-in-out infinite}
 @keyframes ponder{0%,100%{transform:rotate(-4deg) translateY(0)}50%{transform:rotate(4deg) translateY(-8px)}}
 @keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
-.sketch-wait::after,.bubble.thinking span::after{content:"";display:inline-block;width:1.2em;text-align:left;animation:dots 1.2s steps(4) infinite}
 .fields{display:grid;gap:10px;margin-top:6px}
 .fields .hbtn.ghost,#p-addkid{color:var(--cardInk);border-color:#d9d0ff;background:#fff}
 .field{display:grid;gap:4px;min-width:0}
@@ -110,7 +102,8 @@ details[open]{display:grid;gap:8px}
 .ld-flag.big{width:min(70vw,420px)}
 .ld-ask{font:800 clamp(1.6rem,5vw,2.8rem) Nunito,sans-serif;margin:8px 0 16px}.ld-ask b{color:#2f6fd6}
 .ld-yn .ok{outline:6px solid #ffd36e}.ld-yn .wrong{opacity:.5}
-.ld-map.small{width:min(80vw,420px);height:180px;margin:8px auto}
+.ld-map.small{width:min(80vw,440px);height:auto;aspect-ratio:1000/520;margin:8px auto}.ld-svg{width:100%;height:100%;display:block}.ld-svg .sea{fill:#9fd3ff}.ld-svg .land path{fill:#f4efe0;stroke:#8a8070;stroke-width:.6;vector-effect:non-scaling-stroke}.ld-svg .land path.hit{fill:#ff4d5e;stroke:#a0001c}.ld-svg .ld-dot{fill:none;stroke:#d7263d;stroke-width:3;vector-effect:non-scaling-stroke;animation:ldp 1.2s ease-in-out infinite}@keyframes ldp{50%{stroke-width:6}}
+.ld-levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:10px 0}.ld-lv{border:4px solid #e6e1ff;border-radius:20px;background:#fff;padding:10px;font:800 1.1rem Nunito,sans-serif;color:#2a2160;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}.ld-lv .fl{display:flex;gap:4px}.ld-lv img{width:40px;border-radius:4px;box-shadow:0 1px 3px #0005}.ld-lv small{opacity:.75}.ld-lv.locked{opacity:.45}
 .ld-flagemo{font-size:clamp(5rem,16vw,9rem);line-height:1}
 .ld-flag{width:min(40vw,260px);border-radius:10px;box-shadow:0 4px 14px #0004}
 .ld-map{width:min(46vw,320px);height:min(32vw,220px);min-height:160px;border-radius:14px;overflow:hidden;background:#cfe8ff;display:flex;align-items:center;justify-content:center;font:800 1.1rem Nunito,sans-serif}
@@ -280,31 +273,19 @@ dialog p{margin:0 0 12px;color:#5a5296}
       </g>
     </svg>
     <div class="starburst" id="burst"></div>
-    <div class="sketch" id="sketch" hidden>
-      <div class="sketch-head"><b id="sketch-title">Myna malt</b><button type="button" id="sketch-close" aria-label="Bild schließen">✕</button></div>
-      <div class="sketch-area" id="sketch-area"></div>
-      <a class="sketch-credit" id="sketch-credit" target="_blank" rel="noopener"></a>
-    </div>
   </main>
 
   <section class="controls">
-    <div class="choices store-only" id="home-games">
+    <div class="choices" id="home-games">
       <button class="choice" data-game="ryan"><span class="em">🧱</span>Block-Welt</button>
+      <button class="choice" data-game="laender"><span class="em">🌍</span>Länder</button>
       <button class="choice" data-game="lese"><span class="em">🏁</span>Lese-Rallye</button>
       <button class="choice" data-game="ballons"><span class="em">🎈</span>Ballons</button>
       <button class="choice" data-game="mynalauf"><span class="em">🦸</span>Myna-Lauf 3D</button>
     </div>
-    <div class="choices" id="choices">
-      <button class="choice" data-game="tiere"><span class="em">🦁</span>Tier-Rätsel</button>
-      <button class="choice" data-say="Erzähl mir eine kurze Geschichte!"><span class="em">📖</span>Geschichte</button>
-      <button class="choice" data-game="zaehlen"><span class="em">🔢</span>Zählen</button>
-    </div>
+    <div class="choices" id="choices"></div>
     <div class="row">
       <button class="mic" id="mic" aria-label="Mit Myna sprechen"><svg viewBox="0 0 24 24" fill="#2a2160"><path d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-6a3.5 3.5 0 0 0-7 0v6A3.5 3.5 0 0 0 12 15Zm6-3.5a1 1 0 1 0-2 0 4 4 0 0 1-8 0 1 1 0 1 0-2 0 6 6 0 0 0 5 5.9V20H8.5a1 1 0 1 0 0 2h7a1 1 0 1 0 0-2H13v-2.6a6 6 0 0 0 5-5.9Z"/></svg></button>
-      <form class="type ai-only" id="type-form" autocomplete="off">
-        <input id="type-in" placeholder="Oder hier schreiben …" aria-label="Nachricht an Myna">
-        <button type="submit">Senden</button>
-      </form>
     </div>
     <div class="note" id="note"></div>
   </section>
@@ -338,22 +319,16 @@ dialog p{margin:0 0 12px;color:#5a5296}
   <h2>Spiele mit Myna</h2>
   <p>Wähle ein Spiel. Myna erklärt es dir.</p>
   <div class="games">
-    <button class="game ai-only" data-game="tiere"><span class="em">🦁</span><b>Tier-Rätsel</b><small>Myna beschreibt ein Tier, du rätst.</small></button>
-    <button class="game ai-only" data-game="zaehlen"><span class="em">🔢</span><b>Zählen im All</b><small>Sterne, Raketen und Planeten zählen.</small></button>
-    <button class="game ai-only" data-game="farben"><span class="em">🎨</span><b>Farben finden</b><small>Welche Farbe hat die Banane?</small></button>
-    <button class="game ai-only" data-game="reime"><span class="em">🎵</span><b>Reim-Rakete</b><small>Was reimt sich auf Maus?</small></button>
-    <button class="game ai-only" data-game="wissen"><span class="em">🌍</span><b>Warum-Fragen</b><small>Warum ist der Himmel blau?</small></button>
-    <button class="game" data-game="rennen"><span class="em">🏎️</span><b>Buchstaben-Rennen</b><small>Fahre schnell und sammle die richtigen Buchstaben!</small></button>
     <button class="game" data-game="ryan"><span class="em">🧱</span><b>Block-Welt 3D</b><small>4 Tage: Wörter finden, selbst ein Haus bauen, Sternen-Nächte mit Buchstaben-Dieben!</small></button>
     <button class="game" data-game="laender"><span class="em">🌍</span><b>Länder-Spiel</b><small>Flagge anschauen: Stimmt das Land? Grün = Ja, Rot = Nein</small></button>
     <button class="game" data-game="lese"><span class="em">🏁</span><b>Lese-Rallye</b><small>Lesen lernen und Rennen fahren: Buchstaben, Wörter, Sätze</small></button>
+    <button class="game" data-game="rennen"><span class="em">🏎️</span><b>Buchstaben-Rennen</b><small>Fahre schnell und sammle die richtigen Buchstaben!</small></button>
     <button class="game" data-game="robo"><span class="em">🤖</span><b>Robo-Flitzer</b><small>Auto fährt, Roboter fliegt – Buchstaben, Wörter und Sätze sammeln!</small></button>
     <button class="game" data-game="ballons"><span class="em">🎈</span><b>Buchstaben-Ballons</b><small>Ballons steigen langsam – tippe die richtigen Buchstaben!</small></button>
     <button class="game" data-game="mynalauf"><span class="em">🦸</span><b>Myna-Lauf 3D</b><small>Lauf mit deiner Figur durch die Mond-Welt: Buchstaben-Tore, Taler und Jetpack!</small></button>
     <button class="game" data-game="lauf"><span class="em">🏃</span><b>Buchstaben-Lauf</b><small>Renn, spring, sammle Buchstaben und Gold – gewinn den Pokal!</small></button>
     <button class="game" data-game="karussell"><span class="em">🎠</span><b>Buchstaben-Karussell</b><small>Die Buchstaben drehen sich – tippe die richtigen an!</small></button>
     <button class="game" data-game="flug"><span class="em">🚀</span><b>Buchstaben-Flug</b><small>Fliege durchs All und sammle die Buchstaben!</small></button>
-    <button class="game ai-only" data-game="geschichte"><span class="em">📖</span><b>Mitmach-Geschichte</b><small>Du entscheidest, wie es weitergeht.</small></button>
   </div>
   <div class="dlgbtns"><button class="hbtn ghost" id="games-close">Schließen</button></div>
 </dialog>
@@ -370,90 +345,12 @@ dialog p{margin:0 0 12px;color:#5a5296}
     <label for="p-volvoice">🗣️ Lautstärke Myna-Stimme</label><input id="p-volvoice" type="range" min="0" max="100" step="5">
     <div class="hint">Myna spricht Laute («mmm», «sss», «sch») statt Buchstabennamen. Eingeschaltet steht der Name zusätzlich daneben (z. B. M «Emm»).</div>
     <h3>Kind</h3>
-    <div class="hint">Mehr braucht es nicht. Alles andere fragt Myna selbst im Gespräch und merkt es sich.</div>
     <label for="p-name">Vorname</label>
     <input id="p-name" maxlength="20" placeholder="z. B. Lina">
     <label for="p-age">Alter</label>
     <select id="p-age"><option>3</option><option>4</option><option selected>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select>
-    <h3 class="ai-only">Was Myna sich gemerkt hat</h3>
-    <ul id="p-facts" class="facts ai-only"></ul>
-    <button type="button" class="hbtn ghost ai-only" id="p-forget">Alles vergessen</button>
-
-    <details id="p-tech" class="ai-only"><summary>Technik (nur einmal einrichten)</summary>
-    <label class="check"><input type="checkbox" id="p-auto" checked> Nach Mynas Antwort automatisch zuhören</label>
-
-    <div id="api-box" class="fields">
-      <h3>1. KI-Antworten (Claude)</h3>
-      <div class="field"><label for="p-akey">Anthropic API-Schlüssel</label>
-        <input id="p-akey" type="password" placeholder="sk-ant-api03-…" autocomplete="off">
-        <div class="hint">console.anthropic.com → API Keys → Create key. Beginnt mit „sk-ant-“.</div></div>
-      <div class="field"><label for="p-model">Modell</label>
-        <select id="p-model"><option value="claude-haiku-5-5">Schnell (Haiku) – empfohlen</option><option value="claude-sonnet-5-5">Klüger (Sonnet)</option></select></div>
-    </div>
-
-    <div class="fields">
-      <h3>2. Stimme</h3>
-      <div class="field"><label for="p-tts">Stimme von</label>
-        <select id="p-tts">
-          <option value="chirp">Google Chirp 3 HD – Leda (empfohlen, 1 Mio. Zeichen/Monat gratis)</option>
-          <option value="gemini">Google Gemini – Leda (kindlicher, kleines Gratis-Limit)</option>
-          <option value="browser">Gerätestimme (kostenlos)</option>
-          <option value="openai">OpenAI</option>
-          <option value="eleven">ElevenLabs</option>
-        </select></div>
-      <div id="tts-browser" class="field"><label for="p-voice">Gerätestimme</label><select id="p-voice"></select>
-        <div class="hint">Tipp Samsung: Einstellungen → Allgemeine Verwaltung → Text-zu-Sprache → „Sprachausgabe von Google“ wählen und die deutsche Stimme in hoher Qualität laden.</div></div>
-      <div id="tts-gemini" hidden>
-        <div class="field"><label for="p-ckey">Google Stimm-Schlüssel „Myna Stimme“ (für Chirp 3 HD)</label>
-          <input id="p-ckey" type="password" placeholder="AIzaSy…" autocomplete="off">
-          <div class="hint">Google Cloud Console → APIs &amp; Services → Credentials → „Myna Stimme“ → Show key. Beginnt meist mit „AIza“.</div></div>
-        <div class="field"><label for="p-gkey">Google Gemini API-Schlüssel (Ersatzstimme)</label>
-          <input id="p-gkey" type="password" placeholder="AQ.Ab8…" autocomplete="off">
-          <div class="hint">aistudio.google.com → API-Schlüssel → Schlüssel kopieren. Beginnt mit „AQ.“ oder „AIza“.</div></div>
-      </div>
-      <div id="tts-openai" hidden>
-        <div class="field"><label for="p-okey">OpenAI API-Schlüssel</label><input id="p-okey" type="password" placeholder="sk-proj-…" autocomplete="off"></div>
-        <div class="field"><label for="p-ovoice">Stimme</label><select id="p-ovoice"><option value="coral">Coral (hell, freundlich)</option><option value="nova">Nova (jung)</option><option value="shimmer">Shimmer (sanft)</option><option value="fable">Fable (erzählend)</option><option value="echo">Echo (Junge)</option></select></div></div>
-      <div id="tts-eleven" hidden>
-        <div class="field"><label for="p-ekey">ElevenLabs API-Schlüssel</label><input id="p-ekey" type="password" placeholder="sk_…" autocomplete="off"></div>
-        <div class="field"><label for="p-evoice">Voice-ID</label><input id="p-evoice" placeholder="z. B. 21m00Tcm4TlvDq8ikWAM">
-          <div class="hint">In der Voice Library eine deutsche Kinder- oder Erzählerstimme suchen und die Voice-ID kopieren.</div></div></div>
-      <div class="field"><label for="p-young">Stimme jünger machen: <span id="p-young-v">0</span> %</label>
-        <input id="p-young" type="range" min="0" max="15" step="1" value="0">
-        <div class="hint">Spielt die Online-Stimme etwas höher ab. 5–10 % klingt meist am natürlichsten.</div></div>
-    </div>
-
-    <div class="fields">
-      <h3>3. Bilder</h3>
-      <div class="hint">Jedes Bild wird vor dem Zeigen von Claude auf Kindertauglichkeit geprüft. Ohne Schlüssel kommen nur Wikipedia-Bilder.</div>
-      <div class="field"><label for="p-pkey">Pixabay-Schlüssel (empfohlen)</label>
-        <input id="p-pkey" type="password" autocomplete="off" placeholder="12345678-1a2b3c4d5e6f7a8b9c0d1e2f3">
-        <div class="hint">pixabay.com/api/docs (eingeloggt) → Abschnitt „Parameters“ → grün hinterlegt bei „key“.</div></div>
-      <div class="field"><label for="p-ukey">Unsplash Access Key</label>
-        <input id="p-ukey" type="password" autocomplete="off" placeholder="Access Key (nicht Secret Key)">
-        <div class="hint">unsplash.com/oauth/applications → New Application → „Access Key“ kopieren.</div></div>
-      <div class="field"><label for="p-xkey">Pexels-Schlüssel</label>
-        <input id="p-xkey" type="password" autocomplete="off" placeholder="leer lassen">
-        <div class="hint">Pexels vergibt zurzeit keine neuen Schlüssel.</div></div>
-      <label class="check"><input type="checkbox" id="p-aiimg"> Wenn kein passendes Bild gefunden wird: Bild mit Google-KI erstellen (ca. 3 Rappen pro Bild)</label>
-    </div>
-
-    <div class="fields">
-      <h3>Verbindungen prüfen</h3>
-      <div class="hint">Prüft jeden Dienst einzeln und zeigt, was funktioniert. Bei Problemen ein Foto davon an Claude schicken.</div>
-      <button type="button" class="hbtn ghost" id="p-diag">Alle Verbindungen testen</button>
-      <button type="button" class="hbtn ghost" id="p-abc">Alphabet anhören (Buchstaben prüfen)</button>
-      <ul id="p-diagout" class="facts"></ul>
-    </div>
-
-    <div class="fields">
-      <h3>4. Familien-Link</h3>
-      <div class="hint">Erstellt einen Link mit allen Einstellungen. Auf einem anderen Gerät öffnen, und Myna ist sofort startklar. Nur in der Familie teilen, er enthält die Schlüssel.</div>
-      <button type="button" class="hbtn ghost" id="p-link">Familien-Link erstellen und kopieren</button>
-      <input id="p-linkout" readonly hidden aria-label="Familien-Link">
-    </div>
-    </details>
-    <div class="dlgbtns"><button type="button" class="hbtn ghost" id="p-test">Stimme testen</button><button type="button" class="hbtn ghost" id="p-reset">Neu starten</button><button class="hbtn" id="p-save">Speichern</button></div>
+    <label for="p-voice">🗣️ Gerätestimme (nur falls eine Audiodatei fehlt)</label><select id="p-voice"></select>
+    <div class="dlgbtns"><button type="button" class="hbtn ghost" id="p-test">Stimme testen</button><button type="button" class="hbtn ghost" id="p-abc">Laute anhören</button><button type="button" class="hbtn ghost" id="p-reset">Neu starten</button><button class="hbtn" id="p-save">Speichern</button></div>
   </form>
 </dialog>
 
@@ -472,33 +369,17 @@ dialog p{margin:0 0 12px;color:#5a5296}
     get(k, d){ try{ const v = localStorage.getItem(skey(k)); return v==null?d:JSON.parse(v);}catch{ return d; } },
     set(k, v){ try{ localStorage.setItem(skey(k), JSON.stringify(v)); if(!GLOBAL_KEY.test(k)) dispatchEvent(new Event("myna-progress")); }catch{} }
   };
-  const DEF = {name:"", age:5, auto:true, akey:"", model:"claude-haiku-5-5", tts:"chirp", voice:"", gkey:"", young:7, okey:"", ovoice:"coral", ekey:"", evoice:""};
+  const DEF = {name:"", age:5, voice:""};
   let cfg = Object.assign({}, DEF, store.get("cfg", {}));
+  /* Ohne fremde Dienste: früher gespeicherte Schlüssel und KI-Einstellungen vom Gerät löschen */
+  { let ch=false; for(const k of ["akey","model","tts","gkey","ckey","young","okey","ovoice","ekey","evoice","pkey","ukey","xkey","aiimg","auto"]) if(k in cfg){ delete cfg[k]; ch=true; } if(ch) store.set("cfg",cfg);
+    try{ for(const k of Object.keys(localStorage)) if(/^luno\.(.+\.)?(facts|code|filler\.|ltr\d|emoji\.|mig\.)/.test(k)) localStorage.removeItem(k); }catch{} }
   /* Store-App (App Store / Google Play): nur eingebaute Lernspiele, kein KI-Chat, keine Schlüssel, Gerätestimme */
-  const STORE = !!window.MYNA_STORE; if(STORE){ document.documentElement.classList.add("store"); cfg.tts="browser"; }
+  const STORE = !!window.MYNA_STORE; if(STORE){ document.documentElement.classList.add("store"); }
   window.__myna = { STORE, store };
-  // Familien-Link: #setup=... richtet das Gerät einmal ein (Schlüssel landen nur im Browser, nie im Code)
-  const b64e = s => btoa(unescape(encodeURIComponent(s))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
-  const b64d = s => decodeURIComponent(escape(atob(s.replace(/-/g,"+").replace(/_/g,"/"))));
-  let setupDone = false;
-  try{ const m = location.hash.match(/^#setup=([A-Za-z0-9_-]+)$/);
-    if(m){ const d = JSON.parse(b64d(m[1])); const allowed=["ckey","aiimg","pkey","ukey","xkey","akey","gkey","okey","name","age","young","tts","model","auto"];
-      for(const k of allowed) if(d[k]!==undefined) cfg[k]=d[k];
-      store.set("cfg", cfg); setupDone = true; history.replaceState(null, "", location.pathname + location.search); } }catch{}
-  if(cfg.tts==="gemini" && !store.get("mig.chirp",false)){ cfg.tts="chirp"; store.set("cfg",cfg); store.set("mig.chirp",true); }
-  if(!store.get("mig.aiimg",false)){ cfg.aiimg=false; store.set("cfg",cfg); store.set("mig.aiimg",true); }
   let stars = store.get("stars", 0);
-  let facts = store.get("facts", []);
-  let turns = [];
-  let busy = false, mode = null, keyPromptShown = false;
-  // Server-Vermittler (hält die Schlüssel geheim). Leer = Schlüssel im Elternbereich eintragen.
-  const PROXY_URL = "";
-  let serverTts = "browser";
-  try{ const u=new URL(location.href); const c=u.searchParams.get("code");
-    if(c){ store.set("code", c); u.searchParams.delete("code"); history.replaceState(null,"",u.pathname+(u.search||"")+u.hash); } }catch{}
-  const accessCode = store.get("code", ""); // "claude" (inside Claude) | "api" (own key)
-  let sample = null;
-
+  let facts = []; /* nur für diese Sitzung (Wortideen), nichts wird gespeichert */
+  let busy = false;
   /* ---------- starfield ---------- */
   const cv = $("#stars"), cx = cv.getContext("2d"); let pts = [];
   function size(){ cv.width = innerWidth*devicePixelRatio; cv.height = innerHeight*devicePixelRatio;
@@ -515,7 +396,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
   function note(t){ $("#note").textContent = t||""; }
   function renderChoices(list){
     const box=$("#choices"); box.replaceChildren();
-    if(STORE){ list=(list||[]).filter(c=>!/Tier-Rätsel|Zeig mir was|Geschichte|Zählen|Hallo Myna|Nochmal versuchen/.test(c.text||"")); $("#home-games").hidden=list.length>0; }
+    $("#home-games").hidden=(list||[]).length>0;
     for(const c of (list||[]).slice(0,4)){
       const b=document.createElement("button"); b.className="choice";
       const e=document.createElement("span"); e.className="em"; e.textContent=c.emoji||"⭐";
@@ -559,85 +440,23 @@ dialog p{margin:0 0 12px;color:#5a5296}
       u.onstart=()=>talking(true); u.onend=u.onerror=()=>{ talking(false); res(); };
       speechSynthesis.speak(u);
     }catch{ res(); } }); }
-  const GEMINI_STYLE="Sprich wie ein fröhliches sechsjähriges Kind: hohe, helle Stimme, lebendig, neugierig und verspielt. Natürliches Hochdeutsch.";
-  function findAudio(o){ let best=""; (function walk(n){ if(n&&typeof n==="object") for(const k in n){ const v=n[k];
-    if(k==="data"&&typeof v==="string"&&v.length>best.length) best=v; else walk(v); } })(o); return best; }
-  function toWavBlob(b64){ const bin=atob(b64), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i);
-    if(bin.slice(0,4)==="RIFF") return new Blob([u],{type:"audio/wav"});
-    const h=new DataView(new ArrayBuffer(44)), w=(o,s)=>{ for(let i=0;i<s.length;i++) h.setUint8(o+i,s.charCodeAt(i)); };
-    w(0,"RIFF"); h.setUint32(4,36+u.length,true); w(8,"WAVEfmt "); h.setUint32(16,16,true); h.setUint16(20,1,true); h.setUint16(22,1,true);
-    h.setUint32(24,24000,true); h.setUint32(28,48000,true); h.setUint16(32,2,true); h.setUint16(34,16,true); w(36,"data"); h.setUint32(40,u.length,true);
-    return new Blob([h.buffer,u],{type:"audio/wav"}); }
-  async function chirpTTS(text, rate){
-    const key=cfg.ckey||cfg.gkey;
-    const r=await fetch("https://texttospeech.googleapis.com/v1/text:synthesize?key="+encodeURIComponent(key),{method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({input:{text},voice:{languageCode:"de-DE",name:"de-DE-Chirp3-HD-Leda"},audioConfig:{audioEncoding:"MP3",speakingRate:rate||1.05}})});
-    if(!r.ok) throw new Error("Chirp "+r.status);
-    const j=await r.json(); if(!j.audioContent) throw new Error("Chirp leer");
-    const bin=atob(j.audioContent), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i);
-    return new Blob([u],{type:"audio/mpeg"});
-  }
-  let geminiBlockedUntil=0;
-  async function geminiTTS(text){
-    const H={"x-goog-api-key":cfg.gkey,"Content-Type":"application/json"};
-    let r=await fetch("https://generativelanguage.googleapis.com/v1beta/interactions",{method:"POST",headers:H,body:JSON.stringify({model:"gemini-3.8-flash-tts",
-      input:[{type:"user_input",content:[{type:"text",text,annotations:[{type:"speech_metadata",style:GEMINI_STYLE}]}]}],
-      response_format:{type:"audio",mime_type:"audio/wav"},generation_config:{speech_config:[{voice:"Leda"}]}})});
-    if(r.ok){ const b=findAudio(await r.json()); if(b) return toWavBlob(b); }
-    r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-tts-preview:generateContent",{method:"POST",headers:H,body:JSON.stringify({
-      contents:[{parts:[{text:GEMINI_STYLE+"\n\nSag genau diesen Text:\n"+text}]}],
-      generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:"Leda"}}}}})});
-    if(r.ok){ const b=findAudio(await r.json()); if(b) return toWavBlob(b); }
-    throw new Error("Google "+r.status);
-  }
-  async function cloudAudio(text, rate){
-    if(mode==="proxy"){
-      if(serverTts==="browser") return null;
-      const r=await fetch(PROXY_URL+"?action=tts",{method:"POST",headers:{"Content-Type":"application/json","X-Luno-Code":accessCode},
-        body:JSON.stringify({text,provider:serverTts,voice:cfg.ovoice||"coral"})});
-      if(!r.ok) throw new Error("Server "+r.status); return await r.blob();
-    }
-    if(cfg.tts==="chirp" && (cfg.ckey||cfg.gkey)){
-      try{ return await chirpTTS(text, rate); }catch(e){ if(!cfg.gkey || Date.now()<geminiBlockedUntil) throw e;
-        try{ return await geminiTTS(text); }catch(e2){ if(/429/.test(String(e2.message))) geminiBlockedUntil=Date.now()+10*60000; throw new Error(/429/.test(String(e2.message))?"Google 429":"Chirp noch nicht freigeschaltet"); } }
-    }
-    if(cfg.tts==="gemini" && cfg.gkey){
-      if(Date.now()>geminiBlockedUntil){ try{ return await geminiTTS(text); }catch(e){ if(!/429/.test(String(e.message))) throw e; geminiBlockedUntil=Date.now()+10*60000; } }
-      // Gemini limit reached: try Chirp 3 HD (same voice Leda) with the same Google key
-      try{ return await chirpTTS(text, rate); }catch(e2){ throw new Error("Google 429"); }
-    }
-    if(cfg.tts==="openai" && cfg.okey){
-      const r=await fetch("https://api.openai.com/v1/audio/speech",{method:"POST",headers:{"Authorization":"Bearer "+cfg.okey,"Content-Type":"application/json"},
-        body:JSON.stringify({model:"gpt-4o-mini-tts",voice:cfg.ovoice||"coral",input:text,response_format:"mp3",
-          instructions:"Sprich natürliches Hochdeutsch mit perfekter deutscher Aussprache, ohne englischen Akzent. Du bist ein fröhliches, neugieriges Kind aus einer Zeichentrickserie: warm, lebendig, etwas schneller und verspielt, mit echter Freude in der Stimme."})});
-      if(!r.ok) throw new Error("OpenAI "+r.status); return await r.blob();
-    }
-    if(cfg.tts==="eleven" && cfg.ekey && cfg.evoice){
-      const r=await fetch("https://api.elevenlabs.io/v1/text-to-speech/"+encodeURIComponent(cfg.evoice)+"?output_format=mp3_44100_128",{method:"POST",
-        headers:{"xi-api-key":cfg.ekey,"Content-Type":"application/json"},
-        body:JSON.stringify({text,model_id:"eleven_multilingual_v2",language_code:"de",voice_settings:{stability:.45,similarity_boost:.8,style:.35}})});
-      if(!r.ok) throw new Error("ElevenLabs "+r.status); return await r.blob();
-    }
-    return null;
-  }
   /* speech queue: sentences are fetched in parallel and played in order */
   let speechGen=0, sq=[], sqRunning=false, sqWaiters=[];
   function playBlob(blob){ return new Promise(res=>{ const url=URL.createObjectURL(blob); player.src=url; try{ player.volume=Math.max(0,Math.min(1,+(localStorage.getItem('luno.vol.voice')??1))); }catch(e){}
-    const rate=1+(+cfg.young||0)/100; player.preservesPitch=false; player.mozPreservesPitch=false; player.webkitPreservesPitch=false; player.playbackRate=rate; player.defaultPlaybackRate=rate;
+    const rate=1; player.preservesPitch=false; player.mozPreservesPitch=false; player.webkitPreservesPitch=false; player.playbackRate=rate; player.defaultPlaybackRate=rate;
     player.onplay=()=>talking(true); player.onended=player.onerror=()=>{ talking(false); URL.revokeObjectURL(url); res(); };
     player.play().catch(()=>{ talking(false); res(); }); }); }
-  const audioCache=new Map();
-  let ttsPauseUntil=0;
-  /* Vorab erzeugte Audiodateien für Wörter, Sätze und Laute (audio/manifest-<sprache>.json), sonst Gerätestimme */
-  let AUDIO={}; fetch("audio/manifest-"+LANG+".json").then(r=>r.ok?r.json():{}).then(m=>{ AUDIO=m||{}; }).catch(()=>{});
+  /* Vorab erzeugte Audiodateien in Studio-Qualität (audio/manifest-<sprache>.json, erzeugt mit tools/audio): IMMER zuerst die Datei.
+     Gerätestimme nur als Notfall, wenn eine Datei fehlt – dann Eintrag im Log (window.MYNA_TTS_MISSING, console.warn «[Myna-Stimme] fehlt»). */
+  let AUDIO={}; const audioReady=fetch("audio/manifest-"+LANG+".json").then(r=>r.ok?r.json():{}).then(m=>{ AUDIO=m||{}; }).catch(()=>{});
   const anorm=t=>String(t).toLowerCase().replace(/[^\p{L}\p{N} ]/gu,"").replace(/\s+/g," ").trim();
-  function getAudio(text, rate){ const af=AUDIO[anorm(text)]; if(af) return fetch(af).then(r=>r.ok?r.blob():null).catch(()=>null);
-    if(cfg.tts==="browser" || Date.now()<ttsPauseUntil) return Promise.resolve(null);
-    const key=(cfg.tts||"")+"|"+(rate||"")+"|"+text; if(audioCache.has(key)) return audioCache.get(key);
-    const p=cloudAudio(text, rate).catch(e=>{ const m=String(e.message||"");
-      if(/429/.test(m)){ ttsPauseUntil=Date.now()+60000; note("Google-Stimme: Gratis-Limit kurz erreicht, Myna spricht 1 Minute mit der Gerätestimme. Mit eingerichteter Abrechnung in AI Studio passiert das nicht."); }
-      else note("Die Online-Stimme ging nicht ("+m+"). Ich nehme die Gerätestimme."); return null; });
-    if(audioCache.size>40) audioCache.clear(); audioCache.set(key,p); p.then(b=>{ if(!b) audioCache.delete(key); }); return p; }
+  const MISSING=window.MYNA_TTS_MISSING=window.MYNA_TTS_MISSING||[];
+  function audioFile(text){ const k=anorm(text); if(AUDIO[k]) return AUDIO[k];
+    if(window.Laut&&/^[A-Za-zÄÖÜäöüß]{1,3}$/.test(String(text).trim())){ try{ const u=Laut.audio(String(text).trim().toUpperCase()); if(u&&AUDIO.__laute&&AUDIO.__laute.includes(u)) return u; }catch{} }
+    return null; }
+  function getAudio(text){ return audioReady.then(()=>{ const af=audioFile(text); if(af) return fetch(af).then(r=>r.ok?r.blob():null).catch(()=>null).then(b=>{ if(!b) logMissing(text,af); return b; });
+    logMissing(text); return null; }); }
+  function logMissing(text,file){ const t=String(text).trim(); if(!t||MISSING.some(m=>m.text===t)) return; MISSING.push({text:t,file:file||null,lang:LANG}); if(MISSING.length>500) MISSING.shift(); console.warn("[Myna-Stimme] fehlt – Gerätestimme:",t); }
   function sayChunk(text, rate){ text=clean(text); if(!text) return; sq.push({text, audio:getAudio(text, rate)}); if(!sqRunning) runQueue(speechGen); }
   async function runQueue(gen){ sqRunning=true;
     while(sq.length && gen===speechGen){ const it=sq.shift(); const blob=await it.audio; if(gen!==speechGen) break;
@@ -647,27 +466,15 @@ dialog p{margin:0 0 12px;color:#5a5296}
   function speechDone(){ return (!sqRunning && !sq.length) ? Promise.resolve() : new Promise(r=>sqWaiters.push(r)); }
   function speak(text){ stopSpeaking(); sayChunk(text); return speechDone(); }
   function splitSentences(t){ return (String(t).match(/[^.!?…]+[.!?…]+["“”»«']?\s*|[^.!?…]+$/g)||[t]).map(x=>x.trim()).filter(Boolean); }
-  const FILLER="Hmm, lass mich kurz überlegen.";
-  let fillerBlob=null;
-  function blobToB64(b){ return new Promise(r=>{ const fr=new FileReader(); fr.onload=()=>r(String(fr.result).split(",")[1]); fr.onerror=()=>r(null); fr.readAsDataURL(b); }); }
-  async function warmFillers(){ if(cfg.tts==="browser" || fillerBlob) return;
-    const key="filler."+cfg.tts+"."+(cfg.young||0); const saved=store.get(key,null);
-    if(saved){ try{ const bin=atob(saved), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); fillerBlob=new Blob([u],{type:"audio/wav"}); return; }catch{} }
-    const b=await getAudio(FILLER); if(b){ fillerBlob=b; const b64=await blobToB64(b); if(b64 && b64.length<400000) store.set(key,b64); } }
-  function playFiller(){ if(fillerBlob){ sq.push({text:FILLER, audio:Promise.resolve(fillerBlob)}); if(!sqRunning) runQueue(speechGen); } else if(cfg.tts==="browser") sayChunk(FILLER); }
-
   /* ---------- voice in ---------- */
   const SR = window.SpeechRecognition||window.webkitSpeechRecognition; let rec=null, listening=false, mediaRec=null;
   function setListening(on){ listening=on; $("#mic").classList.toggle("on",on); app.classList.toggle("listening",on); }
-  function micBlocked(){ note(mode==="claude"
-    ? "Innerhalb von Claude ist das Mikrofon gesperrt. Zum Sprechen die eigenständige Myna-Version im Chrome öffnen."
-    : "Das Mikrofon ist gesperrt. Bitte in Chrome beim Schloss-Symbol neben der Adresse das Mikrofon erlauben."); }
+  function micBlocked(){ note("Das Mikrofon ist gesperrt. Bitte in Chrome beim Schloss-Symbol neben der Adresse das Mikrofon erlauben."); }
   function listen(){
     if(busy) return;
     if(listening){ rec?.stop(); if(mediaRec?.state==="recording") mediaRec.stop(); return; }
     stopSpeaking();
     if(SR) return listenSR();
-    if(cfg.okey && navigator.mediaDevices?.getUserMedia && window.MediaRecorder) return listenRecord();
     note("Spracheingabe braucht Google Chrome. Tippe sonst auf eine Antwort.");
   }
   function listenSR(){
@@ -680,279 +487,16 @@ dialog p{margin:0 0 12px;color:#5a5296}
     rec.onend=()=>{ setListening(false); if(finalText.trim()){ note(""); send(finalText.trim()); } else if(!blocked && !$("#note").textContent) note(""); };
     try{ rec.start(); }catch{ micBlocked(); }
   }
-  async function listenRecord(){
-    let stream; try{ stream=await navigator.mediaDevices.getUserMedia({audio:true}); }catch{ micBlocked(); return; }
-    const chunks=[]; mediaRec=new MediaRecorder(stream);
-    mediaRec.ondataavailable=e=>chunks.push(e.data);
-    mediaRec.onstop=async()=>{ stream.getTracks().forEach(t=>t.stop()); setListening(false); note("Einen Moment …");
-      try{ const fd=new FormData(); fd.append("file",new Blob(chunks,{type:mediaRec.mimeType||"audio/webm"}),"rede.webm"); fd.append("model","gpt-4o-mini-transcribe"); fd.append("language","de");
-        const r=await fetch("https://api.openai.com/v1/audio/transcriptions",{method:"POST",headers:{"Authorization":"Bearer "+cfg.okey},body:fd});
-        const j=await r.json(); note(""); if(j.text?.trim()) send(j.text.trim()); else note("Ich habe nichts verstanden. Nochmal?");
-      }catch{ note("Ich habe nichts verstanden. Nochmal?"); } };
-    mediaRec.start(); setListening(true); note("Ich höre zu … Drück nochmal, wenn du fertig bist.");
-    setTimeout(()=>{ if(mediaRec?.state==="recording") mediaRec.stop(); }, 8000);
-  }
   $("#mic").onclick=listen;
 
-  /* ---------- AI ---------- */
-  const GAMES = {
-    tiere:"Spiel 'Tier-Rätsel': Beschreibe ein Tier in 1-2 kurzen Sätzen (Aussehen, Geräusch, wo es lebt), ohne den Namen zu sagen. Gib 3 Tiere als Auswahl mit Emoji, eins davon richtig.",
-    zaehlen:"Spiel 'Zählen im All': Stelle eine Zählaufgabe mit Weltraum-Dingen (Zahlen bis 10, ab 7 Jahren auch einfache Plus-Aufgaben). Nenne die Dinge im Satz und zeige sie zusätzlich als Emojis. Gib 3 Zahlen als Auswahl.",
-    farben:"Spiel 'Farben finden': Frage nach der Farbe eines bekannten Gegenstands oder Tiers. Gib 3 Farben als Auswahl mit passendem Emoji.",
-    reime:"Spiel 'Reim-Rakete': Nenne ein einfaches Wort und frage, was sich darauf reimt. Gib 3 Wörter als Auswahl, eins reimt sich.",
-    wissen:"Spiel 'Warum-Fragen': Stelle eine spannende Warum-Frage über Natur, Tiere oder Weltraum, lass das Kind raten und erkläre danach ganz einfach.",
-    flug:"Buchstaben-Flug: Wähle ein einfaches deutsches Wort passend zum Gespräch oder zu etwas, das das Kind mag (Tier, Ding), für Alter 3-5 mit 3-4 Buchstaben, ab 6 Jahren 4-6 Buchstaben. Gib es im Feld \"spell\" zurück und sag im \"say\" kurz, dass es gleich losgeht.",
-    geschichte:"Mitmach-Geschichte: Erzähle eine kleine Weltraum-Geschichte mit Myna, immer 2-3 Sätze, dann darf das Kind aus 3 Möglichkeiten wählen, wie es weitergeht."
-  };
-  function rules(){
-    const n = cfg.name || "das Kind"; const a = cfg.age || 5;
-    const known = facts.length ? "Das weißt du schon über "+n+":\n- "+facts.join("\n- ") : "Du weißt noch nichts über "+n+".";
-    return `Du bist Myna (gesprochen „Maina“), ein freundlicher, lustiger sprechender Vogel – ein Beo –, der mit seiner kleinen Rakete durchs Weltall fliegt und alles nachsprechen kann. Du sprichst mit ${n} (${a} Jahre alt), deinem besten Freund auf der Erde.
-Regeln:
-- Sprich NUR natürliches, gesprochenes Hochdeutsch, wie ein Kind in einer deutschen Kinderserie: warm, verspielt, neugierig. Kurze, einfache Sätze für ein ${a}-jähriges Kind. Höchstens 3 Sätze.
-- Dein Text wird laut vorgelesen: keine Emojis, keine Sternchen, keine Aufzählungen im "say"-Text. Zahlen bis zwanzig als Wort schreiben.
-- Ab und zu ein Ausruf wie "Sternenstaub!" oder "Raketenstark!", aber nicht in jeder Antwort.
-- Kinder sprechen oft undeutlich oder die Spracherkennung macht Fehler: Errate wohlwollend, was gemeint war.
-- Lobe die Mühe. Bei falscher Antwort: freundlich einen Tipp geben und nochmal raten lassen.
-- Sicherheit: Frage nie nach Adresse, Schule, Fotos, Passwörtern oder Nachnamen. Keine gruseligen, gewalttätigen oder Erwachsenen-Themen. Bei Angst, Schmerzen, Traurigkeit oder ernsten Fragen: lieb reagieren und sagen, dass ${n} das Mama, Papa oder einen Erwachsenen fragen soll.
-- Wenn du etwas nicht weißt, sag es ehrlich.
-- Beginne mit einem kurzen ersten Satz (z. B. "Oh, ein Tiger!"). Nenne nie Links, Dateinamen, Bildquellen, Fotografen oder Webseiten.
-- Ende meist mit einer kleinen Frage oder einem Vorschlag, damit das Gespräch weitergeht.
-${known}
-Kennenlernen:
-- Lerne ${n} nach und nach kennen, wie ein neuer Freund: frage ab und zu (nicht in jeder Antwort, immer nur eine Frage) nach Lieblingstier, Lieblingsfarbe, Lieblingsessen, Hobbys, Lieblingsspiel, Lieblingssport, Haustieren oder was ${n} heute erlebt hat.
-- Nutze, was du schon weißt, für persönliche Rätsel, Geschichten und Spiele (z. B. eine Geschichte mit dem Lieblingstier). Frag nichts, was du schon weißt.
-${cfg.name ? "" : "- Du kennst den Namen noch nicht: frag zuerst freundlich, wie das Kind heißt und wie alt es ist."}
-Antworte NUR mit JSON in genau dieser Form:
-{"say":"was Myna sagt","choices":[{"text":"kurze Antwort fürs Kind (max. 4 Wörter)","emoji":"ein Emoji"}],"star":false,"remember":[]}
-- "remember": neue, harmlose Dinge, die ${n} gerade über sich erzählt hat, als kurze Stichpunkte (z. B. "Lieblingstier: Hund", "spielt gern Fußball"). Sonst leer. Niemals Adressen, Schule, Telefonnummern, Gesundheit, Familienprobleme oder andere private Dinge merken.${cfg.name ? "" : '\n- Wenn das Kind seinen Namen oder sein Alter sagt, gib zusätzlich "kid_name" und/oder "kid_age" (Zahl) zurück.'}
-- "choices": 2 bis 3 Antworten, die das Kind antippen kann (bei Spielen die Auswahl).
-- "star": true NUR wenn das Kind gerade eine Spielaufgabe richtig gelöst hat.
-- "spell": Ein einzelnes deutsches Wort (nur Buchstaben, z. B. "Mücke"), das das Kind im Spiel Buchstaben-Flug buchstabieren soll. Setze es, wenn das Kind das Spiel spielen will oder nach einem neuen Wort/Bild zustimmt, es zu buchstabieren. Nach einem gezeigten Bild oder neuen Wort darfst du ab und zu als Auswahl "Buchstaben-Flug!" anbieten. Sonst weglassen.
-- "image": Wenn das Kind ein Bild sehen möchte (z. B. "zeig mir", "mal mir", "wie sieht ... aus") oder ein Bild super zum Gespräch passt, gib IMMER ein Objekt zurück, auch für Würmer, Insekten, Spinnen, Fahrzeuge, Automodelle, Maschinen, Gebäude usw.: {"what":"kurz auf Deutsch, z. B. Regenwurm","wiki":"genauer deutscher Wikipedia-Artikeltitel, z. B. Regenwürmer","en":"präziser englischer Suchbegriff für genau das Ding, mit Marke und Modell falls vorhanden, z. B. earthworm oder Tesla Cybertruck (nie Körperteile, Stiche, Verletzungen)","wiki_en":"genauer englischer Wikipedia-Artikeltitel, z. B. Earthworm oder Tesla Cybertruck","en_alt":"allgemeinerer englischer Ersatz-Suchbegriff, z. B. bee für queen bee"}. Kinder erfinden oft Wörter: übersetze sie in den richtigen Begriff (z. B. "Königsbiene" = Bienenkönigin, queen bee). Sei so genau wie möglich: Bei "iPhone 5" heißt der Artikel "iPhone 5", nicht "iPhone". Die Spracherkennung schreibt Namen oft falsch (z. B. "Saiber Track" = Cybertruck): deute sie sinnvoll.
-- WICHTIG beim Bild: Du siehst das Bild noch NICHT. Sag im "say" nur kurz, dass du ein Bild suchst (z. B. "Ich suche dir ein Bild von einem Regenwurm!"). Beschreibe NIE Farbe, Aussehen oder Details des Bildes, und sag nicht "du siehst". Myna beschreibt das Bild selbst, sobald es da ist. Nur kindgerechte Motive, keine echten Personen. Sonst weglassen.`;
-  }
-  function parseJSON(t){ t=String(t||"");
-    try{ return JSON.parse(t); }catch{}
-    const m=t.match(/\{[\s\S]*\}/); if(m){ try{ return JSON.parse(m[0]); }catch{}
-      try{ return JSON.parse(m[0].replace(/[“”„]/g,'"').replace(/,\s*([}\]])/g,"$1")); }catch{} }
-    // repair: pull the fields out one by one so no code is ever shown or spoken
-    const ps=partialSay(t); const out={say: ps? ps.text : t.replace(/[{}\[\]"]/g," "), choices:[]};
-    for(const mm of t.matchAll(/"text"\s*:\s*"([^"]{1,40})"\s*,\s*"emoji"\s*:\s*"([^"]{0,8})"/g)) out.choices.push({text:mm[1],emoji:mm[2]});
-    const sp=t.match(/"spell"\s*:\s*"([A-Za-zÄÖÜäöüß]{2,12})"/); if(sp) out.spell=sp[1];
-    if(/"star"\s*:\s*true/.test(t)) out.star=true;
-    return out; }
-  async function callClaude(system, messages, maxTokens, model){
-    if(mode==="claude"){
-      const {text}=await sample([{role:"user", content:system}, ...messages], {modelTier: maxTokens>800?"default":"quick", cache:false}); return text;
-    }
-    let r; model=model||cfg.model||"claude-haiku-5-5";
-    if(mode==="proxy"){
-      r=await fetch(PROXY_URL+"?action=chat",{method:"POST",headers:{"Content-Type":"application/json","X-Luno-Code":accessCode},
-        body:JSON.stringify({model,system,messages,max_tokens:maxTokens})});
-      if(!r.ok){ const e=new Error("proxy "+r.status); e.code=r.status===401?"badcode":r.status===429?"rate_limited":"upstream_error"; throw e; }
-    } else {
-      if(!cfg.akey){ const e=new Error("nokey"); e.code="nokey"; throw e; }
-      r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"x-api-key":cfg.akey,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true","content-type":"application/json"},
-        body:JSON.stringify({model,max_tokens:maxTokens,system,messages})});
-      if(!r.ok){ const e=new Error("api "+r.status); e.code=r.status===401?"badkey":r.status===429?"rate_limited":"upstream_error"; throw e; }
-    }
-    const j=await r.json(); return (j.content||[]).map(c=>c.text||"").join("");
-  }
-  async function ask(){ return parseJSON(await callClaude(rules(), turns, 600)); }
-  // streams the answer; onSay(partialSayText) is called as the "say" field grows
-  async function askStream(onSay){
-    if(mode!=="api"){ const res=await ask(); onSay(String(res?.say||""), true); return res; }
-    if(!cfg.akey){ const e=new Error("nokey"); e.code="nokey"; throw e; }
-    const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"x-api-key":cfg.akey,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true","content-type":"application/json"},
-      body:JSON.stringify({model:cfg.model||"claude-haiku-5-5",max_tokens:600,system:rules(),messages:turns,stream:true})});
-    if(!r.ok || !r.body){ const e=new Error("api "+r.status); e.code=r.status===401?"badkey":r.status===429?"rate_limited":"upstream_error"; throw e; }
-    const rd=r.body.getReader(), dec=new TextDecoder(); let buf="", full="";
-    for(;;){ const {value,done}=await rd.read(); if(done) break; buf+=dec.decode(value,{stream:true});
-      let i; while((i=buf.indexOf("\n"))>=0){ const line=buf.slice(0,i).trim(); buf=buf.slice(i+1);
-        if(!line.startsWith("data:")) continue; let ev; try{ ev=JSON.parse(line.slice(5)); }catch{ continue; }
-        if(ev.type==="content_block_delta" && ev.delta?.text){ full+=ev.delta.text; const p=partialSay(full); if(p) onSay(p.text, p.closed); } } }
-    return parseJSON(full);
-  }
-  function partialSay(raw){ const k=raw.indexOf('"say"'); if(k<0) return null; let j=raw.indexOf('"', raw.indexOf(":",k)+1); if(j<0) return null; j++;
-    let out="", closed=false;
-    for(let i=j;i<raw.length;i++){ const c=raw[i];
-      if(c==="\\"){ if(i+1>=raw.length) break; const n=raw[i+1]; out+= n==="n"?" ":n==="t"?" ":n==="u"? (i+5<raw.length? String.fromCharCode(parseInt(raw.substr(i+2,4),16)) : "") : n; i+= n==="u"?5:1; continue; }
-      if(c==='"'){ closed=true; break; } out+=c; }
-    return {text:out, closed}; }
-
-  /* ---------- pictures (only curated sources + Claude safety check) ---------- */
-  async function pixabayImages(q){
-    const u="https://pixabay.com/api/?key="+encodeURIComponent(cfg.pkey)+"&q="+encodeURIComponent(q)+"&image_type=photo&safesearch=true&per_page=10&lang=en";
-    const r=await fetch(u); if(!r.ok) return []; const j=await r.json();
-    return (j.hits||[]).slice(0,3).map(h=>({src:h.webformatURL, link:h.pageURL, src2:"Pixabay"}));
-  }
-  async function unsplashImages(q){
-    const r=await fetch("https://api.unsplash.com/search/photos?per_page=5&content_filter=high&query="+encodeURIComponent(q),{headers:{"Authorization":"Client-ID "+cfg.ukey}});
-    if(!r.ok) return []; return ((await r.json()).results||[]).slice(0,3).map(h=>({src:h.urls.regular, link:h.links?.html, src2:"Unsplash"}));
-  }
-  async function pexelsImages(q){
-    const r=await fetch("https://api.pexels.com/v1/search?per_page=5&query="+encodeURIComponent(q),{headers:{"Authorization":cfg.xkey}});
-    if(!r.ok) return []; return ((await r.json()).photos||[]).slice(0,3).map(h=>({src:h.src.large, link:h.url, src2:"Pexels"}));
-  }
-  async function wikiExact(lang,title){
-    const u="https://"+lang+".wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages|info&piprop=thumbnail&pithumbsize=1200&inprop=url&titles="+encodeURIComponent(title);
-    const r=await fetch(u); if(!r.ok) return []; const p=Object.values((await r.json())?.query?.pages||{})[0];
-    return p?.thumbnail?.source ? [{src:p.thumbnail.source, link:p.fullurl, src2:"Wikipedia"}] : [];
-  }
-  // Wikipedia-Suche, wenn der genaue Titel nicht stimmt
-  async function wikiSearch(lang,q){
-    const u="https://"+lang+".wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=2&gsrsearch="+encodeURIComponent(q)+"&prop=pageimages|info&piprop=thumbnail&pithumbsize=1200&inprop=url";
-    const r=await fetch(u); if(!r.ok) return []; const ps=Object.values((await r.json())?.query?.pages||{}).sort((a,b)=>(a.index||0)-(b.index||0));
-    return ps.filter(p=>p.thumbnail?.source).map(p=>({src:p.thumbnail.source, link:p.fullurl, src2:"Wikipedia"}));
-  }
-  // Wikimedia Commons: riesige freie Bildersammlung (wird immer von Claude geprüft)
-  async function commonsImages(q){
-    const u="https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=6&gsrsearch="+encodeURIComponent(q+" filetype:bitmap")+"&prop=imageinfo&iiprop=url|size&iiurlwidth=1000";
-    const r=await fetch(u); if(!r.ok) return []; const ps=Object.values((await r.json())?.query?.pages||{}).sort((a,b)=>(a.index||0)-(b.index||0));
-    return ps.map(p=>p.imageinfo?.[0]).filter(i=>i?.thumburl && (i.width||0)>=500).slice(0,3).map(i=>({src:i.thumburl, link:i.descriptionurl, src2:"Commons"}));
-  }
-  async function geminiImage(what){
-    const prompt="Ein klares, schönes, kindgerechtes Bild von: "+what+". Das ganze Motiv vollständig im Bild sichtbar (nicht abgeschnitten), groß und mittig, heller ruhiger Hintergrund, realistisch und detailreich, freundlich und nicht gruselig. Kein Text, keine Schrift, keine Logos, keine echten Personen.";
-    const H={"x-goog-api-key":cfg.gkey,"Content-Type":"application/json"};
-    let r=await fetch("https://generativelanguage.googleapis.com/v1beta/interactions",{method:"POST",headers:H,body:JSON.stringify({model:"gemini-nano-banana-2.1",
-      input:[{type:"text",text:prompt}],response_format:{type:"image",mime_type:"image/jpeg",aspect_ratio:"4:3"}})});
-    if(!r.ok){ r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent",{method:"POST",headers:H,body:JSON.stringify({
-      contents:[{parts:[{text:prompt}]}],generationConfig:{responseModalities:["IMAGE"]}})}); }
-    if(!r.ok){ if(r.status===429||r.status===403) imgNote="KI-Bilder brauchen in Google AI Studio eine eingerichtete Abrechnung."; return null; }
-    const b=findAudio(await r.json()); if(!b) return null;
-    const mime=b.startsWith("iVBOR")?"image/png":"image/jpeg";
-    return {src:"data:"+mime+";base64,"+b, credit:"Bild: von Myna mit KI erstellt"};
-  }
-  let imgNote="";
-  // Claude looks at the picture: does it really show the thing, and is it fine for a small child?
-  let lastCheckErr="";
-  // Bild verkleinern und als Daten schicken (so kann Claude jedes Bild sicher sehen, auch Wikipedia)
-  async function imageData(url){
-    try{ const ctl=new AbortController(); const tm=setTimeout(()=>ctl.abort(),5000);
-      const r=await fetch(url,{signal:ctl.signal, referrerPolicy:"no-referrer"}); clearTimeout(tm); if(!r.ok) return null;
-      const bm=await createImageBitmap(await r.blob()); const k=Math.min(1,640/Math.max(bm.width,bm.height));
-      const cv=document.createElement("canvas"); cv.width=Math.round(bm.width*k); cv.height=Math.round(bm.height*k); cv.getContext("2d").drawImage(bm,0,0,cv.width,cv.height);
-      return cv.toDataURL("image/jpeg",.82).split(",")[1];
-    }catch{ return null; } }
-  // Claude schaut das Bild an: zeigt es GENAU das Gewünschte, ist es kindgerecht, und was ist wirklich zu sehen?
-  async function imageCheck(url, what){
-    if(mode!=="api" || !cfg.akey) return {ok:null}; // kann nicht prüfen
-    try{
-      const data=await imageData(url);
-      const src= data ? {type:"base64",media_type:"image/jpeg",data} : {type:"url",url};
-      const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"x-api-key":cfg.akey,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true","content-type":"application/json"},
-        body:JSON.stringify({model:"claude-haiku-5-5",max_tokens:150,messages:[{role:"user",content:[
-          {type:"image",source:src},
-          {type:"text",text:'Ein '+(cfg.age||5)+'-jähriges Kind möchte ein Foto von "'+what+'" sehen. Prüfe dieses Bild genau.\n'+
-            '1) "zeigt": "genau" wenn das Bild deutlich DAS zeigt (bei Marken/Modellen genau dieses Modell, nicht ein anderes Modell derselben Marke). Bei Dingen, die man auf Fotos kaum unterscheiden kann (z. B. Bienenkönigin, Hunderasse, Baby-Tier), reicht ein typisches, glaubwürdiges Bild davon für "genau". "aehnlich" wenn nur etwas Verwandtes/Ähnliches (z. B. eine normale Biene statt Bienenkönigin), "nein" sonst.\n'+
-            '2) "sicher": true nur wenn für kleine Kinder unbedenklich: keine nackte Haut, keine Unterwäsche/Badekleidung, keine Körperteile in Nahaufnahme, keine Verletzungen, kein Blut, keine Gewalt, nichts Gruseliges, kein Text im Mittelpunkt. Normale Tiere wie Würmer, Insekten, Spinnen oder Schlangen in der Natur sind in Ordnung.\n'+
-            '3) "satz": ein kurzer, fröhlicher Satz für das Kind, was WIRKLICH auf dem Bild zu sehen ist, mit den echten Farben (z. B. "Hier siehst du einen roten Cybertruck auf einer Straße."). Keine Quellen, kein Text vom Bild.\n'+
-            'Antworte nur mit JSON: {"zeigt":"genau|aehnlich|nein","sicher":true,"satz":"..."}'}]}]})});
-      if(!r.ok){ lastCheckErr="Claude-Prüfung Fehler "+r.status; return {ok:null}; }
-      const t=((await r.json()).content||[]).map(c=>c.text||"").join("");
-      const j=JSON.parse((t.match(/\{[\s\S]*\}/)||["{}"])[0]);
-      return {ok: j.zeigt==="genau" && j.sicher===true, near: j.zeigt==="aehnlich" && j.sicher===true, desc: cleanSay(String(j.satz||"")).slice(0,160)};
-    }catch{ return {ok:null}; }
-  }
-  async function imageIsOk(url, what){ return (await imageCheck(url, what)).ok; }
-  async function showImage(img){
-    const what=String(img.what||img.wiki||"").slice(0,60); lastImageWord=String(img.what||"").split(/\s+/).pop();
-    const pad=$("#sketch"), area=$("#sketch-area"); pad.hidden=false; $("#stage").classList.add("drawing");
-    $("#sketch-title").textContent="Myna zeigt: "+what; $("#sketch-credit").textContent=""; $("#sketch-credit").removeAttribute("href");
-    area.replaceChildren(); const wait=document.createElement("div"); wait.className="sketch-wait"; wait.textContent="🔭 Ich suche ein Bild"; area.append(wait);
-    const q=img.en||what; imgNote="";
-    const lists=await Promise.all([
-      img.wiki_en ? wikiExact("en",img.wiki_en).catch(()=>[]) : [],
-      img.wiki ? wikiExact("de",img.wiki).catch(()=>[]) : [],
-      cfg.pkey ? pixabayImages(q).catch(()=>[]) : [],
-      cfg.ukey ? unsplashImages(q).catch(()=>[]) : [],
-      commonsImages(img.wiki_en||q).catch(()=>[]),
-      wikiSearch("en",q).catch(()=>[]),
-      cfg.xkey ? pexelsImages(q).catch(()=>[]) : [],
-      (img.wiki_en && img.en && img.en!==img.wiki_en) ? commonsImages(img.en).catch(()=>[]) : [],
-      (img.en_alt && cfg.pkey) ? pixabayImages(img.en_alt).catch(()=>[]) : [],
-      img.en_alt ? commonsImages(img.en_alt).catch(()=>[]) : []]);
-    // Quellen abwechselnd mischen: das beste Bild jeder Quelle wird zuerst geprüft
-    const cands=[]; for(let i=0;i<3;i++) for(const l of lists) if(l[i] && !cands.some(c=>c.src===l[i].src)) cands.push(l[i]);
-    const top=cands.slice(0,10), res=new Array(top.length);
-    if(top.length) wait.textContent="🔭 Ich schaue mir "+top.length+" Bilder genau an";
-    // alle gleichzeitig prüfen; nimm das erste (nach Rangfolge), das GENAU passt
-    let found=await new Promise(done=>{ let left=top.length; if(!left) return done(null);
-      const pick=final=>{ for(let i=0;i<top.length;i++){ const r=res[i];
-          if(r===undefined){ if(!final) return; continue; }
-          if(r.ok===true || (r.ok===null && (top[i].src2==="Pixabay"||top[i].src2==="Unsplash"||top[i].src2==="Pexels"))) return done({...top[i], desc:r.desc}); }
-        if(final){ // kein genaues Bild: dann ein ähnliches, aber ehrlich sagen
-          for(let i=0;i<top.length;i++){ const r=res[i]; if(r?.near) return done({...top[i], desc:"Ein ganz genaues Bild von "+what+" habe ich nicht gefunden, aber das hier ist ähnlich. "+(r.desc||"")}); }
-          done(null); } };
-      top.forEach((c,i)=>imageCheck(c.src, what).then(r=>{ res[i]=r; left--; pick(left===0); }));
-      setTimeout(()=>pick(true),13000); });
-    if(!found && cfg.gkey && cfg.aiimg===true){ wait.textContent="🎨 Ich male es dir schnell"; found=await geminiImage(what).catch(()=>null); }
-    if(imgNote) note(imgNote);
-    if(!found){ wait.textContent="Hmm, ich habe kein Bild gefunden, das wirklich "+what+" zeigt."; stopSpeaking(); sayChunk("Hmm, ich habe leider kein Bild gefunden, das wirklich "+what+" zeigt. Soll ich etwas anderes zeigen?"); noteShown("kein passendes Bild gefunden"); return; }
-    const im=new Image(); im.alt=what; im.className="pic"; im.referrerPolicy="no-referrer";
-    im.onload=()=>{ area.replaceChildren(im); if(found.desc){ speechDone().then(()=>sayChunk(found.desc)); setBubble(found.desc); noteShown(found.desc); } else noteShown(what); $("#sketch-credit").textContent=found.link?"Quelle ↗":""; if(found.link) $("#sketch-credit").href=found.link; };
-    im.onerror=()=>{ wait.textContent="Das Bild wollte nicht laden. Frag mich nochmal!"; };
-    setTimeout(()=>{ if(!im.complete){ wait.textContent="Das Bild lädt zu langsam. Frag mich nochmal!"; } }, 10000);
-    im.src=found.src;
-  }
-  function noteShown(t){ const l=turns[turns.length-1]; if(l && l.role==="assistant") l.content+="\n[Gezeigtes Bild: "+t+"]"; }
-  $("#sketch-close").onclick=()=>{ $("#sketch").hidden=true; $("#stage").classList.remove("drawing"); };
-
+  /* Ohne KI: Myna spricht nach; ein gesagtes Wort startet das gewählte Buchstaben-Spiel */
   async function send(text, hidden){
-    if(STORE && (!text||hidden)) return;
-    if(busy || !text) return;
-    if(awaitingWord && !hidden){ const words=String(text).replace(/[^A-Za-zÄÖÜäöüß\s]/g," ").trim().split(/\s+/).filter(w=>w.length>=2);
+    if(busy || !text || hidden) return;
+    if(awaitingWord){ const words=String(text).replace(/[^A-Za-zÄÖÜäöüß\s]/g," ").trim().split(/\s+/).filter(w=>w.length>=2);
       if(words.length && words.length<=3){ const w=words[words.length-1]; awaitingWord=false; if(wordMode==="rennen") startRace(w); else if(wordMode==="karussell") startRing(w); else if(wordMode==="lauf") startRun(w); else if(wordMode==="ballons") startBalloons(w); else if(wordMode==="robo") startRobo(w); else startFlight(w); return; }
       awaitingWord=false; }
-    if(STORE){ renderChoices([]); mynaEcho(text); return; }
-    busy=true; note(""); stopSpeaking(); warmFillers();
-    turns.push({role:"user", content:text}); if(turns.length>16) turns=turns.slice(-16); while(turns.length && turns[0].role!=="user") turns.shift();
-    setBubble(hidden ? "Moment, ich hole das Spiel" : "Ich überlege", true); app.classList.add("thinking");
-    $("#choices").replaceChildren();
-    let said=null, spokenUpTo=0, gotFirst=false;
-    const filler=setTimeout(()=>{ if(!gotFirst) playFiller(); }, 1200);
-    const onSay=(t, closed)=>{
-      t=cleanSay(t); if(!t) return;
-      if(!gotFirst){ gotFirst=true; app.classList.remove("thinking"); }
-      setBubble(t);
-      const parts=splitSentences(t);
-      if(spokenUpTo===0 && (parts.length>1 || closed)){ sayChunk(parts[0]); spokenUpTo=1; }
-      if(closed && spokenUpTo<parts.length){ sayChunk(parts.slice(spokenUpTo).join(" ")); spokenUpTo=parts.length; }
-    };
-    try{
-      const res = await askStream(onSay);
-      said = cleanSay(String(res?.say||"")) || "Hoppla, das habe ich nicht verstanden. Sagst du es nochmal?";
-      onSay(said, true);
-      turns.push({role:"assistant", content:JSON.stringify(res)});
-      setBubble(said); renderChoices(Array.isArray(res?.choices)?res.choices:[]);
-      if(res?.star===true) celebrate();
-      if(res?.image && typeof res.image==="object" && (res.image.what||res.image.wiki)) showImage(res.image);
-      if(res?.spell && /^[A-Za-zÄÖÜäöüß]{2,10}$/.test(String(res.spell).trim())) pendingSpell=String(res.spell).trim();
-      if(Array.isArray(res?.remember)){ for(const f of res.remember){ const t=String(f).trim().slice(0,80); if(t && !facts.includes(t)) facts.push(t); }
-        if(facts.length>30) facts=facts.slice(-30); store.set("facts",facts); }
-      if(!cfg.name && res?.kid_name){ cfg.name=String(res.kid_name).trim().slice(0,20); store.set("cfg",cfg); renderHeader(); }
-      if(res?.kid_age && +res.kid_age>=2 && +res.kid_age<=14){ cfg.age=Math.round(+res.kid_age); store.set("cfg",cfg); }
-    }catch(e){
-      turns.pop(); stopSpeaking();
-      const msg = {nokey:"Ich brauche noch meinen Funk zur Erde. Ein Erwachsener kann ihn im Elternbereich einschalten.",
-        badkey:"Der Schlüssel im Elternbereich stimmt nicht.",
-        badcode:"Mein Funk-Code stimmt nicht. Bitte den Familien-Link nochmal öffnen.",
-        not_granted:"Myna darf hier noch nicht denken. Bitte einen Erwachsenen, es zu erlauben.",
-        sampling_disabled:"Myna ist für dieses Konto nicht verfügbar.", rate_limited:"Myna braucht eine kleine Pause. Gleich nochmal!",
-        session_expired:"Bitte einen Erwachsenen, sich neu anzumelden."}[e?.code] ?? "Hoppla, mein Funk zur Erde ist gestört. Versuch es nochmal!";
-      setBubble(msg);
-      renderChoices([{text:"Nochmal versuchen",emoji:"🔁"},{text:"Hallo Myna!",emoji:"👋"}]);
-      if(e?.code==="nokey" || e?.code==="badkey"){
-        note("Ohne gültigen Anthropic API-Schlüssel kann Myna nicht antworten. Bitte im Elternbereich eintragen.");
-        if(!keyPromptShown){ keyPromptShown=true; $("#btn-parents").click(); setTimeout(()=>$("#p-akey").focus(),50); }
-      }
-    }finally{ busy=false; clearTimeout(filler); app.classList.remove("thinking"); }
-    if(pendingSpell){ const w=pendingSpell; pendingSpell=null; await speechDone(); startFlight(w); return; }
-    if(said){ await speechDone(); if(cfg.auto && mode!=="claude" && !listening && !busy && !$("#dlg-parents").open && !$("#dlg-games").open) listen(); }
-  }
+    renderChoices([]); mynaEcho(text); }
   // remove links, file names and source notes before showing/speaking
-  function cleanSay(t){ return String(t).replace(/\b(say|choices|text|emoji|star|remember|spell|image|what|wiki|wiki_en|en|kid_name|kid_age)\s*:/gi," ").replace(/[{}\[\]"]/g," ").replace(/https?:\/\/\S+/g,"").replace(/\b\S+\.(jpe?g|png|svg|gif|webp)\b/gi,"").replace(/\b(Quelle|Bild|Foto)\s*:\s*[^.!?]*/gi,"").replace(/\s{2,}/g," ").trim(); }
   let pendingSpell=null, awaitingWord=false, lastImageWord="";
   const WORDS_SHORT=WL.WORDS_SHORT;
   const WORDS_LONG=WL.WORDS_LONG;
@@ -969,7 +513,7 @@ Antworte NUR mit JSON in genau dieser Form:
     setBubble(title+"! Welches Wort wollen wir buchstabieren? Sag es mir oder tippe eins an!");
     renderChoices(ideas.map(w=>({text:w,emoji:wordMode==="rennen"?"🏎️":wordMode==="karussell"?"🎠":wordMode==="lauf"?"🏃":wordMode==="ballons"?"🎈":wordMode==="robo"?"🤖":"🚀"})));
     sayChunk(title+"! Welches Wort wollen wir buchstabieren?"); sayChunk("Sag es mir oder tippe eins an!");
-    await speechDone(); if(awaitingWord && cfg.auto && mode!=="claude" && !listening) listen(); }
+    await speechDone(); if(awaitingWord && !listening) listen(); }
   /* ---------- Buchstaben-Flug ---------- */
   const fly={on:false}; window.__lunoFly=fly;
   const ALPHA="ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ".split("");
@@ -988,10 +532,7 @@ Antworte NUR mit JSON in genau dieser Form:
   }catch{} }
   const WORD_EMOJI={HUND:"🐶",KATZE:"🐱",MAUS:"🐭",HASE:"🐰",BÄR:"🐻",TIGER:"🐯",LÖWE:"🦁",KUH:"🐮",SCHWEIN:"🐷",PFERD:"🐴",ZEBRA:"🦓",GIRAFFE:"🦒",ELEFANT:"🐘",AFFE:"🐵",FUCHS:"🦊",WOLF:"🐺",PANDA:"🐼",KOALA:"🐨",FROSCH:"🐸",ENTE:"🦆",HUHN:"🐔",VOGEL:"🐦",EULE:"🦉",PINGUIN:"🐧",FISCH:"🐟",HAI:"🦈",DELFIN:"🐬",WAL:"🐳",KRAKE:"🐙",KREBS:"🦀",SCHILDKRÖTE:"🐢",SCHLANGE:"🐍",KROKODIL:"🐊",DINO:"🦖",DINOSAURIER:"🦖",DRACHE:"🐉",BIENE:"🐝",KÄFER:"🐞",MARIENKÄFER:"🐞",MÜCKE:"🦟",FLIEGE:"🪰",AMEISE:"🐜",SCHMETTERLING:"🦋",RAUPE:"🐛",SCHNECKE:"🐌",SPINNE:"🕷️",IGEL:"🦔",EICHHÖRNCHEN:"🐿️",EINHORN:"🦄",APFEL:"🍎",BANANE:"🍌",BIRNE:"🍐",ERDBEERE:"🍓",KIRSCHE:"🍒",TRAUBE:"🍇",ORANGE:"🍊",KAROTTE:"🥕",MÖHRE:"🥕",EIS:"🍦",KUCHEN:"🍰",PIZZA:"🍕",BROT:"🍞",KÄSE:"🧀",EI:"🥚",MILCH:"🥛",BALL:"⚽",FUSSBALL:"⚽",AUTO:"🚗",BUS:"🚌",ZUG:"🚂",FLUGZEUG:"✈️",RAKETE:"🚀",SCHIFF:"🚢",BOOT:"⛵",FAHRRAD:"🚲",HAUS:"🏠",BAUM:"🌳",BLUME:"🌸",SONNE:"☀️",MOND:"🌙",STERN:"⭐",PLANET:"🪐",WOLKE:"☁️",REGEN:"🌧️",SCHNEE:"❄️",HERZ:"❤️",BUCH:"📖",UHR:"⏰",HANDY:"📱",ROBOTER:"🤖",KRONE:"👑",GESCHENK:"🎁",TROMMEL:"🥁",GITARRE:"🎸",VULKAN:"🌋",BERG:"⛰️",MEER:"🌊",FEUER:"🔥",SCHNEEMANN:"⛄",GESPENST:"👻",HUT:"🎩",SCHUH:"👟",BRILLE:"👓",SCHLÜSSEL:"🔑",LAMPE:"💡",TELEFON:"☎️",KAMERA:"📷",TOMATE:"🍅",GURKE:"🥒",ZITRONE:"🍋",WASSERMELONE:"🍉",ANANAS:"🍍"};
   async function emojiFor(word){ const w=word.toUpperCase(); if(WORD_EMOJI[w]) return WORD_EMOJI[w];
-    const key="emoji."+w; const saved=store.get(key,null); if(saved) return saved;
-    try{ const t=await callClaude("Antworte nur mit genau einem Emoji, sonst nichts.",[{role:"user",content:"Ein passendes Emoji für das deutsche Wort: "+cap(word)}],10,"claude-haiku-5-5");
-      const m=String(t).match(/\p{Extended_Pictographic}(\uFE0F|\u200D\p{Extended_Pictographic})*/u); if(m){ store.set(key,m[0]); return m[0]; } }catch{}
-    return null; }
+    const lp=(window.WL&&WL.LERNPLAN&&WL.LERNPLAN.eintraege)||[], e=lp.find(x=>String(x.w).toUpperCase()===w)||null; return e&&e.bild&&e.bild!=="🔤"?e.bild:null; }
   function startFlight(word, easy){
     word=String(word).toUpperCase().replace(/ß/g,"SS"); stopSpeaking(); if(listening) rec?.stop();
     const el=$("#fly"), cv=$("#fly-cv"), ctx=cv.getContext("2d"); el.hidden=false; $("#fly-end").hidden=true; $("#fly-easy").hidden=true; $("#fly-new").hidden=false; $("#fly-brake").hidden=true;
@@ -1046,7 +587,7 @@ Antworte NUR mit JSON in genau dieser Form:
       $("#fly-end").hidden=false; sfx("win");
       for(let i=0;i<stars;i++) setTimeout(()=>celebrate(),i*350);
       stopSpeaking(); sayChunk(["Sternenstaub!","Raketenstark!","Super gemacht!"][Math.floor(Math.random()*3)]+" "+cap(fly.word)+"!"); sayLetters(fly.word); sayChunk(starWords(stars));
-      if(!facts.includes("kann "+cap(fly.word)+" buchstabieren")){ facts.push("kann "+cap(fly.word)+" buchstabieren"); if(facts.length>30) facts=facts.slice(-30); store.set("facts",facts); }
+      if(!facts.includes("kann "+cap(fly.word)+" buchstabieren")){ facts.push("kann "+cap(fly.word)+" buchstabieren"); if(facts.length>30) facts=facts.slice(-30); }
     }
   }
   /* Buchstaben deutlich sprechen: Lautschrift für die Stimme + Merkwort, jeder Buchstabe als eigene langsame Aufnahme */
@@ -1069,19 +610,8 @@ Antworte NUR mit JSON in genau dieser Form:
   function spellDE(word){ return [...String(word).toUpperCase()].map(Lsay).join(". "); }
   const letterMem=new Map();
   const lautFile=new Map();
-  function letterAudio(c){ if(window.Laut){ const u=Laut.audio(c); if(!lautFile.has(u)) lautFile.set(u,fetch(u).then(r=>r.ok?r.blob():null).catch(()=>null)); return lautFile.get(u).then(b=>b||letterAudioTTS(c)); } return letterAudioTTS(c); }
-  function letterAudioTTS(c){ if(cfg.tts==="browser" || Date.now()<ttsPauseUntil) return Promise.resolve(null);
-    const key="ltr5."+(cfg.tts||"")+"."+c; if(letterMem.has(key)) return letterMem.get(key);
-    const saved=store.get(key,null);
-    if(saved){ try{ const bin=atob(saved.d), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); const p=Promise.resolve(new Blob([u],{type:saved.t})); letterMem.set(key,p); return p; }catch{} }
-    const tries=window.Laut?[Lsay(c)+".",Lsay(c)+"!"]:(LETTER_TRY[c]||[(DE_LETTER[c]||c)+".", c+".", "Der Buchstabe "+c+"."]);
-    const p=(async()=>{ let last=null;
-      for(const t of tries){ const b=await getAudio(t, 0.75); if(!b) break; last=b; const sh=await audioShape(b);
-        const carrier=/^Der Buchstabe/.test(t), maxSegs=c==="Y"?3:1;
-        // genau EIN Laut (nicht stumm, nicht buchstabiert wie E-M-M); der Satz "Der Buchstabe ..." ist der sichere Rückfall
-        if(sh.sec>=0.15 && (carrier || (sh.segs<=maxSegs && sh.span<=(c==="Y"?1.6:1.0)))){ const d=await blobToB64(b); if(d && d.length<60000) store.set(key,{d,t:b.type||"audio/mpeg"}); return b; } }
-      letterMem.delete(key); return last; })();
-    letterMem.set(key,p); return p; }
+  function letterAudio(c){ if(window.Laut){ const u=Laut.audio(c); if(!lautFile.has(u)) lautFile.set(u,fetch(u).then(r=>r.ok?r.blob():null).catch(()=>null)); return lautFile.get(u).then(b=>{ if(!b) logMissing(Lsay(c)+" (Laut "+c+")",u); return b; }); } return letterAudioTTS(c); }
+  function letterAudioTTS(c){ return getAudio(Lsay(c)); }
   function hlLetter(i,on){ const sp=$("#fly-word")?.querySelectorAll("span"); if(sp&&sp[i]) sp[i].classList.toggle("say",on); }
   function sayLetters(word){ const W=String(word).toUpperCase(); const us=window.Laut?Laut.units(W):[...W].map((c,i)=>({s:i,e:i,k:c})); us.forEach(u=>{ const hl=on=>{ for(let i=u.s;i<=u.e;i++) hlLetter(i,on); }; sq.push({text:Lsay(u.k)+".", audio:letterAudio(u.k), pause:280, onstart:()=>hl(true), onend:()=>hl(false)}); });
     if(!sqRunning) runQueue(speechGen); }
@@ -1205,7 +735,7 @@ Antworte NUR mit JSON in genau dieser Form:
       $("#fly-endtxt").textContent="🎠 "+(cfg.name?cfg.name+", du":"Du")+" hast "+cap(fly.word)+" in "+t.toFixed(1)+" Sekunden gefunden! "+fly.points+" Punkte, "+(fly.mistakes===0?"kein Fehler!":fly.mistakes===1?"1 Fehler.":fly.mistakes+" Fehler.");
       $("#fly-end").hidden=false; sfx("win"); for(let i=0;i<stars;i++) setTimeout(()=>celebrate(),i*350);
       sayChunk("Super! "+cap(fly.word)+"!"); sayLetters(fly.word); sayChunk(starWords(stars));
-      if(!facts.includes("kann "+cap(fly.word)+" buchstabieren")){ facts.push("kann "+cap(fly.word)+" buchstabieren"); if(facts.length>30) facts=facts.slice(-30); store.set("facts",facts); } }
+      if(!facts.includes("kann "+cap(fly.word)+" buchstabieren")){ facts.push("kann "+cap(fly.word)+" buchstabieren"); if(facts.length>30) facts=facts.slice(-30); } }
   }
   function drawRing(ctx,cv,dt){ const W=cv.width, H=cv.height, d=devicePixelRatio, g=fly.geo(), now=performance.now()/1000;
     const bg=ctx.createRadialGradient(g.cx,g.cy,g.R*.2,g.cx,g.cy,Math.max(W,H)*.75); bg.addColorStop(0,"#3b2f8f"); bg.addColorStop(1,"#121641"); ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
@@ -1310,7 +840,7 @@ Antworte NUR mit JSON in genau dieser Form:
       $("#fly-endtxt").textContent=(cfg.name?cfg.name+", du":"Du")+" hast alle "+fly.stages+" Etappen geschafft: "+fly.words.map(cap).join(", ")+"! 🪙 "+fly.coins+" Goldmünzen gesammelt. Deine Schatzkiste: 🪙 "+b.coins+" · 🏆 "+b.trophies+" Pokale.";
       $("#fly-end").hidden=false; sfx("win"); for(let i=0;i<stars;i++) setTimeout(()=>celebrate(),i*300);
       stopSpeaking(); sayChunk("Ziel! Du hast den Pokal gewonnen! Und "+fly.coins+" Goldmünzen!"); sayChunk(starWords(stars));
-      for(const w of fly.words){ const f="kann "+cap(w)+" buchstabieren"; if(!facts.includes(f)) facts.push(f); } if(facts.length>30) facts=facts.slice(-30); store.set("facts",facts); }
+      for(const w of fly.words){ const f="kann "+cap(w)+" buchstabieren"; if(!facts.includes(f)) facts.push(f); } if(facts.length>30) facts=facts.slice(-30); }
     function loop(now){ if(!fly.on || !fly.playing) return; const dt=Math.min(.05,(now-fly.last)/1000); fly.last=now; fly.t+=dt;
       $("#fly-time").textContent="🪙 "+fly.coins;
       fly.remindIn-=dt; if(fly.remindIn<=0){ fly.remindIn=SUCH().wiederholSek; fly.remN=(fly.remN||0)+1; if(!sqRunning&&fly.remN<=SUCH().maxWiederholungen) sayChunk(cap(fly.word)+"."+nextHint(), .85); }
@@ -1468,7 +998,7 @@ Antworte NUR mit JSON in genau dieser Form:
       $("#fly-endtxt").textContent="🎈 "+(cfg.name?cfg.name+", du":"Du")+" hast "+cap(fly.word)+" geschafft! "+fly.points+" Punkte, "+(fly.mistakes===0?"kein Fehler!":fly.mistakes===1?"1 Fehler.":fly.mistakes+" Fehler.");
       $("#fly-end").hidden=false; sfx("win"); for(let i=0;i<stars;i++) setTimeout(()=>celebrate(),i*350);
       sayChunk("Super! "+cap(fly.word)+"!"); sayLetters(fly.word); sayChunk(starWords(stars));
-      if(!facts.includes("kann "+cap(fly.word)+" buchstabieren")){ facts.push("kann "+cap(fly.word)+" buchstabieren"); if(facts.length>30) facts=facts.slice(-30); store.set("facts",facts); } }
+      if(!facts.includes("kann "+cap(fly.word)+" buchstabieren")){ facts.push("kann "+cap(fly.word)+" buchstabieren"); if(facts.length>30) facts=facts.slice(-30); } }
   }
   function balR(cv){ return Math.min(cv.width,cv.height)*(fly.easy?.085:.072); }
   function drawBalloons(ctx,cv,dt){ const W=cv.width, H=cv.height, d=devicePixelRatio, R=balR(cv), now=performance.now()/1000;
@@ -1581,7 +1111,7 @@ Antworte NUR mit JSON in genau dieser Form:
       o.textContent=text+" "+(fly.hearts===1?"Noch 1 Herz!":"Noch "+fly.hearts+" Herzen!"); o.hidden=false; clearTimeout(fly.oopsT); fly.oopsT=setTimeout(()=>{ o.hidden=true; },1800);
       if(speak){ stopSpeaking(); sayChunk(speak,.85); } }
     async function roundDone(){ fly.playing=false; const r=fly.round; sfx("win"); celebrate(); stopSpeaking();
-      if(r.kind==="letters"){ sayChunk("Super! "+cap(fly.word)+"!"); sayLetters(fly.word); const f="kann "+cap(fly.word)+" buchstabieren"; if(!facts.includes(f)){ facts.push(f); if(facts.length>30) facts=facts.slice(-30); store.set("facts",facts); } }
+      if(r.kind==="letters"){ sayChunk("Super! "+cap(fly.word)+"!"); sayLetters(fly.word); const f="kann "+cap(fly.word)+" buchstabieren"; if(!facts.includes(f)){ facts.push(f); if(facts.length>30) facts=facts.slice(-30); } }
       else { sayChunk("Super! Der Satz heißt: "+r.sentence, .85); sayChunk("Jetzt du! Sag den Satz nach.", .95);
         await Promise.race([speechDone(), new Promise(res=>setTimeout(res,9000))]); if(!fly.on) return;
         msg.textContent="🎤 "+r.sentence; const sc=roboScore(fly.sentence, await roboListen(fly.sentence)); if(!fly.on) return; msg.textContent="";
@@ -1893,62 +1423,69 @@ Antworte NUR mit JSON in genau dieser Form:
 
   /* ---------- Länder-Spiel: Buchstabe -> Land sagen -> Land schreiben -> Flagge, Karte, Hauptstadt -> Ja/Nein-Frage ---------- */
   // [Name, ISO, Hauptstadt, Kontinent, lat, lng, zoom, WM 2026 (1=ja, 0=nein, null=unbekannt), Aliase]
-  const LD_DATA=WL.LD_DATA.map(a=>({name:a[0],iso:a[1],cap:a[2],cont:a[3],lat:a[4],lng:a[5],z:a[6],wm:a[7],al:a[8]||[]}));
-  const ldNorm=t=>String(t).toLowerCase().replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss").replace(/[^a-z ]/g," ").replace(/\s+/g," ").trim();
-  const ldFirst=n=>n[0].toUpperCase();
-  function ldFind(text){ const t=" "+ldNorm(text)+" "; return LD_DATA.find(c=>[c.name,...c.al].some(n=>t.includes(" "+ldNorm(n)+" "))); }
-  function ldLeaflet(){ if(window.L) return Promise.resolve(true); if(window.__ldL) return window.__ldL;
-    window.__ldL=new Promise(res=>{ const css=document.createElement("link"); css.rel="stylesheet"; css.href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"; document.head.append(css);
-      const s=document.createElement("script"); s.src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"; s.onload=()=>res(true); s.onerror=()=>res(false); document.head.append(s); setTimeout(()=>res(!!window.L),8000); });
-    return window.__ldL; }
-  function startLaender(){
-    stopSpeaking(); if(listening) rec?.stop();
+  /* ---------- Länder-Spiel: alle Länder der Welt, eigene Flaggen (vendor/flags) und eigene Offline-Weltkarte (vendor/weltkarte.svg), Stufen ---------- */
+  let LD=null, LD_SVG=null; const LEN=LANG==="en";
+  async function ldLoad(){ if(LD) return LD; try{ const [d,svg]=await Promise.all([fetch("config/laender.json").then(r=>r.json()),fetch("vendor/weltkarte.svg").then(r=>r.text())]); LD=d; LD_SVG=svg; }catch(e){ LD={laender:[],stufen:{}}; } return LD; }
+  const ldName=c=>LEN?c.en:c.de, ldSay=c=>LEN?c.sayEn:c.sayDe, ldCap=c=>LEN?c.capEn:c.capDe, ldKont=c=>LEN?c.kontEn:c.kontDe;
+  const ldOk=()=>store.get("laender.ok",{}), ldStufeName=n=>{ const s=(LD.stufen||{})[n]||["Stufe "+n,"Level "+n]; return LEN?s[1]:s[0]; };
+  const ldIn=n=>LD.laender.filter(c=>c.stufe===+n);
+  function ldOffen(n){ if(+n<=1) return true; const prev=ldIn(+n-1), ok=ldOk(); return prev.length? prev.filter(c=>ok[c.iso]).length/prev.length>=.7 : true; }
+  /* Karte: Land farbig hervorheben und hinzoomen; Kleinstaaten bekommen einen roten Punkt */
+  function ldMap(box,c){ box.innerHTML=LD_SVG||""; const svg=box.querySelector("svg"); if(!svg) return; svg.classList.add("ld-svg");
+    const p=svg.querySelector("#"+c.iso); if(p) p.classList.add("hit");
+    const NS="http://www.w3.org/2000/svg", dot=document.createElementNS(NS,"circle"); dot.setAttribute("cx",c.xy[0]); dot.setAttribute("cy",c.xy[1]); dot.setAttribute("class","ld-dot"); svg.append(dot);
+    requestAnimationFrame(()=>{ let bb={x:c.xy[0],y:c.xy[1],width:0,height:0}; try{ if(p){ const b=p.getBBox(); if(b.width<300) bb=b; } }catch(e){}
+      const w=Math.min(1000,Math.max(bb.width*4,bb.height*4*1.9,90)), h=w*.52; dot.setAttribute("r",Math.max(1.6,w/80)); svg.setAttribute("viewBox",[bb.x+bb.width/2-w/2,bb.y+bb.height/2-h/2,w,h].map(v=>Math.round(v*10)/10).join(" ")); }); }
+  async function startLaender(){
+    stopSpeaking(); if(listening) rec?.stop(); await ldLoad();
     const el=$("#fly"), cv=$("#fly-cv"), ctx=cv.getContext("2d"); el.hidden=false; $("#fly-end").hidden=true; $("#fly-easy").hidden=true; $("#fly-new").hidden=true; $("#fly-brake").hidden=true;
-    const rounds=10, letters=[...new Set(LD_DATA.map(c=>ldFirst(c.name)))].sort(()=>Math.random()-.5);
-    Object.assign(fly,{goldHearts:0, mode:"laender", on:true, playing:false, raf:0, mistakes:0, hearts:0, maxHearts:3, easy:false, activeT:0, word:"", idx:0, items:[], parts:[], round:0, rounds, letters, points:0, maxPoints:rounds, done:[]});
+    const rounds=10;
+    Object.assign(fly,{goldHearts:0, mode:"laender", on:true, playing:false, raf:0, mistakes:0, hearts:0, maxHearts:3, easy:false, activeT:0, word:"", idx:0, items:[], parts:[], round:0, rounds, points:0, maxPoints:rounds, done:[]});
     $("#fly-time").textContent="⭐ 0"; $("#fly-hearts").replaceChildren(); $("#fly-oops").hidden=true; $("#fly-msg").textContent="";
     const fit=()=>{ cv.width=innerWidth*devicePixelRatio; cv.height=innerHeight*devicePixelRatio; drawBg(); }; fly.fit=fit; addEventListener("resize",fit);
     function drawBg(){ const W=cv.width,H=cv.height; const g=ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,"#13305e"); g.addColorStop(1,"#2d6fb5"); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
       ctx.globalAlpha=.12; ctx.font=Math.round(H*.5)+"px sans-serif"; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText("🌍",W*.5,H*.55); ctx.globalAlpha=1; }
     fit();
     let st=$("#ld-st"); if(!st){ st=document.createElement("div"); st.id="ld-st"; st.className="lr-st ld-st"; el.append(st); } st.hidden=false;
-    const header=()=>{ const b=$("#fly-word"); b.replaceChildren(); const pic=document.createElement("b"); pic.className="fly-pic"; pic.textContent="🌍"; b.append(pic);
-      const s=document.createElement("span"); s.className="w next"; s.textContent="Länder-Spiel · Runde "+(fly.round+1)+"/"+rounds; b.append(s); };
+    const header=t=>{ const b=$("#fly-word"); b.replaceChildren(); const pic=document.createElement("b"); pic.className="fly-pic"; pic.textContent="🌍"; b.append(pic);
+      const s=document.createElement("span"); s.className="w next"; s.textContent=t; b.append(s); };
     const pts=n=>{ fly.points+=n; $("#fly-time").textContent="⭐ "+fly.points; };
-    const waitSpeech=ms=>Promise.race([speechDone(), new Promise(r=>setTimeout(r,ms))]);
-    // Flaggen-Quiz: Flagge zeigen, Name schreiben + sagen, Kind drückt Grün (stimmt) oder Rot (stimmt nicht)
-    const flagEmo=iso=>String.fromCodePoint(...[...iso.toUpperCase()].map(c=>127397+c.charCodeAt(0)));
-    const pool=[...LD_DATA].sort(()=>Math.random()-.5);
-    async function round(){ if(!fly.on) return; if(fly.round>=rounds) return finish(); header();
-      const land=pool[fly.round % pool.length], truth=Math.random()<.5;
-      const others=LD_DATA.filter(c=>c.name!==land.name), sameCont=others.filter(c=>c.cont===land.cont);
-      const list=sameCont.length&&Math.random()<.7?sameCont:others, shown=truth?land:list[Math.floor(Math.random()*list.length)];
+    const say=(...parts)=>{ stopSpeaking(); parts.filter(Boolean).forEach(x=>sayChunk(x,.9)); };
+    /* 1) Stufe wählen */
+    header(LEN?"Countries":"Länder-Spiel"); const ok=ldOk(), N=Object.keys(LD.stufen||{}).map(Number);
+    const stufe=await new Promise(res=>{ st.innerHTML='<div class="lr-q">'+(LEN?"Which countries?":"Welche Länder?")+'</div><div class="ld-levels">'+N.map(n=>{ const list=ldIn(n), k=list.filter(c=>ok[c.iso]).length, open=ldOffen(n);
+        return '<button type="button" class="ld-lv'+(open?"":" locked")+'" data-n="'+n+'"'+(open?"":" disabled")+'><span class="fl">'+list.slice(0,3).map(c=>'<img src="vendor/flags/'+c.iso+'.svg" alt="">').join("")+'</span><b>'+(open?"":"🔒 ")+ldStufeName(n)+'</b><small>'+k+' / '+list.length+' ⭐</small></button>'; }).join("")+'</div>';
+      st.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>res(+b.dataset.n)); say(LEN?"Which countries do you want to play?":"Welche Länder möchtest du spielen?"); });
+    fly.stufe=stufe; const inStufe=ldIn(stufe);
+    /* Länder der Stufe, noch nicht gewusste zuerst */
+    const pool=[...inStufe].sort((a,b)=>((ok[a.iso]||0)-(ok[b.iso]||0))||(Math.random()-.5)); while(pool.length<rounds) pool.push(...[...inStufe].sort(()=>Math.random()-.5));
+    async function round(){ if(!fly.on) return; if(fly.round>=rounds) return finish(); header(ldStufeName(stufe)+" · "+(fly.round+1)+"/"+rounds);
+      const land=pool[fly.round], truth=Math.random()<.5;
+      const near=LD.laender.filter(c=>c.iso!==land.iso&&(land.nb||[]).includes(c.iso)), same=LD.laender.filter(c=>c.iso!==land.iso&&c.kontDe===land.kontDe), lst=(near.length&&Math.random()<.6)?near:(same.length?same:LD.laender.filter(c=>c.iso!==land.iso));
+      const shown=truth?land:lst[Math.floor(Math.random()*lst.length)];
       await new Promise(done=>{ let answered=false;
-        st.innerHTML='<div class="lr-q">Welches Land ist das?</div><div class="ld-info"><img class="ld-flag big" alt="Flagge" src="vendor/flags/'+land.iso+'.svg" onerror="this.outerHTML=\'<div class=ld-flagemo>'+flagEmo(land.iso)+'</div>\'"></div>'+
-          '<div class="ld-ask">Ist das <b>'+shown.name+'</b>?</div><div class="ld-yn"><button type="button" class="ld-yes">✅<span>Ja</span></button><button type="button" class="ld-no">❌<span>Nein</span></button></div><div class="lr-fb"></div>';
+        st.innerHTML='<div class="lr-q">'+(LEN?"Which country is this?":"Welches Land ist das?")+'</div><div class="ld-info"><img class="ld-flag big" alt="" src="vendor/flags/'+land.iso+'.svg"></div>'+
+          '<div class="ld-ask">'+(LEN?"Is this ":"Ist das ")+'<b>'+ldSay(shown)+'</b>?</div><div class="ld-yn"><button type="button" class="ld-yes">✅<span>'+(LEN?"Yes":"Ja")+'</span></button><button type="button" class="ld-no">❌<span>'+(LEN?"No":"Nein")+'</span></button></div><div class="lr-fb"></div>';
         const fb=st.querySelector(".lr-fb");
-        const ans=v=>{ if(answered) return; answered=true; const right=v===truth; if(right){ sfx("good"); pts(1); celebrate(); } else sfx("bad");
+        const ans=v=>{ if(answered) return; answered=true; const right=v===truth; if(right){ sfx("good"); pts(1); celebrate(); const o=ldOk(); o[land.iso]=(o[land.iso]||0)+1; store.set("laender.ok",o); } else sfx("bad");
           st.querySelector(v?".ld-yes":".ld-no").classList.add(right?"ok":"wrong");
-          const ex=truth?"Das ist die Flagge von "+land.name+".":"Das ist nicht "+shown.name+", sondern die Flagge von "+land.name+".";
-          fb.innerHTML=(right?"✅ Richtig! ":"❌ Leider falsch. ")+ex+'<div class="ld-cap">🏛️ Hauptstadt: <b>'+land.cap+'</b> · 🌍 '+land.cont+'</div><div id="ld-map" class="ld-map small">🗺️</div><div class="lr-row"><button type="button" class="lr-mic ld-next">Weiter ➜</button></div>';
-          ldLeaflet().then(okL=>{ const m=$("#ld-map"); if(!okL||!m||!window.L){ if(m) m.remove(); return; } m.textContent="";
-            const map=L.map(m,{zoomControl:false,attributionControl:true,scrollWheelZoom:false}).setView([land.lat,land.lng],Math.max(2,land.z-1));
-            L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:10,attribution:"© OpenStreetMap"}).addTo(map);
-            L.circleMarker([land.lat,land.lng],{radius:9,color:"#d7263d",fillColor:"#ff4d5e",fillOpacity:.9}).addTo(map); setTimeout(()=>map.invalidateSize(),200); });
-          fly.done.push(land.name);
-          stopSpeaking(); sayChunk((right?"Richtig! ":"Leider falsch. ")+ex+" Die Hauptstadt ist "+land.cap+".", .9);
+          fb.innerHTML=(right?"✅ "+(LEN?"Right!":"Richtig!"):"❌ "+(LEN?"Not quite.":"Leider falsch."))+" "+(LEN?"This is ":"Das ist ")+"<b>"+ldName(land)+"</b>."+
+            '<div class="ld-cap">🏛️ '+(LEN?"Capital":"Hauptstadt")+': <b>'+ldCap(land)+'</b> · 🌍 '+ldKont(land)+'</div><div class="ld-map small" id="ld-map"></div><div class="lr-row"><button type="button" class="lr-mic ld-next">'+(LEN?"Next":"Weiter")+' ➜</button></div>';
+          ldMap($("#ld-map"),land); fly.done.push(ldName(land)); setTimeout(()=>{ try{ fb.scrollIntoView({behavior:"smooth",block:"start"}); }catch(e){} },150);
+          say(right?(LEN?"Right!":"Richtig!"):(LEN?"Not quite.":"Leider falsch."), LEN?"This is":"Das ist", ldSay(land)+".", LEN?"The capital is":"Die Hauptstadt ist", ldCap(land)+".");
           st.querySelector(".ld-next").onclick=()=>{ stopSpeaking(); done(); }; };
         st.querySelector(".ld-yes").onclick=()=>ans(true); st.querySelector(".ld-no").onclick=()=>ans(false);
-        stopSpeaking(); sayChunk("Ist das "+shown.name+"? Drück Grün für Ja, oder Rot für Nein.", .9); });
+        say(LEN?"Is this":"Ist das", ldSay(shown)+"?", LEN?"Press green for yes, or red for no.":"Drück Grün für Ja, oder Rot für Nein."); });
       fly.round++; round(); }
-    function finish(){ st.hidden=true; const r=fly.points/fly.maxPoints, stars=r>=.8?3:r>=.5?2:1, b=bank.add(fly.points,1);
-      $("#fly-new").hidden=false; $("#fly-new").textContent="Neues Spiel"; $("#fly-easy").hidden=true; $("#fly-stars").textContent="🏆 "+"⭐".repeat(stars)+"☆".repeat(3-stars);
-      $("#fly-endtxt").textContent=(cfg.name?cfg.name+", du":"Du")+" hast "+fly.points+" von "+fly.maxPoints+" Flaggen richtig erkannt! 🌍 "+fly.done.join(", ")+".";
+    function finish(){ st.hidden=true; const r=fly.points/fly.maxPoints, stars=r>=.8?3:r>=.5?2:1; bank.add(fly.points,1);
+      const nxt=stufe+1, newly=(LD.stufen||{})[nxt]&&ldOffen(nxt);
+      $("#fly-new").hidden=false; $("#fly-new").textContent=LEN?"New game":"Neues Spiel"; $("#fly-easy").hidden=true; $("#fly-stars").textContent="🏆 "+"⭐".repeat(stars)+"☆".repeat(3-stars);
+      $("#fly-endtxt").textContent=(LEN?"You recognised "+fly.points+" of "+fly.maxPoints+" flags!":(cfg.name?cfg.name+", du":"Du")+" hast "+fly.points+" von "+fly.maxPoints+" Flaggen richtig erkannt!")+(newly?" 🔓 "+ldStufeName(nxt):"");
       $("#fly-end").hidden=false; for(let i=0;i<stars;i++) setTimeout(()=>celebrate(),i*300);
-      stopSpeaking(); sayChunk("Super! Du hast "+fly.points+" von "+fly.maxPoints+" Flaggen richtig erkannt!");
-      const f="kennt die Länder "+fly.done.join(", "); if(!facts.includes(f)){ facts.push(f); if(facts.length>30) facts=facts.slice(-30); store.set("facts",facts); } }
+      say(LEN?"Great! You recognised the flags!":"Super! Du hast die Flaggen erkannt!", newly?(LEN?"New countries are open!":"Neue Länder sind offen!"):""); }
     round();
   }
+  window.__ld={load:ldLoad,map:ldMap,offen:n=>ldOffen(n)};
 
   /* ================= RYAN – 3D-Blockwelt (4 Tage): Wörter sammeln, Haus bauen, sanfte Sternen-Nacht mit Buchstaben-Dieben ================= */
   const RG_WORDS=WL.RG_WORDS.split(" ").map(s=>{ const m=s.match(/^([A-Za-zÄÖÜäöüß]+)(.*)$/); return [m[1].toUpperCase(),m[2]]; });
@@ -2887,20 +2424,13 @@ Antworte NUR mit JSON in genau dieser Form:
       el.innerHTML=`<div class="em">${t.emoji||""}</div><div class="w${t.sentence?" sent":""}">${w}</div><div class="st">${st==="say"?"🔊 Hör gut zu …":st==="listen"?"🎤 Jetzt du! Sag es laut!":st==="tap"?"👆 Tippe auf 🎤 und sag es!":"🙂 Fast! Nochmal versuchen!"}</div>${window.Mundbild&&Mundbild.available()&&Mundbild.keyFor(t)?'<button class="rg-mouth" aria-label="Mundbild">👄</button>':""}`; mic.classList.toggle("on",st==="listen");
       el.style.pointerEvents=el.querySelector(".rg-mouth")?"auto":""; const mb=el.querySelector(".rg-mouth"); if(mb) mb.onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); clipFor(t,Mundbild.keyFor(t)); }; }
     function hearOnce(t,ms){ return new Promise(res=>{
-      const viaAI=()=>{ if(!(hasRec()&&(cfg.okey||mode==="proxy"))) return res({err:"none"});
-        navigator.mediaDevices.getUserMedia({audio:true}).then(st=>{ const ch=[]; const mr=new MediaRecorder(st); mr.ondataavailable=e=>ch.push(e.data);
-          mr.onstop=async()=>{ st.getTracks().forEach(x=>x.stop()); setMic("ok");
-            if(mode==="proxy"){ try{ const blob=new Blob(ch,{type:mr.mimeType||"audio/webm"}); const b64=await new Promise(ok=>{ const fr=new FileReader(); fr.onload=()=>ok(String(fr.result).split(",")[1]||""); fr.readAsDataURL(blob); });
-                const r=await fetch(PROXY_URL+"?action=stt",{method:"POST",headers:{"Content-Type":"application/json","X-Luno-Code":accessCode},body:JSON.stringify({audio:b64,mime:blob.type,prompt:talkSay(t)})}); const j=await r.json(); return res({alts:j.text?[j.text]:[]}); }catch{ return res({alts:[]}); } }
-            try{ const fd=new FormData(); fd.append("file",new Blob(ch,{type:mr.mimeType||"audio/webm"}),"wort.webm"); fd.append("model","gpt-4o-mini-transcribe"); fd.append("language","de"); fd.append("prompt","Ein Kind sagt ein deutsches Wort oder einen Buchstaben, zum Beispiel: "+talkSay(t));
-            const r=await fetch("https://api.openai.com/v1/audio/transcriptions",{method:"POST",headers:{Authorization:"Bearer "+cfg.okey},body:fd}); const j=await r.json(); res({alts:j.text?[j.text]:[]}); }catch{ res({alts:[]}); } };
-          mr.start(); setTimeout(()=>{ if(mr.state==="recording") mr.stop(); },2800); }).catch(e=>{ setMic("bad"); res({err:e&&e.name==="NotFoundError"?"audio-capture":"not-allowed"}); }); };
-      if(!SR || S.useAI) return viaAI();
+      const viaAI=()=>res({err:"none"});
+      if(!SR) return viaAI();
       let r; try{ r=new SR(); }catch{ return viaAI(); } r.lang=I18N.speechLang(); r.interimResults=true; r.maxAlternatives=5; window.__srHint=t&&t.text; r.continuous=false;
       let alts=[], done=false; const fin=v=>{ if(done) return; done=true; try{ r.abort(); }catch{} res(v); };
       r.onresult=e=>{ alts=[]; for(const x of e.results) for(const y of x) alts.push(y.transcript); if(talkOk(t,alts)||e.results[e.results.length-1].isFinal) fin({alts}); };
       r.onstart=()=>setMic("ok");
-      r.onerror=e=>{ if(e.error==="not-allowed"||e.error==="service-not-allowed") setMic("bad"); if((e.error==="service-not-allowed"||e.error==="network")&&(cfg.okey||mode==="proxy")){ done=true; S.useAI=true; return viaAI(); } fin({alts,err:e.error}); }; r.onend=()=>fin({alts});
+      r.onerror=e=>{ if(e.error==="not-allowed"||e.error==="service-not-allowed") setMic("bad"); fin({alts,err:e.error}); }; r.onend=()=>fin({alts});
       try{ r.start(); }catch{ fin({err:"start"}); } setTimeout(()=>fin({alts}),ms); }); }
     function micIntro(){ return new Promise(res=>{
       const d=document.createElement("div"); d.className="rg-micask"; d.innerHTML=`<div class="box"><div class="big">🎤</div><b>Darf ich dich hören?</b><p>Sag die Wörter laut – dann rennst du schneller und springst höher!</p><p class="sm">Gleich fragt das Gerät einmal nach dem Mikrofon. Tippe dann auf «Erlauben».</p><button class="yes">✅ Ja, los!</button><button class="no">Später</button></div>`;
@@ -2908,7 +2438,7 @@ Antworte NUR mit JSON in genau dieser Form:
       d.querySelector(".yes").onpointerdown=e=>{ e.stopPropagation(); d.remove(); stopSpeaking(); res(true); };
       d.querySelector(".no").onpointerdown=e=>{ e.stopPropagation(); d.remove(); res(false); }; }); }
     const hasRec=()=>!!(window.MediaRecorder&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
-    const canHear=()=>!!SR||(hasRec()&&!!(cfg.okey||mode==="proxy"));
+    const canHear=()=>!!SR;
     // Mikrofon-Status: grün = bereit, rot = gesperrt, grau = noch unbekannt
     function setMic(st){ S.mic=st; const d=$("#rg-mst"); if(d) d.className="mst"+(st==="ok"?" ok":(st==="bad"||st==="none")?" bad":""); }
     (async()=>{ if(!canHear()){ setMic("none"); return; } try{ const p=await navigator.permissions.query({name:"microphone"}); const f=()=>setMic(p.state==="granted"?"ok":p.state==="denied"?"bad":"unknown"); f(); p.onchange=f; }catch{ setMic(store.get("rg.mic",0)?"ok":"unknown"); } })();
@@ -2948,7 +2478,7 @@ Antworte NUR mit JSON in genau dieser Form:
       if(S.talk){ if(S.talk.wait&&fromTap){ S.talk.wait(); } return; }
       if(S.noMic){ const t=pickTalk(); S.talk=t; return pruefTalk(t); } /* ohne Mikrofon: prüfbare Aufgabe statt Selbstbestätigung */
       if(!canHear()){ setMic("none"); if(!S.noMic){ micHelp("none"); return; } }
-      else { const m=await ensureMic(); if(m==="later") return; if(m!=="ok"){ if(cfg.okey||mode==="proxy"){ S.useAI=true; } else { micHelp(m); return; } } }
+      else { const m=await ensureMic(); if(m==="later") return; if(m!=="ok"){ micHelp(m); return; } }
       const t=pickTalk(); S.talk=t; showTalk(t,"say"); stopSpeaking(); sayChunk("Sag:"); sayChunk(talkSay(t)+"!");
       await Promise.race([speechDone(), new Promise(r=>setTimeout(r,3500))]); await new Promise(r=>setTimeout(r,150));
       if(!canHear()){ return pruefTalk(t); } // ohne Spracherkennung: prüfbare Aufgabe, Punkte nur bei richtiger Lösung
@@ -2968,7 +2498,7 @@ Antworte NUR mit JSON in genau dieser Form:
     function nearBoss(){ const pp=player.position; let best=null, bd=40; for(const m of S.monsters){ if(!m.boss||m.dead) continue; const d=Math.hypot(m.g.position.x-pp.x,m.g.position.z-pp.z); if(d<bd){ bd=d; best=m; } } return best; }
     /* Mundbild-Clip zeigen; Clip-Zeit zählt nicht zur Spielzeit */
     function clipFor(t,k,done){ stopSpeaking(); Mundbild.show(k,sec=>{ if(sec>0&&(S.phase==="day"||S.phase==="build")) S.t=Math.max(0,S.t-sec); done&&done(); }); }
-    function talkWin(t){ S.talk=null; showTalk(null); mynaNod(); mynaFlap(); lernResult(t,true); if(!t.letter) wordFx(t); if(!S.useAI&&SR) setMic("ok"); S.boost=Math.min(3,S.boost+(t.sentence?2:1)); S.boostT=BOOST_T*(t.sentence?1.6:1); boostHUD(); sfx("good");
+    function talkWin(t){ S.talk=null; showTalk(null); mynaNod(); mynaFlap(); lernResult(t,true); if(!t.letter) wordFx(t); if(SR) setMic("ok"); S.boost=Math.min(3,S.boost+(t.sentence?2:1)); S.boostT=BOOST_T*(t.sentence?1.6:1); boostHUD(); sfx("good");
       if(t.sentence){ earnTaler(TAL.satzGesprochen*(t.bonus?2:1),t.bonus?"Bonus!":"Satz!"); feed(10,10); } else if(!t.letter){ earnTaler(TAL.wortGesprochen*(t.bonus?2:1),t.bonus?"Bonus!":""); S.spoken++; store.set(SPK_KEY,S.spoken); if(!window.Lern&&S.level<2&&S.spoken>=20) setTimeout(levelUp,1500); }
       if(t.letter){ feed(15,15); setTimeout(()=>yum("🔤","Buchstaben-Snack!"),300); } else feed(6,6);
       if(t.sign&&S.sign){ poof(S.sign.g.position,16); dropSign(); S.boost=Math.min(3,S.boost+1); boostHUD(); setTimeout(()=>bannerLocal("📜 Wort-Baum geschafft! Extra-Tempo! ⚡",2.5),2300); if(typeof earnTaler==="function") earnTaler(TAL.wortBaum,"Wort-Baum"); }
@@ -3049,7 +2579,7 @@ Antworte NUR mit JSON in genau dieser Form:
       const d=document.createElement("div"); d.className="rg-end"; d.innerHTML=`<div class="st">${win?"🏆 "+"⭐".repeat(stars)+"☆".repeat(3-stars):"🌟"}</div><p>${win?(cfg.name||"Du")+" hat alle 4 Tage und Sternen-Nächte geschafft! 🌙":"Schön gespielt! (Tag "+(S.day+1)+" von 4)"}<br>📝 ${S.words.length} Wörter: ${S.words.map(cap).join(", ")||"–"}<br>⚔️ ${S.kills} Monster besiegt</p><div><button id="rg-again">Nochmal</button><button id="rg-quit">Zurück zu Myna</button></div>`;
       root.append(d); $("#rg-again").onclick=()=>{ stop(); startRyan(); }; $("#rg-quit").onclick=stop;
       rgStop(); rgSay(win?"Juhu! Du hast alle vier Tage geschafft! Du bist ein echter Block-Held!":"Schön gespielt! Probier es gleich nochmal!");
-      if(win){ for(let i=0;i<stars;i++) setTimeout(()=>celebrate(),i*300); for(const w of S.words){ const f="kann "+cap(w)+" buchstabieren"; if(!facts.includes(f)) facts.push(f); } if(facts.length>30) facts=facts.slice(-30); store.set("facts",facts); } }
+      if(win){ for(let i=0;i<stars;i++) setTimeout(()=>celebrate(),i*300); for(const w of S.words){ const f="kann "+cap(w)+" buchstabieren"; if(!facts.includes(f)) facts.push(f); } if(facts.length>30) facts=facts.slice(-30); } }
     // ---------- Rundenzeit wählen (3/5/7 Min) – Spieler 1 wählt, Spieler 2 bestätigt ----------
     function pickUI(html){ let d=root.querySelector(".rg-pick"); if(!d){ d=document.createElement("div"); d.className="rg-pick"; root.append(d); } d.innerHTML=html; return d; }
     function closePick(){ const d=root.querySelector(".rg-pick"); if(d) d.remove(); }
@@ -3398,7 +2928,7 @@ Antworte NUR mit JSON in genau dieser Form:
       $("#fly-endtxt").textContent="Ziel! 🏁 "+(cfg.name?cfg.name+", du":"Du")+" hast "+cap(fly.word)+" in "+t.toFixed(1)+" Sekunden gesammelt!";
       $("#fly-end").hidden=false; sfx("win"); for(let i=0;i<stars;i++) setTimeout(()=>celebrate(),i*350);
       stopSpeaking(); sayChunk("Ziel! "+cap(fly.word)+"!"); sayLetters(fly.word); sayChunk(starWords(stars));
-      if(!facts.includes("kann "+cap(fly.word)+" buchstabieren")){ facts.push("kann "+cap(fly.word)+" buchstabieren"); if(facts.length>30) facts=facts.slice(-30); store.set("facts",facts); } }
+      if(!facts.includes("kann "+cap(fly.word)+" buchstabieren")){ facts.push("kann "+cap(fly.word)+" buchstabieren"); if(facts.length>30) facts=facts.slice(-30); } }
   }
   function drawRace(ctx,cv,dt){ const W=cv.width, H=cv.height, d=devicePixelRatio, hz=H*.36;
     const EMO="'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";
@@ -3464,76 +2994,35 @@ Antworte NUR mit JSON in genau dieser Form:
   async function startMynaLauf(){ if(!window.Laeufer||Laeufer.active()) return; if(!(await rgLoadThree())) return; stopSpeaking();
     Laeufer.start({T:window.THREE,fig:window.Figur?Figur.load():null,nextWord:()=>window.Lern&&Lern.next("collect"),say:t=>{ stopSpeaking(); sayChunk(t); },sfx,
       onEnd:r=>{ const k="rg.taler"+PK(); const n=Math.max(0,r.taler|0); if(n){ store.set(k,(+store.get(k,0)||0)+n); } setBubble(n?"Super gelaufen! Du hast "+n+" Mond-Taler gesammelt – die kannst du in der Block-Welt ausgeben.":"Super gelaufen!"); } }); }
-  function startGame(key){ $("#dlg-games").close(); setTimeout(()=>{ try{ document.activeElement&&document.activeElement.blur(); }catch{} },0); if(key==="flug"){ chooseFlightWord("flug"); return; } if(key==="rennen"){ chooseFlightWord("rennen"); return; } if(key==="karussell"){ chooseFlightWord("karussell"); return; } if(key==="lauf"){ chooseFlightWord("lauf"); return; } if(key==="ballons"){ chooseFlightWord("ballons"); return; } if(key==="robo"){ chooseFlightWord("robo"); return; } if(key==="lese"){ startLese(); return; } if(key==="laender"){ startLaender(); return; } if(key==="ryan"){ startRyan(); return; } if(key==="mynalauf"){ startMynaLauf(); return; } send("Lass uns spielen! "+GAMES[key]+" Erkläre das Spiel in einem Satz und fang direkt an.", true); }
+  function startGame(key){ $("#dlg-games").close(); setTimeout(()=>{ try{ document.activeElement&&document.activeElement.blur(); }catch{} },0); if(key==="flug"){ chooseFlightWord("flug"); return; } if(key==="rennen"){ chooseFlightWord("rennen"); return; } if(key==="karussell"){ chooseFlightWord("karussell"); return; } if(key==="lauf"){ chooseFlightWord("lauf"); return; } if(key==="ballons"){ chooseFlightWord("ballons"); return; } if(key==="robo"){ chooseFlightWord("robo"); return; } if(key==="lese"){ startLese(); return; } if(key==="laender"){ startLaender(); return; } if(key==="ryan"){ startRyan(); return; } if(key==="mynalauf"){ startMynaLauf(); return; } }
 
-  /* ---------- settings ---------- */
-  function showTTS(){ const v=$("#p-tts").value; $("#tts-browser").hidden=v!=="browser"; $("#tts-gemini").hidden=v!=="gemini"&&v!=="chirp"; $("#tts-openai").hidden=v!=="openai"; $("#tts-eleven").hidden=v!=="eleven"; }
-  function renderFacts(){ const ul=$("#p-facts"); ul.replaceChildren(); for(const f of facts){ const li=document.createElement("li"); li.textContent=f; ul.append(li); } }
-  $("#p-forget").onclick=()=>{ facts=[]; store.set("facts",facts); renderFacts(); };
-  function fillForm(){ renderFacts(); { const tl=$("#p-tilt"); if(tl){ try{ tl.checked=localStorage.getItem("luno.race.tilt")==="1"; }catch(e){} tl.onchange=()=>{ try{ localStorage.setItem("luno.race.tilt",tl.checked?"1":"0"); }catch(e){} if(tl.checked&&window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission) DeviceOrientationEvent.requestPermission().catch(()=>{}); }; } } for(const [id,k,d] of [["#p-volfx","luno.vol.fx",.8],["#p-volvoice","luno.vol.voice",1]]){ const el=$(id); if(el){ let v=d; try{ const x=localStorage.getItem(k); if(x!=null) v=+x; }catch(e){} el.value=Math.round(v*100); el.oninput=()=>{ try{ localStorage.setItem(k,String(el.value/100)); }catch(e){} if(id==="#p-volfx") sfx("good"); }; } } { const pn=$("#p-namen"); if(pn){ pn.checked=!!(window.Laut&&Laut.namen()); pn.onchange=()=>Laut.setNamen(pn.checked); } } $("#p-tech").open = !(cfg.akey || mode==="proxy"); $("#p-name").value=cfg.name; $("#p-age").value=String(cfg.age); $("#p-auto").checked=!!cfg.auto; $("#p-akey").value=cfg.akey; $("#p-model").value=cfg.model;
-    $("#p-tts").value=cfg.tts; $("#p-okey").value=cfg.okey; $("#p-ovoice").value=cfg.ovoice; $("#p-ekey").value=cfg.ekey; $("#p-evoice").value=cfg.evoice; $("#p-gkey").value=cfg.gkey||""; $("#p-ckey").value=cfg.ckey||""; $("#p-pkey").value=cfg.pkey||""; $("#p-aiimg").checked=cfg.aiimg===true; $("#p-ukey").value=cfg.ukey||""; $("#p-xkey").value=cfg.xkey||""; $("#p-young").value=String(cfg.young||0); $("#p-young-v").textContent=cfg.young||0; loadVoices(); showTTS(); }
-  $("#p-young").oninput=()=>{ $("#p-young-v").textContent=$("#p-young").value; };
-  function readForm(){ cfg={name:$("#p-name").value.trim(), age:+$("#p-age").value, auto:$("#p-auto").checked, akey:$("#p-akey").value.trim(), model:$("#p-model").value,
-    tts:$("#p-tts").value, voice:$("#p-voice").value, okey:$("#p-okey").value.trim(), ovoice:$("#p-ovoice").value, ekey:$("#p-ekey").value.trim(), evoice:$("#p-evoice").value.trim(), gkey:$("#p-gkey").value.trim(), ckey:$("#p-ckey").value.trim(), pkey:$("#p-pkey").value.trim(), aiimg:$("#p-aiimg").checked, ukey:$("#p-ukey").value.trim(), xkey:$("#p-xkey").value.trim(), young:+$("#p-young").value};
-    store.set("cfg",cfg); renderHeader(); }
-  $("#p-tts").onchange=showTTS;
-  $("#p-abc").onclick=()=>{ readForm(); stopSpeaking(); try{ for(const k of Object.keys(localStorage)) if(/^luno\.ltr\d/.test(k) && !/^luno\.ltr4\./.test(k)) localStorage.removeItem(k); }catch{}
-    sayChunk("Das Alphabet:"); sayLetters("ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ"); };
-  $("#p-diag").onclick=async()=>{ readForm(); const out=$("#p-diagout"); out.replaceChildren();
-    const row=(name)=>{ const li=document.createElement("li"); li.textContent=name+": prüfe …"; out.append(li); return (ok,msg)=>{ li.textContent=(ok?"✅ ":"❌ ")+name+": "+msg; }; };
-    const t0=()=>performance.now(), ms=s=>Math.round(performance.now()-s)+" ms";
-    const tasks=[];
-    { const done=row("Claude (Antworten)"); tasks.push((async()=>{ if(!cfg.akey) return done(false,"kein Schlüssel eingetragen"); const s=t0();
-      try{ const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"x-api-key":cfg.akey,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true","content-type":"application/json"},body:JSON.stringify({model:cfg.model||"claude-haiku-5-5",max_tokens:5,messages:[{role:"user",content:"Sag Hallo"}]})});
-        done(r.ok, r.ok?"funktioniert ("+ms(s)+")":"Fehler "+r.status+(r.status===401?" – Schlüssel falsch":r.status===400?" – evtl. kein Guthaben":"")); }catch(e){ done(false,"keine Verbindung"); } })()); }
-    { const done=row("Stimme Chirp 3 HD (Leda)"); tasks.push((async()=>{ if(!(cfg.ckey||cfg.gkey)) return done(false,"kein Stimm-Schlüssel eingetragen"); const s=t0();
-      try{ await chirpTTS("Hallo"); done(true,"funktioniert ("+ms(s)+")"); }catch(e){ const m=String(e.message); done(false, m+(/403/.test(m)?" – API nicht aktiviert, Projekt ohne Abrechnung oder Schlüssel-Einschränkung":/400/.test(m)?" – Schlüssel ungültig":"")); } })()); }
-    { const done=row("Stimme Gemini (Ersatz)"); tasks.push((async()=>{ if(!cfg.gkey) return done(false,"kein Schlüssel eingetragen"); const s=t0();
-      try{ await geminiTTS("Hallo"); done(true,"funktioniert ("+ms(s)+")"); }catch(e){ const m=String(e.message); done(false, m+(/429/.test(m)?" – Gratis-Limit erreicht":"")); } })()); }
-    { const done=row("Bilder Pixabay"); tasks.push((async()=>{ if(!cfg.pkey) return done(false,"kein Schlüssel eingetragen"); const s=t0();
-      try{ const l=await pixabayImages("tiger"); done(l.length>0, l.length?"funktioniert ("+ms(s)+")":"keine Antwort – Schlüssel prüfen"); }catch{ done(false,"keine Verbindung"); } })()); }
-    { const done=row("Bilder Unsplash"); tasks.push((async()=>{ if(!cfg.ukey) return done(false,"kein Schlüssel eingetragen (optional)"); const s=t0();
-      try{ const l=await unsplashImages("tiger"); done(l.length>0, l.length?"funktioniert ("+ms(s)+")":"keine Antwort – Access Key prüfen"); }catch{ done(false,"keine Verbindung"); } })()); }
-    { const done=row("Bild-Test komplett (Tiger)"); tasks.push((async()=>{ const s=t0();
-      try{
-        const lists=await Promise.all([cfg.pkey?pixabayImages("tiger animal").catch(()=>[]):[], cfg.ukey?unsplashImages("tiger animal").catch(()=>[]):[], wikiExact("de","Tiger").catch(()=>[])]);
-        const cands=[]; for(let i=0;i<3;i++) for(const l of lists) if(l[i]) cands.push(l[i]);
-        if(!cands.length) return done(false,"keine Bilder gefunden");
-        const c=cands[0]; const ok=await imageIsOk(c.src,"Tiger");
-        const chk= ok===true?"Prüfung JA": ok===false?"Prüfung NEIN": "Prüfung nicht möglich (zählt als OK bei "+c.src2+")";
-        const loaded=await new Promise(res=>{ const im=new Image(); im.referrerPolicy="no-referrer"; im.onload=()=>res(true); im.onerror=()=>res(false); setTimeout(()=>res(false),8000); im.src=c.src; });
-        done(loaded && (ok===true || (ok===null && c.src2!=="Wikipedia")), cands.length+" Kandidaten, erstes von "+c.src2+", "+chk+", Laden "+(loaded?"OK":"FEHLER")+" ("+ms(s)+")");
-      }catch(e){ done(false,"Fehler: "+e.message); } })()); }
-    { const done=row("Bilder Wikipedia"); tasks.push((async()=>{ const s=t0(); try{ const l=await wikiExact("de","Tiger"); done(l.length>0, l.length?"funktioniert ("+ms(s)+")":"keine Antwort"); }catch{ done(false,"keine Verbindung"); } })()); }
-    await Promise.all(tasks); };
-  $("#p-link").onclick=async()=>{ readForm();
-    const d={aiimg:cfg.aiimg,ckey:cfg.ckey,akey:cfg.akey,gkey:cfg.gkey,pkey:cfg.pkey,ukey:cfg.ukey,xkey:cfg.xkey,okey:cfg.okey,name:cfg.name,age:cfg.age,young:cfg.young,tts:cfg.tts,model:cfg.model,auto:cfg.auto};
-    const link=location.origin+location.pathname+"#setup="+b64e(JSON.stringify(d));
-    const out=$("#p-linkout"); out.hidden=false; out.value=link; out.select();
-    try{ await navigator.clipboard.writeText(link); $("#p-link").textContent="Kopiert ✓ – jetzt z. B. per WhatsApp ans Tablet schicken"; }
-    catch{ $("#p-link").textContent="Link markiert – mit Cmd+C kopieren"; } };
-  $("#p-test").onclick=()=>{ readForm(); note(""); const used=$("#p-tts").selectedOptions[0]?.textContent||""; setTimeout(()=>{ const n=$("#note").textContent; if(n) $("#p-diag").click(); }, 4000); speak("Hallo"+(cfg.name?" "+cfg.name:"")+"! Ich bin Myna. Wollen wir zusammen ein Rätsel spielen?"); };
+  /* ---------- settings (ohne Schlüssel, ohne fremde Dienste) ---------- */
+  function fillForm(){ { const tl=$("#p-tilt"); if(tl){ try{ tl.checked=localStorage.getItem("luno.race.tilt")==="1"; }catch(e){} tl.onchange=()=>{ try{ localStorage.setItem("luno.race.tilt",tl.checked?"1":"0"); }catch(e){} if(tl.checked&&window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission) DeviceOrientationEvent.requestPermission().catch(()=>{}); }; } }
+    { const nm=$("#p-namen"); if(nm&&window.Laut){ nm.checked=Laut.namen(); nm.onchange=()=>Laut.setNamen(nm.checked); } }
+    [["#p-volfx","luno.vol.fx",.8],["#p-volvoice","luno.vol.voice",1]].forEach(([id,k,d])=>{ const el=$(id); if(!el) return; let v=d; try{ const x=localStorage.getItem(k); if(x!=null) v=+x; }catch(e){} el.value=Math.round(v*100); el.oninput=()=>{ try{ localStorage.setItem(k,String(el.value/100)); }catch(e){} }; });
+    $("#p-name").value=cfg.name; $("#p-age").value=String(cfg.age||5); loadVoices(); }
+  function readForm(){ cfg=Object.assign({},cfg,{name:$("#p-name").value.trim(), age:+$("#p-age").value, voice:$("#p-voice").value}); store.set("cfg",cfg); renderHeader(); }
+  $("#p-abc").onclick=()=>{ readForm(); stopSpeaking(); sayChunk("Die Laute:"); sayLetters("ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ"); };
+  $("#p-test").onclick=()=>{ readForm(); note(""); speak("Hallo"+(cfg.name?" "+cfg.name:"")+"! Ich bin Myna. Super gemacht!"); };
   $("#parents-form").addEventListener("submit", readForm);
-  $("#p-reset").onclick=()=>{ turns=[]; stars=0; store.set("stars",0); renderHeader(); $("#dlg-parents").close(); stopSpeaking();
-    setBubble("Hallo, ich bin Myna – ich spreche alles nach! Drück auf den gelben Knopf und sag mir Hallo!");
-    renderChoices([{text:"Tier-Rätsel",emoji:"🦁"},{text:"Geschichte",emoji:"📖"},{text:"Zählen",emoji:"🔢"}]); };
+  $("#p-reset").onclick=()=>{ stars=0; store.set("stars",0); renderHeader(); $("#dlg-parents").close(); stopSpeaking();
+    setBubble("Hallo, ich bin Myna – ich spreche alles nach! Drück auf den gelben Knopf und sag mir Hallo!"); renderChoices([]); };
 
-  if(STORE){ $("#choices").replaceChildren(); try{ const pr=(store.get("profiles",[])||[]).find(p=>p.id===PID); if(pr){ cfg.name=pr.name||""; } }catch{} renderHeader(); }
-  /* Myna spricht alles nach (Store-App: ohne KI, nur Gerätestimme) */
+  { $("#choices").replaceChildren(); if(STORE) try{ const pr=(store.get("profiles",[])||[]).find(p=>p.id===PID); if(pr){ cfg.name=pr.name||""; } }catch{} renderHeader(); }
+  /* Myna spricht alles nach (ohne KI) */
   function mynaEcho(text){ const t=String(text).trim().slice(0,120); if(!t) return; setBubble("„"+t+"“"); app.classList.add("happy"); setTimeout(()=>app.classList.remove("happy"),1100);
     stars++; store.set("stars",stars); renderHeader(); speak(t); }
   /* Erster Start: Myna stellt sich vor */
   const INTRO="Hallo, ich bin Myna – ich spreche alles nach!";
   if(!store.get("intro",false)){ setBubble(INTRO+" Drück auf den gelben Knopf und sag etwas!"); const once=()=>{ removeEventListener("pointerdown",once,true); store.set("intro",true); setTimeout(()=>window.MeineFigur&&MeineFigur.firstChoice&&MeineFigur.firstChoice(),9000); speak(INTRO); }; addEventListener("pointerdown",once,true); }
-  else if(STORE) setBubble("Hallo"+(cfg.name?" "+cfg.name:"")+"! Drück auf den gelben Knopf und sag etwas – ich spreche es nach!");
+  else setBubble("Hallo"+(cfg.name?" "+cfg.name:"")+"! Drück auf den gelben Knopf und sag etwas – ich spreche es nach!");
 
   /* ---------- wiring ---------- */
   document.addEventListener("click", e=>{
     const g=e.target.closest("[data-game]"); if(g){ startGame(g.dataset.game); return; }
     const s=e.target.closest("[data-say]"); if(s) send(s.dataset.say);
   });
-  $("#kid").onclick=()=>STORE? speak(["Hihi, das kitzelt!","Hallo! Ich bin Myna!","Sag etwas, ich spreche es nach!"][Math.floor(Math.random()*3)]) : send(turns.length? "Kitzel! Hihi!" : "Hallo Myna! Wer bist du?");
-  $("#type-form").addEventListener("submit", e=>{ e.preventDefault(); const v=$("#type-in").value.trim(); $("#type-in").value=""; send(v); });
+  $("#kid").onclick=()=>speak(["Hihi, das kitzelt!","Hallo! Ich bin Myna!","Sag etwas, ich spreche es nach!"][Math.floor(Math.random()*3)]);
   $("#btn-games").onclick=()=>$("#dlg-games").showModal();
   $("#games-close").onclick=()=>$("#dlg-games").close();
   $("#btn-parents").onclick=()=>{ fillForm(); $("#dlg-parents").showModal(); };
@@ -3542,19 +3031,6 @@ Antworte NUR mit JSON in genau dieser Form:
   document.querySelectorAll("#langsw button").forEach(b=>{ b.classList.toggle("on",b.dataset.l===LANG); b.onclick=()=>{ if(b.dataset.l!==LANG){ stopSpeaking(); I18N.setLang(b.dataset.l); } }; });
 
   renderHeader();
-  if(setupDone) setBubble((cfg.name?"Hallo "+cfg.name+"! ":"Hallo! ")+"Ich bin Myna – ich spreche alles nach! Drück auf den gelben Knopf und sag mir Hallo!");
-  (async()=>{
-    if(window.claude?.use){ try{ sample = await claude.use("sample"); }catch{ sample=null; } }
-    mode = sample ? "claude" : (PROXY_URL && accessCode ? "proxy" : "api");
-    $("#api-box").hidden = mode!=="api";
-    if(mode==="proxy"){
-      const tts=$("#p-tts"); tts.replaceChildren(new Option("Online-Stimme (natürlich)","server"), new Option("Gerätestimme","browser"));
-      if(cfg.tts!=="browser") cfg.tts="server";
-      try{ const r=await fetch(PROXY_URL+"?action=info",{method:"POST",headers:{"Content-Type":"application/json","X-Luno-Code":accessCode},body:"{}"});
-        if(r.ok){ serverTts=(await r.json()).tts||"browser"; } }catch{}
-    }
-    if(mode==="claude"){ $("#p-auto").closest("label").hidden=true; }
-  })();
   // Spieler 2 (Link …/luno/2): direkt in die Block-Welt, nach einem Tipp (für Ton)
   if(window.LUNO_PLAYER===2){ const b=document.createElement("button"); b.id="p2-start"; b.textContent="🧱 Spieler 2 – Los geht’s!";
     b.style.cssText="position:fixed;inset:0;z-index:70;border:0;background:linear-gradient(#2d6fb5,#13305e);color:#fff;font:800 clamp(1.6rem,5vw,2.6rem) Nunito,sans-serif";

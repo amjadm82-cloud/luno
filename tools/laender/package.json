@@ -1,0 +1,4 @@
+{
+ "name":"mynalingua-laender","private":true,"type":"module",
+ "dependencies":{"flag-icons":"^7","world-countries":"^5","world-atlas":"^2","topojson-client":"^3","d3-geo":"^3","i18n-iso-countries":"^7","topojson-simplify":"^3"}
+}
