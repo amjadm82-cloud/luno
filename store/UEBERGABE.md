@@ -6,9 +6,10 @@ Stand: 29.11.2026 · Repository: amjadm82-cloud/luno · Bundle ID: `com.medisoni
 
 | Bereich | Stand |
 |---|---|
-| **Figur** | Neue, hochwertige 3D-Kinderfigur (eigenes Design) mit Gelenken, Gesicht, Lidschlag und natürlichem Laufen. Standard ist das Kind mit Fussball. Myna sitzt klein auf der Schulter, nickt und flattert. |
-| **Meine Figur** | 6 Grundfiguren: Fussballer, Astronautin, Rennfahrer, Forscherin, Ninja-Sportlerin, Mond-Ritter. Anpassbar sind Haut, Frisur (6), Haarfarbe, Kleider, Schuhe, Mütze, Nummer und Name. Extras kosten Mond-Taler: Leuchtschuhe, Umhang, Helm, Sternenbrille, Mond-Krone. Die Figur wird pro Kind gespeichert und synchronisiert. Im Mehrspieler sieht jeder die Figur des anderen. |
-| **Icons und Bilder** | App-Icon, Startbild, Startbildschirm, Store-Screenshots und das Webseiten-Bild zeigen die neue Figur. |
+| **Sanft ab 4 (neu)** | Kein Schlagen, Kämpfen oder Schiessen mehr. Statt Monster gibt es freundliche Buchstaben-Diebe (Kicher-Geist, Mond-Drachi): Sie schnappen höchstens einen Buchstaben, man holt ihn durch Einholen, Antippen, «Fangen» oder ein richtig gesprochenes Wort zurück. Die Sternen-Nacht ist sanft, die Buchstaben leuchten. Ist der Ess- oder Trinkbalken leer, gibt es eine Snack-Pause ohne Verlust. Mond-Sterne gehen nur beim Stolpern verloren, mit sofortiger zweiter Chance. Lautstärke für Geräusche und Myna-Stimme im Elternbereich. |
+| **Figuren (neu)** | Standard ist wieder Luno (stachelige braune Haare, türkises Trikot mit orangem Streifen, Fussball), jetzt in 3D. Es gibt je 6 Jungen- und Mädchenfiguren mit eigenen Gesichtern, sichtbaren Frisuren, sportlichem Körperbau, längeren Armen und Beinen, Händen mit Fingern und Torjubel. In «Meine Figur» wählt das Kind zuerst Junge oder Mädchen, beim ersten Start ebenso. Die Figur ist pro Kind gespeichert und im Mehrspieler sichtbar. |
+| **Autorennen (neu)** | 5 Strecken: Mond-Stadt, Wüste, Schnee-Berge, Küste, Nacht-Stadt. Einstieg über das Schild «Rennen» oder im Autohaus. Ablauf: Auto wählen, Countdown, 2 Runden gegen 3 Gegner. Unterwegs gibt es Buchstaben-Tore, Turbo nur bei richtig erkanntem Wort, Taler auf der Strecke, weiches Abprallen ohne Schaden. Am Ende Podest mit Pokal und Taler je Platz (30/20/10/5), danach zurück an dieselbe Stelle. Zu zweit im Familienraum möglich. Neu im Autohaus: Lackierung und Felgen sowie 3 neue Autos. |
+| **Myna-Lauf 3D (neu)** | Endlos-Läufer mit der eigenen Figur: Buchstaben-Tore, Taler, Jetpack. Hindernisse lassen nur stolpern. |
 | **Sprache** | Deutsch ist immer Standard, auch auf einem englischen Gerät. Knopf DE \| EN, Sprache pro Kinderprofil. |
 | **Faire Punkte** | Den Knopf «Ich hab es gesagt» gibt es nicht mehr. Punkte, Taler, Bonuszeit und Boost gibt es nur bei erkannter richtiger Aussprache. Ohne Mikrofon kommt eine Prüf-Aufgabe: richtiges Bild, richtigen Buchstaben oder die richtige Reihenfolge antippen. |
 | **Suchwort** | Bild und ganzes Wort stehen immer oben, der gesuchte Laut ist farbig. Myna sagt «Schwester … sch». Wiederholung nach 8 s, höchstens 3-mal. Myna-Knopf «Nochmal hören». Am Schluss das ganze Wort sprechen. |
@@ -85,6 +86,15 @@ Stand: 29.11.2026 · Repository: amjadm82-cloud/luno · Bundle ID: `com.medisoni
 
 ## 4. Test-Checkliste für echte Geräte
 
+- [ ] **Sanft:** Kein Schlagen, keine Grusel-Effekte. Die Buchstaben-Diebe sind freundlich, ein leerer Balken bringt eine Snack-Pause.
+- [ ] **Figuren:** Luno sieht aus wie früher, nur in 3D. Die Kinder erkennen sofort Junge und Mädchen.
+- [ ] **Rennen:**
+  - [ ] Einstieg aus der Welt, Countdown, 2 Runden
+  - [ ] Tore, Turbo nur bei richtigem Sprechen
+  - [ ] Podest, Rückkehr in die Welt
+  - [ ] Zu zweit im Familienraum
+  - [ ] Flüssig auf iPhone und Tablet
+- [ ] **Myna-Lauf 3D:** Flüssig auf iPhone und Tablet, Taler kommen in der Block-Welt an.
 - [ ] **Erststart auf einem englischen Gerät:** Alles ist auf Deutsch. Der DE|EN-Knopf wechselt Texte, Wörter und Stimme.
 - [ ] **Meine Figur:** Figur wählen und anpassen. Sie bleibt pro Kind gespeichert und erscheint im Mehrspieler beim anderen Kind.
 - [ ] **Spieler 1 und Spieler 2:**

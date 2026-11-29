@@ -11,7 +11,7 @@ Datenschutz-URL: https://mynalingua.com/datenschutz.html (EN: en-datenschutz.htm
 **App-Name:** MynaLingua
 **Untertitel (Apple, max. 30):** Lernspiele: Lesen & Sprechen
 **Kurzbeschreibung (Google, max. 80):** Myna, der sprechende Vogel: Buchstaben, Wörter und Sätze spielend lernen.
-**Werbetext (Apple, max. 170):** Neu: Block-Welt mit Autohaus und gesundem Mond-Markt. Wörter sagen, Haus bauen, zusammen spielen – ohne Werbung und ohne Tracking.
+**Werbetext (Apple, max. 170):** Neu: Autorennen mit 5 Strecken, Myna-Lauf 3D und Luno als Junge oder Mädchen. Wörter sagen, Tore treffen, zusammen spielen – ohne Werbung, ohne Gewalt.
 **Stichwörter (Apple, max. 100 Zeichen):** lesen,lernen,buchstaben,abc,sprechen,kinder,erstklässler,wörter,deutsch,englisch,schule,vorschule
 
 **Beschreibung:**
@@ -24,6 +24,9 @@ SPIELE
 • Lese-Rallye: Buchstaben, Wörter und Sätze lesen und dafür Turbo im Rennen bekommen
 • Robo-Flitzer: Wörter und Sätze sammeln
 • Länder-Spiel: Flaggen und Hauptstädte entdecken
+• Autorennen: 5 Strecken (Mond-Stadt, Wüste, Schnee-Berge, Küste, Nacht-Stadt), durch das Tor mit dem richtigen Laut fahren, Turbo durch richtiges Sprechen – ganz ohne Crash
+• Myna-Lauf 3D: mit der eigenen Figur durch die Mond-Welt laufen, Buchstaben-Tore, Taler und Jetpack
+• Meine Figur: Junge oder Mädchen wählen, Frisur, Farben, Trikotnummer und Name – Myna sitzt immer auf der Schulter
 • Block-Welt 3D: Wörter sprechen, mit Blöcken ein eigenes Haus bauen, Autos im Autohaus kaufen, im Mond-Markt gesund essen und in der Sternen-Nacht lustige Buchstaben-Diebe einholen – ganz ohne Kämpfen
 
 SPRECHEN STATT NUR TIPPEN
@@ -55,7 +58,7 @@ Nutzungsbedingungen: https://mynalingua.com/nutzungsbedingungen.html
 **App name:** MynaLingua
 **Subtitle (Apple, max. 30):** Learning games: read & speak
 **Short description (Google, max. 80):** Myna, the talking bird: learn letters, words and sentences through play.
-**Promotional text (Apple, max. 170):** New: Block World with a car dealer and a healthy Moon Market. Say words, build a house, play together – no ads, no tracking.
+**Promotional text (Apple, max. 170):** New: car races on 5 tracks, Myna Run 3D and your own boy or girl character. Say words, hit gates, play together – no ads, no violence.
 **Keywords (Apple, max. 100 characters):** reading,phonics,abc,letters,speaking,kids,words,spelling,german,english,school,learn
 
 **Description:**
@@ -68,6 +71,9 @@ GAMES
 • Reading Rally: read letters, words and sentences and earn turbo for the race
 • Robo Racer: collect words and sentences
 • Countries Game: discover flags and capitals
+• Car race: 5 tracks (Moon City, desert, snowy mountains, coast, night city), drive through the gate with the right sound, turbo by speaking correctly – no crashes
+• Myna Run 3D: run through the moon world with your own character, letter gates, coins and a jetpack
+• My character: choose boy or girl, hairstyle, colours, shirt number and name – Myna always sits on the shoulder
 • Block World 3D: say words, build your own house with blocks, buy cars at the car dealer, eat healthy food at the Moon Market and catch funny letter thieves on starry nights – no fighting at all
 
 SPEAK, DON'T JUST TAP
