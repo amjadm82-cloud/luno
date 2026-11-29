@@ -128,7 +128,7 @@
     d.querySelector("[data-r]").onclick=async()=>{ if(!P||!(await rcInit())){ er.textContent=T("Wiederherstellen geht nur in der App."); return; } try{ const r=await P.restorePurchases(); setPremium(r.customerInfo); er.textContent=premium()?"✅ "+T("Abo gefunden – alles ist offen."):T("Kein aktives Abo gefunden."); }catch(e){ er.textContent=T("Wiederherstellen hat nicht geklappt."); } }; }
   function markLocks(){ if(!STORE) return; const free=premium(); document.querySelectorAll("[data-game]").forEach(b=>{ const g=b.dataset.game; let l=b.querySelector(".myna-lock"); const lock=!free&&!FREE.includes(g)&&!(TRIAL_GAMES[g]&&LS.get("trial."+g,0)<TRIAL_GAMES[g]);
       if(lock&&!l){ l=document.createElement("span"); l.className="myna-lock"; l.textContent="🔒"; b.append(l); } if(!lock&&l) l.remove(); }); }
-  async function askParents(){ const d=overlay(`<div style="text-align:center"><div style="font-size:4rem">🔒</div><h2 style="margin:0">${T("Frag deine Eltern")}</h2><p>${T("Dieses Spiel gehört zu MynaLingua Familie. Mama oder Papa können es freischalten.")}</p><button class="myna-btn gold" data-go="1">👨‍👩‍👧 ${T("Für Eltern")}</button></div>`);
+  async function askParents(){ const d=overlay(`<div style="text-align:center"><div style="font-size:4rem">🔒</div><h2 style="margin:0">${T("Frag deine Eltern")}</h2><p>${T("Weiter lernen mit allen Wörtern und allen Spielen: Mama oder Papa können MynaLingua Familie freischalten.")}</p><button class="myna-btn gold" data-go="1">👨‍👩‍👧 ${T("Für Eltern")}</button></div>`);
     d.querySelector("[data-go]").onclick=async()=>{ d.remove(); if(await gate()) paywall(); }; }
 
   /* ---------- 5. Familienraum: 2 Spieler nur in der eigenen Familie ---------- */
@@ -151,8 +151,9 @@
     window.MYNA_ROOM=id; window.LUNO_PLAYER=role==="client"?2:1; window.__rgRole=role; return true; }
 
   /* ---------- 6. Links nur hinter der Elternsperre ---------- */
-  const LINKS={de:{privacy:"/datenschutz/",terms:"/nutzungsbedingungen/",support:"/support/",imprint:"/impressum/",delete:"/konto-loeschen/"},en:{privacy:"/en/privacy/",terms:"/en/terms/",support:"/en/support/",imprint:"/en/imprint/",delete:"/en/delete-account/"}};
-  function openLink(k){ const url=WEB+((LINKS[LANG]||LINKS.en)[k]||"/"); const B=plug("Browser"); if(B) B.open({url}); else window.open(url,"_blank","noopener"); }
+  /* Seiten auf mynalingua.com (bestehende Webseite) */
+  const LINKS={de:{privacy:"/datenschutz.html",terms:"/nutzungsbedingungen.html",imprint:"/impressum.html",delete:"/konto-loeschen.html",prices:"/preise.html"},en:{privacy:"/datenschutz.html",terms:"/en-nutzungsbedingungen.html",imprint:"/impressum.html",delete:"/en-konto-loeschen.html",prices:"/en-preise.html"}};
+  function openLink(k){ if(k==="support"){ location.href="mailto:support@mynalingua.com?subject=MynaLingua"; return; } const url=WEB+((LINKS[LANG]||LINKS.de)[k]||"/"); const B=plug("Browser"); if(B) B.open({url}); else window.open(url,"_blank","noopener"); }
   function manageSub(){ const url=PLATFORM==="ios"?"https://apps.apple.com/account/subscriptions":"https://play.google.com/store/account/subscriptions"; const B=plug("Browser"); if(B) B.open({url}); else window.open(url,"_blank","noopener"); }
   function toast(t){ const d=document.createElement("div"); d.style.cssText="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2a2160;color:#fff;padding:12px 18px;border-radius:16px;z-index:9500;font:800 1rem Nunito,sans-serif;max-width:90vw;text-align:center"; d.textContent=t; document.body.append(d); setTimeout(()=>d.remove(),3500); }
 
@@ -165,7 +166,7 @@
       ${profiles.map((p,i)=>`<div class="myna-card myna-row"><span style="font-size:2rem">${esc(p.avatar)}</span><b style="flex:1">${esc(p.name||T("Kind"))}</b><button class="myna-btn ghost" data-edit="${i}">✏️</button>${profiles.length>1?`<button class="myna-btn warn" data-delk="${i}">🗑️</button>`:""}</div>`).join("")}
       ${profiles.length<MAXK?`<button class="myna-btn" data-add="1">➕ ${T("Kind hinzufügen")}</button>`:""}
       <p class="hint">${T("Nur Vorname oder Spitzname und ein Tier-Bild. Kein Geburtsdatum, keine Fotos.")}</p>
-      <h3>⭐ ${T("Abo")}</h3><div class="myna-card">${premium()?"✅ "+T("MynaLingua Familie ist aktiv."):T("Gratis-Version: Block-Welt mit den ersten Wörtern.")}</div>
+      <h3>⭐ ${T("Abo")}</h3><div class="myna-card">${premium()?"✅ "+T("MynaLingua Familie ist aktiv."):T("Gratis-Version: Block-Welt mit 10 Wörtern.")}</div>
       <div class="myna-row"><button class="myna-btn gold" data-sub="1">${premium()?T("Abo ansehen"):T("Alle Spiele freischalten")}</button><button class="myna-btn ghost" data-manage="1">${T("Abo verwalten / kündigen")}</button></div>
       <h3>🔑 ${T("Elternkonto")}</h3><div data-acc></div>
       <h3>🎤 ${T("Mikrofon")}</h3><p class="hint">${T("Myna hört nur zu, solange der Mikrofon-Knopf leuchtet. Aufnahmen werden nicht gespeichert. Ohne Mikrofon kann man auch tippen statt sprechen.")}</p><p class="hint">${micTxt}</p>

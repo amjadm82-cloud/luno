@@ -17,9 +17,9 @@ table{border-collapse:collapse;width:100%;margin:10px 0}td,th{border:1px solid #
 footer{border-top:3px solid #e6e1ff;padding:18px 20px;text-align:center;font-size:.9rem}footer a{color:#3d2fd0;margin:0 8px}.lang{font-weight:900}a{color:#3d2fd0}
 .note{background:#f4f1ff;border-radius:14px;padding:12px 16px}"""
 P={ # Seiten-Pfade je Sprache
- "de":{"home":"/","privacy":"/datenschutz/","terms":"/nutzungsbedingungen/","support":"/support/","imprint":"/impressum/","delete":"/konto-loeschen/"},
- "en":{"home":"/en/","privacy":"/en/privacy/","terms":"/en/terms/","support":"/en/support/","imprint":"/en/imprint/","delete":"/en/delete-account/"}}
-NAV={"de":[("privacy","Datenschutz"),("terms","Nutzungsbedingungen"),("support","Hilfe & Kontakt"),("imprint","Impressum")],"en":[("privacy","Privacy"),("terms","Terms"),("support","Help & contact"),("imprint","Imprint")]}
+ "de":{"pricing":"/preise/","home":"/","privacy":"/datenschutz/","terms":"/nutzungsbedingungen/","support":"/support/","imprint":"/impressum/","delete":"/konto-loeschen/"},
+ "en":{"pricing":"/en/pricing/","home":"/en/","privacy":"/en/privacy/","terms":"/en/terms/","support":"/en/support/","imprint":"/en/imprint/","delete":"/en/delete-account/"}}
+NAV={"de":[("pricing","Preise"),("privacy","Datenschutz"),("terms","Nutzungsbedingungen"),("support","Hilfe & Kontakt"),("imprint","Impressum")],"en":[("pricing","Prices"),("privacy","Privacy"),("terms","Terms"),("support","Help & contact"),("imprint","Imprint")]}
 def page(lang,key,title,body):
     other="en" if lang=="de" else "de"
     depth=P[lang][key].strip("/").count("/")+(1 if P[lang][key].strip("/") else 0); up="../"*depth or "./"
@@ -158,3 +158,26 @@ page("en","delete","Delete account",f"""<h1>Delete parent account and data</h1>
 <h2>What is deleted</h2><p>The parent account (email or Apple/Google sign-in), all child profiles, progress and the family code. Data stored only on a device disappears when the app is deleted. Purchase records must be kept for legal reasons.</p>
 <p class="note">Deleting the account does not cancel an active subscription. Please also cancel it with Apple or Google Play.</p>""")
 print("site/ gebaut:",sum(len(f) for _,_,f in os.walk(OUT)),"Dateien")
+
+# ---------------- Preise ----------------
+PR={"de":dict(t="Preise",h="Gratis ausprobieren – dann weiterlernen",free="Gratis",freeP="CHF 0",fam="MynaLingua Familie",
+  fl=["Die ganze Block-Welt zum Ausprobieren: Läden, Autohaus, Autos fahren und fliegen, Haus bauen, Mond-Markt","Myna auf der Schulter spricht mit","<b>10 Wörter pro Sprache</b> (Deutsch und Englisch) zum Hören, Finden und Nachsprechen","Ohne Konto, ohne Werbung"],
+  ml=["<b>Alle Wörter aller Stufen</b>: Laute, 100 erste Wörter in 10 Themen, Sätze – weitere Stufen folgen laufend","Alle Lernspiele (Buchstaben-Rennen, Ballons, Lese-Rallye, Robo-Flitzer …)","Zusammen spielen im eigenen Familienraum","Bis zu 4 Kinder, Fortschritt auf allen Geräten","7 Tage gratis testen"],
+  mo="pro Monat",yr="pro Jahr",yrn="nur CHF 5 pro Monat",
+  how="<h2>So funktioniert es</h2><ol><li>App MynaLingua laden und gratis loslegen – mit 10 Wörtern pro Sprache.</li><li>Sind die 10 Wörter geschafft, zeigt Myna: „Frag deine Eltern“.</li><li>Eltern lösen die Elternsperre und wählen monatlich CHF 10 oder jährlich CHF 60 – die ersten 7 Tage sind gratis.</li></ol>",
+  small="Bezahlt wird in der App über den App Store bzw. Google Play. Das Abo verlängert sich automatisch, wenn es nicht mindestens 24 Stunden vor Ablauf gekündigt wird; kündigen jederzeit in den Abo-Einstellungen von Apple bzw. Google. Familienfreigabe bei Apple möglich. Mond-Taler und Autos im Spiel sind Spielgeld und nie mit echtem Geld kaufbar.",terms="Nutzungsbedingungen"),
+ "en":dict(t="Prices",h="Try it free – then keep learning",free="Free",freeP="CHF 0",fam="MynaLingua Family",
+  fl=["The whole Block World to try: shops, car dealer, driving and flying cars, building a house, Moon Market","Myna on your shoulder talks along","<b>10 words per language</b> (German and English) to hear, find and repeat","No account, no ads"],
+  ml=["<b>All words of all levels</b>: sounds, 100 first words in 10 topics, sentences – more levels coming","All learning games (letter race, balloons, reading rally, robo racer …)","Play together in your own family room","Up to 4 children, progress on all devices","7-day free trial"],
+  mo="per month",yr="per year",yrn="only CHF 5 per month",
+  how="<h2>How it works</h2><ol><li>Download MynaLingua and start for free – with 10 words per language.</li><li>Once the 10 words are done, Myna says: “Ask your parents”.</li><li>Parents solve the parental gate and choose CHF 10 per month or CHF 60 per year – the first 7 days are free.</li></ol>",
+  small="Payment is made in the app via the App Store or Google Play. The subscription renews automatically unless cancelled at least 24 hours before it ends; cancel any time in your Apple or Google subscription settings. Apple Family Sharing supported. Moon coins and cars in the game are play money and can never be bought with real money.",terms="Terms")}
+PCSS="""<style>.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin:20px 0}.plan{background:#fff;border:4px solid #e6e1ff;border-radius:24px;padding:18px}.plan.best{border-color:#ffd36e;background:#fffbea}
+.plan h3{margin:0 0 4px;font-size:1.3rem}.price{font-size:2rem;font-weight:900}.price small{font-size:1rem;font-weight:700;opacity:.7}.plan ul{padding-left:20px;margin:10px 0 0}.plan li{margin:4px 0}.tag{display:inline-block;background:#5ee6c4;border-radius:12px;padding:2px 10px;font-weight:900;font-size:.85rem}</style>"""
+for lang,d in PR.items():
+    page(lang,"pricing",d["t"],PCSS+f"""<h1>{d['h']}</h1><div class="plans">
+<div class="plan"><h3>🎁 {d['free']}</h3><div class="price">{d['freeP']}</div><ul>{''.join('<li>'+x+'</li>' for x in d['fl'])}</ul></div>
+<div class="plan"><h3>⭐ {d['fam']}</h3><div class="price">CHF 10 <small>{d['mo']}</small></div><ul>{''.join('<li>'+x+'</li>' for x in d['ml'])}</ul></div>
+<div class="plan best"><h3>⭐ {d['fam']} <span class="tag">−50 %</span></h3><div class="price">CHF 60 <small>{d['yr']}</small></div><p><b>{d['yrn']}</b></p><ul>{''.join('<li>'+x+'</li>' for x in d['ml'])}</ul></div></div>
+{d['how']}<p class="note">{d['small']} <a href="{P[lang]['terms']}">{d['terms']}</a></p>""")
+print("Preise-Seiten gebaut")

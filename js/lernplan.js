@@ -7,7 +7,7 @@
 (async function(){
   await (window.I18N&&I18N.ready);
   const LP=(window.WL&&WL.LERNPLAN)||{eintraege:[],themen:[]}, CFG=Object.assign({richtigBisSitzt:3,verschiedeneTage:2,geschriebenAbStufe:3,geschriebenNoetig:1,stufeOffenAbProzent:80,fehlversucheBisLob:2,bonusAufgabeJedes:8,wiederholungTage:[1,3,7,14]},((window.MYNA_GAME||{}).lernen)||{});
-  const GRATIS=Object.assign({stufen:[0],themenpakete:2,spiel:"ryan"},((window.MYNA_GAME||{}).gratis)||{});
+  const GRATIS=Object.assign({woerter:10,stufen:[],spiel:"ryan"},((window.MYNA_GAME||{}).gratis)||{});
   const PID=(()=>{ try{ return JSON.parse(localStorage.getItem("luno.profile")||'""')||""; }catch(e){ return ""; } })(), KEY="luno."+(PID?PID+".":"")+"lern."+((window.I18N&&I18N.lang)||"de");
   const load=()=>{ try{ return JSON.parse(localStorage.getItem(KEY))||null; }catch(e){ return null; } };
   let st=load()||{w:{},offen:[0,1],n:0};
@@ -16,8 +16,9 @@
   const today=()=>{ const d=new Date(); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); };
   const rec=id=>st.w[id]||(st.w[id]={ok:0,fail:0,days:[],due:0,wr:0});
   const premium=()=>!window.MYNA_STORE||!!(window.MynaFamily&&MynaFamily.premium&&MynaFamily.premium());
-  /* Gratis: Stufe 0 und die ersten Themenpakete von Stufe 1 */
-  const allowed=e=>premium()||GRATIS.stufen.includes(e.stufe)||(e.stufe===1&&(e.satz?false:themen.indexOf(e.thema)>-1&&themen.indexOf(e.thema)<GRATIS.themenpakete));
+  /* Gratis: nur die ersten N Wörter (Standard 10) je Sprache */
+  const freeIds=new Set(E.filter(e=>e.stufe===1&&!e.satz).sort((a,b)=>a.rang-b.rang).slice(0,GRATIS.woerter).map(e=>e.id));
+  const allowed=e=>premium()||GRATIS.stufen.includes(e.stufe)||freeIds.has(e.id);
   function sitzt(e){ const r=st.w[e.id]; if(!r) return false; return r.ok>=CFG.richtigBisSitzt&&r.days.length>=CFG.verschiedeneTage&&(e.stufe<CFG.geschriebenAbStufe||r.wr>=CFG.geschriebenNoetig); }
   function stufeInfo(s){ const all=E.filter(e=>e.stufe===s); const ok=all.filter(sitzt).length; return {stufe:s,total:all.length,sitzt:ok,prozent:all.length?Math.round(ok/all.length*100):0}; }
   function checkUnlock(){ let neu=null; for(const s of [...st.offen].sort()){ const nx=s+1; if(st.offen.includes(nx)||!E.some(e=>e.stufe===nx)) continue; if(stufeInfo(s).prozent>=CFG.stufeOffenAbProzent){ st.offen.push(nx); neu=nx; } } return neu; }

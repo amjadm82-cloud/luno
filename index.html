@@ -2825,6 +2825,7 @@ Antworte NUR mit JSON in genau dieser Form:
     /* kleiner Spass-Effekt zum Wort: Tiere machen ihr Geräusch, Fahrzeuge fahren los */
     function wordFx(t){ const d=document.createElement("div"); d.className="rg-fx "+(t.anim||"bounce"); d.textContent=t.emoji||"⭐"; root.append(d); setTimeout(()=>d.remove(),2200); if(t.fx){ setTimeout(()=>sayChunk(t.fx),700); } }
     function lernResult(t,ok){ if(!window.Lern||!t.id) return; const r=Lern.result(t.id,ok); talerHUD();
+      if(STORE&&!r.gratisWar&&Lern.gratisFertig()&&window.MynaFamily&&!S.askedPay){ S.askedPay=true; setTimeout(()=>{ bannerLocal("🌟 Super! Du kannst deine ersten 10 Wörter!<br><small>Für alle Wörter: frag deine Eltern.</small>",4); setTimeout(()=>MynaFamily.askParents(),2500); },1500); } /* Gratis-Wörter geschafft */
       if(r.neueStufe!=null){ setTimeout(()=>{ celebrate(); poof(player.position,30); bannerLocal("🎉 Stufe "+r.neueStufe+" ist offen!<br>Super gelernt!",4.5); stopSpeaking(); sayChunk("Super! Stufe "+r.neueStufe+" ist offen!"); },1800); } }
     const talkSay=t=>t.letter?Lsay(t.text):t.sentence?t.text:cap(t.text);
     function showTalk(t,st){ const el=$("#rg-talk"), mic=$("#rg-mic"); if(!t){ el.hidden=true; mic.classList.remove("on"); return; }

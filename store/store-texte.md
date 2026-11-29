@@ -2,7 +2,7 @@
 
 Anbieter: Medisonia GmbH, Im langen Loh 147A, 4054 Basel, UID CHE-492.098.227
 Bundle ID / Package: `com.medisonia.mynalingua` · Kategorie: Bildung (Apple: Kids, 6–8) · Support: support@mynalingua.com
-Datenschutz-URL: https://mynalingua.com/datenschutz/ (EN: /en/privacy/) · Nutzungsbedingungen: https://mynalingua.com/nutzungsbedingungen/ (EN: /en/terms/) · Konto löschen: https://mynalingua.com/konto-loeschen/
+Datenschutz-URL: https://mynalingua.com/datenschutz.html · Nutzungsbedingungen: https://mynalingua.com/nutzungsbedingungen.html (EN: en-nutzungsbedingungen.html) · Konto löschen: https://mynalingua.com/konto-loeschen.html
 
 ---
 
@@ -41,10 +41,10 @@ FÜR ELTERN
 • Offline spielbar (ausser Zusammen-Spielen und Kauf)
 
 MYNALINGUA FAMILIE
-Ein Teil der Spiele ist gratis. Mit „MynaLingua Familie“ sind alle Spiele offen: CHF 10 pro Monat oder CHF 60 pro Jahr (nur CHF 5 pro Monat), jeweils 7 Tage gratis. Das Abo verlängert sich automatisch, wenn es nicht mindestens 24 Stunden vor Ablauf gekündigt wird. Kündigen jederzeit in den Abo-Einstellungen von Apple bzw. Google Play. Familienfreigabe bei Apple ist möglich.
+Gratis: die ganze Block-Welt mit Läden und Autos zum Ausprobieren und 10 Wörter pro Sprache. Mit „MynaLingua Familie“ sind alle Wörter und alle Spiele offen: CHF 10 pro Monat oder CHF 60 pro Jahr (nur CHF 5 pro Monat), jeweils 7 Tage gratis. Das Abo verlängert sich automatisch, wenn es nicht mindestens 24 Stunden vor Ablauf gekündigt wird. Kündigen jederzeit in den Abo-Einstellungen von Apple bzw. Google Play. Familienfreigabe bei Apple ist möglich.
 
-Datenschutz: https://mynalingua.com/datenschutz/
-Nutzungsbedingungen: https://mynalingua.com/nutzungsbedingungen/
+Datenschutz: https://mynalingua.com/datenschutz.html
+Nutzungsbedingungen: https://mynalingua.com/nutzungsbedingungen.html
 
 **Bildunterschriften der Screenshots:** 1 Myna spricht alles nach · 2 Buchstaben finden · 3 Wörter sprechen · 4 Bauen, fahren, gesund essen · 5 Zusammen spielen
 
@@ -85,10 +85,10 @@ FOR PARENTS
 • Plays offline (except playing together and purchases)
 
 MYNALINGUA FAMILY
-Some games are free. “MynaLingua Family” unlocks all games: CHF 10 per month or CHF 60 per year (only CHF 5 per month), each with a 7-day free trial. The subscription renews automatically unless cancelled at least 24 hours before the end of the period. Cancel any time in your Apple or Google Play subscription settings. Apple Family Sharing is supported.
+Free: the whole Block World with shops and cars to try, plus 10 words per language. “MynaLingua Family” unlocks all words and all games: CHF 10 per month or CHF 60 per year (only CHF 5 per month), each with a 7-day free trial. The subscription renews automatically unless cancelled at least 24 hours before the end of the period. Cancel any time in your Apple or Google Play subscription settings. Apple Family Sharing is supported.
 
-Privacy: https://mynalingua.com/en/privacy/
-Terms: https://mynalingua.com/en/terms/
+Privacy: https://mynalingua.com/datenschutz.html
+Terms: https://mynalingua.com/en-nutzungsbedingungen.html
 
 **Screenshot captions:** 1 Myna repeats everything · 2 Find letters · 3 Speak words · 4 Build, drive, eat healthy · 5 Play together
 
@@ -126,7 +126,7 @@ Kids-Kategorie: Altersgruppe 6–8. Keine Drittanbieter-Werbung oder -Analyse. E
 ## Google Play „Datensicherheit“
 
 - Daten werden verschlüsselt übertragen: **Ja**
-- Nutzer können die Löschung beantragen: **Ja** (in der App und unter https://mynalingua.com/konto-loeschen/)
+- Nutzer können die Löschung beantragen: **Ja** (in der App und unter https://mynalingua.com/konto-loeschen.html)
 - Daten an Dritte weitergegeben: **Nein** (nur Auftragsbearbeiter: Google Firebase, RevenueCat)
 - Erhobene Daten (alle optional, nur mit Elternkonto bzw. Kauf):
   - Persönliche Daten → E-Mail-Adresse (Kontoverwaltung), Nutzer-IDs (App-Funktionalität)
@@ -142,7 +142,7 @@ Keine Gewalt ausser comichaften Fantasie-Monstern ohne Blut (Apple: „Zeichentr
 ## Hinweise für die App-Prüfung (Review Notes)
 
 - Elternsperre: Rechenaufgabe (zweistellig × einstellig) oder Zahl aus Zahlwörtern eintippen.
-- Gratis: Buchstaben-Ballons, Lese-Rallye, Länder-Spiel, Block-Welt 1× zum Ausprobieren. Übrige Spiele: Abo „MynaLingua Familie“ (Sandbox).
+- Gratis: Block-Welt mit Läden, Autos und den ersten 10 Wörtern je Sprache. Danach und für alle weiteren Spiele: Abo „MynaLingua Familie“ (Sandbox).
 - Konto ist optional; alle Spiele funktionieren ohne Konto. Konto löschen: Elternbereich → Elternkonto → Konto löschen.
 - Zusammen spielen braucht zwei Geräte mit demselben Elternkonto oder Familien-Code.
 - Test-Elternkonto für die Prüfung: (vor dem Einreichen anlegen und hier eintragen)

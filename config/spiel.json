@@ -29,12 +29,10 @@
     ]
   },
   "gratis": {
-    "stufen": [
-      0
-    ],
-    "themenpakete": 2,
+    "woerter": 10,
+    "stufen": [],
     "spiel": "ryan",
-    "_info": "Ohne Abo: Stufe 0 und die ersten 2 Themenpakete von Stufe 1, nur im Spiel 'ryan' (Block-Welt)"
+    "_info": "Ohne Abo: die ersten 10 Wörter je Sprache in der Block-Welt; Läden, Autos, Fliegen und Bauen sind frei. Danach 'Frag deine Eltern' → Abo."
   },
   "mundbild": {
     "aktiv": false,

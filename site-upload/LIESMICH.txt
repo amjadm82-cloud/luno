@@ -1,0 +1,7 @@
+Dateien für mynalingua.com (einfach in den Hauptordner der Webseite hochladen):
+- preise.html / en-preise.html  – Preise: gratis 10 Wörter, MynaLingua Familie CHF 10/Monat oder CHF 60/Jahr
+- nutzungsbedingungen.html / en-nutzungsbedingungen.html
+- konto-loeschen.html / en-konto-loeschen.html  – nötig für Google Play
+- myna-kind.png – neues Bild (Kind mit Fussball und Myna), kann auch auf der Startseite verwendet werden
+Die Links zeigen auf deine bestehenden Seiten datenschutz.html und impressum.html.
+Bitte im Menü der Startseite einen Link auf preise.html ergänzen.
