@@ -8,3 +8,4 @@ app/ios/App/Pods/
 *.p8
 *.mobileprovision
 konto-config.js
+*.zip
