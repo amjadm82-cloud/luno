@@ -28,3 +28,4 @@ Vorbereitung: `npm i playwright peerjs peer three@0.128` im Test-Ordner, Web-Ser
 | sMulti.js (`node run.js sMulti.js mp tab`) | Teil B: 4 Spieler in der Block-Welt (jeder sieht 3 Figuren), Rennen zu viert (echte Autos statt Computer-Gegner) |
 | sVoll.js (`MAXP=3 node run.js sVoll.js mp tab`) | Teil B: Raum voll → weiterer Spieler wird freundlich abgewiesen |
 | sFreunde.js (+ mockfb_srv.js) | Teil B: Freundes-Familien – Code 24 h/einmalig, erst nach Bestätigung sichtbar, fremder Code abgewiesen, Einladung, Entfernen wirkt sofort (neuer Raum) |
+| sWunsch.js | Teil D: Wunsch-Stern – Wort richtig gesprochen → Wunsch, «Helm» sagen → Ja → Helm gratis (Taler gleich), «UFO» beim kleinen Wunsch → Hinweis, «alles» → eine Sache, Später/Meine Wünsche, Paket → grosser Wunsch, ohne Mikrofon 3 Karten, Eltern-Schalter |

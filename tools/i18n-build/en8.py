@@ -16,4 +16,6 @@ EN8={
 "Einladungs-Code erstellen":"Create invitation code","Gültig 24 Stunden, nur einmal. Die andere Familie gibt ihn in ihrem Elternbereich ein, danach bestätigst du hier.":"Valid for 24 hours, single use. The other family enters it in their parents' area, then you confirm here.",
 "Code einer anderen Familie eingeben:":"Enter another family's code:","Jetzt muss die andere Familie bestätigen.":"Now the other family needs to confirm.","Verbunden!":"Connected!","Verbindung zu dieser Familie entfernen?":"Remove the connection to this family?","Verbindung entfernt.":"Connection removed.",
 "Freundes-Familien":"Friend families","Mit wem spielst du?":"Who are you playing with?","Meine Familie":"My family","Einladen":"Invite","Einladung geschickt!":"Invitation sent!","Los":"Go",
+"Wunsch-Stern":"Wish star","Nach jedem richtig gesprochenen Wort einen Wunsch (Spielsachen, nie echtes Geld)":"A wish after every word spoken correctly (toys only, never real money)",
+"⭐ Wunsch-Stern nach jedem richtig gesprochenen Wort":"⭐ Wish star after every word spoken correctly","Super-Sprung für 1 Minute!":"Super jump for 1 minute!","+100 Kristall-Blöcke für dein Haus!":"+100 crystal blocks for your house!","Wunsch erfüllt!":"Wish granted!",
 }

@@ -1,0 +1,529 @@
+{
+  "_info": "Wunsch-Stern (Ryans Idee): nach jedem fertigen, richtig gesprochenen Wort ein kleiner Wunsch, nach einem Themenpaket (paketWoerter) oder einer neuen Stufe ein grosser Wunsch. Erkennung NUR gegen diese Listen, nichts wird gespeichert oder verschickt. Nie echtes Geld.",
+  "wunschWert": 250,
+  "maxOffen": 10,
+  "paketWoerter": 10,
+  "karten": 3,
+  "klein": [
+    {
+      "id": "feuerwerk",
+      "de": "Feuerwerk",
+      "en": "Fireworks",
+      "e": "🎆",
+      "stichwoerter": {
+        "de": [
+          "feuerwerk",
+          "raketen",
+          "rakete"
+        ],
+        "en": [
+          "fireworks",
+          "firework",
+          "rockets"
+        ]
+      }
+    },
+    {
+      "id": "trick",
+      "de": "Myna-Trick",
+      "en": "Myna trick",
+      "e": "🐦",
+      "stichwoerter": {
+        "de": [
+          "trick",
+          "kunststück",
+          "myna",
+          "maina",
+          "vogel"
+        ],
+        "en": [
+          "trick",
+          "myna",
+          "bird"
+        ]
+      }
+    },
+    {
+      "id": "jubel",
+      "de": "Jubeltanz",
+      "en": "Victory dance",
+      "e": "💃",
+      "stichwoerter": {
+        "de": [
+          "tanz",
+          "tanzen",
+          "jubel",
+          "jubeltanz"
+        ],
+        "en": [
+          "dance",
+          "dancing",
+          "cheer"
+        ]
+      }
+    },
+    {
+      "id": "haustier",
+      "de": "Mond-Haustier für 2 Minuten",
+      "en": "Moon pet for 2 minutes",
+      "e": "🐶",
+      "stichwoerter": {
+        "de": [
+          "haustier",
+          "hund",
+          "hündchen",
+          "tier",
+          "katze"
+        ],
+        "en": [
+          "pet",
+          "dog",
+          "puppy",
+          "cat",
+          "animal"
+        ]
+      }
+    },
+    {
+      "id": "regenbogen",
+      "de": "Regenbogen",
+      "en": "Rainbow",
+      "e": "🌈",
+      "stichwoerter": {
+        "de": [
+          "regenbogen"
+        ],
+        "en": [
+          "rainbow"
+        ]
+      }
+    },
+    {
+      "id": "schnee",
+      "de": "Schnee",
+      "en": "Snow",
+      "e": "❄️",
+      "stichwoerter": {
+        "de": [
+          "schnee",
+          "schneien",
+          "winter",
+          "schneeflocken"
+        ],
+        "en": [
+          "snow",
+          "snowflakes",
+          "winter"
+        ]
+      }
+    },
+    {
+      "id": "farbe",
+      "de": "Neue Farbe",
+      "en": "New colour",
+      "e": "🎨",
+      "stichwoerter": {
+        "de": [
+          "farbe",
+          "trikot",
+          "anmalen",
+          "bunt"
+        ],
+        "en": [
+          "colour",
+          "color",
+          "shirt",
+          "paint"
+        ]
+      }
+    },
+    {
+      "id": "muetze",
+      "de": "Mütze",
+      "en": "Cap",
+      "e": "🧢",
+      "stichwoerter": {
+        "de": [
+          "mütze",
+          "kappe",
+          "hut",
+          "cap"
+        ],
+        "en": [
+          "cap",
+          "hat"
+        ]
+      }
+    },
+    {
+      "id": "brille",
+      "de": "Sonnenbrille",
+      "en": "Sunglasses",
+      "e": "🕶️",
+      "stichwoerter": {
+        "de": [
+          "sonnenbrille",
+          "brille",
+          "sternenbrille"
+        ],
+        "en": [
+          "sunglasses",
+          "glasses"
+        ]
+      }
+    },
+    {
+      "id": "taler10",
+      "de": "10 Mond-Taler",
+      "en": "10 moon coins",
+      "e": "🪙",
+      "stichwoerter": {
+        "de": [
+          "taler",
+          "münzen",
+          "geld",
+          "mond taler"
+        ],
+        "en": [
+          "coins",
+          "money",
+          "coin"
+        ]
+      }
+    },
+    {
+      "id": "sprung",
+      "de": "Super-Sprung",
+      "en": "Super jump",
+      "e": "🦘",
+      "stichwoerter": {
+        "de": [
+          "sprung",
+          "springen",
+          "hüpfen",
+          "super sprung"
+        ],
+        "en": [
+          "jump",
+          "jumping",
+          "super jump"
+        ]
+      }
+    }
+  ],
+  "gross": [
+    {
+      "id": "haus",
+      "de": "Haus-Upgrade: 100 Kristall-Blöcke",
+      "en": "House upgrade: 100 crystal blocks",
+      "e": "🏰",
+      "stichwoerter": {
+        "de": [
+          "haus",
+          "schloss",
+          "blöcke",
+          "bauen"
+        ],
+        "en": [
+          "house",
+          "castle",
+          "blocks",
+          "build"
+        ]
+      }
+    },
+    {
+      "id": "haustierimmer",
+      "de": "Mond-Hase für immer",
+      "en": "Moon bunny forever",
+      "e": "🐰",
+      "stichwoerter": {
+        "de": [
+          "hase",
+          "häschen",
+          "haustier für immer",
+          "eigenes haustier"
+        ],
+        "en": [
+          "bunny",
+          "rabbit",
+          "pet forever"
+        ]
+      }
+    }
+  ],
+  "ladenStichwoerter": {
+    "helm": {
+      "de": [
+        "helm"
+      ],
+      "en": [
+        "helmet"
+      ]
+    },
+    "umhang": {
+      "de": [
+        "umhang",
+        "cape",
+        "superheld"
+      ],
+      "en": [
+        "cape",
+        "cloak",
+        "superhero"
+      ]
+    },
+    "schuhe": {
+      "de": [
+        "schuhe",
+        "leuchtschuhe",
+        "turnschuhe"
+      ],
+      "en": [
+        "shoes",
+        "trainers",
+        "sneakers"
+      ]
+    },
+    "krone": {
+      "de": [
+        "krone",
+        "mondkrone"
+      ],
+      "en": [
+        "crown"
+      ]
+    },
+    "ufo": {
+      "de": [
+        "ufo",
+        "raumschiff",
+        "gleiter"
+      ],
+      "en": [
+        "ufo",
+        "spaceship",
+        "flying saucer"
+      ]
+    },
+    "truck": {
+      "de": [
+        "truck",
+        "lastwagen",
+        "laster",
+        "lkw",
+        "mond truck"
+      ],
+      "en": [
+        "truck",
+        "lorry"
+      ]
+    },
+    "dragon": {
+      "de": [
+        "drache",
+        "drachen",
+        "drachenwagen"
+      ],
+      "en": [
+        "dragon"
+      ]
+    },
+    "plane": {
+      "de": [
+        "flugzeug",
+        "flieger",
+        "propeller"
+      ],
+      "en": [
+        "plane",
+        "aeroplane",
+        "airplane"
+      ]
+    },
+    "police": {
+      "de": [
+        "polizei",
+        "polizeiauto",
+        "streife"
+      ],
+      "en": [
+        "police"
+      ]
+    },
+    "icecream": {
+      "de": [
+        "eiswagen",
+        "glace",
+        "eis"
+      ],
+      "en": [
+        "ice cream",
+        "ice cream van"
+      ]
+    },
+    "limo": {
+      "de": [
+        "limousine",
+        "limo"
+      ],
+      "en": [
+        "limousine",
+        "limo"
+      ]
+    },
+    "roller": {
+      "de": [
+        "roller",
+        "trottinett"
+      ],
+      "en": [
+        "scooter"
+      ]
+    },
+    "kart": {
+      "de": [
+        "kart",
+        "gokart"
+      ],
+      "en": [
+        "kart",
+        "go kart"
+      ]
+    },
+    "racer": {
+      "de": [
+        "racer",
+        "rennauto",
+        "rennwagen"
+      ],
+      "en": [
+        "racer",
+        "race car",
+        "racing car"
+      ]
+    },
+    "flitzer": {
+      "de": [
+        "flitzer"
+      ],
+      "en": [
+        "speedster"
+      ]
+    },
+    "rally": {
+      "de": [
+        "rallye",
+        "wüstenauto"
+      ],
+      "en": [
+        "rally",
+        "desert car"
+      ]
+    },
+    "strand": {
+      "de": [
+        "strandbuggy",
+        "buggy"
+      ],
+      "en": [
+        "beach buggy",
+        "buggy"
+      ]
+    },
+    "blitz": {
+      "de": [
+        "blitz",
+        "blitzrenner"
+      ],
+      "en": [
+        "lightning"
+      ]
+    },
+    "kombi": {
+      "de": [
+        "kombi",
+        "familienauto"
+      ],
+      "en": [
+        "estate",
+        "family car"
+      ]
+    },
+    "pickup": {
+      "de": [
+        "pickup",
+        "pick up"
+      ],
+      "en": [
+        "pickup",
+        "pick up"
+      ]
+    }
+  },
+  "alles": {
+    "de": [
+      "alles",
+      "alle",
+      "jedes",
+      "alle sachen",
+      "ganzen laden"
+    ],
+    "en": [
+      "everything",
+      "all",
+      "all of it",
+      "the whole shop"
+    ]
+  },
+  "saetze": {
+    "frei": {
+      "de": "Du hast einen Wunsch frei!",
+      "en": "You have a wish!"
+    },
+    "frei_gross": {
+      "de": "Wow! Du hast einen grossen Wunsch frei!",
+      "en": "Wow! You have a big wish!"
+    },
+    "sag": {
+      "de": "Drück auf das Mikrofon und sag deinen Wunsch!",
+      "en": "Press the microphone and say your wish!"
+    },
+    "frage": {
+      "de": "Du wünschst dir:",
+      "en": "Your wish:"
+    },
+    "eine_sache": {
+      "de": "Such dir eine Sache aus!",
+      "en": "Pick one thing!"
+    },
+    "gross_noetig": {
+      "de": "Dafür brauchst du einen grossen Wunsch!",
+      "en": "For that you need a big wish!"
+    },
+    "nicht_verstanden": {
+      "de": "Hmm, das habe ich nicht gefunden. Such dir etwas aus!",
+      "en": "Hmm, I couldn't find that. Pick something!"
+    },
+    "karten": {
+      "de": "Such dir einen Wunsch aus!",
+      "en": "Choose a wish!"
+    },
+    "erfuellt": {
+      "de": "Dein Wunsch wird wahr!",
+      "en": "Your wish comes true!"
+    },
+    "spaeter": {
+      "de": "Ich hebe deinen Wunsch auf.",
+      "en": "I'll keep your wish for later."
+    },
+    "voll": {
+      "de": "Du hast schon zehn Wünsche gespart. Lös zuerst einen ein!",
+      "en": "You have saved ten wishes already. Use one first!"
+    },
+    "schon": {
+      "de": "Das hast du schon! Such dir etwas anderes aus.",
+      "en": "You already have that! Pick something else."
+    }
+  }
+}

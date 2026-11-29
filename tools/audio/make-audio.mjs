@@ -30,12 +30,12 @@ const pieces = t => String(t).split(/(?<=[.!?…:])\s+|\s+[–—-]\s+|,\s+/).ma
 
 /* feste Myna-Sätze aus dem Code: alle Text-Bausteine in sayChunk( … ), speak( … ), say( … ), Laut-Hilfen */
 function codePhrases() { const out = new Set(); const files = ["index.html", ...fs.readdirSync(path.join(root, "js")).filter(f => f.endsWith(".js")).map(f => "js/" + f)];
-  for (const f of files) { const s = rd(f); const re = /\b(sayChunk|speak|say|sayLocal|mynaSay|sagen)\(/g; let m;
-    while ((m = re.exec(s))) { let i = m.index + m[0].length, depth = 1, q = null, cur = "", lits = [];
+  for (const f of files) { const s = rd(f); const re = /\b(\w*[sS]ay\w*|speak\w*|sagen)\(|\bconst [A-Z_]{3,}\s*=\s*(?=["'`])/g; let m;
+    while ((m = re.exec(s))) { let i = m.index + m[0].length, depth = 1, q = null, cur = "", lits = []; if (!m[0].endsWith("(")) { /* Konstante: nur das eine Literal */ const qq = s[i]; const e = s.indexOf(qq, i + 1); if (e > i) { const l = s.slice(i + 1, e); if (/\p{L}{2}/u.test(l) && /\s/.test(l) && l.length < 220) out.add(l); } continue; }
       for (; i < s.length && depth > 0 && i - m.index < 1200; i++) { const c = s[i];
         if (q) { if (c === "\\") { cur += s[++i]; continue; } if (c === q) { lits.push(cur); cur = ""; q = null; } else cur += c; continue; }
         if (c === '"' || c === "'" || c === "`") { q = c; continue; } if (c === "(") depth++; else if (c === ")") depth--; }
-      for (const l of lits) if (/\p{L}{2}/u.test(l) && !/[<>{}=;]|^\s*(https?:|audio\/|vendor\/)/.test(l) && l.length < 220) out.add(l.replace(/\$\{[^}]*\}/g, " ").trim()); } }
+      for (let l of lits) { if (m[1] && /^banner|^msg$/.test(m[1])) l = l.replace(/<br>|<small>|<\/small>|<b>|<\/b>/g, " ").replace(/<[^>]*>/g, " "); if (/\p{L}{2}/u.test(l) && !/[<>{}=;]|^\s*(https?:|audio\/|vendor\/|#|\.)/.test(l) && l.length < 220) out.add(l.replace(/\$\{[^}]*\}/g, " ").trim()); } } }
   return [...out]; }
 function wishPhrases() { try { const w = JSON.parse(rd("config/wuensche.json")); const o = []; (function walk(n) { if (typeof n === "string") { if (/\p{L}{3}/u.test(n) && n.length < 160 && !/^[a-z_]+$/.test(n)) o.push(n); } else if (n && typeof n === "object") for (const k in n) if (!/^(id|key|stichwoerter|keywords|emoji|_info)$/i.test(k)) walk(n[k]); })(w.saetze || w); return o; } catch { return []; } }
 
@@ -71,7 +71,7 @@ for (const lang of LANGS) {
   const lt = laute(lang); man.__laute = [];
   for (const l of lt) { /* Laute: IPA mit einer Neural2-Stimme (Chirp kann keine Lautschrift); Ersatz: Text */
     let ok = await make(lang, l.say, l.file, { ipa: l.ipa, rate: .8 }); if (!ok && !ONLY_LIST) ok = await make(lang, l.say, l.file, { rate: .8, voice });
-    if (ok) man.__laute.push(l.file); lautRows.push(`| ${lang.toUpperCase()} | ${l.k} | «${l.say}» | /${l.ipa}/ | ${l.file.split("/").pop()} | ☐ |`); }
+    if (ok) { man.__laute.push(l.file); const k = anorm(l.say); if (k && !man[k]) man[k] = l.file; } lautRows.push(`| ${lang.toUpperCase()} | ${l.k} | «${l.say}» | /${l.ipa}/ | ${l.file.split("/").pop()} | ☐ |`); }
   man.__stimme = voice; man.__erzeugt = new Date().toISOString().slice(0, 10);
   if (!ONLY_LIST) fs.writeFileSync(path.join(root, `audio/manifest-${lang}.json`), JSON.stringify(man));
   console.log(`${lang}: ${Object.keys(man).length - 3} Texte, ${man.__laute.length} Laute`); }
