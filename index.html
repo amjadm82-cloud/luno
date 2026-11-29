@@ -2769,15 +2769,16 @@ Antworte NUR mit JSON in genau dieser Form:
       const iosT='<h3>🍎 iPad / iPhone (Safari)</h3>'+steps([["⚙️","Einstellungen"],["🧭","Safari"],["🎤","Mikrofon"],["✅","Erlauben"],["🔄","Seite neu laden"]])
         +'<p style="margin:8px 0 4px">Oder direkt in Safari:</p>'+steps([["ᴀA","Links in der Adressleiste"],["⚙️","Website-Einstellungen"],["🎤","Mikrofon: Erlauben"]]);
       const desk='<h3>💻 Computer (Chrome / Edge / Safari)</h3>'+steps([["🔒","Schloss neben der Adresse"],["🎤","Mikrofon"],["✅","Zulassen"],["🔄","Neu laden"]]);
-      const first=ios?iosT:android?andr:desk, rest=[iosT,andr,desk].filter(x=>x!==first).join("");
+      const NAT=window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(), napp=NAT&&Capacitor.getPlatform()==="ios"?'<h3>🍎 iPad / iPhone</h3>'+steps([["⚙️","Einstellungen"],["🐦","MynaLingua"],["🎤","Mikrofon"],["🗣️","Spracherkennung"],["✅","Einschalten"]]):'<h3>🤖 Android</h3>'+steps([["⚙️","Einstellungen"],["📱","Apps"],["🐦","MynaLingua"],["🔐","Berechtigungen"],["🎤","Mikrofon"],["✅","Zulassen"]]);
+      const first=NAT?napp:ios?iosT:android?andr:desk, rest=NAT?"":[iosT,andr,desk].filter(x=>x!==first).join("");
       const why=kind==="none"?"Dieser Browser kann nicht zuhören.":kind==="nodevice"?"Es wurde kein Mikrofon gefunden.":"Das Mikrofon ist gesperrt.";
       const d=document.createElement("div"); d.className="rg-mhelp"; d.innerHTML='<div class="box"><button class="rg-xbtn" aria-label="Schliessen">✕</button><h2>👨‍👩‍👦 Für Mama und Papa: Mikrofon erlauben</h2><div class="mh-kid">🙂 Hol bitte Mama oder Papa! '+why+'</div>'
-        +first+(badBrowser||kind==="none"?'<div class="warn">💡 Bitte <b>Chrome</b> (Android/Samsung) oder <b>Safari</b> (iPad/iPhone) benutzen – nicht Samsung Internet oder Firefox.</div>':'')
-        +'<details><summary>Andere Geräte</summary>'+rest+'</details>'
-        +'<div class="bt"><button class="a">🎤 Nochmal versuchen</button><button class="b">🔄 Seite neu laden</button><button class="c">▶️ Ohne Mikrofon weiterspielen</button></div></div>';
+        +first+(!NAT&&(badBrowser||kind==="none")?'<div class="warn">💡 Bitte <b>Chrome</b> (Android/Samsung) oder <b>Safari</b> (iPad/iPhone) benutzen – nicht Samsung Internet oder Firefox.</div>':'')
+        +(rest?'<details><summary>Andere Geräte</summary>'+rest+'</details>':'')
+        +'<div class="bt"><button class="a">🎤 Nochmal versuchen</button>'+(NAT?'':'<button class="b">🔄 Seite neu laden</button>')+'<button class="c">▶️ Ohne Mikrofon weiterspielen</button></div></div>';
       root.append(d); stopSpeaking(); sayChunk("Hol bitte Mama oder Papa. Sie können das Mikrofon erlauben.");
       d.querySelector(".a").onpointerdown=e=>{ e.stopPropagation(); d.remove(); S.talk=null; showTalk(null); talk(true); };
-      d.querySelector(".b").onpointerdown=e=>{ e.stopPropagation(); location.reload(); };
+      { const bb=d.querySelector(".b"); if(bb) bb.onpointerdown=e=>{ e.stopPropagation(); location.reload(); }; }
       d.querySelector(".c").onpointerdown=e=>{ e.stopPropagation(); d.remove(); S.noMic=true; }; }
     // Jedes Tippen fragt das Mikrofon neu an (so kann der Browser wieder um Erlaubnis bitten)
     async function ensureMic(){ if(!canHear()){ setMic("none"); return "none"; }

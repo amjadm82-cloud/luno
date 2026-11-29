@@ -72,7 +72,7 @@
   const FB={ok:false,user:null};
   async function fbInit(){ if(FB.ok||!CFG.firebase) return FB.ok; try{
       if(!window.MynaFB) await new Promise((r,j)=>{ const s=document.createElement("script"); s.src="vendor/firebase.js"; s.onload=r; s.onerror=j; document.head.append(s); });
-      window.MynaFB.init(CFG.firebase); FB.ok=true; window.MynaFB.onUser(u=>{ FB.user=u; onUser(u); }); }catch(e){ console.warn("Firebase",e); } return FB.ok; }
+      window.MynaFB.init(CFG.firebase); FB.ok=true; window.MynaFB.onUser(u=>{ FB.user=u; FB.pending=onUser(u).catch(e=>console.warn(e)); }); }catch(e){ console.warn("Firebase",e); } return FB.ok; }
   const fam=()=>LS.get("fam.uid",null);
   async function onUser(u){ if(!u) return; if(!u.isAnonymous){ LS.set("fam.uid",u.uid); LS.set("fam.email",u.email||""); await ensureFamily(u.uid); rcLogin(u.uid); } await pullKids(); }
   async function ensureFamily(uid){ const F=window.MynaFB; let f=await F.get(`families/${uid}`); if(!f){ f={created:Date.now(),room:rid(24),familyCode:null}; await F.set(`families/${uid}`,f); }
@@ -85,6 +85,8 @@
       LS.set("fam.synced",now); }catch(e){ console.warn("sync",e); } }
   async function pullKids(){ const uid=fam(); if(!uid) return; const F=window.MynaFB; let list; try{ list=await F.list(`families/${uid}/kids`); }catch(e){ return; }
     let changed=false;
+    /* neues Gerät: unberührtes Start-Profil übernimmt das erste Kind der Familie */
+    if(list.length&&profiles.length===1&&!profiles[0].name&&!profiles[0].updated&&!list.some(r=>r.id===profiles[0].kid)){ const own=Object.keys(progressKeys(profiles[0])).length; if(!own){ profiles[0].kid=list[0].id; changed=true; } }
     for(const r of list){ let p=profiles.find(x=>x.kid===r.id);
       if(!p){ if(profiles.length>=MAXK) continue; p={id:profiles.length?"p"+rid(5):"",kid:r.id,name:r.name,avatar:r.avatar,updated:0}; profiles.push(p); changed=true; }
       if((r.updated||0)>(p.updated||0)){ p.name=r.name; p.avatar=r.avatar; p.updated=r.updated; applyProgress(p,r.progress||{}); changed=true; } }
@@ -193,7 +195,7 @@
       <div class="myna-err" data-e></div>
       <h3>👥 ${T("Zweites Gerät")}</h3><p class="hint">${T("Familien-Code vom ersten Gerät eingeben:")}</p><input data-k="code" inputmode="numeric" maxlength="6" placeholder="123456"><button class="myna-btn ghost" data-join="1">${T("Verbinden")}</button>`;
     const er=acc.querySelector("[data-e]"), val=k=>acc.querySelector(`[data-k=${k}]`).value.trim(), F=window.MynaFB;
-    const run=async(fn)=>{ er.textContent=""; try{ await fn(); d.remove(); toast("✅ "+T("Erledigt")); parentsArea(); }catch(e){ er.textContent=authErr(e); } };
+    const run=async(fn)=>{ er.textContent=""; try{ await fn(); for(let i=0;i<50&&!(FB.user&&FB.pending);i++) await new Promise(r=>setTimeout(r,100)); if(FB.pending) await FB.pending; d.remove(); toast("✅ "+T("Erledigt")); parentsArea(); }catch(e){ er.textContent=authErr(e); } };
     acc.querySelector("[data-in]").onclick=()=>run(()=>F.signIn(val("email"),val("pw")));
     acc.querySelector("[data-new]").onclick=()=>{ if(val("pw").length<8){ er.textContent=T("Das Passwort braucht mindestens 8 Zeichen."); return; } run(()=>F.signUp(val("email"),val("pw"))); };
     acc.querySelector("[data-reset]").onclick=async()=>{ try{ await F.reset(val("email")); er.textContent=T("E-Mail zum Zurücksetzen wurde gesendet."); }catch(e){ er.textContent=authErr(e); } };

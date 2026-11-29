@@ -1,0 +1,14 @@
+# Tests (Playwright, Chromium ohne Bildschirm)
+Vorbereitung: `npm i playwright peerjs peer three@0.128` im Test-Ordner, Web-Server auf Port 8805 (`python3 -m http.server 8805` im Repo), PeerServer `node peer-srv.js` (Port 9000).
+
+| Datei | Prüft |
+|---|---|
+| final.js (`node run.js final.js mp tab`) | Block-Welt komplett, 2 Spieler: Runden, Mikrofon, Bonus, Autos, Laden, Schlaf, Sätze, Nacht, Einkaufspause |
+| sC.js | Autohaus, neue Autos, Mond-Markt (Gesundes gibt Stern), Auto mieten und Rückgabe |
+| sF.js | Englisch: alle Spiele ohne deutsche Reste |
+| sG.js | Store-App: Elternsperre, Elternbereich, Kinderprofile, Sperre der Bezahl-Spiele, Kaufseite |
+| sH.js | Familienraum: 2 Geräte verbinden sich, fremde Familie nicht |
+| sI.js | App-Brücke: Spracherkennung/Sprachausgabe des Geräts, Tippen statt Sprechen |
+| sJ.js (+ mockfb_srv.js) | Elternkonto: anlegen, 2 Kinder, Synchronisierung, Familien-Code, falscher Code, Kauf, Konto löschen, Links |
+| sK2.js | App offline (app/www), Mikrofon verweigert → Hilfe → Tippen statt Sprechen |
+| store_shots.js + compose.js | Store-Screenshots |
