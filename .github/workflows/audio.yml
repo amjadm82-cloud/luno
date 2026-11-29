@@ -37,9 +37,12 @@ jobs:
       - name: Alle fehlenden Audiodateien
         if: inputs.auftrag == 'audio'
         run: node make-audio.mjs
+      - name: Dateien zum Herunterladen
+        uses: actions/upload-artifact@v4
+        with: { name: "audio-${{ inputs.auftrag }}", path: "store/stimmproben\naudio\nstore/laute-pruefen.md", if-no-files-found: ignore }
       - name: Ergebnis übernehmen
         working-directory: .
         run: |
           git config user.name "MynaLingua Audio"; git config user.email "audio@mynalingua.com"
-          git add -A store/stimmproben audio store/laute-pruefen.md 2>/dev/null || true
+          for f in store/stimmproben audio store/laute-pruefen.md; do [ -e "$f" ] && git add -A "$f"; done
           if git diff --cached --quiet; then echo "Nichts Neues."; else git commit -m "Audio: ${{ inputs.auftrag }} (${{ inputs.stimme }})" && git pull --rebase -q && git push; fi
