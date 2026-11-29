@@ -1,0 +1,9 @@
+myna-config.json
+app/node_modules/
+app/www/
+app/android/app/build/
+app/ios/App/Pods/
+*.keystore
+*.jks
+*.p8
+*.mobileprovision

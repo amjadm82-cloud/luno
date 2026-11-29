@@ -1,0 +1,28 @@
+rules_version = '2';
+// MynaLingua – Firestore-Regeln: jede Familie sieht nur ihre eigenen Daten
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signedIn() { return request.auth != null; }
+    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
+    function isMember(uid) { return signedIn() && exists(/databases/$(db)/documents/families/$(uid)/members/$(request.auth.uid)); }
+
+    match /families/{uid} {
+      allow read, write: if isOwner(uid);
+      allow read: if isMember(uid);
+      match /kids/{kid} {
+        allow read, write: if isOwner(uid) || isMember(uid);
+      }
+      match /members/{member} {
+        allow read, delete: if isOwner(uid);
+        allow create: if signedIn() && request.auth.uid == member
+          && request.resource.data.code == get(/databases/$(db)/documents/families/$(uid)).data.familyCode;
+      }
+    }
+    // Familien-Code → Familienraum (nur einzeln abrufbar, nicht auflistbar)
+    match /codes/{code} {
+      allow get: if signedIn();
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+  }
+}

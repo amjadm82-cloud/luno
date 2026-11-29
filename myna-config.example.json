@@ -1,0 +1,7 @@
+{
+  "_info": "Kopie als myna-config.json speichern (wird nicht ins Repository übernommen). Werte aus Firebase-Konsole und RevenueCat.",
+  "web": "https://mynalingua.com",
+  "firebase": { "apiKey": "…", "authDomain": "….firebaseapp.com", "projectId": "…", "appId": "…" },
+  "revenuecat": { "ios": "appl_…", "android": "goog_…" },
+  "peer": { "host": "0.peerjs.com", "port": 443, "path": "/", "secure": true }
+}

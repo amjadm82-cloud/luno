@@ -408,9 +408,13 @@ dialog p{margin:0 0 12px;color:#5a5296}
 <script>
 (async () => { await I18N.ready; const WL=window.WL, T=I18N.t, LANG=I18N.lang;
   const $ = s => document.querySelector(s);
+  /* Speicher: Einstellungen gelten fürs Gerät, Spielstände pro Kinderprofil ("luno.<profil>.<schlüssel>"; erstes Profil ohne Zusatz) */
+  const PID=(()=>{ try{ return JSON.parse(localStorage.getItem("luno.profile")||'""')||""; }catch{ return ""; } })();
+  const GLOBAL_KEY=/^(cfg|intro|code|mig\.|profiles$|profile$|rg\.mic$|rg\.dog$|fam\.|premium|trial)/;
+  const skey=k=>"luno."+(PID&&!GLOBAL_KEY.test(k)?PID+".":"")+k;
   const store = {
-    get(k, d){ try{ const v = localStorage.getItem("luno."+k); return v==null?d:JSON.parse(v);}catch{ return d; } },
-    set(k, v){ try{ localStorage.setItem("luno."+k, JSON.stringify(v)); }catch{} }
+    get(k, d){ try{ const v = localStorage.getItem(skey(k)); return v==null?d:JSON.parse(v);}catch{ return d; } },
+    set(k, v){ try{ localStorage.setItem(skey(k), JSON.stringify(v)); if(!GLOBAL_KEY.test(k)) dispatchEvent(new Event("myna-progress")); }catch{} }
   };
   const DEF = {name:"", age:5, auto:true, akey:"", model:"claude-haiku-5-5", tts:"chirp", voice:"", gkey:"", young:7, okey:"", ovoice:"coral", ekey:"", evoice:""};
   let cfg = Object.assign({}, DEF, store.get("cfg", {}));
@@ -1879,7 +1883,8 @@ Antworte NUR mit JSON in genau dieser Form:
   const RG_WORDS=WL.RG_WORDS.split(" ").map(s=>{ const m=s.match(/^([A-Za-zÄÖÜäöüß]+)(.*)$/); return [m[1].toUpperCase(),m[2]]; });
   const RG_PAL=[["diamond","Kristall"],["obsidian","Mondstein"],["iron","Silber"],["stone","Stein"],["planks","Holz"],["dirt","Erde"],["glass","Glas"],["roof","Dach"],["door","Tür"]];
   const RG_SWORDS=[{n:"Holz",c:0x9b6a3a},{n:"Stein",c:0x8a8f99},{n:"Silber",c:0xe6e9ee},{n:"Gold",c:0xffd34d},{n:"Kristall",c:0xb9a8ff},{n:"Mondstein",c:0x5b4bd6},{n:"Super",c:0xff4d6d}];
-  const RG_PLAYER=window.LUNO_PLAYER===2?2:1, RG_ROOM="luno-familie-blockwelt-host";
+  let RG_PLAYER=window.LUNO_PLAYER===2?2:1, RG_ROOM="luno-familie-blockwelt-host";
+  const PK=()=>STORE?"":RG_PLAYER; /* Store-App: Spielstand gehört dem Kinderprofil, nicht der Spielernummer */
   function rgLoadPeer(){ if(window.Peer) return Promise.resolve(true); if(window.__rgP) return window.__rgP;
     window.__rgP=new Promise(res=>{ const s=document.createElement("script"); s.src="vendor/peerjs.min.js"; s.onload=()=>res(true); s.onerror=()=>{ const s1=document.createElement("script"); s1.src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"; s1.onload=()=>res(true); document.head.append(s1); s1.onerror=()=>{ const s2=document.createElement("script"); s2.src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"; s2.onload=()=>res(true); s2.onerror=()=>res(false); document.head.append(s2); }; }; document.head.append(s); setTimeout(()=>res(!!window.Peer),15000); }).then(ok=>{ if(!ok) window.__rgP=null; return ok; }); /* bei Fehler später erneut laden */
     return window.__rgP; }
@@ -2045,6 +2050,8 @@ Antworte NUR mit JSON in genau dieser Form:
     g.font="900 90px Nunito, Arial Black, sans-serif"; g.textAlign="center"; g.textBaseline="middle"; g.fillStyle="#2a2160"; g.fillText(ch,64,70);
     const t=new THREE.CanvasTexture(c); t.anisotropy=4; return t; }
   async function startRyan(){
+    if(STORE && window.MynaFamily && !window.__rgRole){ const go=await MynaFamily.beforeBlockWorld(); if(!go) return; } window.__rgRole=null;
+    RG_PLAYER=window.LUNO_PLAYER===2?2:1; RG_ROOM=window.MYNA_ROOM||"luno-familie-blockwelt-host";
     stopSpeaking(); if(listening) rec?.stop(); rgStyle();
     let root=$("#rg"); if(root) root.remove(); root=document.createElement("div"); root.id="rg"; document.body.append(root);
     root.innerHTML='<div class="rg-loading">🧱 Die Block-Welt lädt …</div>';
@@ -2154,7 +2161,7 @@ Antworte NUR mit JSON in genau dieser Form:
       yaw:Math.PI, pitch:.55, joy:{x:0,y:0}, hurtT:0, swing:0, vy:0, onGround:true, raf:0, last:performance.now(), on:true, wrong:0, faceYaw:0, deck:[...RG_WORDS].sort(()=>Math.random()-.5), budget:0, spawnT:0, kills:0, bonus:0, roundMin:5, tool:"build", sel:"diamond", plan:false, buildLen:120};
     const key=(x,y,z)=>x+","+y+","+z, cell=v=>Math.round(v);
     // ---------- Netzwerk (privater Familien-Raum, nur Spieldaten, kein Chat) ----------
-    const NET={role:RG_PLAYER===2?"client":"host", peer:null, conn:null, connected:false, poseT:0, stateT:0, last:{}};
+    const NET={role:window.MYNA_SOLO?"solo":RG_PLAYER===2?"client":"host", peer:null, conn:null, connected:false, poseT:0, stateT:0, last:{}};
     const isHost=()=>NET.role==="host"&&NET.connected, isClient=()=>NET.role==="client"&&NET.connected;
     const netSend=o=>{ try{ if(NET.conn&&NET.conn.open) NET.conn.send(o); }catch{} };
     const rgSay=(t,r)=>{ sayChunk(t,r); if(isHost()) netSend({t:"say",x:t,r}); };
@@ -2565,11 +2572,11 @@ Antworte NUR mit JSON in genau dieser Form:
       carMesh(c,dt); pp.set(c.x,0,c.z); player.rotation.y=c.h; S.faceYaw=c.h; S.vy=0; S.onGround=true;
       if(Math.abs(c.spd)>1){ let d=(c.h+Math.PI)-S.yaw; d=Math.atan2(Math.sin(d),Math.cos(d)); S.yaw+=d*Math.min(1,dt*2.5); } }
     // Startautos stehen vor dem Haus, gekaufte in der Garage
-    const OWN_KEY="rg.cars"+RG_PLAYER; S.owned=store.get(OWN_KEY,[]);
+    const OWN_KEY="rg.cars"+PK(); S.owned=store.get(OWN_KEY,[]);
     addCar("buggy","w-buggy",5,8,0); addCar("roller","w-roller",-5,8,0);
 
     // ---------- Mond-Taler: Spielgeld (nie mit echtem Geld kaufbar), pro Gerät gespeichert ----------
-    const TALER_KEY="rg.taler"+RG_PLAYER; S.taler=store.get(TALER_KEY,0);
+    const TALER_KEY="rg.taler"+PK(); S.taler=store.get(TALER_KEY,0);
     function talerHUD(){ $("#rg-taler").innerHTML=`🪙 ${S.taler} <small>Mond-Taler · ${S.level>=2?"⭐ Level 2 – Sätze":"Level 1 · "+Math.min(20,S.spoken||0)+"/20 Wörter"}</small>`; }
     function earnTaler(n,why){ S.taler+=n; store.set(TALER_KEY,S.taler); talerHUD(); const el=document.createElement("div"); el.className="rg-coin"; el.textContent="+"+n+" 🪙"+(why?" "+why:"");
       const rr=root.getBoundingClientRect(); el.style.left=(rr.width/2-60)+"px"; el.style.top=(rr.height*.45)+"px"; root.append(el); const tr=$("#rg-taler").getBoundingClientRect();
@@ -2674,7 +2681,7 @@ Antworte NUR mit JSON in genau dieser Form:
     function wakeUp(){ const d=root.querySelector(".rg-sleep"); placeSafe(0,7); S.yaw=Math.PI; S.food=60; S.drink=60; S.warned=false; barsHUD(); if(d){ d.innerHTML='<div class="z">🏠</div>Aufgewacht – zu Hause! Ein Mond-Stern ist weg.'; setTimeout(()=>{ d.style.opacity=0; setTimeout(()=>d.remove(),900); },1600); }
       stopSpeaking(); sayChunk("Ich bin zu Hause aufgewacht. Ein Mond-Stern ist weg. Denk ans Essen und Trinken!"); setTimeout(()=>hurt(1),400); }
     // ---------- Kristall-Schloss: Schritt für Schritt mit Mond-Talern bauen (grosses Ziel) ----------
-    const CASTLE_KEY="rg.castle"+RG_PLAYER, CASTLE_COST=60, CSTEPS=["Kristall-Boden","Mauer (unten)","Mauer (Mitte)","Mauer mit Tor","Turm 1","Turm 2","Turm 3","Turm 4","Grosser Turm","Leuchtende Krone"]; S.castle=Math.min(10,store.get(CASTLE_KEY,0)); let castleG=null;
+    const CASTLE_KEY="rg.castle"+PK(), CASTLE_COST=60, CSTEPS=["Kristall-Boden","Mauer (unten)","Mauer (Mitte)","Mauer mit Tor","Turm 1","Turm 2","Turm 3","Turm 4","Grosser Turm","Leuchtende Krone"]; S.castle=Math.min(10,store.get(CASTLE_KEY,0)); let castleG=null;
     function drawCastle(){ if(castleG) dropObj(castleG); const g=new T.Group(); g.position.set(24,0,-10); castleG=g; const n=S.castle;
       const crys=(c,e)=>new T.MeshStandardMaterial({color:c,emissive:e,emissiveIntensity:.3,roughness:.2,metalness:.1});
       const mA=crys(0xc9b8ff,0x5a3fd1), mB=crys(0x8ff0e6,0x1f8c89), mC=crys(0xffe3f4,0xd14f9a);
@@ -2712,7 +2719,7 @@ Antworte NUR mit JSON in genau dieser Form:
       return false; }
     // ---------- Level 2: kurze Sätze (nach 20 richtig gesprochenen Wörtern) ----------
     const RG_SENT=WL.RG_SENT;
-    const LVL_KEY="rg.level"+RG_PLAYER, SPK_KEY="rg.spoken"+RG_PLAYER; S.level=store.get(LVL_KEY,1); S.spoken=store.get(SPK_KEY,0); talerHUD();
+    const LVL_KEY="rg.level"+PK(), SPK_KEY="rg.spoken"+PK(); S.level=store.get(LVL_KEY,1); S.spoken=store.get(SPK_KEY,0); talerHUD();
     function sentOk(target,alts){ const want=nrm(target).split(" ").filter(Boolean); let best=0;
       for(const a of alts||[]){ const got=nrm(a).split(" ").filter(Boolean); const hit=want.filter(w=>got.some(g=>g===w||(w.length>=4&&lrLev(g,w)<=(w.length>6?2:1)))).length; best=Math.max(best,hit/want.length); }
       return best>=.6; } // nachsichtig: die meisten Wörter genügen
@@ -3354,7 +3361,7 @@ Antworte NUR mit JSON in genau dieser Form:
     setBubble("Hallo, ich bin Myna – ich spreche alles nach! Drück auf den gelben Knopf und sag mir Hallo!");
     renderChoices([{text:"Tier-Rätsel",emoji:"🦁"},{text:"Geschichte",emoji:"📖"},{text:"Zählen",emoji:"🔢"}]); };
 
-  if(STORE) $("#choices").replaceChildren();
+  if(STORE){ $("#choices").replaceChildren(); try{ const pr=(store.get("profiles",[])||[]).find(p=>p.id===PID); if(pr){ cfg.name=pr.name||""; } }catch{} renderHeader(); }
   /* Myna spricht alles nach (Store-App: ohne KI, nur Gerätestimme) */
   function mynaEcho(text){ const t=String(text).trim().slice(0,120); if(!t) return; setBubble("„"+t+"“"); app.classList.add("happy"); setTimeout(()=>app.classList.remove("happy"),1100);
     stars++; store.set("stars",stars); renderHeader(); speak(t); }
@@ -3396,6 +3403,7 @@ Antworte NUR mit JSON in genau dieser Form:
     b.onclick=()=>{ b.remove(); startRyan(); }; document.body.append(b); }
 })();
 </script>
+<script src="js/family.js"></script>
 
 </body>
 </html>

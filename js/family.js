@@ -1,0 +1,235 @@
+/* MynaLingua – Familie
+   Elternsperre · Kinderprofile · Elternkonto (Firebase) · Abo (RevenueCat) · Familienraum für 2 Spieler
+   Aktiv in der Store-App (window.MYNA_STORE). In der Web-Version schützt nur die Elternsperre den Elternbereich.
+   Konfiguration (nicht im Repository): window.MYNA_CONFIG = { firebase:{…}, revenuecat:{ios:"appl_…",android:"goog_…"}, peer:{host,port,path,secure}, web:"https://mynalingua.com" } */
+(async function(){
+  await (window.I18N&&I18N.ready); const T=s=>window.I18N?I18N.t(s):s, LANG=(window.I18N&&I18N.lang)||"de";
+  if(!window.MYNA_CONFIG){ try{ const r=await fetch("myna-config.json",{cache:"no-cache"}); if(r.ok) window.MYNA_CONFIG=await r.json(); }catch(e){} }
+  const STORE=!!window.MYNA_STORE, CFG=window.MYNA_CONFIG||{}, WEB=(CFG.web||"https://mynalingua.com").replace(/\/$/,"");
+  const CAP=window.Capacitor, NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform()), PLATFORM=NATIVE?CAP.getPlatform():"web";
+  const plug=n=>NATIVE&&CAP.Plugins?CAP.Plugins[n]:null;
+  const LS={ get(k,d){ try{ const v=localStorage.getItem("luno."+k); return v==null?d:JSON.parse(v); }catch(e){ return d; } }, set(k,v){ try{ localStorage.setItem("luno."+k,JSON.stringify(v)); }catch(e){} }, del(k){ try{ localStorage.removeItem("luno."+k); }catch(e){} } };
+  const $=s=>document.querySelector(s), esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)), rid=n=>{ const a=new Uint8Array(n); crypto.getRandomValues(a); return [...a].map(x=>"abcdefghijkmnpqrstuvwxyz23456789"[x%32]).join(""); };
+
+  /* ---------- Aussehen ---------- */
+  const css=document.createElement("style"); css.textContent=`
+  .myna-ov{position:fixed;inset:0;z-index:9000;background:#0b1640e6;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:max(16px,env(safe-area-inset-top)) 14px 24px;font:700 1rem Nunito,system-ui,sans-serif;color:#2a2160;-webkit-user-select:none;user-select:none}
+  .myna-box{position:relative;background:#fffdf5;border-radius:26px;padding:18px 18px 20px;width:100%;max-width:560px;margin:auto 0;box-shadow:0 10px 40px #0006}
+  .myna-box h2{margin:0 44px 6px 0;font:900 1.5rem Nunito,sans-serif}.myna-box h3{margin:18px 0 6px;font:900 1.1rem Nunito,sans-serif}
+  .myna-box p,.myna-box .hint{margin:4px 0;font-size:.92rem;font-weight:600;color:#4a4380}.myna-box .hint{font-size:.82rem;opacity:.85}
+  .myna-x{position:absolute;top:10px;right:10px;width:46px;height:46px;border-radius:50%;border:0;background:#ff4d6d;color:#fff;font:900 1.4rem sans-serif}
+  .myna-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:16px;padding:12px 16px;margin:4px 4px 4px 0;font:900 1.02rem Nunito,sans-serif;background:#5ee6c4;color:#2a2160;min-height:48px}
+  .myna-btn.ghost{background:#efeaff}.myna-btn.warn{background:#ffe0e6;color:#b0002a}.myna-btn.gold{background:#ffd36e}.myna-btn.dark{background:#111;color:#fff}.myna-btn:disabled{opacity:.5}
+  .myna-box input,.myna-box select{width:100%;font:700 1.05rem Nunito,sans-serif;padding:12px;border-radius:14px;border:3px solid #e6e1ff;margin:4px 0;background:#fff;color:#2a2160;-webkit-user-select:text;user-select:text}
+  .myna-q{font:900 1.6rem Nunito,sans-serif;text-align:center;margin:10px 0;color:#2a2160}.myna-ans{font:900 2rem Nunito,sans-serif;text-align:center;letter-spacing:6px;min-height:2.6rem;border-bottom:4px solid #e6e1ff;margin:0 auto 10px;max-width:220px}
+  .myna-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:300px;margin:0 auto}.myna-pad button{font:900 1.5rem Nunito,sans-serif;border:0;border-radius:16px;padding:14px 0;background:#efeaff;color:#2a2160}
+  .myna-pad button.ok{background:#5ee6c4}.myna-err{color:#d7263d;text-align:center;min-height:1.3em;font-weight:800}
+  .myna-kids{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin:12px 0}.myna-kid{border:4px solid #e6e1ff;background:#fff;border-radius:24px;width:130px;padding:12px 8px;text-align:center;font:900 1.1rem Nunito,sans-serif;color:#2a2160}
+  .myna-kid .av{font-size:3.4rem;line-height:1.1;display:block}.myna-kid.on{border-color:#5ee6c4;background:#f0fffa}
+  .myna-avs{display:flex;flex-wrap:wrap;gap:6px}.myna-avs button{font-size:2rem;border:3px solid transparent;background:#efeaff;border-radius:14px;width:54px;height:54px}.myna-avs button.on{border-color:#5ee6c4;background:#fff}
+  .myna-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.myna-card{border:3px solid #e6e1ff;border-radius:18px;padding:10px 12px;margin:6px 0;background:#fff}
+  .myna-plan{border:4px solid #e6e1ff;border-radius:20px;padding:12px;margin:8px 0;background:#fff;text-align:left;width:100%;font:800 1rem Nunito,sans-serif;color:#2a2160}.myna-plan.best{border-color:#ffd36e;background:#fffbea}
+  .myna-plan b{font-size:1.2rem}.myna-plan .pr{float:right;font:900 1.3rem Nunito,sans-serif}.myna-small{font-size:.78rem;font-weight:600;color:#5b5490;line-height:1.35}
+  .myna-small a{color:#3d2fd0}.myna-code{font:900 2.2rem monospace;letter-spacing:6px;text-align:center;background:#efeaff;border-radius:16px;padding:8px}
+  .game .myna-lock,.choice .myna-lock{position:absolute;top:6px;right:8px;font-size:1.1rem}.game,.choice{position:relative}`;
+  document.head.append(css);
+  function overlay(html,{close=true,onClose}={}){ const d=document.createElement("div"); d.className="myna-ov"; d.innerHTML=`<div class="myna-box">${close?'<button class="myna-x" aria-label="'+esc(T("Schliessen"))+'">✕</button>':""}${html}</div>`;
+    document.body.append(d); const shut=()=>{ d.remove(); onClose&&onClose(); }; if(close) d.querySelector(".myna-x").onclick=shut; d.shut=shut; return d; }
+
+  /* ---------- 1. Elternsperre: Aufgabe, die ein Kind (6–8) nicht lösen kann ---------- */
+  const NUM={de:["null","eins","zwei","drei","vier","fünf","sechs","sieben","acht","neun"],en:["zero","one","two","three","four","five","six","seven","eight","nine"]};
+  function gateTask(){ if(Math.random()<.5){ const a=rnd(12,19), b=rnd(3,9); return {q:`${a} × ${b} = ?`, a:String(a*b)}; }
+    const n=rnd(3,9)*100+rnd(10,99), ws=String(n).split("").map(d=>NUM[LANG==="de"?"de":"en"][+d]).join(" – "); return {q:T("Tippe diese Zahl:")+"<br><span style='font-size:1.2rem'>"+ws+"</span>", a:String(n)}; }
+  let gateOpen=false;
+  function gate(){ if(gateOpen) return Promise.resolve(false); gateOpen=true;
+    return new Promise(res=>{ let task=gateTask(), ans="", tries=0;
+      const d=overlay(`<h2>🔒 ${T("Nur für Eltern")}</h2><p>${T("Bitte löse die Aufgabe, um weiterzumachen.")}</p><div class="myna-q"></div><div class="myna-ans"></div><div class="myna-err"></div>
+        <div class="myna-pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-n="${n}">${n}</button>`).join("")}<button data-n="del">⌫</button><button data-n="0">0</button><button data-n="ok" class="ok">OK</button></div>`,{onClose:()=>{ gateOpen=false; res(false); }});
+      const q=d.querySelector(".myna-q"), a=d.querySelector(".myna-ans"), er=d.querySelector(".myna-err"); const show=()=>{ q.innerHTML=task.q; a.textContent=ans; }; show();
+      d.querySelector(".myna-pad").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; const n=b.dataset.n;
+        if(n==="del") ans=ans.slice(0,-1); else if(n==="ok"){ if(ans===task.a){ gateOpen=false; d.remove(); res(true); return; } tries++; er.textContent=T("Leider falsch."); ans=""; task=gateTask(); if(tries>=3){ gateOpen=false; d.remove(); res(false); return; } }
+        else if(ans.length<6) ans+=n; show(); }; }); }
+
+  /* ---------- 2. Kinderprofile (bis 4, nur Name + Avatar) ---------- */
+  const AVATARS=["🦊","🐼","🦁","🐸","🐵","🐧","🦄","🐯","🐰","🐶","🐱","🐢"];
+  const MAXK=4;
+  let profiles=LS.get("profiles",null);
+  if(!Array.isArray(profiles)||!profiles.length){ const c=LS.get("cfg",{}); profiles=[{id:"",kid:"k_"+rid(10),name:(c&&c.name)||"",avatar:"🦊"}]; LS.set("profiles",profiles); }
+  profiles.forEach(p=>{ if(!p.kid) p.kid="k_"+rid(10); }); LS.set("profiles",profiles);
+  const activeId=LS.get("profile",""); const active=()=>profiles.find(p=>p.id===activeId)||profiles[0];
+  function switchTo(id){ LS.set("profile",id); try{ sessionStorage.setItem("myna.picked","1"); }catch(e){} location.reload(); }
+  function pill(){ const p=active(), b=$("#kid-pill"); if(!b||!STORE) return; b.firstChild&&b.firstChild.nodeType===3?b.firstChild.nodeValue=(p.avatar||"🦊")+" ":b.prepend((p.avatar||"🦊")+" "); const n=$("#kid-name"); if(n) n.textContent=p.name||T("Kind"); }
+  function pickKid(){ return new Promise(res=>{ const d=overlay(`<h2>${T("Wer spielt?")}</h2><div class="myna-kids">${profiles.map(p=>`<button class="myna-kid${p.id===active().id?" on":""}" data-id="${esc(p.id)}"><span class="av">${esc(p.avatar)}</span>${esc(p.name||T("Kind"))}</button>`).join("")}</div>
+      <p class="hint" style="text-align:center">${T("Profile verwalten: Eltern-Knopf oben rechts.")}</p>`,{onClose:()=>res(null)});
+      d.querySelectorAll(".myna-kid").forEach(b=>b.onclick=()=>{ const id=b.dataset.id; d.remove(); if(id!==active().id) switchTo(id); res(id); }); }); }
+  function progressKeys(p){ const out={}; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(!k||k.indexOf("luno.")) continue; const r=k.slice(5);
+      if(p.id){ if(r.indexOf(p.id+".")===0) out[r.slice(p.id.length+1)]=localStorage.getItem(k); }
+      else if(/^(rg\.(taler|cars|castle|level|spoken)|stars$|bank$)/.test(r)) out[r]=localStorage.getItem(k); } return out; }
+  function applyProgress(p,prog){ for(const k in prog){ if(!/^(rg\.|stars$|bank$)/.test(k)||/^rg\.(mic|dog)$/.test(k)) continue; try{ localStorage.setItem("luno."+(p.id?p.id+".":"")+k,prog[k]); }catch(e){} } }
+
+  /* ---------- 3. Elternkonto (Firebase: Anmelden, Fortschritt synchronisieren, Familien-Code, Konto löschen) ---------- */
+  const FB={ok:false,user:null};
+  async function fbInit(){ if(FB.ok||!CFG.firebase) return FB.ok; try{
+      if(!window.MynaFB) await new Promise((r,j)=>{ const s=document.createElement("script"); s.src="vendor/firebase.js"; s.onload=r; s.onerror=j; document.head.append(s); });
+      window.MynaFB.init(CFG.firebase); FB.ok=true; window.MynaFB.onUser(u=>{ FB.user=u; onUser(u); }); }catch(e){ console.warn("Firebase",e); } return FB.ok; }
+  const fam=()=>LS.get("fam.uid",null);
+  async function onUser(u){ if(!u) return; if(!u.isAnonymous){ LS.set("fam.uid",u.uid); LS.set("fam.email",u.email||""); await ensureFamily(u.uid); rcLogin(u.uid); } await pullKids(); }
+  async function ensureFamily(uid){ const F=window.MynaFB; let f=await F.get(`families/${uid}`); if(!f){ f={created:Date.now(),room:rid(24),familyCode:null}; await F.set(`families/${uid}`,f); }
+    LS.set("fam.room",f.room); if(!f.familyCode) await newCode(uid,f); else LS.set("fam.code",f.familyCode); }
+  async function newCode(uid,f){ const F=window.MynaFB; f=f||await F.get(`families/${uid}`); if(f&&f.familyCode) await F.del(`codes/${f.familyCode}`).catch(()=>{});
+    for(let i=0;i<8;i++){ const c=String(rnd(100000,999999)); if(await F.get(`codes/${c}`).catch(()=>null)) continue; await F.set(`codes/${c}`,{uid,room:f.room,at:Date.now()}); await F.merge(`families/${uid}`,{familyCode:c}); LS.set("fam.code",c); return c; } throw new Error("code"); }
+  let pushT=null; function schedulePush(){ if(!fam()||!FB.user) return; clearTimeout(pushT); pushT=setTimeout(pushKids,4000); }
+  async function pushKids(){ const uid=fam(); if(!uid||!FB.user) return; const F=window.MynaFB, now=Date.now(); try{
+      for(const p of profiles) await F.set(`families/${uid}/kids/${p.kid}`,{name:p.name||"",avatar:p.avatar||"🦊",progress:progressKeys(p),updated:p.updated||now});
+      LS.set("fam.synced",now); }catch(e){ console.warn("sync",e); } }
+  async function pullKids(){ const uid=fam(); if(!uid) return; const F=window.MynaFB; let list; try{ list=await F.list(`families/${uid}/kids`); }catch(e){ return; }
+    let changed=false;
+    for(const r of list){ let p=profiles.find(x=>x.kid===r.id);
+      if(!p){ if(profiles.length>=MAXK) continue; p={id:profiles.length?"p"+rid(5):"",kid:r.id,name:r.name,avatar:r.avatar,updated:0}; profiles.push(p); changed=true; }
+      if((r.updated||0)>(p.updated||0)){ p.name=r.name; p.avatar=r.avatar; p.updated=r.updated; applyProgress(p,r.progress||{}); changed=true; } }
+    LS.set("profiles",profiles); if(changed&&!LS.get("fam.reloaded",false)){ LS.set("fam.reloaded",true); location.reload(); return; } LS.set("fam.reloaded",false); pushKids(); }
+  addEventListener("myna-progress",()=>{ const p=active(); p.updated=Date.now(); LS.set("profiles",profiles); schedulePush(); });
+  document.addEventListener("visibilitychange",()=>{ if(document.hidden) pushKids(); });
+  async function joinWithCode(code){ const F=window.MynaFB; await F.anon(); const c=await F.get(`codes/${code}`); if(!c) throw new Error(T("Dieser Familien-Code stimmt nicht."));
+    await F.set(`families/${c.uid}/members/${F.uid()}`,{code,at:Date.now()}); LS.set("fam.uid",c.uid); LS.set("fam.room",c.room); LS.set("fam.joined",true); await pullKids(); }
+  async function deleteAccount(){ const F=window.MynaFB, uid=fam(); if(!uid) return;
+    const kids=await F.list(`families/${uid}/kids`).catch(()=>[]); for(const k of kids) await F.del(`families/${uid}/kids/${k.id}`);
+    const mem=await F.list(`families/${uid}/members`).catch(()=>[]); for(const m of mem) await F.del(`families/${uid}/members/${m.id}`);
+    const f=await F.get(`families/${uid}`).catch(()=>null); if(f&&f.familyCode) await F.del(`codes/${f.familyCode}`).catch(()=>{}); await F.del(`families/${uid}`);
+    await rcLogout(); await F.deleteUser(); ["fam.uid","fam.room","fam.code","fam.email","fam.joined","fam.synced","premium"].forEach(LS.del); }
+
+  /* ---------- 4. Abo (RevenueCat: Apple + Google, verknüpft mit dem Elternkonto) ---------- */
+  const ENT="premium"; let rcReady=false;
+  const FREE=["ballons","lese","laender"], TRIAL_GAMES={ryan:1}; /* gratis: 2 Lernpakete + Länder-Spiel, Block-Welt 1× zum Ausprobieren */
+  const premium=()=>{ if(!STORE) return true; const p=LS.get("premium",null); return !!(p&&p.until>Date.now()); };
+  function setPremium(info){ const e=info&&info.entitlements&&info.entitlements.active&&info.entitlements.active[ENT];
+    LS.set("premium",e?{until:Date.now()+3*864e5,exp:e.expirationDate||null}:null); markLocks(); }
+  async function rcInit(){ const P=plug("Purchases"); if(rcReady||!P||!CFG.revenuecat) return !!rcReady; try{ const key=PLATFORM==="ios"?CFG.revenuecat.ios:CFG.revenuecat.android;
+      await P.configure({apiKey:key,appUserID:fam()&&!LS.get("fam.joined",false)?fam():null}); rcReady=true; const r=await P.getCustomerInfo(); setPremium(r.customerInfo); }catch(e){ console.warn("RevenueCat",e); } return rcReady; }
+  async function rcLogin(uid){ const P=plug("Purchases"); if(!P||!(await rcInit())) return; try{ const r=await P.logIn({appUserID:uid}); setPremium(r.customerInfo); }catch(e){} }
+  async function rcLogout(){ const P=plug("Purchases"); if(!P||!rcReady) return; try{ await P.logOut(); }catch(e){} }
+  async function paywall(){ await rcInit(); const P=plug("Purchases"); let pk={};
+    if(P&&rcReady){ try{ const o=await P.getOfferings(); const cur=o&&o.current; (cur&&cur.availablePackages||[]).forEach(p=>{ if(p.packageType==="MONTHLY") pk.m=p; if(p.packageType==="ANNUAL") pk.y=p; }); }catch(e){} }
+    const pm=pk.m?pk.m.product.priceString:"CHF 10.00", py=pk.y?pk.y.product.priceString:"CHF 60.00";
+    const store=PLATFORM==="ios"?"Apple":PLATFORM==="android"?"Google Play":"App Store / Google Play";
+    const d=overlay(`<h2>⭐ ${T("MynaLingua Familie")}</h2><p>${T("Alle Spiele, alle Wörter, Block-Welt mit Autohaus und Spielen zu zweit.")}</p>
+      <button class="myna-plan best" data-p="y"><span class="pr">${esc(py)}</span><b>${T("Jährlich")}</b><br>${T("nur CHF 5 pro Monat")} · ${T("7 Tage gratis")}</button>
+      <button class="myna-plan" data-p="m"><span class="pr">${esc(pm)}</span><b>${T("Monatlich")}</b><br>${T("7 Tage gratis")}</button>
+      <div class="myna-err"></div>
+      <p class="myna-small">${T("Nach 7 Tagen gratis wird das Abo automatisch verlängert (monatlich bzw. jährlich) und über dein Konto bei")} ${store} ${T("abgerechnet, wenn du es nicht mindestens 24 Stunden vor Ablauf kündigst. Kündigen und verwalten kannst du es jederzeit in den Einstellungen von")} ${store}. ${T("Familienfreigabe bei Apple ist möglich.")}</p>
+      <p class="myna-small"><a href="#" data-l="privacy">${T("Datenschutz")}</a> · <a href="#" data-l="terms">${T("Nutzungsbedingungen")}</a></p>
+      <button class="myna-btn ghost" data-r="1">${T("Käufe wiederherstellen")}</button>`);
+    const er=d.querySelector(".myna-err"); d.querySelectorAll("[data-l]").forEach(a=>a.onclick=e=>{ e.preventDefault(); openLink(a.dataset.l); });
+    d.querySelectorAll("[data-p]").forEach(b=>b.onclick=async()=>{ const p=pk[b.dataset.p]; if(!P||!p){ er.textContent=T("Kaufen geht nur in der App aus dem App Store oder Google Play."); return; }
+      try{ const r=await P.purchasePackage({aPackage:p}); setPremium(r.customerInfo); if(premium()){ d.remove(); toast("🎉 "+T("Danke! Alle Spiele sind jetzt offen.")); } }catch(e){ if(!(e&&(e.userCancelled||/cancel/i.test(e.message||"")))) er.textContent=T("Der Kauf hat nicht geklappt. Bitte später nochmal versuchen."); } });
+    d.querySelector("[data-r]").onclick=async()=>{ if(!P||!(await rcInit())){ er.textContent=T("Wiederherstellen geht nur in der App."); return; } try{ const r=await P.restorePurchases(); setPremium(r.customerInfo); er.textContent=premium()?"✅ "+T("Abo gefunden – alles ist offen."):T("Kein aktives Abo gefunden."); }catch(e){ er.textContent=T("Wiederherstellen hat nicht geklappt."); } }; }
+  function markLocks(){ if(!STORE) return; const free=premium(); document.querySelectorAll("[data-game]").forEach(b=>{ const g=b.dataset.game; let l=b.querySelector(".myna-lock"); const lock=!free&&!FREE.includes(g)&&!(TRIAL_GAMES[g]&&LS.get("trial."+g,0)<TRIAL_GAMES[g]);
+      if(lock&&!l){ l=document.createElement("span"); l.className="myna-lock"; l.textContent="🔒"; b.append(l); } if(!lock&&l) l.remove(); }); }
+  async function askParents(){ const d=overlay(`<div style="text-align:center"><div style="font-size:4rem">🔒</div><h2 style="margin:0">${T("Frag deine Eltern")}</h2><p>${T("Dieses Spiel gehört zu MynaLingua Familie. Mama oder Papa können es freischalten.")}</p><button class="myna-btn gold" data-go="1">👨‍👩‍👧 ${T("Für Eltern")}</button></div>`);
+    d.querySelector("[data-go]").onclick=async()=>{ d.remove(); if(await gate()) paywall(); }; }
+
+  /* ---------- 5. Familienraum: 2 Spieler nur in der eigenen Familie ---------- */
+  const roomId=()=>{ const r=LS.get("fam.room",null); return r?"myna-"+r:null; };
+  async function probeHost(id){ if(!window.Peer){ const ok=await (window.__rgP||Promise.resolve(false)); if(!ok&&!window.Peer){ await new Promise(r=>{ const s=document.createElement("script"); s.src="vendor/peerjs.min.js"; s.onload=r; s.onerror=r; document.head.append(s); }); } }
+    if(!window.Peer) return "error";
+    return new Promise(res=>{ let done=false; const fin=v=>{ if(done) return; done=true; try{ pr.destroy(); }catch(e){} res(v); };
+      let pr; try{ pr=new Peer(undefined,Object.assign({debug:0},CFG.peer||window.LUNO_PEER||{})); }catch(e){ return res("error"); }
+      pr.on("open",()=>{ const c=pr.connect(id,{reliable:true}); c.on("open",()=>fin("client")); }); pr.on("error",e=>{ if(e&&e.type==="peer-unavailable") fin("host"); });
+      setTimeout(()=>fin("host"),5000); }); }
+  async function beforeBlockWorld(){ window.MYNA_SOLO=false; window.LUNO_PLAYER=1; window.MYNA_ROOM=null;
+    const id=roomId(); if(CFG.peer) window.LUNO_PEER=CFG.peer;
+    const choice=await new Promise(res=>{ const d=overlay(`<h2>🧱 ${T("Block-Welt")}</h2><div class="myna-kids"><button class="myna-kid" data-c="solo"><span class="av">🙂</span>${T("Alleine spielen")}</button><button class="myna-kid" data-c="duo"><span class="av">👥</span>${T("Zusammen spielen")}</button></div>`,{onClose:()=>res(null)});
+      d.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{ d.remove(); res(b.dataset.c); }); });
+    if(!choice) return false; if(choice==="solo"){ window.MYNA_SOLO=true; window.__rgRole="solo"; return true; }
+    if(!id){ const d=overlay(`<h2>👥 ${T("Zusammen spielen")}</h2><p>${T("Dafür braucht ihr einen Familienraum. Eltern richten ihn im Elternbereich ein: mit dem Elternkonto anmelden oder den Familien-Code vom anderen Gerät eingeben.")}</p><button class="myna-btn" data-go="1">👨‍👩‍👧 ${T("Für Eltern")}</button>`);
+      d.querySelector("[data-go]").onclick=async()=>{ d.remove(); if(await gate()) parentsArea(); }; return false; }
+    const w=overlay(`<div style="text-align:center"><div style="font-size:3rem">🔄</div><h2 style="margin:0">${T("Familienraum wird gesucht …")}</h2></div>`,{close:false});
+    const role=await probeHost(id); w.remove(); if(role==="error"){ toast(T("Mehrspieler ist gerade nicht erreichbar.")); window.MYNA_SOLO=true; }
+    window.MYNA_ROOM=id; window.LUNO_PLAYER=role==="client"?2:1; window.__rgRole=role; return true; }
+
+  /* ---------- 6. Links nur hinter der Elternsperre ---------- */
+  const LINKS={privacy:"/datenschutz",terms:"/nutzungsbedingungen",support:"/support",imprint:"/impressum",delete:"/konto-loeschen"};
+  function openLink(k){ const url=WEB+(LANG==="en"?"/en":"")+(LINKS[k]||"/"); const B=plug("Browser"); if(B) B.open({url}); else window.open(url,"_blank","noopener"); }
+  function manageSub(){ const url=PLATFORM==="ios"?"https://apps.apple.com/account/subscriptions":"https://play.google.com/store/account/subscriptions"; const B=plug("Browser"); if(B) B.open({url}); else window.open(url,"_blank","noopener"); }
+  function toast(t){ const d=document.createElement("div"); d.style.cssText="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2a2160;color:#fff;padding:12px 18px;border-radius:16px;z-index:9500;font:800 1rem Nunito,sans-serif;max-width:90vw;text-align:center"; d.textContent=t; document.body.append(d); setTimeout(()=>d.remove(),3500); }
+
+  /* ---------- 7. Elternbereich (Store-App) ---------- */
+  async function parentsArea(){ await fbInit(); const u=FB.user, signed=u&&!u.isAnonymous, joined=LS.get("fam.joined",false)&&fam();
+    const micTxt=PLATFORM==="ios"?T("iPhone/iPad: Einstellungen → MynaLingua → Mikrofon und Spracherkennung einschalten."):PLATFORM==="android"?T("Android: Einstellungen → Apps → MynaLingua → Berechtigungen → Mikrofon → Zulassen."):T("Browser: beim Schloss-Symbol neben der Adresse das Mikrofon erlauben.");
+    const d=overlay(`<h2>👨‍👩‍👧 ${T("Elternbereich")}</h2>
+      <h3>🌐 ${T("Sprache")}</h3><select data-k="lang"><option value="de">Deutsch</option><option value="en">English</option></select>
+      <h3>🧒 ${T("Kinderprofile")} <small class="hint">(${profiles.length}/${MAXK})</small></h3>
+      ${profiles.map((p,i)=>`<div class="myna-card myna-row"><span style="font-size:2rem">${esc(p.avatar)}</span><b style="flex:1">${esc(p.name||T("Kind"))}</b><button class="myna-btn ghost" data-edit="${i}">✏️</button>${profiles.length>1?`<button class="myna-btn warn" data-delk="${i}">🗑️</button>`:""}</div>`).join("")}
+      ${profiles.length<MAXK?`<button class="myna-btn" data-add="1">➕ ${T("Kind hinzufügen")}</button>`:""}
+      <p class="hint">${T("Nur Vorname oder Spitzname und ein Tier-Bild. Kein Geburtsdatum, keine Fotos.")}</p>
+      <h3>⭐ ${T("Abo")}</h3><div class="myna-card">${premium()?"✅ "+T("MynaLingua Familie ist aktiv."):T("Gratis-Version: 3 Spiele offen.")}</div>
+      <div class="myna-row"><button class="myna-btn gold" data-sub="1">${premium()?T("Abo ansehen"):T("Alle Spiele freischalten")}</button><button class="myna-btn ghost" data-manage="1">${T("Abo verwalten / kündigen")}</button></div>
+      <h3>🔑 ${T("Elternkonto")}</h3><div data-acc></div>
+      <h3>🎤 ${T("Mikrofon")}</h3><p class="hint">${T("Myna hört nur zu, solange der Mikrofon-Knopf leuchtet. Aufnahmen werden nicht gespeichert. Ohne Mikrofon kann man auch tippen statt sprechen.")}</p><p class="hint">${micTxt}</p>
+      <h3>ℹ️ ${T("Infos")}</h3><div class="myna-row"><button class="myna-btn ghost" data-l="privacy">${T("Datenschutz")}</button><button class="myna-btn ghost" data-l="terms">${T("Nutzungsbedingungen")}</button><button class="myna-btn ghost" data-l="support">${T("Hilfe & Kontakt")}</button><button class="myna-btn ghost" data-l="imprint">${T("Impressum")}</button></div>
+      <p class="myna-small">MynaLingua · Medisonia GmbH, Basel</p>`);
+    const sel=d.querySelector("[data-k=lang]"); sel.value=LANG; sel.onchange=()=>I18N.setLang(sel.value);
+    d.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>openLink(b.dataset.l));
+    d.querySelector("[data-sub]").onclick=()=>paywall(); d.querySelector("[data-manage]").onclick=manageSub;
+    d.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{ d.remove(); editKid(+b.dataset.edit); });
+    d.querySelectorAll("[data-delk]").forEach(b=>b.onclick=()=>{ const p=profiles[+b.dataset.delk]; if(!confirmBox(T("Profil löschen?")+" "+(p.name||""))) return;
+      profiles.splice(+b.dataset.delk,1); if(!profiles.some(x=>x.id==="")) { /* erstes Profil bleibt Standard */ } LS.set("profiles",profiles); if(fam()&&FB.ok) window.MynaFB.del(`families/${fam()}/kids/${p.kid}`).catch(()=>{}); d.remove(); if(p.id===activeId) switchTo(profiles[0].id); else parentsArea(); });
+    const add=d.querySelector("[data-add]"); if(add) add.onclick=()=>{ d.remove(); editKid(-1); };
+    const acc=d.querySelector("[data-acc]");
+    if(!CFG.firebase){ acc.innerHTML=`<p class="hint">${T("Konto, Synchronisierung und Familien-Code werden bei der Einrichtung der App aktiviert. Alles bleibt bis dahin auf diesem Gerät.")}</p>`; return; }
+    if(signed){ acc.innerHTML=`<div class="myna-card">✅ ${T("Angemeldet als")} <b>${esc(u.email||"Apple/Google")}</b><br><span class="hint">${T("Fortschritt wird auf allen Geräten synchronisiert.")}</span></div>
+        <p>${T("Familien-Code für ein zweites Gerät:")}</p><div class="myna-code">${esc(LS.get("fam.code","------"))}</div><div class="myna-row"><button class="myna-btn ghost" data-renew="1">🔄 ${T("Neuen Code erstellen")}</button></div>
+        <div class="myna-row"><button class="myna-btn ghost" data-out="1">${T("Abmelden")}</button><button class="myna-btn warn" data-del="1">🗑️ ${T("Konto löschen")}</button></div>`;
+      acc.querySelector("[data-renew]").onclick=async()=>{ try{ await newCode(fam()); d.remove(); parentsArea(); }catch(e){ toast(T("Das hat nicht geklappt.")); } };
+      acc.querySelector("[data-out]").onclick=async()=>{ await pushKids(); await rcLogout(); await window.MynaFB.signOut(); ["fam.uid","fam.room","fam.code","fam.email"].forEach(LS.del); d.remove(); parentsArea(); };
+      acc.querySelector("[data-del]").onclick=()=>{ d.remove(); deleteFlow(); }; return; }
+    if(joined){ acc.innerHTML=`<div class="myna-card">👥 ${T("Dieses Gerät ist mit einem Familienraum verbunden.")}</div><button class="myna-btn ghost" data-leave="1">${T("Verbindung trennen")}</button>`;
+      acc.querySelector("[data-leave]").onclick=()=>{ ["fam.uid","fam.room","fam.joined"].forEach(LS.del); d.remove(); parentsArea(); }; return; }
+    acc.innerHTML=`<p class="hint">${T("Optional: Mit einem Elternkonto bleibt der Fortschritt auf allen Geräten erhalten, und ihr könnt zu zweit spielen.")}</p>
+      <div class="myna-row">${PLATFORM==="ios"?`<button class="myna-btn dark" data-apple="1"> ${T("Mit Apple anmelden")}</button>`:""}${PLATFORM==="android"?`<button class="myna-btn ghost" data-google="1">G ${T("Mit Google anmelden")}</button>`:""}</div>
+      <input data-k="email" type="email" autocomplete="email" placeholder="${esc(T("E-Mail"))}"><input data-k="pw" type="password" autocomplete="current-password" placeholder="${esc(T("Passwort (mind. 8 Zeichen)"))}">
+      <div class="myna-row"><button class="myna-btn" data-in="1">${T("Anmelden")}</button><button class="myna-btn ghost" data-new="1">${T("Konto erstellen")}</button><button class="myna-btn ghost" data-reset="1">${T("Passwort vergessen")}</button></div>
+      <div class="myna-err" data-e></div>
+      <h3>👥 ${T("Zweites Gerät")}</h3><p class="hint">${T("Familien-Code vom ersten Gerät eingeben:")}</p><input data-k="code" inputmode="numeric" maxlength="6" placeholder="123456"><button class="myna-btn ghost" data-join="1">${T("Verbinden")}</button>`;
+    const er=acc.querySelector("[data-e]"), val=k=>acc.querySelector(`[data-k=${k}]`).value.trim(), F=window.MynaFB;
+    const run=async(fn)=>{ er.textContent=""; try{ await fn(); d.remove(); toast("✅ "+T("Erledigt")); parentsArea(); }catch(e){ er.textContent=authErr(e); } };
+    acc.querySelector("[data-in]").onclick=()=>run(()=>F.signIn(val("email"),val("pw")));
+    acc.querySelector("[data-new]").onclick=()=>{ if(val("pw").length<8){ er.textContent=T("Das Passwort braucht mindestens 8 Zeichen."); return; } run(()=>F.signUp(val("email"),val("pw"))); };
+    acc.querySelector("[data-reset]").onclick=async()=>{ try{ await F.reset(val("email")); er.textContent=T("E-Mail zum Zurücksetzen wurde gesendet."); }catch(e){ er.textContent=authErr(e); } };
+    acc.querySelector("[data-join]").onclick=()=>{ const c=val("code"); if(!/^\d{6}$/.test(c)){ er.textContent=T("Der Code hat 6 Ziffern."); return; } run(()=>joinWithCode(c)); };
+    const ap=acc.querySelector("[data-apple]"); if(ap) ap.onclick=()=>run(()=>nativeSignIn("apple"));
+    const gg=acc.querySelector("[data-google]"); if(gg) gg.onclick=()=>run(()=>nativeSignIn("google")); }
+  async function nativeSignIn(kind){ const A=plug("FirebaseAuthentication"); if(!A) throw new Error(T("Nur in der App möglich."));
+    const r=kind==="apple"?await A.signInWithApple({skipNativeAuth:true}):await A.signInWithGoogle({skipNativeAuth:true}); const c=r.credential||{};
+    await window.MynaFB.signInWithCredential(kind,{idToken:c.idToken,rawNonce:c.nonce,accessToken:c.accessToken}); }
+  function authErr(e){ const c=(e&&e.code)||""; return /invalid-email/.test(c)?T("Die E-Mail-Adresse stimmt nicht."):/wrong-password|invalid-credential|user-not-found/.test(c)?T("E-Mail oder Passwort stimmt nicht."):/email-already-in-use/.test(c)?T("Für diese E-Mail gibt es schon ein Konto."):/network/.test(c)?T("Keine Internetverbindung."):/requires-recent-login/.test(c)?T("Bitte zuerst neu anmelden."):(e&&e.message)||T("Das hat nicht geklappt."); }
+  function confirmBox(t){ return window.confirm(t); }
+  function editKid(i){ const p=i>=0?profiles[i]:{id:"p"+rid(5),kid:"k_"+rid(10),name:"",avatar:AVATARS[profiles.length%AVATARS.length]}; let av=p.avatar;
+    const d=overlay(`<h2>${i>=0?"✏️ "+T("Profil ändern"):"➕ "+T("Kind hinzufügen")}</h2><label>${T("Vorname oder Spitzname")}</label><input data-k="n" maxlength="20" value="${esc(p.name)}" placeholder="${esc(T("z. B. Lina"))}">
+      <label>${T("Bild")}</label><div class="myna-avs">${AVATARS.map(a=>`<button data-a="${a}" class="${a===av?"on":""}">${a}</button>`).join("")}</div><div class="myna-row" style="margin-top:12px"><button class="myna-btn" data-save="1">${T("Speichern")}</button></div>`,{onClose:()=>parentsArea()});
+    d.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{ av=b.dataset.a; d.querySelectorAll("[data-a]").forEach(x=>x.classList.toggle("on",x===b)); });
+    d.querySelector("[data-save]").onclick=()=>{ p.name=d.querySelector("[data-k=n]").value.trim().slice(0,20); p.avatar=av; p.updated=Date.now(); if(i<0) profiles.push(p); LS.set("profiles",profiles); schedulePush(); d.remove(); if(p.id===activeId) pill(); parentsArea(); }; }
+  function deleteFlow(){ const d=overlay(`<h2>🗑️ ${T("Konto löschen")}</h2><p>${T("Das Elternkonto, alle Kinderprofile und der gespeicherte Fortschritt werden endgültig gelöscht. Das kann man nicht rückgängig machen.")}</p>
+      <p class="hint">${T("Ein laufendes Abo wird dadurch nicht beendet. Bitte zusätzlich in den Abo-Einstellungen von Apple bzw. Google kündigen.")}</p><p>${T("Zum Bestätigen LÖSCHEN eintippen:")}</p><input data-k="c" autocapitalize="characters"><div class="myna-err"></div>
+      <button class="myna-btn warn" data-go="1">${T("Endgültig löschen")}</button> <button class="myna-btn ghost" data-sub="1">${T("Abo verwalten / kündigen")}</button>`);
+    d.querySelector("[data-sub]").onclick=manageSub;
+    d.querySelector("[data-go]").onclick=async()=>{ const er=d.querySelector(".myna-err"); if(!/^(LÖSCHEN|LOESCHEN|DELETE)$/i.test(d.querySelector("[data-k=c]").value.trim())){ er.textContent=T("Bitte LÖSCHEN eintippen."); return; }
+      try{ await deleteAccount(); d.remove(); toast("✅ "+T("Konto und alle Daten wurden gelöscht.")); }catch(e){ er.textContent=authErr(e); } }; }
+
+  /* ---------- Einbindung ---------- */
+  window.MynaFamily={gate,parentsArea,paywall,beforeBlockWorld,roomId,premium,pickKid,profiles:()=>profiles,active};
+  if(STORE){
+    addEventListener("click",async e=>{ const t=e.target;
+      if(t.closest("#btn-parents")){ e.stopImmediatePropagation(); e.preventDefault(); if(await gate()) parentsArea(); return; }
+      if(t.closest("#kid-pill")){ e.stopImmediatePropagation(); e.preventDefault(); pickKid(); return; }
+      const g=t.closest("[data-game]"); if(g&&!premium()){ const k=g.dataset.game; if(!FREE.includes(k)){ if(TRIAL_GAMES[k]&&LS.get("trial."+k,0)<TRIAL_GAMES[k]){ LS.set("trial."+k,LS.get("trial."+k,0)+1); setTimeout(markLocks,500); return; }
+          e.stopImmediatePropagation(); e.preventDefault(); try{ $("#dlg-games").close(); }catch(x){} askParents(); } } },true);
+    pill(); markLocks(); new MutationObserver(()=>markLocks()).observe(document.body,{childList:true,subtree:false});
+    if(profiles.length>1&&!sessionStorage.getItem("myna.picked")){ sessionStorage.setItem("myna.picked","1"); pickKid(); }
+    fbInit(); rcInit();
+  } else {
+    /* Web: Elternbereich ebenfalls hinter der Elternsperre */
+    addEventListener("click",async e=>{ if(!e.target.closest("#btn-parents,#kid-pill")||e.__mynaOk) return; e.stopImmediatePropagation(); e.preventDefault(); if(await gate()){ const b=$("#btn-parents"); const ev=new MouseEvent("click",{bubbles:true}); ev.__mynaOk=true; b.dispatchEvent(ev); } },true);
+  }
+})();
