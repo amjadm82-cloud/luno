@@ -13,3 +13,6 @@ Vorbereitung: `npm i playwright peerjs peer three@0.128` im Test-Ordner, Web-Ser
 | sK2.js | App offline (app/www), Mikrofon verweigert → Hilfe → Tippen statt Sprechen |
 | sP3.js | Faire Punkte: kein «Ich hab es gesagt», ohne Mikrofon Prüf-Aufgabe (Bild/Buchstabe/Reihenfolge), Taler nur bei richtiger Lösung |
 | store_shots.js + compose.js | Store-Screenshots |
+| sFig.js | «Meine Figur»: Startbild, Dialog, Figur wechseln, Frisur, Extra mit Talern kaufen |
+| sGame.js | Block-Welt mit neuer Figur (stehen, laufen, von vorn) – Bilder in /tmp/fg |
+| fig2.js (`node run.js fig2.js mp tab`) | Mehrspieler: jedes Kind sieht die Figur des anderen |

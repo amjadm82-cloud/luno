@@ -7,11 +7,12 @@ const prof={tab:{viewport:{width:1280,height:800},userAgent:'Mozilla/5.0 (Linux;
   phone:{viewport:{width:844,height:390},userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1',hasTouch:true,isMobile:true,deviceScaleFactor:3},
   desk:{viewport:{width:1280,height:800}}}[dev];
 const mkCtx=async(perm=true)=>{ const ctx=await b.newContext(Object.assign({permissions:perm?['microphone']:[]},prof));
+ if(process.env.MUND) await ctx.route('**/config/spiel.json',async r=>{ const j=JSON.parse(require('fs').readFileSync('/home/claude/luno/config/spiel.json','utf8')); j.mundbild.aktiv=true; j.mundbild.basisUrl='http://127.0.0.1:8808/'; r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(j)}); });
  const wav=fs.readFileSync(__dirname+'/tone.wav').toString('base64');
  await ctx.route('https://texttospeech.googleapis.com/**', r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({audioContent:wav})}));
  await ctx.route('https://cdnjs.cloudflare.com/ajax/libs/three.js/**', r=>r.fulfill({status:200,contentType:'application/javascript',body:fs.readFileSync(__dirname+'/three/node_modules/three/build/three.min.js','utf8')}));
  await ctx.route('https://cdnjs.cloudflare.com/ajax/libs/peerjs/**', r=>r.fulfill({status:200,contentType:'application/javascript',body:fs.readFileSync(__dirname+'/peer/node_modules/peerjs/dist/peerjs.min.js','utf8')}));
- await ctx.addInitScript(()=>{ localStorage.setItem('luno.cfg',JSON.stringify({akey:"a",ckey:"c",tts:"chirp",auto:false,name:"Ryan",age:7})); window.LUNO_PEER={host:'127.0.0.1',port:9000,path:'/',secure:false};
+ await ctx.addInitScript(()=>{ localStorage.setItem('luno.cfg',JSON.stringify({akey:"a",ckey:"c",tts:"chirp",auto:false,name:"Ryan",age:7})); localStorage.setItem('luno.rg.figur2',JSON.stringify({fig:'astronaut'})); window.LUNO_PEER={host:'127.0.0.1',port:9000,path:'/',secure:false};
   window.__mode="right"; window.__srN=0; window.__srErr=null;
   class FakeSR{ start(){ window.__srN++; setTimeout(()=>{ if(window.__srErr){ this.onerror&&this.onerror({error:window.__srErr}); this.onend&&this.onend(); return; } const S=window.__rg, t=S&&S.talk; let w="blabla";
       if(t){ if(window.__mode==="right") w=t.letter?({A:"a",B:"beh",C:"zeh",D:"de",E:"e",F:"eff",G:"geh",H:"ha",I:"i",J:"jot",K:"ka",L:"el",M:"em",N:"en",O:"o",P:"pe",Q:"ku",R:"er",S:"es",T:"te",U:"u",V:"vau",W:"we",X:"ix",Y:"ypsilon",Z:"zett"})[t.text.toUpperCase()]:"das ist "+t.text.toLowerCase();
@@ -29,5 +30,5 @@ const H={b,ctx,mkCtx,p1,p2,errs,log:(...a)=>console.log(...a.map(x=>typeof x==='
   talk:async(pg,mode)=>{ await pg.evaluate(m=>{ window.__mode=m; },mode); await pg.evaluate(()=>document.querySelector('#rg-mic').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})));
     for(let i=0;i<40;i++){ await pg.waitForTimeout(250); const ask=await pg.$('.rg-micask .yes'); if(ask){ await ask.dispatchEvent('pointerdown'); } if(await pg.evaluate(()=>!!window.__rg.talk)) break; }
     await pg.waitForFunction(()=>!window.__rg.talk,null,{timeout:30000}); return pg.evaluate(()=>({boost:window.__rg.boost})); }};
-try{ await require(require('path').resolve(file))(H); }catch(e){ console.log('TESTERR',e.message.split('\n')[0]); }
+try{ await require(require('path').resolve(file))(H); }catch(e){ console.log('TESTERR',e.message.slice(0,900)); }
 console.log('errors',JSON.stringify(errs.slice(0,6))); await b.close(); })();

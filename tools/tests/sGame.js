@@ -1,0 +1,12 @@
+const { chromium } = require('playwright');
+(async()=>{ const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist']}); const errs=[];
+ const ctx=await b.newContext({viewport:{width:1180,height:820},hasTouch:true,isMobile:true,locale:'de-CH'});
+ await ctx.addInitScript((cfg)=>{ localStorage.setItem('luno.intro','true'); localStorage.setItem('luno.premium',JSON.stringify({until:Date.now()+1e9})); if(cfg) localStorage.setItem('luno.rg.figur',cfg); },process.argv[2]||null);
+ const p=await ctx.newPage(); p.on('pageerror',e=>errs.push(e.message)); await p.goto('http://127.0.0.1:8807/'); await p.waitForTimeout(1200);
+ await p.evaluate(()=>document.querySelector('#home-games [data-game="ryan"]').click()); await p.click('[data-c="solo"]'); await p.waitForFunction(()=>window.__rg&&window.__rg.dbg,null,{timeout:60000});
+ await p.waitForSelector('.rg-pick button[data-m="3"]',{timeout:40000}); await p.evaluate(()=>document.querySelector('.rg-pick button[data-m="3"]').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))); await p.waitForFunction(()=>window.__rg.phase==='day');
+ await p.waitForTimeout(1500); await p.evaluate(()=>{ document.querySelectorAll('.rg-banner,#rg-banner').forEach(e=>e.style.opacity=0); });
+ await p.screenshot({path:'/tmp/fg/g_stand.png'});
+ await p.evaluate(()=>{ window.__rg.joy.x=0.3; window.__rg.joy.y=-1; }); await p.waitForTimeout(900); await p.screenshot({path:'/tmp/fg/g_walk.png'});
+ await p.evaluate(()=>{ window.__rg.joy.x=0; window.__rg.joy.y=0; window.__rg.yaw+=Math.PI; }); await p.waitForTimeout(1200); await p.screenshot({path:'/tmp/fg/g_front.png'});
+ console.log('errors',errs); await b.close(); })();

@@ -65,7 +65,7 @@
       d.querySelectorAll(".myna-kid").forEach(b=>b.onclick=()=>{ const id=b.dataset.id; d.remove(); if(id!==active().id) switchTo(id); res(id); }); }); }
   function progressKeys(p){ const out={}; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(!k||k.indexOf("luno.")) continue; const r=k.slice(5);
       if(p.id){ if(r.indexOf(p.id+".")===0) out[r.slice(p.id.length+1)]=localStorage.getItem(k); }
-      else if(/^(rg\.(taler|cars|castle|level|spoken)|stars$|bank$|lern\.)/.test(r)) out[r]=localStorage.getItem(k); } return out; }
+      else if(/^(rg\.(taler|cars|castle|level|spoken|figur)|stars$|bank$|lern\.)/.test(r)) out[r]=localStorage.getItem(k); } return out; }
   function applyProgress(p,prog){ for(const k in prog){ if(!/^(rg\.|stars$|bank$|lern\.)/.test(k)||/^rg\.(mic|dog)$/.test(k)) continue; try{ localStorage.setItem("luno."+(p.id?p.id+".":"")+k,prog[k]); }catch(e){} } }
 
   /* ---------- 3. Elternkonto (Firebase: Anmelden, Fortschritt synchronisieren, Familien-Code, Konto löschen) ---------- */
