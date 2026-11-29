@@ -454,13 +454,17 @@ dialog p{margin:0 0 12px;color:#5a5296}
   function audioFile(text){ const k=anorm(text); if(AUDIO[k]) return AUDIO[k];
     if(window.Laut&&/^[A-Za-zÄÖÜäöüß]{1,3}$/.test(String(text).trim())){ try{ const u=Laut.audio(String(text).trim().toUpperCase()); if(u&&AUDIO.__laute&&AUDIO.__laute.includes(u)) return u; }catch{} }
     return null; }
-  function getAudio(text){ return audioReady.then(()=>{ const af=audioFile(text); if(af) return fetch(af).then(r=>r.ok?r.blob():null).catch(()=>null).then(b=>{ if(!b) logMissing(text,af); return b; });
+  /* Ganzer Satz als Datei, sonst in Teile (Satzzeichen) zerlegt – jeder Teil aus einer Datei; fehlt ein Teil: Gerätestimme für den ganzen Satz (Log) */
+  const fetchA=af=>fetch(af).then(r=>r.ok?r.blob():null).catch(()=>null);
+  const aPieces=t=>String(t).split(/(?<=[.!?…:])\s+|\s+[–—-]\s+|,\s+/).map(x=>x.trim()).filter(x=>/\p{L}/u.test(x));
+  function getAudio(text){ return audioReady.then(async()=>{ const af=audioFile(text); if(af){ const b=await fetchA(af); if(b) return b; logMissing(text,af); return null; }
+    const ps=aPieces(text); if(ps.length>1){ const fs=ps.map(audioFile); if(fs.every(Boolean)){ const bs=await Promise.all(fs.map(fetchA)); if(bs.every(Boolean)) return bs; } }
     logMissing(text); return null; }); }
   function logMissing(text,file){ const t=String(text).trim(); if(!t||MISSING.some(m=>m.text===t)) return; MISSING.push({text:t,file:file||null,lang:LANG}); if(MISSING.length>500) MISSING.shift(); console.warn("[Myna-Stimme] fehlt – Gerätestimme:",t); }
   function sayChunk(text, rate){ text=clean(text); if(!text) return; sq.push({text, audio:getAudio(text, rate)}); if(!sqRunning) runQueue(speechGen); }
   async function runQueue(gen){ sqRunning=true;
     while(sq.length && gen===speechGen){ const it=sq.shift(); const blob=await it.audio; if(gen!==speechGen) break;
-      try{ it.onstart?.(); }catch{} if(blob) await playBlob(blob); else await speakBrowser(it.text); try{ it.onend?.(); }catch{}
+      try{ it.onstart?.(); }catch{} if(Array.isArray(blob)){ for(const b of blob){ if(gen!==speechGen) break; await playBlob(b); } } else if(blob) await playBlob(blob); else await speakBrowser(it.text); try{ it.onend?.(); }catch{}
       if(it.pause && gen===speechGen) await new Promise(r=>setTimeout(r,it.pause)); }
     sqRunning=false; if(!sq.length){ const w=sqWaiters; sqWaiters=[]; w.forEach(f=>f()); } }
   function speechDone(){ return (!sqRunning && !sq.length) ? Promise.resolve() : new Promise(r=>sqWaiters.push(r)); }
