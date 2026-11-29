@@ -11,4 +11,5 @@ Vorbereitung: `npm i playwright peerjs peer three@0.128` im Test-Ordner, Web-Ser
 | sI.js | App-Brücke: Spracherkennung/Sprachausgabe des Geräts, Tippen statt Sprechen |
 | sJ.js (+ mockfb_srv.js) | Elternkonto: anlegen, 2 Kinder, Synchronisierung, Familien-Code, falscher Code, Kauf, Konto löschen, Links |
 | sK2.js | App offline (app/www), Mikrofon verweigert → Hilfe → Tippen statt Sprechen |
+| sP3.js | Faire Punkte: kein «Ich hab es gesagt», ohne Mikrofon Prüf-Aufgabe (Bild/Buchstabe/Reihenfolge), Taler nur bei richtiger Lösung |
 | store_shots.js + compose.js | Store-Screenshots |

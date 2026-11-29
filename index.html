@@ -451,7 +451,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
 
 <script src="js/native.js"></script>
 <script src="i18n/i18n.js"></script>
-<script src="js/lernplan.js"></script>
+<script src="js/lernplan.js"></script><script src="js/pruef.js"></script>
 <script src="js/mundbild.js"></script>
 <script>
 (async () => { await I18N.ready; const WL=window.WL, T=I18N.t, LANG=I18N.lang, GC=window.MYNA_GAME||{}, TAL=Object.assign({wortGesprochen:5,satzGesprochen:15,alphabetFertig:15,wortBaum:20},GC.taler||{});
@@ -1799,13 +1799,15 @@ Antworte NUR mit JSON in genau dieser Form:
             const alts=await roboListen(plain); if(!fly.on||finished) return; st.querySelector(".lr-mic").disabled=false; const ok=lrReadOk(plain,alts);
             if(ok) return win(tries===0);
             tries++;
-            if(ok===null && !SR){ fb.textContent="Lies es laut vor und tippe dann auf ✅."; return; }
+            if(ok===null && !SR){ fb.textContent="🧩 Ohne Mikrofon: Tippe auf «Lösen»."; return; }
             if(tries>=2){ fb.textContent="Hör gut zu und sprich nach!"; stopSpeaking(); sayChunk("Hör gut zu: "+plain, .8); sayChunk("Jetzt du!", .95); await waitSpeech(9000); if(!fly.on||finished) return;
               const alts2=await roboListen(plain); if(!fly.on||finished) return; if(lrReadOk(plain,alts2)) return win(false); fb.textContent="Prima versucht! Weiter geht's."; stopSpeaking(); sayChunk("Prima versucht! Weiter geht's.", .95); setTimeout(()=>{ if(!finished){ finished=true; done(); } },1800); return; }
             fb.textContent=alts?"Fast! Versuch es nochmal.":"Ich habe nichts gehört. Nochmal!"; stopSpeaking(); sayChunk(alts?"Fast! Lies es nochmal laut vor.":"Ich habe dich nicht gehört. Lies es nochmal laut vor.", .9); await waitSpeech(6000); listen(); };
           st.querySelector(".lr-mic").onclick=()=>{ stopSpeaking(); listen(); };
           st.querySelector(".lr-help").onclick=()=>{ stopSpeaking(); sayChunk(plain, .8); tries++; };
-          if(!SR){ const ok=document.createElement("button"); ok.type="button"; ok.className="lr-ok"; ok.textContent="✅ Gelesen"; ok.onclick=()=>win(tries===0); st.querySelector(".lr-row").append(ok); }
+          if(!SR){ const ok=document.createElement("button"); ok.type="button"; ok.className="lr-ok"; ok.textContent="🧩 Lösen"; /* ohne Mikrofon: prüfbare Aufgabe statt Selbstbestätigung */
+            ok.onclick=async()=>{ if(finished) return; stopSpeaking(); const r=await Pruef.ask({t:{text:plain,sentence:step.kind==="Satz"},say:x=>{ stopSpeaking(); sayChunk(x,.85); }}); if(finished) return;
+              if(r) win(tries===0); else { finished=true; fb.textContent="👍 Gut probiert! Weiter geht's."; setTimeout(done,1500); } }; st.querySelector(".lr-row").append(ok); }
           stopSpeaking(); sayChunk(step.kind==="Wort"?"Lies das Wort laut vor!":"Lies den Satz laut vor!", .95); await waitSpeech(5000); listen(); }); }
       st.hidden=true; fly.pi++; await waitSpeech(4000); next(); }
     // --- Rennen ---
@@ -2830,8 +2832,8 @@ Antworte NUR mit JSON in genau dieser Form:
     const talkSay=t=>t.letter?Lsay(t.text):t.sentence?t.text:cap(t.text);
     function showTalk(t,st){ const el=$("#rg-talk"), mic=$("#rg-mic"); if(!t){ el.hidden=true; mic.classList.remove("on"); return; }
       el.hidden=false; el.className="rg-talk"+(st==="listen"?" listen":""); const w=t.letter?t.text.toUpperCase()+" "+t.text.toLowerCase():t.sentence?t.text:cap(t.text);
-      el.innerHTML=`<div class="em">${t.emoji||""}</div><div class="w${t.sentence?" sent":""}">${w}</div><div class="st">${st==="say"?"🔊 Hör gut zu …":st==="listen"?"🎤 Jetzt du! Sag es laut!":st==="tap"?"👆 Tippe auf 🎤 und sag es!":st==="tapsay"?"":"🙂 Fast! Nochmal!"}</div>${st==="tapsay"?'<button class="rg-said">✅ Ich hab es gesagt!</button>':""}${window.Mundbild&&Mundbild.available()&&Mundbild.keyFor(t)?'<button class="rg-mouth" aria-label="Mundbild">👄</button>':""}`; mic.classList.toggle("on",st==="listen");
-      el.style.pointerEvents=st==="tapsay"||el.querySelector(".rg-mouth")?"auto":""; const mb=el.querySelector(".rg-mouth"); if(mb) mb.onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); clipFor(t,Mundbild.keyFor(t)); }; const sb=el.querySelector(".rg-said"); if(sb) sb.onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); if(S.talk===t){ talkWin(t); } }; }
+      el.innerHTML=`<div class="em">${t.emoji||""}</div><div class="w${t.sentence?" sent":""}">${w}</div><div class="st">${st==="say"?"🔊 Hör gut zu …":st==="listen"?"🎤 Jetzt du! Sag es laut!":st==="tap"?"👆 Tippe auf 🎤 und sag es!":"🙂 Fast! Nochmal versuchen!"}</div>${window.Mundbild&&Mundbild.available()&&Mundbild.keyFor(t)?'<button class="rg-mouth" aria-label="Mundbild">👄</button>':""}`; mic.classList.toggle("on",st==="listen");
+      el.style.pointerEvents=el.querySelector(".rg-mouth")?"auto":""; const mb=el.querySelector(".rg-mouth"); if(mb) mb.onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); clipFor(t,Mundbild.keyFor(t)); }; }
     function hearOnce(t,ms){ return new Promise(res=>{
       const viaAI=()=>{ if(!(hasRec()&&(cfg.okey||mode==="proxy"))) return res({err:"none"});
         navigator.mediaDevices.getUserMedia({audio:true}).then(st=>{ const ch=[]; const mr=new MediaRecorder(st); mr.ondataavailable=e=>ch.push(e.data);
@@ -2887,14 +2889,17 @@ Antworte NUR mit JSON in genau dieser Form:
       if(perm!=="granted" && !store.get("rg.mic",0) && !(await micIntro())) return "later";
       try{ const st=await navigator.mediaDevices.getUserMedia({audio:true}); st.getTracks().forEach(x=>x.stop()); setMic("ok"); store.set("rg.mic",1); return "ok"; }
       catch(e){ setMic("bad"); return e&&e.name==="NotFoundError"?"nodevice":"denied"; } }
+    async function pruefTalk(t){ showTalk(null); stopSpeaking();
+      const ok=await Pruef.ask({root,t,say:x=>{ stopSpeaking(); sayChunk(t.letter&&x===t.text?Lsay(x):x); },onMic:()=>{ S.noMic=false; S.talk=null; talk(true); }});
+      if(ok===null||S.talk!==t) return; if(ok) talkWin(t); else { S.talk=null; lernResult(t,false); mynaNod(); } }
     async function talk(fromTap){ if(S.phase==="end"||S.phase==="intro"||S.ko) return;
       if(S.talk){ if(S.talk.wait&&fromTap){ S.talk.wait(); } return; }
-      if(S.noMic){ const t=pickTalk(); S.talk=t; showTalk(t,"say"); stopSpeaking(); sayChunk("Sag:"); sayChunk(talkSay(t)+"!"); await Promise.race([speechDone(), new Promise(r=>setTimeout(r,3500))]); if(S.talk===t) showTalk(t,"tapsay"); return; } /* Tippen statt Sprechen */
+      if(S.noMic){ const t=pickTalk(); S.talk=t; return pruefTalk(t); } /* ohne Mikrofon: prüfbare Aufgabe statt Selbstbestätigung */
       if(!canHear()){ setMic("none"); if(!S.noMic){ micHelp("none"); return; } }
       else { const m=await ensureMic(); if(m==="later") return; if(m!=="ok"){ if(cfg.okey||mode==="proxy"){ S.useAI=true; } else { micHelp(m); return; } } }
       const t=pickTalk(); S.talk=t; showTalk(t,"say"); stopSpeaking(); sayChunk("Sag:"); sayChunk(talkSay(t)+"!");
       await Promise.race([speechDone(), new Promise(r=>setTimeout(r,3500))]); await new Promise(r=>setTimeout(r,150));
-      if(!canHear()){ showTalk(t,"listen"); await new Promise(r=>setTimeout(r,3200)); if(S.talk===t) talkWin(t); return; } // ohne Spracherkennung: Ehrlich-Modus
+      if(!canHear()){ return pruefTalk(t); } // ohne Spracherkennung: prüfbare Aufgabe, Punkte nur bei richtiger Lösung
       for(let tries=0;tries<2;tries++){ if(!S.on||S.talk!==t) return; showTalk(t,"listen"); let r=await hearOnce(t,t.sentence?9000:6000);
         if(r.err==="not-allowed"||r.err==="start"){ // iPad: Mikrofon nur direkt nach dem Tippen
           showTalk(t,"tap"); await new Promise(ok=>{ t.wait=ok; setTimeout(ok,8000); }); t.wait=null; if(S.talk!==t) return; showTalk(t,"listen"); r=await hearOnce(t,6000);
