@@ -165,6 +165,7 @@
     const d=overlay(`<h2>👨‍👩‍👧 ${T("Elternbereich")}</h2>
       <h3>🌐 ${T("Sprache")}</h3><select data-k="lang"><option value="de">Deutsch</option><option value="en">English</option></select>
       <h3>🔊 ${T("Lautstärke")}</h3><label class="hint">${T("Geräusche")}</label><input type="range" min="0" max="100" step="5" data-vol="luno.vol.fx" data-d="0.8"><label class="hint">${T("Myna-Stimme")}</label><input type="range" min="0" max="100" step="5" data-vol="luno.vol.voice" data-d="1">
+      <h3>🏎️ ${T("Autorennen")}</h3><label class="myna-row" style="font-weight:800"><input type="checkbox" data-k="tilt" style="width:auto;margin-right:8px"> ${T("Lenken durch Kippen des Tablets")}</label>
       <h3>🔤 ${T("Buchstaben")}</h3><label class="myna-row" style="font-weight:800"><input type="checkbox" data-k="namen" style="width:auto;margin-right:8px"> ${T("Buchstabennamen zusätzlich zeigen")}</label><p class="hint">${T("Myna spricht Laute («mmm», «sss», «sch») statt Buchstabennamen. Eingeschaltet steht der Name zusätzlich daneben.")}</p>
       <h3>🧒 ${T("Kinderprofile")} <small class="hint">(${profiles.length}/${MAXK})</small></h3>
       ${profiles.map((p,i)=>`<div class="myna-card myna-row"><span style="font-size:2rem">${esc(p.avatar)}</span><b style="flex:1">${esc(p.name||T("Kind"))}</b><button class="myna-btn ghost" data-edit="${i}">✏️</button>${profiles.length>1?`<button class="myna-btn warn" data-delk="${i}">🗑️</button>`:""}</div>`).join("")}
@@ -183,6 +184,7 @@
     d.querySelectorAll("[data-delk]").forEach(b=>b.onclick=()=>{ const p=profiles[+b.dataset.delk]; if(!confirmBox(T("Profil löschen?")+" "+(p.name||""))) return;
       profiles.splice(+b.dataset.delk,1); if(!profiles.some(x=>x.id==="")) { /* erstes Profil bleibt Standard */ } LS.set("profiles",profiles); if(fam()&&FB.ok) window.MynaFB.del(`families/${fam()}/kids/${p.kid}`).catch(()=>{}); d.remove(); if(p.id===activeId) switchTo(profiles[0].id); else parentsArea(); });
     d.querySelectorAll("[data-vol]").forEach(el=>{ const k=el.dataset.vol; let v=+el.dataset.d; try{ const x=localStorage.getItem(k); if(x!=null) v=+x; }catch(e){} el.value=Math.round(v*100); el.style.padding="0"; el.oninput=()=>{ try{ localStorage.setItem(k,String(el.value/100)); }catch(e){} }; });
+    { const tl=d.querySelector("[data-k=tilt]"); if(tl){ try{ tl.checked=localStorage.getItem("luno.race.tilt")==="1"; }catch(e){} tl.onchange=()=>{ try{ localStorage.setItem("luno.race.tilt",tl.checked?"1":"0"); }catch(e){} if(tl.checked&&window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission) DeviceOrientationEvent.requestPermission().catch(()=>{}); }; } }
     { const nm=d.querySelector("[data-k=namen]"); if(nm&&window.Laut){ nm.checked=Laut.namen(); nm.onchange=()=>Laut.setNamen(nm.checked); } }
     const add=d.querySelector("[data-add]"); if(add) add.onclick=()=>{ d.remove(); editKid(-1); };
     const acc=d.querySelector("[data-acc]");

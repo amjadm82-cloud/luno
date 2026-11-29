@@ -44,5 +44,16 @@
     "wiederholSek": 8,
     "maxWiederholungen": 3,
     "ganzesWortSprechen": true
+  },
+  "rennen": {
+    "taler": [
+      30,
+      20,
+      10,
+      5
+    ],
+    "runden": 2,
+    "gegnerTempo": 0.8,
+    "tempo": 10
   }
 }

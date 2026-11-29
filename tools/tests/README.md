@@ -19,3 +19,5 @@ Vorbereitung: `npm i playwright peerjs peer three@0.128` im Test-Ordner, Web-Ser
 | sSuch.js | Suchwort: ganzes Wort sichtbar, Laut hervorgehoben, Wiederholung nach 8 s höchstens 3-mal, «Nochmal hören» |
 | sSuch2.js | Laut-Gruppen (Sch) als ein Laut, am Schluss «Sag das ganze Wort» |
 | sNacht.js | Teil A: Fangen statt Schlagen, Stolpern (1 Stern, sofort weiter), Snack-Pause ohne Verlust, Sternen-Nacht mit Buchstaben-Dieben, Fangen gibt Buchstaben zurück |
+| sRace.js | Autorennen: Schild «Rennen», Auto wählen, Countdown, Lenken, Buchstaben-Tor, Turbo nur nach Prüfung, Ziel, Podest, Taler, zurück an dieselbe Stelle |
+| race2.js (`node run.js race2.js mp tab`) | Rennen zu zweit im Familienraum: Einladung, Mitfahren, jeder sieht das andere Auto |

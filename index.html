@@ -363,6 +363,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
     <label for="p-lang">🌐 Sprache · Language</label>
     <select id="p-lang"><option value="de">Deutsch</option><option value="en">English</option></select>
     <label class="chk"><input type="checkbox" id="p-namen"> 🔤 Buchstabennamen zusätzlich zeigen</label>
+    <label class="chk"><input type="checkbox" id="p-tilt"> 🏎️ Autorennen: Lenken durch Kippen des Tablets</label>
     <label for="p-volfx">🔊 Lautstärke Geräusche</label><input id="p-volfx" type="range" min="0" max="100" step="5">
     <label for="p-volvoice">🗣️ Lautstärke Myna-Stimme</label><input id="p-volvoice" type="range" min="0" max="100" step="5">
     <div class="hint">Myna spricht Laute («mmm», «sss», «sch») statt Buchstabennamen. Eingeschaltet steht der Name zusätzlich daneben (z. B. M «Emm»).</div>
@@ -456,7 +457,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
 
 <script src="js/native.js"></script>
 <script src="i18n/i18n.js"></script>
-<script src="js/lernplan.js"></script><script src="js/laute.js"></script><script src="js/pruef.js"></script><script src="js/figur.js"></script>
+<script src="js/lernplan.js"></script><script src="js/laute.js"></script><script src="js/pruef.js"></script><script src="js/figur.js"></script><script src="js/rennen.js"></script>
 <script src="js/mundbild.js"></script>
 <script>
 (async () => { await I18N.ready; const WL=window.WL, T=I18N.t, LANG=I18N.lang, GC=window.MYNA_GAME||{}, TAL=Object.assign({wortGesprochen:5,satzGesprochen:15,alphabetFertig:15,wortBaum:20},GC.taler||{});
@@ -2174,7 +2175,7 @@ Antworte NUR mit JSON in genau dieser Form:
     // ---------- Strassen (Mondstein mit Leuchtlinien) ----------
     const md=(v,m)=>((v%m)+m)%m;
     // Läden und Kristall-Schloss (Bauplätze bleiben frei von Bäumen)
-    const SITES=[{id:"sweets",x:-12,z:20,r:7},{id:"carshop",x:24,z:21,r:9},{id:"castle",x:24,z:-10,r:9}];
+    const SITES=[{id:"sweets",x:-12,z:20,r:7},{id:"carshop",x:24,z:21,r:9},{id:"castle",x:24,z:-10,r:9},{id:"race",x:-9,z:-7,r:4}];
     const ROAD_RECTS=[[-1,1,4,10],[-13,-11,14,16],[23,25,14,16],[10,19,-11,-9]]; // Einfahrt Haus, Zufahrten Läden und Schloss
     const isRoadCell=(x,z)=>{ const a=md(x-8,48), b=md(z-12,48); if(a<=1||a>=47||b<=1||b>=47) return true; for(const [x0,x1,z0,z1] of ROAD_RECTS) if(x>=x0&&x<=x1&&z>=z0&&z<=z1) return true; return false; };
     const nearRoad=(x,z,d)=>{ for(let dx=-d;dx<=d;dx++) for(let dz=-d;dz<=d;dz++) if(isRoadCell(x+dx,z+dz)) return true; return false; };
@@ -2487,15 +2488,17 @@ Antworte NUR mit JSON in genau dieser Form:
       HEAD=new T.MeshStandardMaterial({color:0xffffff,emissive:0xfff6d8,emissiveIntensity:1.6}), TAIL=new T.MeshStandardMaterial({color:0xd0102a,emissive:0xff1030,emissiveIntensity:1.2});
     [GLASS,CHROME,TIRE,RIM,BLACK,HEAD,TAIL].forEach(m=>m.userData.keep=true);
     /* Realistische Karosserie: Seitenprofil mit Radläufen, abgerundet extrudiert */
+    const STYLE_KEY="rg.carstyle"+PK(); S.carStyle=store.get(STYLE_KEY,{});
+    const CUSTOM={}; /* Lackierung und Felgen aus dem Autohaus (pro Auto-Typ) */
     function proBody(g,L,W,yb,top,col,arches,mat){ const sh=new T.Shape(); sh.moveTo(L/2,yb); let x=L/2;
       const ar=[...arches].sort((a,b)=>b[0]-a[0]); for(const [z,r] of ar){ sh.lineTo(z+r,yb); sh.absarc(z,yb,r,0,Math.PI,false); }
       sh.lineTo(-L/2,yb); for(const [z,y] of top) sh.lineTo(z,y); sh.lineTo(L/2,yb);
       const bv=Math.min(.16,W*.09), geo=new T.ExtrudeGeometry(sh,{depth:W-2*bv,bevelEnabled:true,bevelSize:bv,bevelThickness:bv,bevelSegments:3,curveSegments:10}); geo.translate(0,0,-(W-2*bv)/2);
-      const m=new T.Mesh(geo,mat||paint(col)); m.rotation.y=-Math.PI/2; m.castShadow=true; g.add(m); return m; }
+      const m=new T.Mesh(geo,mat||paint(CUSTOM.paint!=null&&!CUSTOM.used?(CUSTOM.used=1,CUSTOM.paint):col)); m.rotation.y=-Math.PI/2; m.castShadow=true; g.add(m); return m; }
     function proGlass(g,W,pts,mat){ const sh=new T.Shape(); sh.moveTo(pts[0][0],pts[0][1]); for(const [z,y] of pts.slice(1)) sh.lineTo(z,y); const bv=.08, geo=new T.ExtrudeGeometry(sh,{depth:W-2*bv,bevelEnabled:true,bevelSize:bv,bevelThickness:bv,bevelSegments:2}); geo.translate(0,0,-(W-2*bv)/2);
       const m=new T.Mesh(geo,mat||GLASS); m.rotation.y=-Math.PI/2; g.add(m); return m; }
     function proWheel(g,v,x,z,r,w,front){ const p=pivot(g,x,r,z), q=pivot(p,0,0,0); const t=new T.Mesh(new T.CylinderGeometry(r,r,w,28),TIRE); t.rotation.z=Math.PI/2; t.castShadow=true; q.add(t);
-      const rim=new T.Mesh(new T.CylinderGeometry(r*.64,r*.64,w+.02,24),RIM); rim.rotation.z=Math.PI/2; q.add(rim); const s=Math.sign(x)||1;
+      const rim=new T.Mesh(new T.CylinderGeometry(r*.64,r*.64,w+.02,24),CUSTOM.rim!=null?new T.MeshStandardMaterial({color:CUSTOM.rim,metalness:.7,roughness:.25}):RIM); rim.rotation.z=Math.PI/2; q.add(rim); const s=Math.sign(x)||1;
       for(let i=0;i<5;i++){ const a=i/5*Math.PI*2, sp=new T.Mesh(new T.BoxGeometry(.04,r*.55,r*.13),BLACK); sp.position.set(s*(w/2+.012),Math.cos(a)*r*.32,Math.sin(a)*r*.32); sp.rotation.x=-a; q.add(sp); }
       const cap=new T.Mesh(new T.CylinderGeometry(r*.16,r*.16,w+.05,12),CHROME); cap.rotation.z=Math.PI/2; q.add(cap); v.wheels.push({q,r}); if(front) v.front.push(p); return p; }
     function lamps(g,L,W,y,front,back,ys){ for(const s of [-1,1]){ const h=new T.Mesh(new T.BoxGeometry(W*.26,.13,.06),HEAD); h.position.set(s*W*.3,y,L/2+(front||0)); h.userData.keepE=true; g.add(h);
@@ -2557,6 +2560,7 @@ Antworte NUR mit JSON in genau dieser Form:
         for(let i=0;i<8;i++){ const tr=new T.Mesh(new T.BoxGeometry(w*1.02,r*.18,r*.3),new T.MeshStandardMaterial({color:0x14142a})); const a=i/8*Math.PI*2; tr.position.set(0,Math.cos(a)*r*.97,Math.sin(a)*r*.97); tr.rotation.x=-a; q.add(tr); }
         v.wheels.push({q,r}); if(front) v.front.push(p); return p; };
       const strip=(w,h,d,col,x,y,z)=>{ const m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshBasicMaterial({color:col})); m.position.set(x,y,z); g.add(m); (v.strips=v.strips||[]).push(m); return m; };
+      const cz=(S.carStyle||{})[type]||{}; CUSTOM.paint=cz.p!=null?cz.p:null; CUSTOM.rim=cz.r!=null?cz.r:null; CUSTOM.used=0;
       if(PRO[type]) PRO[type](g,v);
       else if(type==="buggy"){ // Mond-Mini: rundes, freundliches Start-Auto mit Glaskabine
         const b=ball(1,0x5ee6c4,0,.72,0,g,{roughness:.28,metalness:.15}); b.scale.set(.86,.42,1.32); const cab=ball(.72,0x9fe8ff,0,1.1,-.15,g,{roughness:.05,transparent:true,opacity:.55}); cab.scale.set(.95,.62,1.05);
@@ -2608,7 +2612,7 @@ Antworte NUR mit JSON in genau dieser Form:
         const moon=new T.Mesh(new T.TorusGeometry(.28,.07,8,20,Math.PI*1.25),new T.MeshStandardMaterial({color:0xffe066,emissive:0xffcc00,emissiveIntensity:1.4})); moon.userData.keepE=true; moon.position.set(1.0,1.95,.8); moon.rotation.y=Math.PI/2; g.add(moon);
         v.cargo=pivot(g,0,1.62,-1.05); for(const [x,z] of [[-1.2,1.2],[1.2,1.2],[-1.2,-1.2],[1.2,-1.2]]) wheel(x,z,.75,.6,z>0); }
       v.head=pivot(g,...VEH[type].seat); ball(.26,0xf8c9a0,0,0,0,v.head); v.cap=ball(.27,0xd7263d,0,.1,0,v.head); v.cap.scale.set(1,.55,1); v.head.visible=false;
-      g.traverse(o=>{ if(o.isMesh) o.castShadow=true; }); scene.add(g); return {g,v}; }
+      CUSTOM.paint=null; CUSTOM.rim=null; g.traverse(o=>{ if(o.isMesh) o.castShadow=true; }); scene.add(g); return {g,v}; }
     function addCar(type,id,x,z,h){ const {g,v}=mkCar(type); const c={id,type,g,v,x,z,h:h||0,spd:0,driver:null,cargoN:0}; g.position.set(x,0,z); g.rotation.y=c.h; S.cars.push(c); return c; }
     const carCircles=(c,x,z,h)=>{ const C=carCirc[c.type], sx=Math.sin(h), cz=Math.cos(h); return C.offs.map(o=>[x+sx*o,z+cz*o,C.r]); };
     function carFree(c,x,z,h){ const yb=Math.floor((c.y||0)+.05); for(const [cx,cz,r] of carCircles(c,x,z,h)){ if(!inWorld(cx,cz,r)) return false;
@@ -2680,7 +2684,7 @@ Antworte NUR mit JSON in genau dieser Form:
     talerHUD();
     // ---------- Läden: Mond-Markt und Auto-Laden (feste Gebäude an der Strasse) ----------
     const siteSolid=new Set(); S.food=100; S.drink=100; S.glowT=0; S.jumpT=0;
-    const DOORS={sweets:[-12,15.8],carshop:[24,15.8],castle:[19.2,-10]};
+    const DOORS={sweets:[-12,15.8],carshop:[24,15.8],castle:[19.2,-10],race:[-9,-4.6]};
     function solidDisc(cx,cz,r,h){ for(let x=Math.floor(cx-r);x<=Math.ceil(cx+r);x++) for(let z=Math.floor(cz-r);z<=Math.ceil(cz+r);z++) if(Math.hypot(x-cx,z-cz)<=r) for(let y=0;y<h;y++) siteSolid.add(x+","+y+","+z); }
     function signBoard(w,e,x,y,z,ry,sc){ const m=new T.Mesh(new T.PlaneGeometry(3.2*(sc||1),1.6*(sc||1)),new T.MeshBasicMaterial({map:signTex(w,e),transparent:true,side:T.DoubleSide})); m.position.set(x,y,z); m.rotation.y=ry||0; scene.add(m); return m; }
     function buildShops(){ // Mond-Markt: runder rosa Laden mit Minz-Kuppel und Riesen-Lolli
@@ -2748,18 +2752,47 @@ Antworte NUR mit JSON in genau dieser Form:
         if(kind==="sweets") items=`<h3 class="sec">🥦 Gesund &amp; stark <small>– jedes gibt einen Mond-Stern zurück!</small></h3>`+FOODS.map((it,i)=>it.good?food(it,i):"").join("")+`<h3 class="sec">🍭 Süsses</h3>`+FOODS.map((it,i)=>it.good?"":food(it,i)).join("");
         else { const ks=Object.keys(VEH).filter(k=>k!=="buggy").sort((a,b)=>(VEH[a].free?-1:VEH[a].price)-(VEH[b].free?-1:VEH[b].price)); const nOwn=ks.filter(k=>S.owned.includes(k)).length;
           items=`<h3 class="sec">🔑 Deine Autos: ${nOwn+1} von ${ks.length+1} <small>– gekaufte Autos bleiben für immer bei dir</small></h3>`+ks.filter(k=>VEH[k].premium).map(car).join("")+TIERS.map(([t,a,b])=>{ const l=ks.filter(k=>!VEH[k].premium&&VEH[k].price>=a&&VEH[k].price<=b); return l.length?`<h3 class="sec">${t}</h3>`+l.map(car).join(""):""; }).join(""); }
-        d.innerHTML=`<div class="box"><button class="rg-xbtn" aria-label="Schliessen">✕</button><h2>${kind==="sweets"?"🍎 Mond-Markt":"🚘 Autohaus"}<span class="tl">🪙 ${S.taler}</span></h2><div class="note">Mond-Taler sind Spielgeld – du verdienst sie mit Wörtern.</div><div class="grid">${items}</div><button class="close">✕ Fertig</button></div>`;
+        const PAINTS=[0xd7263d,0x1f7ae0,0x2fb86f,0x7b3fe4,0xff8a1c,0xffd23f,0xff5fa2,0x2b2d42,0xf2f4fa,0x5ee6c4], RIMS=[0xe8ecff,0xffd36e,0x1d1d2b,0xff4d6d,0x5ee6c4], P_COST=25, R_COST=20;
+        const styleSec=kind==="carshop"?`<h3 class="sec">🎨 Lackierung &amp; Felgen <small>– Lack 🪙 ${P_COST}, Felgen 🪙 ${R_COST}</small></h3><div class="it" style="grid-column:1/-1"><div class="row" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">${["buggy",...S.owned].filter(k=>VEH[k]&&!VEH[k].fly).map(k=>`<button data-st="${k}" class="${S.styleSel===k?"on":""}" style="min-width:auto">${VEH[k].e} ${VEH[k].n}</button>`).join("")}</div>${S.styleSel?`<div style="margin-top:6px">${PAINTS.map(c=>`<button data-pt="${c}" ${S.taler<P_COST?"disabled":""} style="width:40px;height:40px;min-width:0;border-radius:50%;background:#${c.toString(16).padStart(6,"0")}"></button>`).join("")}</div><div style="margin-top:6px">${RIMS.map(c=>`<button data-rm="${c}" ${S.taler<R_COST?"disabled":""} style="width:40px;height:40px;min-width:0;border-radius:50%;border:6px solid #333;background:#${c.toString(16).padStart(6,"0")}"></button>`).join("")}</div>`:`<small>Tippe auf ein Auto.</small>`}</div>`:"";
+        d.innerHTML=`<div class="box"><button class="rg-xbtn" aria-label="Schliessen">✕</button><h2>${kind==="sweets"?"🍎 Mond-Markt":"🚘 Autohaus"}<span class="tl">🪙 ${S.taler}</span></h2><div class="note">Mond-Taler sind Spielgeld – du verdienst sie mit Wörtern.</div>${kind==="carshop"?'<button class="close" data-race style="background:#ffd36e;margin:6px 0">🏁 Rennen starten</button>':""}<div class="grid">${items}${styleSec}</div><button class="close">✕ Fertig</button></div>`;
+        if(kind==="carshop"){ d.querySelector("[data-race]").onpointerdown=e=>{ e.stopPropagation(); startRace(); };
+          d.querySelectorAll("[data-st]").forEach(b=>b.onpointerdown=e=>{ e.stopPropagation(); S.styleSel=b.dataset.st; draw(); });
+          const apply=(k,key,val,cost)=>{ if(!spendTaler(cost)){ sfx("bad"); return; } S.carStyle[k]=Object.assign({},S.carStyle[k],{[key]:val}); store.set(STYLE_KEY,S.carStyle); for(const c of S.cars){ if(c.type!==k) continue; const pos=c.g.position.clone(), ry=c.g.rotation.y; scene.remove(c.g); const nn=mkCar(k); c.g=nn.g; c.v=nn.v; c.g.position.copy(pos); c.g.rotation.y=ry; } sfx("good"); celebrate(); draw(); };
+          d.querySelectorAll("[data-pt]").forEach(b=>b.onpointerdown=e=>{ e.stopPropagation(); apply(S.styleSel,"p",+b.dataset.pt,P_COST); });
+          d.querySelectorAll("[data-rm]").forEach(b=>b.onpointerdown=e=>{ e.stopPropagation(); apply(S.styleSel,"r",+b.dataset.rm,R_COST); }); }
         d.querySelectorAll("button[data-i]").forEach(b=>b.onpointerdown=e=>{ e.stopPropagation(); if(eat(FOODS[+b.dataset.i])) draw(); });
         d.querySelectorAll("button[data-k]").forEach(b=>b.onpointerdown=e=>{ e.stopPropagation(); buyCar(b.dataset.k); draw(); });
-        d.querySelector(".close").onpointerdown=e=>{ e.stopPropagation(); closeShop(); }; }; draw();
+        d.querySelector(".close:not([data-race])").onpointerdown=e=>{ e.stopPropagation(); closeShop(); }; }; draw();
       stopSpeaking(); sayChunk(kind==="sweets"?"Willkommen im Mond-Markt! Obst und Gemüse machen stark!":"Willkommen im Autohaus! Welches Auto möchtest du?"); }
     function closeShop(){ const d=root.querySelector(".rg-shop"); if(d) d.remove(); }
     // ✕ oben rechts und Tippen neben das Fenster schliessen jedes Fenster (Läden, Schloss, Mikrofon-Hilfe)
     root.addEventListener("pointerdown",e=>{ const ov=e.target.closest(".rg-shop,.rg-mhelp"); if(!ov) return; if(e.target.closest(".rg-xbtn")||e.target===ov){ e.stopPropagation(); e.preventDefault(); if(ov.classList.contains("rg-mhelp")) S.noMic=true; ov.remove(); } },true);
     function buyCar(k){ const V=VEH[k]; if(S.owned.includes(k)) return; if(V.free){ if((S.spoken||0)<V.free){ sfx("bad"); return; } } else if(!spendTaler(V.price)){ sfx("bad"); return; } S.owned.push(k); store.set(OWN_KEY,S.owned);
       const c=addCar(k,"own"+RG_PLAYER+"-"+k,24,13,Math.PI/2); carSafe(c,28,13); carMesh(c,0); vroom(k); celebrate(); bannerLocal("🎉 "+V.e+" "+V.n+" gehört jetzt dir – für immer!<br><small>Er steht vor dem Autohaus.</small>",3.5); }
-    function nearSite(){ const pp=player.position; if(pp.y>2) return null; for(const [id,[x,z]] of Object.entries(DOORS)){ if(id==="castle"&&typeof castleUI!=="function") continue; if(Math.hypot(pp.x-x,pp.z-z)<3.2) return id; } return null; }
-    function siteBtn(){ const b=$("#rg-site"), id=(S.ko||S.phase==="end"||S.phase==="intro")?null:nearSite(); const txt=id==="sweets"?"🍎 Mond-Markt":id==="carshop"?"🚘 Autohaus":id==="castle"?"🏰 Kristall-Schloss":""; if(b.dataset.t===txt) return; b.dataset.t=txt; b.hidden=!txt; b.textContent=txt; b.dataset.id=id||""; }
+    /* ---------- Autorennen (js/rennen.js) ---------- */
+    { const sg=new T.Group(); const post=new T.Mesh(new T.CylinderGeometry(.12,.12,3.2,10),new T.MeshStandardMaterial({color:0xffffff})); post.position.y=1.6; sg.add(post);
+      const cvs=document.createElement("canvas"); cvs.width=256; cvs.height=128; const cx=cvs.getContext("2d"); for(let i=0;i<8;i++) for(let j=0;j<4;j++){ cx.fillStyle=(i+j)%2?"#2a2160":"#fff"; cx.fillRect(i*32,j*32,32,32); } cx.fillStyle="#ffd36e"; cx.fillRect(16,24,224,80); cx.fillStyle="#2a2160"; cx.font="900 52px sans-serif"; cx.textAlign="center"; cx.textBaseline="middle"; cx.fillText("RENNEN",128,66);
+      const tx=new T.CanvasTexture(cvs); const bd=new T.Mesh(new T.BoxGeometry(2.6,1.3,.15),[0,0,0,0,1,1].map(k=>k?new T.MeshStandardMaterial({map:tx}):new T.MeshStandardMaterial({color:0xffd36e}))); bd.position.y=3.3; sg.add(bd); sg.position.set(-9,0,-7); sg.traverse(q=>{ if(q.isMesh) q.castShadow=true; }); scene.add(sg); }
+    async function raceSpeak(t){ const tt={text:t.text,id:t.id,letter:false,emoji:t.emoji}; const pr=()=>Pruef.ask({root:document.body,t:tt,say:x=>{ stopSpeaking(); sayChunk(x); }}).then(r=>r===true);
+      if(S.noMic||!canHear()||S.mic!=="ok") return pr(); /* ohne (erlaubtes) Mikrofon: Prüf-Aufgabe */
+      stopSpeaking(); sayChunk("Sag:"); sayChunk(t.text+"!"); await Promise.race([speechDone(),new Promise(r=>setTimeout(r,3000))]);
+      for(let i=0;i<2;i++){ const r=await hearOnce(tt,6000); if(talkOk(tt,r.alts)){ lernResult(tt,true); return true; } if(r.err==="not-allowed"||r.err==="service-not-allowed") return pr(); if(i===0){ stopSpeaking(); sayChunk("Nochmal: "+t.text+"!"); await Promise.race([speechDone(),new Promise(r=>setTimeout(r,2500))]); } }
+      return false; }
+    async function startRace(invite){ if(!window.Rennen||Rennen.active()||S.paused) return; closeShop(); if(S.drive) exitCar(true);
+      const cars=["buggy",...S.owned,"truck"].filter((k,i,a)=>VEH[k]&&!VEH[k].fly&&a.indexOf(k)===i&&(k==="buggy"||S.owned.includes(k))).map(k=>({type:k,n:VEH[k].n,e:VEH[k].e}));
+      S.paused=true; const pick=invite?(cars[0].type):await Rennen.choose({cars}); if(!pick){ S.paused=false; S.last=performance.now(); return; }
+      root.style.visibility="hidden"; stopSpeaking(); const conn=NET.connected;
+      if(conn&&!invite) netSend({t:"rcInvite",car:pick}); if(conn&&invite) netSend({t:"rcGo",car:pick});
+      const GR=Object.assign({taler:[30,20,10,5],runden:2,gegnerTempo:.8,tempo:10},GC.rennen||{});
+      Rennen.start({T,car:pick,makeCar:mkCar,carInfo:k=>VEH[k],fig:Figur.load(),config:GR,nextWord:()=>window.Lern&&Lern.next("collect"),
+        say:x=>{ stopSpeaking(); sayChunk(x); },sfx,speak:raceSpeak,net:conn?{connected:true,send:netSend}:null,mp:invite?"joiner":"inviter",remoteCar:invite&&invite.car,otherName:pName(RG_PLAYER===1?2:1),playerName:pName(RG_PLAYER),
+        aiTypes:Object.keys(VEH).filter(k=>!VEH[k].fly&&k!==pick&&k!=="ufo").sort(()=>Math.random()-.5).slice(0,3),
+        onEnd:r=>{ S.paused=false; S.last=performance.now(); root.style.visibility=""; const tot=(r.prize||0)+(r.coins||0); if(tot>0) earnTaler(tot,"Rennen"); if(r.place) setTimeout(()=>bannerLocal("🏁 Platz "+r.place+"! +"+tot+" 🪙",3),400); if(r.again) setTimeout(()=>startRace(),400); } }); }
+    function raceInvite(o){ if(!window.Rennen||Rennen.active()) return; const d=document.createElement("div"); d.className="rg-shop"; d.innerHTML='<div class="box" style="max-width:460px;text-align:center"><button class="rg-xbtn" aria-label="Schliessen">✕</button><h2>🏁 '+pName(RG_PLAYER===1?2:1)+' startet ein Rennen!</h2><p>Willst du mitfahren?</p><button class="close" data-ja style="background:#5ee6c4">🚗 Ja, mitfahren!</button></div>'; root.append(d);
+      stopSpeaking(); sayChunk("Rennen! Willst du mitfahren?"); d.querySelector("[data-ja]").onpointerdown=e=>{ e.stopPropagation(); d.remove(); startRace(o); }; setTimeout(()=>{ if(d.isConnected) d.remove(); },15000); }
+    S.startRace=startRace;
+    function nearSite(){ const pp=S.drive?{x:S.drive.x,y:0,z:S.drive.z}:player.position; if(pp.y>2) return null; for(const [id,[x,z]] of Object.entries(DOORS)){ if(id==="castle"&&typeof castleUI!=="function") continue; if(Math.hypot(pp.x-x,pp.z-z)<3.2) return id; } return null; }
+    function siteBtn(){ const b=$("#rg-site"), id=(S.ko||S.phase==="end"||S.phase==="intro")?null:nearSite(); const txt=id==="sweets"?"🍎 Mond-Markt":id==="carshop"?"🚘 Autohaus":id==="castle"?"🏰 Kristall-Schloss":id==="race"?"🏁 Rennen":""; if(b.dataset.t===txt) return; b.dataset.t=txt; b.hidden=!txt; b.textContent=txt; b.dataset.id=id||""; }
     // ---------- Essen & Trinken: zwei Balken, die langsam sinken ----------
     function barsHUD(){ const f=Math.max(0,Math.round(S.food)), d=Math.max(0,Math.round(S.drink)), k=f+"|"+d; if(S.barK===k) return; S.barK=k;
       $("#rg-food").style.width=f+"%"; $("#rg-drink").style.width=d+"%"; document.querySelector("#rg-bars .food").classList.toggle("low",f<25); document.querySelector("#rg-bars .drink").classList.toggle("low",d<25); }
@@ -2973,7 +3006,7 @@ Antworte NUR mit JSON in genau dieser Form:
     function flyUI(){ const f=!!(S.drive&&VEH[S.drive.type].fly); if(S.flyUI===f) return; S.flyUI=f; $("#rg-up").hidden=$("#rg-down").hidden=!f; if(!f) S.up=S.down=false; }
     $("#rg-up").onpointerdown=e=>{ e.stopPropagation(); S.up=true; }; $("#rg-down").onpointerdown=e=>{ e.stopPropagation(); S.down=true; };
     for(const [id,k] of [["#rg-jump","gas"],["#rg-sword","brake"],["#rg-up","up"],["#rg-down","down"]]) for(const ev of ["pointerup","pointercancel","pointerleave"]) $(id).addEventListener(ev,()=>{ S[k]=false; });
-    $("#rg-site").onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); const id=e.currentTarget.dataset.id; if(id==="castle") castleUI(); else if(id) shopUI(id); };
+    $("#rg-site").onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); const id=e.currentTarget.dataset.id; if(id==="castle") castleUI(); else if(id==="race") startRace(); else if(id) shopUI(id); };
     $("#rg-next").onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); if(S.phase==="shop"&&!isClient()) askRound(); };
     $("#rg-drive").onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); if(S.drive) exitCar(); else { const c=nearCar(); if(foreign(c)&&!rented(c)) rentCar(c); else enterCar(c); } };
     $("#rg-mic").onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); talk(true); };
@@ -3052,7 +3085,7 @@ Antworte NUR mit JSON in genau dieser Form:
       tl.innerHTML=`<div class="rg-tbig">${icon} ${Math.floor(rs/60)}:${String(rs%60).padStart(2,"0")}</div><div class="rg-bar"><i style="width:${(f*100).toFixed(1)}%"></i></div>`+dl;
       if(S.phase==="day"||S.phase==="build"||S.phase==="night"){ const w=S.phase+S.day; if(rs===30&&S.warn!==w+"30"){ S.warn=w+"30"; rgSay(S.phase==="night"?"Noch dreißig Sekunden, dann geht die Sonne auf!":"Noch dreißig Sekunden!"); }
         if(rs===10&&S.warn!==w+"10"){ S.warn=w+"10"; rgSay("Noch zehn Sekunden!"); } } }
-    function loop(now){ if(!S.on) return; const rdt=Math.min(.25,Math.max(0,(now-S.last)/1000)), dt=Math.min(.05,rdt), pdt=rdt; /* Physik nutzt die echte Zeit, in Teilschritten von max. 0,1 m */ S.last=now; if(S.phase!=="end") S.t+=rdt; // Uhr = echte Zeit, auch wenn das Tablet ruckelt
+    function loop(now){ if(!S.on) return; if(S.paused){ const pd=Math.min(.25,(now-S.last)/1000); S.last=now; try{ netTick(pd,now); }catch(e){} S.raf=requestAnimationFrame(loop); return; } /* Rennen läuft */ const rdt=Math.min(.25,Math.max(0,(now-S.last)/1000)), dt=Math.min(.05,rdt), pdt=rdt; /* Physik nutzt die echte Zeit, in Teilschritten von max. 0,1 m */ S.last=now; if(S.phase!=="end") S.t+=rdt; // Uhr = echte Zeit, auch wenn das Tablet ruckelt
       S.zwT=(S.zwT||0)-rdt; if(S.zwT<=0){ S.zwT=.4; zoomWatch(); }
       tickKo(rdt); adaptQuality(rdt); tickBoost(rdt); bossHUD(dt); tickSparks(dt); tickSign(dt);
       const tl=$("#rg-time"), dl="<small>Tag "+(S.day+1)+"/4"+(NET.connected?" · 👥 2 Spieler":(NET.role==="client"?" · ⏳ warte auf Spieler 1":""))+"</small>";
@@ -3200,6 +3233,7 @@ Antworte NUR mit JSON in genau dieser Form:
       const ring=new T.Mesh(ringGeo,ringMat); ring.rotation.x=-Math.PI/2; ring.position.set(x,y>2?7.06:.06,z); scene.add(ring);
       const l={ch,m,ring,ph:Math.random()*6,by:y,id}; S.letters.push(l); return l; }
     function onData(o){ if(!o||!S.on) return; NET.lastRx=performance.now(); if(o.t==="takeover"&&NET.role==="host"){ yieldRoom(); return; } if(o.t==="hb") return;
+      if(o.t==="rcPos"||o.t==="rcGo"){ if(window.Rennen) Rennen.onNet(o); return; } if(o.t==="rcInvite"){ raceInvite(o); return; }
       if(o.t==="fig"){ S.otherFig=o.c; if(other){ const pos=other.position.clone(), ry=other.rotation.y, vis=other.visible; scene.remove(other); const n=makeBoy(o.c); n.g.userData.pv=n.pv; other=n.g; other.position.copy(pos); other.rotation.y=ry; other.visible=vis; } return; }
       if(o.t==="p") applyPose(o);
       else if(o.t==="s" && NET.role==="client") applyState(o);
@@ -3418,7 +3452,7 @@ Antworte NUR mit JSON in genau dieser Form:
   function showTTS(){ const v=$("#p-tts").value; $("#tts-browser").hidden=v!=="browser"; $("#tts-gemini").hidden=v!=="gemini"&&v!=="chirp"; $("#tts-openai").hidden=v!=="openai"; $("#tts-eleven").hidden=v!=="eleven"; }
   function renderFacts(){ const ul=$("#p-facts"); ul.replaceChildren(); for(const f of facts){ const li=document.createElement("li"); li.textContent=f; ul.append(li); } }
   $("#p-forget").onclick=()=>{ facts=[]; store.set("facts",facts); renderFacts(); };
-  function fillForm(){ renderFacts(); for(const [id,k,d] of [["#p-volfx","luno.vol.fx",.8],["#p-volvoice","luno.vol.voice",1]]){ const el=$(id); if(el){ let v=d; try{ const x=localStorage.getItem(k); if(x!=null) v=+x; }catch(e){} el.value=Math.round(v*100); el.oninput=()=>{ try{ localStorage.setItem(k,String(el.value/100)); }catch(e){} if(id==="#p-volfx") sfx("good"); }; } } { const pn=$("#p-namen"); if(pn){ pn.checked=!!(window.Laut&&Laut.namen()); pn.onchange=()=>Laut.setNamen(pn.checked); } } $("#p-tech").open = !(cfg.akey || mode==="proxy"); $("#p-name").value=cfg.name; $("#p-age").value=String(cfg.age); $("#p-auto").checked=!!cfg.auto; $("#p-akey").value=cfg.akey; $("#p-model").value=cfg.model;
+  function fillForm(){ renderFacts(); { const tl=$("#p-tilt"); if(tl){ try{ tl.checked=localStorage.getItem("luno.race.tilt")==="1"; }catch(e){} tl.onchange=()=>{ try{ localStorage.setItem("luno.race.tilt",tl.checked?"1":"0"); }catch(e){} if(tl.checked&&window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission) DeviceOrientationEvent.requestPermission().catch(()=>{}); }; } } for(const [id,k,d] of [["#p-volfx","luno.vol.fx",.8],["#p-volvoice","luno.vol.voice",1]]){ const el=$(id); if(el){ let v=d; try{ const x=localStorage.getItem(k); if(x!=null) v=+x; }catch(e){} el.value=Math.round(v*100); el.oninput=()=>{ try{ localStorage.setItem(k,String(el.value/100)); }catch(e){} if(id==="#p-volfx") sfx("good"); }; } } { const pn=$("#p-namen"); if(pn){ pn.checked=!!(window.Laut&&Laut.namen()); pn.onchange=()=>Laut.setNamen(pn.checked); } } $("#p-tech").open = !(cfg.akey || mode==="proxy"); $("#p-name").value=cfg.name; $("#p-age").value=String(cfg.age); $("#p-auto").checked=!!cfg.auto; $("#p-akey").value=cfg.akey; $("#p-model").value=cfg.model;
     $("#p-tts").value=cfg.tts; $("#p-okey").value=cfg.okey; $("#p-ovoice").value=cfg.ovoice; $("#p-ekey").value=cfg.ekey; $("#p-evoice").value=cfg.evoice; $("#p-gkey").value=cfg.gkey||""; $("#p-ckey").value=cfg.ckey||""; $("#p-pkey").value=cfg.pkey||""; $("#p-aiimg").checked=cfg.aiimg===true; $("#p-ukey").value=cfg.ukey||""; $("#p-xkey").value=cfg.xkey||""; $("#p-young").value=String(cfg.young||0); $("#p-young-v").textContent=cfg.young||0; loadVoices(); showTTS(); }
   $("#p-young").oninput=()=>{ $("#p-young-v").textContent=$("#p-young").value; };
   function readForm(){ cfg={name:$("#p-name").value.trim(), age:+$("#p-age").value, auto:$("#p-auto").checked, akey:$("#p-akey").value.trim(), model:$("#p-model").value,
