@@ -2044,6 +2044,11 @@ Antworte NUR mit JSON in genau dieser Form:
 .rg-ko .box{background:#fffdf5;color:#2a2160;border-radius:26px;padding:18px 26px;text-align:center;font:800 1.15rem Nunito,sans-serif;box-shadow:0 7px 0 #0005}
 .rg-ko .z{font-size:3.6rem}.rg-ko b{display:block;font:900 1.6rem Nunito,sans-serif;margin:4px 0}.rg-ko .n{font:900 1.6rem Nunito,sans-serif;color:#ff4d6d}
 .rg-ko button{display:block;margin:12px auto 6px;font:900 1.3rem Nunito,sans-serif;border:4px solid #fff;border-radius:18px;padding:12px 24px;background:#5ee6c4;color:#2a2160;box-shadow:0 5px 0 #0004}.rg-ko small{opacity:.75}
+.rg-shop .box,.rg-mhelp .box{position:relative}
+.rg-xbtn{position:sticky;top:0;float:right;z-index:2;width:58px;height:58px;margin:-6px -8px 0 8px;border-radius:50%;border:4px solid #fff;background:#ff4d6d;color:#fff;font:900 1.7rem Nunito,sans-serif;line-height:1;box-shadow:0 4px 0 #0005;cursor:pointer}
+.rg-noblk{position:absolute;left:50%;top:150px;transform:translateX(-50%);z-index:5;background:#fffdf5;color:#2a2160;border-radius:22px;padding:12px 18px;text-align:center;font:800 1.05rem Nunito,sans-serif;box-shadow:0 6px 0 #0005;border:4px solid #ffd36e;max-width:92vw}
+.rg-noblk b{display:block;font:900 1.4rem Nunito,sans-serif}.rg-noblk .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.rg-noblk button{font:900 1.15rem Nunito,sans-serif;border:4px solid #fff;border-radius:16px;padding:12px 16px;box-shadow:0 4px 0 #0004}.rg-noblk .w{background:#ffd36e;color:#2a2160}.rg-noblk .n{background:#2a2160;color:#fff}
 .rg-loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font:800 1.6rem Nunito,sans-serif;background:#2d6fb5;text-align:center}
 `; document.head.append(st); }
   // Pixel-Texturen (eigene, prozedural; mit Kanten-Schattierung für echten Block-Look)
@@ -2558,12 +2563,14 @@ Antworte NUR mit JSON in genau dieser Form:
             const can=V.free?sp>=V.free:S.taler>=V.price, lab=own?"✅ Gehört dir":V.free?(can?"🎁 Gratis holen!":"🎤 Noch "+(V.free-sp)+" Wörter sagen"):"🪙 "+V.price;
             const bar=!own&&(V.free||V.price>S.taler)?`<div class="bar"><i style="width:${V.free?sp/V.free*100:Math.min(100,S.taler/V.price*100)}%"></i></div>`:"";
             return `<div class="it${V.premium?" special":""}"><div class="em">${V.e}</div><b>${V.n}${V.premium?" ⭐ Spezial":""}</b><small>${V.d}</small>${bar}<button data-k="${k}" ${own||!can?"disabled":""}>${lab}</button></div>`; }).join("");
-        d.innerHTML=`<div class="box"><h2>${kind==="sweets"?"🍭 Naschladen":"🚗 Auto-Laden"}<span class="tl">🪙 ${S.taler}</span></h2><div class="note">Mond-Taler sind Spielgeld – du verdienst sie mit Wörtern.</div><div class="grid">${items}</div><button class="close">✕ Fertig</button></div>`;
+        d.innerHTML=`<div class="box"><button class="rg-xbtn" aria-label="Schliessen">✕</button><h2>${kind==="sweets"?"🍭 Naschladen":"🚗 Auto-Laden"}<span class="tl">🪙 ${S.taler}</span></h2><div class="note">Mond-Taler sind Spielgeld – du verdienst sie mit Wörtern.</div><div class="grid">${items}</div><button class="close">✕ Fertig</button></div>`;
         d.querySelectorAll("button[data-i]").forEach(b=>b.onpointerdown=e=>{ e.stopPropagation(); if(eat(SWEETS[+b.dataset.i])) draw(); });
         d.querySelectorAll("button[data-k]").forEach(b=>b.onpointerdown=e=>{ e.stopPropagation(); buyCar(b.dataset.k); draw(); });
         d.querySelector(".close").onpointerdown=e=>{ e.stopPropagation(); closeShop(); }; }; draw();
       stopSpeaking(); sayChunk(kind==="sweets"?"Willkommen im Naschladen! Was möchtest du?":"Willkommen im Auto-Laden!"); }
     function closeShop(){ const d=root.querySelector(".rg-shop"); if(d) d.remove(); }
+    // ✕ oben rechts und Tippen neben das Fenster schliessen jedes Fenster (Läden, Schloss, Mikrofon-Hilfe)
+    root.addEventListener("pointerdown",e=>{ const ov=e.target.closest(".rg-shop,.rg-mhelp"); if(!ov) return; if(e.target.closest(".rg-xbtn")||e.target===ov){ e.stopPropagation(); e.preventDefault(); if(ov.classList.contains("rg-mhelp")) S.noMic=true; ov.remove(); } },true);
     function buyCar(k){ const V=VEH[k]; if(S.owned.includes(k)) return; if(V.free){ if((S.spoken||0)<V.free){ sfx("bad"); return; } } else if(!spendTaler(V.price)){ sfx("bad"); return; } S.owned.push(k); store.set(OWN_KEY,S.owned);
       const c=addCar(k,"own"+RG_PLAYER+"-"+k,24,13,Math.PI/2); carSafe(c,28,13); carMesh(c,0); vroom(k); celebrate(); bannerLocal("🎉 "+V.e+" "+V.n+" gehört jetzt dir!<br><small>Er steht vor dem Auto-Laden.</small>",3.5); }
     function nearSite(){ const pp=player.position; if(pp.y>2) return null; for(const [id,[x,z]] of Object.entries(DOORS)){ if(id==="castle"&&typeof castleUI!=="function") continue; if(Math.hypot(pp.x-x,pp.z-z)<3.2) return id; } return null; }
@@ -2604,7 +2611,7 @@ Antworte NUR mit JSON in genau dieser Form:
       if(n>=2) solidDisc(24,-10,4.3,6); }
     drawCastle();
     function castleUI(){ closeShop(); const d=document.createElement("div"); d.className="rg-shop"; root.append(d); const draw=()=>{ const n=S.castle, done=n>=10;
-        d.innerHTML=`<div class="box"><h2>🏰 Kristall-Schloss<span class="tl">🪙 ${S.taler}</span></h2><div class="note">Dein grosses Ziel: Baue dein Schloss Stück für Stück mit Mond-Talern.</div>
+        d.innerHTML=`<div class="box"><button class="rg-xbtn" aria-label="Schliessen">✕</button><h2>🏰 Kristall-Schloss<span class="tl">🪙 ${S.taler}</span></h2><div class="note">Dein grosses Ziel: Baue dein Schloss Stück für Stück mit Mond-Talern.</div>
           <div style="font-size:1.6rem;margin:6px 0">${"💎".repeat(n)}${"▫️".repeat(10-n)}</div><p style="margin:4px 0 10px;font-weight:900">Stufe ${n} von 10${done?" – fertig! 👑":""}</p>
           <div class="grid"><div class="it special"><div class="em">${done?"👑":"🧱"}</div><b>${done?"Dein Kristall-Schloss ist fertig!":"Nächster Baustein: "+CSTEPS[n]}</b>${done?"":`<div class="bar"><i style="width:${Math.min(100,S.taler/CASTLE_COST*100)}%"></i></div><button class="buy" ${S.taler<CASTLE_COST?"disabled":""}>🪙 ${CASTLE_COST} – bauen!</button>`}</div></div><button class="close">✕ Fertig</button></div>`;
         const b=d.querySelector(".buy"); if(b) b.onpointerdown=e=>{ e.stopPropagation(); if(!spendTaler(CASTLE_COST)) return; S.castle++; store.set(CASTLE_KEY,S.castle); drawCastle(); poof({x:24,y:4,z:-10},24); celebrate(); stopSpeaking(); sayChunk(S.castle>=10?"Hurra! Dein Kristall-Schloss ist fertig!":"Toll! Das Schloss wächst!"); draw(); };
@@ -2678,7 +2685,7 @@ Antworte NUR mit JSON in genau dieser Form:
       const desk='<h3>💻 Computer (Chrome / Edge / Safari)</h3>'+steps([["🔒","Schloss neben der Adresse"],["🎤","Mikrofon"],["✅","Zulassen"],["🔄","Neu laden"]]);
       const first=ios?iosT:android?andr:desk, rest=[iosT,andr,desk].filter(x=>x!==first).join("");
       const why=kind==="none"?"Dieser Browser kann nicht zuhören.":kind==="nodevice"?"Es wurde kein Mikrofon gefunden.":"Das Mikrofon ist gesperrt.";
-      const d=document.createElement("div"); d.className="rg-mhelp"; d.innerHTML='<div class="box"><h2>👨‍👩‍👦 Für Mama und Papa: Mikrofon erlauben</h2><div class="mh-kid">🙂 Hol bitte Mama oder Papa! '+why+'</div>'
+      const d=document.createElement("div"); d.className="rg-mhelp"; d.innerHTML='<div class="box"><button class="rg-xbtn" aria-label="Schliessen">✕</button><h2>👨‍👩‍👦 Für Mama und Papa: Mikrofon erlauben</h2><div class="mh-kid">🙂 Hol bitte Mama oder Papa! '+why+'</div>'
         +first+(badBrowser||kind==="none"?'<div class="warn">💡 Bitte <b>Chrome</b> (Android/Samsung) oder <b>Safari</b> (iPad/iPhone) benutzen – nicht Samsung Internet oder Firefox.</div>':'')
         +'<details><summary>Andere Geräte</summary>'+rest+'</details>'
         +'<div class="bt"><button class="a">🎤 Nochmal versuchen</button><button class="b">🔄 Seite neu laden</button><button class="c">▶️ Ohne Mikrofon weiterspielen</button></div></div>';
@@ -2717,6 +2724,7 @@ Antworte NUR mit JSON in genau dieser Form:
       if(t.sentence){ earnTaler(60,"Satz!"); feed(10,10); } else if(!t.letter){ S.spoken++; store.set(SPK_KEY,S.spoken); if(S.level<2&&S.spoken>=20) setTimeout(levelUp,1500); }
       if(t.letter){ feed(15,15); setTimeout(()=>yum("🔤","Buchstaben-Snack!"),300); } else feed(6,6);
       if(t.sign&&S.sign){ poof(S.sign.g.position,16); dropSign(); S.boost=Math.min(3,S.boost+1); boostHUD(); setTimeout(()=>bannerLocal("📜 Wort-Baum geschafft! Extra-Tempo! ⚡",2.5),2300); if(typeof earnTaler==="function") earnTaler(20,"Wort-Baum"); }
+      if(S.phase==="build"){ const nb=t.sentence?20:10; if(isClient()) netSend({t:"blocks",n:nb}); else { S.budget+=nb; info(); } setTimeout(()=>bannerLocal("🧱 +"+nb+" Blöcke! Weiterbauen!",2.2),400); }
       if(S.phase==="day"){ const sec=t.sentence?20:10; if(isClient()) netSend({t:"bonus",s:sec}); else addBonus(sec,RG_PLAYER); }
       const boss=S.phase==="night"?nearBoss():null; if(boss){ beam(boss); if(isClient()) netSend({t:"zap",i:boss.id}); else bossDamage(boss); }
       bannerLocal((boss?"✨ TREFFER mit dem Wort-Zauber!<br>":"")+"⚡ "+BOOST[S.boost].n,2.2); stopSpeaking(); sayChunk(boss?"Treffer! Dein Wort-Zauber wirkt!":["Super!","Toll gesagt!","Klasse!","Richtig!"][Math.floor(Math.random()*4)]); }
@@ -2735,7 +2743,7 @@ Antworte NUR mit JSON in genau dieser Form:
       if(avg>.034 && P.lvl<2){ P.lvl++; if(P.lvl===1&&renderer.getPixelRatio()>1){ renderer.setPixelRatio(1); renderer.setSize(W(),H()); } else { P.lvl=2; sun.shadow.mapSize.set(512,512); if(sun.shadow.map){ sun.shadow.map.dispose(); sun.shadow.map=null; } } } }
     // Steuerung
     const joy=$("#rg-joy"), knob=$("#rg-knob"); let joyId=null, camId=null, camLast=null; const jr=()=>joy.getBoundingClientRect();
-    root.addEventListener("pointerdown",e=>{ if(e.target.closest(".rg-btn,.rg-close,.rg-end,.rg-help,.rg-micask,.rg-mhelp,.rg-drive,.rg-pick,.rg-shop,.rg-next,.rg-dogbtn,.rg-ko")) return; const r=jr(), cx=r.left+r.width/2, cy=r.top+r.height/2;
+    root.addEventListener("pointerdown",e=>{ if(e.target.closest(".rg-btn,.rg-close,.rg-end,.rg-help,.rg-micask,.rg-mhelp,.rg-drive,.rg-pick,.rg-shop,.rg-next,.rg-dogbtn,.rg-ko,.rg-noblk")) return; const r=jr(), cx=r.left+r.width/2, cy=r.top+r.height/2;
       if(Math.hypot(e.clientX-cx,e.clientY-cy)<r.width*.85 && joyId===null){ joyId=e.pointerId; moveJoy(e); } else if(camId===null){ camId=e.pointerId; camLast={x:e.clientX,y:e.clientY}; camStart={x:e.clientX,y:e.clientY,t:performance.now()}; } });
     let camStart=null;
     const moveJoy=e=>{ const r=jr(), cx=r.left+r.width/2, cy=r.top+r.height/2; let dx=e.clientX-cx, dy=e.clientY-cy; const d=Math.hypot(dx,dy), mx=r.width/2; if(d>mx){ dx*=mx/d; dy*=mx/d; } knob.style.transform=`translate(${dx}px,${dy}px)`; S.joy={x:dx/mx,y:dy/mx}; };
@@ -2747,7 +2755,18 @@ Antworte NUR mit JSON in genau dieser Form:
     $("#rg-t-build").onpointerdown=e=>{ e.stopPropagation(); S.tool="build"; tools(); };
     $("#rg-t-dig").onpointerdown=e=>{ e.stopPropagation(); S.tool="dig"; tools(); };
     $("#rg-t-plan").onpointerdown=e=>{ e.stopPropagation(); S.plan=!S.plan; tools(); planShow(); if(S.plan) banner("📐 Bauplan an: Tippe auf die durchsichtigen Blöcke!",2.5); };
-    $("#rg-done").onpointerdown=e=>{ e.stopPropagation(); if(S.phase!=="build") return; if(isClient()) { netSend({t:"done"}); bannerLocal("✅ Spieler 1 bekommt Bescheid.",2); } else setPhase("night"); };
+    const buildDone=()=>{ if(S.phase!=="build") return; if(isClient()) { netSend({t:"done"}); bannerLocal("✅ Spieler 1 bekommt Bescheid.",2); } else setPhase("night"); };
+    $("#rg-done").onpointerdown=e=>{ e.stopPropagation(); buildDone(); };
+    // Keine Blöcke mehr: nie warten müssen – Wort sagen gibt Blöcke, oder die Nacht starten (sonst automatisch nach 10 s)
+    function noBlocks(){ let d=root.querySelector(".rg-noblk"); const need=S.phase==="build"&&S.budget<=0&&!S.ko;
+      if(!need){ if(d) d.remove(); S.noBlkEnd=0; return; }
+      if(!S.noBlkEnd){ S.noBlkEnd=performance.now()+10000; stopSpeaking(); sayChunk("Keine Blöcke mehr! Sag ein Wort für neue Blöcke, oder starte die Nacht."); }
+      const left=Math.max(0,Math.ceil((S.noBlkEnd-performance.now())/1000));
+      if(!d){ d=document.createElement("div"); d.className="rg-noblk"; d.innerHTML='<b>🧱 Keine Blöcke mehr!</b><div class="row"><button class="w">🎤 Wort sagen = +10 Blöcke</button><button class="n">🌙 Fertig – Nacht starten</button></div><small class="t"></small>';
+        d.querySelector(".w").onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); S.noBlkEnd=performance.now()+20000; talk(true); };
+        d.querySelector(".n").onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); buildDone(); d.remove(); }; root.append(d); }
+      d.querySelector(".t").textContent=S.talk?"🎤 Sag das Wort …":"Sonst beginnt die Nacht in "+left+" s";
+      if(left<=0&&!S.talk){ S.noBlkEnd=performance.now()+8000; buildDone(); } }
     const buildUI=on=>{ $("#rg-pal").hidden=!on; document.querySelector(".rg-tools").hidden=!on; $("#rg-done").hidden=S.phase!=="build"; };
     $("#rg-jump").onpointerdown=e=>{ e.stopPropagation(); if(S.drive){ S.gas=true; return; } jump(); };
     $("#rg-sword").onpointerdown=e=>{ e.stopPropagation(); if(S.drive){ S.brake=true; return; } swingSword(); };
@@ -2875,7 +2894,7 @@ Antworte NUR mit JSON in genau dieser Form:
       if(S.bounce>0){ S.bounce-=dt; player.scale.set(1+S.bounce*.4,1-S.bounce*.4,1+S.bounce*.4); } else player.scale.set(1,1,1);
       if(S.swing>0){ S.swing-=dt; pv.armR.rotation.x=-2.4+(.32-S.swing)*7; }
       // Autos: andere bewegen, Fahren-Knopf
-      S.dbT=(S.dbT||0)-dt; if(S.dbT<=0){ S.dbT=.15; driveBtn(); siteBtn(); }
+      S.dbT=(S.dbT||0)-dt; if(S.dbT<=0){ S.dbT=.15; driveBtn(); siteBtn(); noBlocks(); }
       tickTreats(dt); tickBars(rdt); if(castleG&&castleG.userData.crown) castleG.userData.crown.rotation.y+=dt;
       // Buchstaben, die weit weg sind (Spieler ist weggefahren), wandern zu den Spielern
       S.lfT=(S.lfT||0)-dt; if(S.lfT<=0 && S.phase==="day" && !isClient() && S.word){ S.lfT=2; const far=S.letters.filter(l=>Math.hypot(l.m.position.x-pp.x,l.m.position.z-pp.z)>42 && !(otherNear()&&Math.hypot(l.m.position.x-other.position.x,l.m.position.z-other.position.z)<=42));
@@ -3010,7 +3029,8 @@ Antworte NUR mit JSON in genau dieser Form:
         else if(o.t==="bonus"){ addBonus(o.s||10,2); }
         else if(o.t==="zap"){ const m=S.monsters.find(q=>q.id===o.i); if(m&&m.boss&&!m.dead) bossDamage(m); }
         else if(o.t==="hit"){ const m=S.monsters.find(q=>q.id===o.i); if(m&&m.boss){ m.hit=.2; } else if(m&&!m.dead){ m.hp-=o.d; m.hit=.3; if(m.boom) m.fuse=-1; if(m.hp<=0){ killMob(m); S.monsters=S.monsters.filter(q=>!q.dead); } } }
-        else if(o.t==="done" && S.phase==="build") setPhase("night"); } }
+        else if(o.t==="done" && S.phase==="build") setPhase("night");
+        else if(o.t==="blocks" && S.phase==="build"){ S.budget+=Math.min(20,o.n|0); info(); } } }
     function hookConn(c){ const prev=NET.conn; NET.conn=c; if(prev&&prev!==c){ try{ prev.close(); }catch{} } /* neueste Verbindung gewinnt */
       c.on("open",()=>{ NET.connected=true; NET.lastRx=performance.now(); sfx("win"); if(NET.role==="client"){ const pp=player.position; if(coveredAbove()||(Math.abs(pp.x)<4.5&&Math.abs(pp.z)<4.5)||!freeAt(pp.x,pp.y,pp.z)){ placeSafe(3,9); S.yaw=Math.PI; } } bannerLocal(NET.role==="host"?"👥 Spieler 2 ist da! Ihr spielt jetzt zusammen.":"👥 Verbunden mit Spieler 1!",3);
         const w=$("#rg-wait"); if(w) w.remove(); if(NET.role==="host"){ netSend(fullOf()); netSend(stateOf()); netSend(poseOf()); if(S.phase==="pick"&&S.picked){ netSend({t:"pick",m:S.picked}); } else if(S.phase==="pick") askRound(); } });
