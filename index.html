@@ -2469,6 +2469,9 @@ Antworte NUR mit JSON in genau dieser Form:
       dragon:{n:"Drachen-Wagen",e:"🐉",price:600,max:23,acc:17,len:3.4,wid:1.9,seat:[0,1.5,-.05],off:1,fly:1,d:"Fantasie-Auto: fliegt und schlägt mit den Flügeln!"},
       plane:{n:"Propeller-Flieger",e:"✈️",price:450,max:24,acc:16,len:4.2,wid:2.0,seat:[0,1.3,.4],off:1,fly:1,d:"Ein echtes kleines Flugzeug – hebt ab!"},
       kombi:{n:"Familien-Kombi",e:"🚗",price:60,max:16,acc:11,len:4.2,wid:1.8,seat:[-.4,1.15,.05],d:"Viel Platz, fährt ruhig und sicher"},
+      kart:{n:"Mond-Kart",e:"🏎️",price:90,max:17,acc:15,len:2.2,wid:1.4,seat:[0,.75,-.3],d:"Klein, flink und tief – ein echtes Renn-Kart"},
+      strand:{n:"Strand-Buggy",e:"🏖️",price:220,max:18,acc:13,len:3.4,wid:1.9,seat:[0,1.3,.1],off:1,d:"Mit Überrollbügel und Rettungsring – fährt auch im Sand"},
+      blitz:{n:"Blitz-Renner",e:"⚡",price:380,max:22,acc:16,len:4.4,wid:1.95,seat:[0,.9,-.2],d:"Flach, schnell und gelb wie ein Blitz"},
       pickup:{n:"Mini-Pickup",e:"🛻",price:90,max:16,acc:12,len:4.0,wid:1.85,seat:[-.4,1.35,.45],off:.9,d:"Kleiner Pickup mit Ladefläche"},
       icecream:{n:"Eiswagen",e:"🍦",price:150,max:14,acc:10,len:4.6,wid:2.0,seat:[-.45,1.55,1.3],d:"Mit Riesen-Eis auf dem Dach – und Musik!"},
       police:{n:"Polizei-Streife",e:"🚓",price:220,max:21,acc:16,len:4.4,wid:1.85,seat:[-.4,1.12,.1],d:"Blaulicht und Sirene – Tatütata!"},
@@ -2507,6 +2510,15 @@ Antworte NUR mit JSON in genau dieser Form:
     function plate(g,y,z,back){ const c=document.createElement("canvas"); c.width=128; c.height=32; const x=c.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,128,32); x.fillStyle="#1a2352"; x.font="900 22px Arial"; x.textAlign="center"; x.fillText("MOND 1",64,24);
       const m=new T.Mesh(new T.PlaneGeometry(.52,.13),new T.MeshBasicMaterial({map:new T.CanvasTexture(c)})); m.position.set(0,y,z); if(back) m.rotation.y=Math.PI; g.add(m); }
     const PRO={
+      /* neue Autos (eigene Entwürfe) */
+      kart(g,v){ const L=2.2,W=1.4; proBody(g,L,W,.18,[[-1.1,.42],[-.6,.5],[.2,.46],[.9,.36],[1.1,.28]],0x5ee6c4,[[.72,.26],[-.72,.26]]); part(.5,.5,.12,0x2a2160,0,.75,-.55,g); part(W*.9,.06,.25,0xffd36e,0,.42,1.08,g); part(W*.95,.06,.3,0x2a2160,0,.8,-1.0,g);
+        for(const s of [-1,1]) part(.06,.4,.06,0x2a2160,s*.5,.6,-1.0,g); for(const [z,f] of [[.72,1],[-.72,0]]) for(const s of [-1,1]) proWheel(g,v,s*.62,z,.26,.26,f); },
+      blitz(g,v){ const L=4.4,W=1.95; proBody(g,L,W,.2,[[-2.2,.72],[-1.9,.82],[-.9,.86],[.2,.9],[1.4,.62],[2.2,.42]],0xffd23f,[[1.4,.36],[-1.45,.38]]);
+        proGlass(g,W-.4,[[-.9,.86],[-.55,1.18],[.15,1.2],[.75,.86]]); part(W*.95,.08,.45,0x1d1d2b,0,1.12,-2.0,g); for(const s of [-1,1]) part(.08,.32,.1,0x1d1d2b,s*.7,.95,-2.0,g);
+        for(const s of [-1,1]){ const st=new T.Mesh(new T.BoxGeometry(.04,.12,3.8),new T.MeshBasicMaterial({color:0x1d1d2b})); st.position.set(s*(W/2+.012),.55,0); g.add(st); } lamps(g,L,W,.6,0,0,.62); for(const [z,f] of [[1.4,1],[-1.45,0]]) for(const s of [-1,1]) proWheel(g,v,s*.82,z,.36,.32,f); },
+      strand(g,v){ const L=3.4,W=1.9; proBody(g,L,W,.55,[[-1.7,1.0],[-1.5,1.05],[1.2,1.05],[1.7,.85]],0xff8a4c,[[1.15,.5],[-1.15,.5]]); const bar=new T.MeshStandardMaterial({color:0xf2f2f2,metalness:.6,roughness:.3});
+        for(const [x,z] of [[-.8,-.3],[.8,-.3],[-.8,.6],[.8,.6]]){ const m=new T.Mesh(new T.CylinderGeometry(.04,.04,1.0,8),bar); m.position.set(x,1.55,z); g.add(m); } const top=new T.Mesh(new T.BoxGeometry(1.75,.05,1.1),new T.MeshStandardMaterial({color:0x5ee6c4})); top.position.set(0,2.06,.15); g.add(top);
+        const sb=new T.Mesh(new T.TorusGeometry(.32,.09,8,16),new T.MeshStandardMaterial({color:0xff4d6d})); sb.position.set(0,1.35,-1.35); g.add(sb); for(const [z,f] of [[1.15,1],[-1.15,0]]) for(const s of [-1,1]) proWheel(g,v,s*.9,z,.5,.38,f); },
       kombi(g,v){ const L=4.2,W=1.8; proBody(g,L,W,.32,[[-2.1,.95],[-2.0,1.05],[-1.2,1.08],[1.0,1.0],[1.9,.86],[2.1,.62]],0x3d7bd9,[[1.35,.42],[-1.3,.42]]);
         proGlass(g,W-.22,[[-1.98,1.02],[-1.9,1.55],[-1.6,1.6],[.2,1.58],[1.0,1.04]]); mirrors(g,W,1.12,.95,0x3d7bd9); part(1.4,.06,1.7,0x222222,0,1.62,-.7,g); lamps(g,L,W,.82,0,0,.95); plate(g,.48,2.13); plate(g,.6,-2.13,true);
         for(const [z,f] of [[1.35,1],[-1.3,0]]) for(const s of [-1,1]) proWheel(g,v,s*.78,z,.38,.26,f); },
@@ -2780,11 +2792,11 @@ Antworte NUR mit JSON in genau dieser Form:
       return false; }
     async function startRace(invite){ if(!window.Rennen||Rennen.active()||S.paused) return; closeShop(); if(S.drive) exitCar(true);
       const cars=["buggy",...S.owned,"truck"].filter((k,i,a)=>VEH[k]&&!VEH[k].fly&&a.indexOf(k)===i&&(k==="buggy"||S.owned.includes(k))).map(k=>({type:k,n:VEH[k].n,e:VEH[k].e}));
-      S.paused=true; const pick=invite?(cars[0].type):await Rennen.choose({cars}); if(!pick){ S.paused=false; S.last=performance.now(); return; }
+      S.paused=true; const ch=invite?{car:cars[0].type,track:invite.track||"stadt"}:await Rennen.choose({cars}); if(!ch){ S.paused=false; S.last=performance.now(); return; } const pick=ch.car, trk=ch.track;
       root.style.visibility="hidden"; stopSpeaking(); const conn=NET.connected;
-      if(conn&&!invite) netSend({t:"rcInvite",car:pick}); if(conn&&invite) netSend({t:"rcGo",car:pick});
+      if(conn&&!invite) netSend({t:"rcInvite",car:pick,track:trk}); if(conn&&invite) netSend({t:"rcGo",car:pick});
       const GR=Object.assign({taler:[30,20,10,5],runden:2,gegnerTempo:.8,tempo:10},GC.rennen||{});
-      Rennen.start({T,car:pick,makeCar:mkCar,carInfo:k=>VEH[k],fig:Figur.load(),config:GR,nextWord:()=>window.Lern&&Lern.next("collect"),
+      Rennen.start({T,car:pick,track:trk,makeCar:mkCar,carInfo:k=>VEH[k],fig:Figur.load(),config:GR,nextWord:()=>window.Lern&&Lern.next("collect"),
         say:x=>{ stopSpeaking(); sayChunk(x); },sfx,speak:raceSpeak,net:conn?{connected:true,send:netSend}:null,mp:invite?"joiner":"inviter",remoteCar:invite&&invite.car,otherName:pName(RG_PLAYER===1?2:1),playerName:pName(RG_PLAYER),
         aiTypes:Object.keys(VEH).filter(k=>!VEH[k].fly&&k!==pick&&k!=="ufo").sort(()=>Math.random()-.5).slice(0,3),
         onEnd:r=>{ S.paused=false; S.last=performance.now(); root.style.visibility=""; const tot=(r.prize||0)+(r.coins||0); if(tot>0) earnTaler(tot,"Rennen"); if(r.place) setTimeout(()=>bannerLocal("🏁 Platz "+r.place+"! +"+tot+" 🪙",3),400); if(r.again) setTimeout(()=>startRace(),400); } }); }

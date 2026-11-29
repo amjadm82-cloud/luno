@@ -165,4 +165,16 @@ EN7={"🌟 Super! Du kannst deine ersten 10 Wörter!":"🌟 Great! You know your
 "Felgen":"Rims",
 "Autorennen":"Car race",
 "Lenken durch Kippen des Tablets":"Steer by tilting the tablet",
-"🏎️ Autorennen: Lenken durch Kippen des Tablets":"🏎️ Car race: steer by tilting the tablet"}
+"🏎️ Autorennen: Lenken durch Kippen des Tablets":"🏎️ Car race: steer by tilting the tablet",
+"Strecke":"Track",
+"Mond-Stadt":"Moon City",
+"Wüste":"Desert",
+"Schnee-Berge":"Snowy mountains",
+"Küste":"Coast",
+"Nacht-Stadt":"Night city",
+"Mond-Kart":"Moon kart",
+"Strand-Buggy":"Beach buggy",
+"Blitz-Renner":"Lightning racer",
+"Klein, flink und tief – ein echtes Renn-Kart":"Small, nimble and low – a real racing kart",
+"Mit Überrollbügel und Rettungsring – fährt auch im Sand":"With roll bar and life ring – drives on sand too",
+"Flach, schnell und gelb wie ein Blitz":"Flat, fast and yellow like lightning"}

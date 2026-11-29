@@ -21,3 +21,4 @@ Vorbereitung: `npm i playwright peerjs peer three@0.128` im Test-Ordner, Web-Ser
 | sNacht.js | Teil A: Fangen statt Schlagen, Stolpern (1 Stern, sofort weiter), Snack-Pause ohne Verlust, Sternen-Nacht mit Buchstaben-Dieben, Fangen gibt Buchstaben zurück |
 | sRace.js | Autorennen: Schild «Rennen», Auto wählen, Countdown, Lenken, Buchstaben-Tor, Turbo nur nach Prüfung, Ziel, Podest, Taler, zurück an dieselbe Stelle |
 | race2.js (`node run.js race2.js mp tab`) | Rennen zu zweit im Familienraum: Einladung, Mitfahren, jeder sieht das andere Auto |
+| sTracks.js [strecken] | Alle 5 Strecken (Mond-Stadt, Wüste, Schnee-Berge, Küste, Nacht-Stadt) und neue Autos starten ohne Fehler |
