@@ -1918,7 +1918,7 @@ Antworte NUR mit JSON in genau dieser Form:
   const RG_SWORDS=[{n:"Holz",c:0x9b6a3a},{n:"Stein",c:0x8a8f99},{n:"Silber",c:0xe6e9ee},{n:"Gold",c:0xffd34d},{n:"Kristall",c:0xb9a8ff},{n:"Mondstein",c:0x5b4bd6},{n:"Super",c:0xff4d6d}];
   const RG_PLAYER=window.LUNO_PLAYER===2?2:1, RG_ROOM="luno-familie-blockwelt-host";
   function rgLoadPeer(){ if(window.Peer) return Promise.resolve(true); if(window.__rgP) return window.__rgP;
-    window.__rgP=new Promise(res=>{ const s=document.createElement("script"); s.src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"; s.onload=()=>res(true); s.onerror=()=>{ const s2=document.createElement("script"); s2.src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"; s2.onload=()=>res(true); s2.onerror=()=>res(false); document.head.append(s2); }; document.head.append(s); setTimeout(()=>res(!!window.Peer),15000); });
+    window.__rgP=new Promise(res=>{ const s=document.createElement("script"); s.src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"; s.onload=()=>res(true); s.onerror=()=>{ const s2=document.createElement("script"); s2.src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"; s2.onload=()=>res(true); s2.onerror=()=>res(false); document.head.append(s2); }; document.head.append(s); setTimeout(()=>res(!!window.Peer),15000); }).then(ok=>{ if(!ok) window.__rgP=null; return ok; }); /* bei Fehler später erneut laden */
     return window.__rgP; }
   function rgLoadThree(){ if(window.THREE) return Promise.resolve(true); if(window.__rgT) return window.__rgT;
     window.__rgT=new Promise(res=>{ const s=document.createElement("script"); s.src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"; s.onload=()=>res(true); s.onerror=()=>res(false); document.head.append(s); setTimeout(()=>res(!!window.THREE),15000); });
@@ -2282,7 +2282,7 @@ Antworte NUR mit JSON in genau dieser Form:
           const ax=Math.random()<.5, rx=8+48*Math.round((cx0-8)/48), rz=12+48*Math.round((cz0-12)/48), along=(Math.random()-.5)*36, side=(Math.random()<.5?-1:1)*(Math.random()<.5?0:1);
           if(ax){ x=rx+side; z=cz0+along; } else { z=rz+side; x=cx0+along; } }
         else { const a=Math.random()*Math.PI*2, r=5+Math.random()*16; x=cx0+Math.cos(a)*r; z=cz0+Math.sin(a)*r; }
-        tries++; }while(tries<45 && (!inWorld(x,z,2) || (y<2&&trees.some(t=>Math.hypot(t.x-x,t.z-z)<1.4)) || (Math.abs(x)<5 && Math.abs(z)<5) || S.blocks.has(key(cell(x),0,cell(z))) || S.blocks.has(key(cell(x),Math.floor(y),cell(z))) || (y<2&&siteSolid.has(cell(x)+",0,"+cell(z))) || S.letters.some(l=>Math.hypot(l.m.position.x-x,l.m.position.z-z)<2.5&&Math.abs(l.by-y)<2)));
+        tries++; }while(tries<45 && (!inWorld(x,z,2) || Math.hypot(x-player.position.x,z-player.position.z)<4 || (otherNear()&&Math.hypot(x-other.position.x,z-other.position.z)<4) || (y<2&&trees.some(t=>Math.hypot(t.x-x,t.z-z)<1.4)) || (Math.abs(x)<5 && Math.abs(z)<5) || S.blocks.has(key(cell(x),0,cell(z))) || S.blocks.has(key(cell(x),Math.floor(y),cell(z))) || (y<2&&siteSolid.has(cell(x)+",0,"+cell(z))) || S.letters.some(l=>Math.hypot(l.m.position.x-x,l.m.position.z-z)<2.5&&Math.abs(l.by-y)<2)));
       return spawnLetterAt(ch,x,z,y,(S.lid=(S.lid||0)+1)); }
     const LMAT={}; const letterMat=ch=>LMAT[ch]||(LMAT[ch]=new T.MeshStandardMaterial({map:rgLetterTex(ch),roughness:.4,emissive:0x222244,emissiveIntensity:.25}));
     // ---------- Wort-Bäume: ein Wort hängt oben im Baum – hinaufspringen und laut sagen ----------
@@ -2582,8 +2582,8 @@ Antworte NUR mit JSON in genau dieser Form:
       if(low>=30){ S.warned=false; } warnCloud(low<25&&!(S.sleepT>0));
       if(cloud){ cloud.ph+=dt; const pp=player.position; cloud.g.position.set(pp.x+Math.cos(cloud.ph*.8)*2.2,pp.y+3.2+Math.sin(cloud.ph*2)*.2,pp.z+Math.sin(cloud.ph*.8)*2.2); cloud.g.lookAt(camera.position); }
       if(low<=0&&!(S.sleepT>0)) fallAsleep();
-      if(S.sleepT>0){ S.sleepT-=dt; if(S.sleepT<=0) wakeUp(); } }
-    function fallAsleep(){ S.sleepT=3; exitCar(true); S.talk=null; showTalk(null); closeShop(); const d=document.createElement("div"); d.className="rg-sleep"; d.innerHTML='<div class="z">😴</div>Luno ist müde und schläft ein … Zzz'; root.append(d); requestAnimationFrame(()=>d.style.opacity=1);
+      if(S.sleepT>0){ S.sleepT=(S.sleepEnd-performance.now())/1000; if(S.sleepT<=0) wakeUp(); } }
+    function fallAsleep(){ S.sleepT=3; S.sleepEnd=performance.now()+3000; exitCar(true); S.talk=null; showTalk(null); closeShop(); const d=document.createElement("div"); d.className="rg-sleep"; d.innerHTML='<div class="z">😴</div>Luno ist müde und schläft ein … Zzz'; root.append(d); requestAnimationFrame(()=>d.style.opacity=1);
       stopSpeaking(); sayChunk("Oh, ich bin so müde. Ich schlafe ein. Zzz."); }
     function wakeUp(){ const d=root.querySelector(".rg-sleep"); placeSafe(0,7); S.yaw=Math.PI; S.food=60; S.drink=60; S.warned=false; barsHUD(); if(d){ d.innerHTML='<div class="z">🏠</div>Aufgewacht – zu Hause! Ein Mond-Stern ist weg.'; setTimeout(()=>{ d.style.opacity=0; setTimeout(()=>d.remove(),900); },1600); }
       stopSpeaking(); sayChunk("Ich bin zu Hause aufgewacht. Ein Mond-Stern ist weg. Denk ans Essen und Trinken!"); setTimeout(()=>hurt(1),400); }
@@ -2988,7 +2988,7 @@ Antworte NUR mit JSON in genau dieser Form:
     function spawnLetterAt(ch,x,z,y=1,id){ const m=new T.Mesh(letterGeo,letterMat(ch)); m.position.set(x,y,z); m.castShadow=true; scene.add(m);
       const ring=new T.Mesh(ringGeo,ringMat); ring.rotation.x=-Math.PI/2; ring.position.set(x,y>2?7.06:.06,z); scene.add(ring);
       const l={ch,m,ring,ph:Math.random()*6,by:y,id}; S.letters.push(l); return l; }
-    function onData(o){ if(!o||!S.on) return;
+    function onData(o){ if(!o||!S.on) return; NET.lastRx=performance.now(); if(o.t==="takeover"&&NET.role==="host"){ yieldRoom(); return; } if(o.t==="hb") return;
       if(o.t==="p") applyPose(o);
       else if(o.t==="s" && NET.role==="client") applyState(o);
       else if(o.t==="full" && NET.role==="client"){ for(const b of [...S.blocks.values()]) removeBlock(b); for(const [x,y,z,k] of o.B) addBlock(x,y,z,k); }
@@ -3011,22 +3011,36 @@ Antworte NUR mit JSON in genau dieser Form:
         else if(o.t==="zap"){ const m=S.monsters.find(q=>q.id===o.i); if(m&&m.boss&&!m.dead) bossDamage(m); }
         else if(o.t==="hit"){ const m=S.monsters.find(q=>q.id===o.i); if(m&&m.boss){ m.hit=.2; } else if(m&&!m.dead){ m.hp-=o.d; m.hit=.3; if(m.boom) m.fuse=-1; if(m.hp<=0){ killMob(m); S.monsters=S.monsters.filter(q=>!q.dead); } } }
         else if(o.t==="done" && S.phase==="build") setPhase("night"); } }
-    function hookConn(c){ NET.conn=c;
-      c.on("open",()=>{ NET.connected=true; sfx("win"); if(NET.role==="client"){ const pp=player.position; if(coveredAbove()||(Math.abs(pp.x)<4.5&&Math.abs(pp.z)<4.5)||!freeAt(pp.x,pp.y,pp.z)){ placeSafe(3,9); S.yaw=Math.PI; } } bannerLocal(NET.role==="host"?"👥 Spieler 2 ist da! Ihr spielt jetzt zusammen.":"👥 Verbunden mit Spieler 1!",3);
+    function hookConn(c){ const prev=NET.conn; NET.conn=c; if(prev&&prev!==c){ try{ prev.close(); }catch{} } /* neueste Verbindung gewinnt */
+      c.on("open",()=>{ NET.connected=true; NET.lastRx=performance.now(); sfx("win"); if(NET.role==="client"){ const pp=player.position; if(coveredAbove()||(Math.abs(pp.x)<4.5&&Math.abs(pp.z)<4.5)||!freeAt(pp.x,pp.y,pp.z)){ placeSafe(3,9); S.yaw=Math.PI; } } bannerLocal(NET.role==="host"?"👥 Spieler 2 ist da! Ihr spielt jetzt zusammen.":"👥 Verbunden mit Spieler 1!",3);
         const w=$("#rg-wait"); if(w) w.remove(); if(NET.role==="host"){ netSend(fullOf()); netSend(stateOf()); netSend(poseOf()); if(S.phase==="pick"&&S.picked){ netSend({t:"pick",m:S.picked}); } else if(S.phase==="pick") askRound(); } });
       c.on("data",onData);
-      c.on("close",()=>{ NET.connected=false; NET.conn=null; if(other){ other.visible=false; const oc=other.userData.car; if(oc){ oc.driver=null; carHead(oc,0); other.userData.car=null; } } if(NET.role==="host"&&S.phase==="pick"&&S.picked) startRound(S.picked); if(NET.role==="client") closePick(); if(S.on && S.phase!=="end"){ bannerLocal(NET.role==="host"?"👋 Spieler 2 hat das Spiel verlassen. Du spielst alleine weiter.":"👋 Verbindung zu Spieler 1 verloren.",3.5); if(NET.role==="client") waitHost(); } }); }
+      c.on("close",()=>connClosed(c)); }
+    function connClosed(c){ { if(NET.conn!==c) return; NET.connected=false; NET.conn=null; if(NET.role==="client"&&S.on) setTimeout(connectHost,1500); /* automatisch neu verbinden */ if(other){ other.visible=false; const oc=other.userData.car; if(oc){ oc.driver=null; carHead(oc,0); other.userData.car=null; } } if(NET.role==="host"&&S.phase==="pick"&&S.picked) startRound(S.picked); if(NET.role==="client") closePick(); if(S.on && S.phase!=="end"){ bannerLocal(NET.role==="host"?"👋 Spieler 2 hat das Spiel verlassen. Du spielst alleine weiter.":"👋 Verbindung zu Spieler 1 verloren.",3.5); if(NET.role==="client") waitHost(); } } }
     function peerOpts(){ return Object.assign({debug:0,config:{iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:global.stun.twilio.com:3478"}]}}, window.LUNO_PEER||{}); }
-    async function netStart(){ const ok=await rgLoadPeer(); if(!ok||!window.Peer||!S.on){ if(NET.role==="client") waitHost(true); return; }
-      if(NET.role==="host"){ try{ NET.peer=new Peer(RG_ROOM,peerOpts()); }catch{ NET.role="solo"; return; }
-        NET.peer.on("connection",c=>{ if(NET.conn&&NET.conn.open){ c.on("open",()=>c.close()); return; } hookConn(c); });
-        NET.peer.on("error",e=>{ if(e&&e.type==="unavailable-id"){ NET.role="solo"; } }); }
-      else { NET.peer=new Peer(undefined,peerOpts()); NET.peer.on("open",()=>connectHost()); NET.peer.on("error",()=>{}); waitHost(); } }
+    async function netStart(){ if(!S.on||NET.role==="solo"||(NET.peer&&!NET.peer.destroyed)) return; const ok=await rgLoadPeer(); if(!S.on||NET.role==="solo") return;
+      if(!ok||!window.Peer){ if(NET.role==="client") waitHost(); setTimeout(netStart,4000); return; } /* langsames Netz: einfach weiter versuchen */
+      if(NET.role==="host") hostClaim();
+      else { NET.peer=new Peer(undefined,peerOpts()); NET.peer.on("open",()=>connectHost()); NET.peer.on("error",()=>{}); { const cp=NET.peer; cp.on("disconnected",()=>setTimeout(()=>{ try{ if(S.on&&!cp.destroyed&&NET.peer===cp) cp.reconnect(); }catch{} },1500)); } waitHost(); } }
+    // Spieler 1 holt sich den Familien-Raum – ist er noch belegt (alter Tab, anderes Gerät, Neuladen), wird der alte Spieler 1 gebeten, ihn freizugeben
+    NET.hbI=setInterval(()=>{ if(!S.on){ clearInterval(NET.hbI); return; } if(NET.connected) netSend({t:"hb"}); },1000); /* Lebenszeichen, läuft auch im Hintergrund */
+    function hostClaim(){ if(!S.on||NET.yielded) return; try{ if(NET.peer&&!NET.peer.destroyed) NET.peer.destroy(); }catch{} NET.role="host";
+      let pr; try{ pr=new Peer(RG_ROOM,peerOpts()); }catch{ NET.role="solo"; return; } NET.peer=pr; NET.claimN=(NET.claimN||0)+1;
+      pr.on("open",()=>{ if(NET.claimN>1) bannerLocal("👥 Familien-Raum bereit – Spieler 2 kann kommen!",3); NET.claimN=0; });
+      pr.on("connection",c=>hookConn(c));
+      pr.on("disconnected",()=>setTimeout(()=>{ try{ if(S.on&&!pr.destroyed&&!NET.yielded&&NET.peer===pr) pr.reconnect(); }catch{} },1500));
+      pr.on("error",e=>{ if(!(e&&e.type==="unavailable-id")) return; if(NET.claimN===1) bannerLocal("🔄 Familien-Raum wird verbunden …",3); takeover(); setTimeout(hostClaim,2500); }); }
+    function takeover(){ if(NET.tk) return; let tp; try{ tp=new Peer(undefined,peerOpts()); }catch{ return; } NET.tk=tp; const done=()=>{ try{ tp.destroy(); }catch{} NET.tk=null; };
+      tp.on("open",()=>{ const c=tp.connect(RG_ROOM,{reliable:true}); c.on("open",()=>{ c.send({t:"takeover"}); setTimeout(done,1200); }); setTimeout(done,4000); }); tp.on("error",done); }
+    // Alter Spieler 1: Raum freigeben, allein weiterspielen
+    function yieldRoom(){ NET.yielded=true; const c=NET.conn; NET.conn=null; NET.connected=false; try{ c&&c.close(); }catch{} try{ NET.peer&&NET.peer.destroy(); }catch{} NET.role="solo";
+      if(other) other.visible=false; bannerLocal("📱 Spieler 1 wurde auf einem anderen Gerät oder Tab gestartet.<br>Dieses Spiel läuft jetzt alleine weiter.",5); }
     function connectHost(){ if(!S.on||NET.connected||NET.role!=="client"||!NET.peer||NET.peer.destroyed) return; try{ const c=NET.peer.connect(RG_ROOM,{reliable:true}); hookConn(c); }catch{} setTimeout(()=>{ if(!NET.connected) connectHost(); },5000); }
     function waitHost(failed){ if($("#rg-wait")||NET.role!=="client") return; const d=document.createElement("div"); d.id="rg-wait"; d.className="rg-end"; d.style.background="#000a";
       d.innerHTML='<div class="st">👥</div><p>'+(failed?"Mehrspieler ist gerade nicht erreichbar.":"Spieler 2: Warte auf Spieler 1 …<br><small>Spieler 1 öffnet „Ryan – Block-Welt“ auf dem anderen Gerät.</small>")+'</p><div><button id="rg-solo">▶️ Alleine spielen</button></div>';
       root.append(d); $("#rg-solo").onclick=()=>{ d.remove(); NET.role="solo"; try{ NET.peer&&NET.peer.destroy(); }catch{} if(S.phase==="intro") askRound(); }; }
-    function netTick(dt,now){ if(!NET.connected) return; NET.poseT-=dt; if(NET.poseT<=0){ NET.poseT=.08; netSend(poseOf()); }
+    function netTick(dt,now){ if(!NET.connected) return;
+      if(performance.now()-(NET.lastRx||performance.now())>6000){ const c=NET.conn; try{ c&&c.close(); }catch{} if(c) connClosed(c); return; } /* Lebenszeichen fehlt: tote Verbindung lösen und neu verbinden */ NET.poseT-=dt; if(NET.poseT<=0){ NET.poseT=.08; netSend(poseOf()); }
       if(NET.role==="host"){ NET.stateT-=dt; if(NET.stateT<=0){ NET.stateT=.12; netSend(stateOf()); } }
       // anderen Spieler weich bewegen
       if(other&&other.userData.target){ const o=other.userData.target, k=Math.min(1,dt*12); other.position.x+=(o.x-other.position.x)*k; other.position.y+=(o.y-other.position.y)*k; other.position.z+=(o.z-other.position.z)*k; other.rotation.y=o.r;
