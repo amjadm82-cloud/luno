@@ -172,10 +172,10 @@ PR={"de":dict(t="Preise",h="Gratis ausprobieren – dann weiterlernen",free="Gra
   mo="per month",yr="per year",yrn="only CHF 5 per month",
   how="<h2>How it works</h2><ol><li>Download MynaLingua and start for free – with 10 words per language.</li><li>Subscribe – <b>right here on the website</b> (create a parent account with your email, pay by card) or in the app via the App Store or Google Play. The first 7 days are free.</li><li>In the app, go to <b>Parents → Parent account</b> and sign in with the same email – everything is unlocked on iPhone, iPad and Android.</li></ol>",buy="Subscribe now",buyF="Start for free",acc="Already have an account? Sign in",
   small="Pay on mynalingua.com by card (RevenueCat/Stripe) or in the app via the App Store or Google Play. One parent account for everything. The subscription renews automatically unless cancelled at least 24 hours before it ends; cancel any time in your Apple or Google subscription settings. Apple Family Sharing supported. Moon coins and cars in the game are play money and can never be bought with real money.",terms="Terms")}
-PCSS="""<style>.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin:20px 0}.plan{background:#fff;border:4px solid #e6e1ff;border-radius:24px;padding:18px}.plan.best{border-color:#ffd36e;background:#fffbea}
+PCSS="""<style>.kidsrow{display:flex;justify-content:center;gap:24px;margin:0 0 6px}.kidsrow img{height:260px;width:auto}.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin:20px 0}.plan{background:#fff;border:4px solid #e6e1ff;border-radius:24px;padding:18px}.plan.best{border-color:#ffd36e;background:#fffbea}
 .plan h3{margin:0 0 4px;font-size:1.3rem}.price{font-size:2rem;font-weight:900}.price small{font-size:1rem;font-weight:700;opacity:.7}.plan ul{padding-left:20px;margin:10px 0 0}.plan li{margin:4px 0}.buy{display:block;text-align:center;background:#5ee6c4;color:#2a2160;border-radius:16px;padding:12px;font-weight:900;font-size:1.1rem;text-decoration:none;margin:10px 0}.buy.gold{background:#ffd36e}.tag{display:inline-block;background:#5ee6c4;border-radius:12px;padding:2px 10px;font-weight:900;font-size:.85rem}</style>"""
 for lang,d in PR.items():
-    page(lang,"pricing",d["t"],PCSS+f"""<h1>{d['h']}</h1><div class="plans">
+    page(lang,"pricing",d["t"],PCSS+f"""<div class="kidsrow"><img src="/img/figur.png" alt="{'Luno, Junge mit Fussball und Myna' if lang=='de' else 'Luno, boy with football and Myna'}"><img src="/img/figur-maedchen.png" alt="{'Mädchen mit Fussball und Myna' if lang=='de' else 'Girl with football and Myna'}"></div><h1>{d['h']}</h1><div class="plans">
 <div class="plan"><h3>🎁 {d['free']}</h3><div class="price">{d['freeP']}</div><ul>{''.join('<li>'+x+'</li>' for x in d['fl'])}</ul></div>
 <div class="plan"><h3>⭐ {d['fam']}</h3><div class="price">CHF 10 <small>{d['mo']}</small></div><a class="buy" href="{P[lang]['account']}?plan=monthly">{d['buy']}</a><ul>{''.join('<li>'+x+'</li>' for x in d['ml'])}</ul></div>
 <div class="plan best"><h3>⭐ {d['fam']} <span class="tag">−50 %</span></h3><div class="price">CHF 60 <small>{d['yr']}</small></div><p><b>{d['yrn']}</b></p><a class="buy gold" href="{P[lang]['account']}?plan=yearly">{d['buy']}</a><ul>{''.join('<li>'+x+'</li>' for x in d['ml'])}</ul></div></div>
@@ -195,6 +195,7 @@ for lang,h,intro in [("de","Elternkonto","Ein Konto für Webseite und App: Hier 
     page(lang,"account",h,KCSS+f"""<h1>🔑 {h}</h1><p>{intro}</p><div id="konto"><div class="kbox">…</div></div>
 <script src="/konto-config.js"></script><script src="/myna-web.js"></script><script src="/konto.js"></script>""")
 import shutil as _sh
+for f in ["figur.png","figur-maedchen.png"]: _sh.copy(os.path.join(os.path.dirname(__file__),f),os.path.join(OUT,"img",f))
 for f in ["myna-web.js","konto.js"]: _sh.copy(os.path.join(os.path.dirname(__file__),f),os.path.join(OUT,f))
 open(os.path.join(OUT,"konto-config.js"),"w").write("""/* MynaLingua Webseite – öffentliche Kennungen (keine Geheimnisse). Werte aus Firebase und RevenueCat hier eintragen. */
 window.MYNA_WEB={

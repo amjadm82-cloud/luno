@@ -2218,7 +2218,7 @@ Antworte NUR mit JSON in genau dieser Form:
     const cyl2=(r1,r2,h,mat,x,y,z,par)=>{ const m=new T.Mesh(new T.CylinderGeometry(r1,r2,h,16),mat); m.position.set(x,y,z); m.castShadow=true; par.add(m); return m; };
     const sph=(r,mat,x,y,z,par,sx,sy,sz)=>{ const m=new T.Mesh(new T.SphereGeometry(r,20,14),mat); m.position.set(x,y,z); if(sx) m.scale.set(sx,sy,sz); m.castShadow=true; par.add(m); return m; };
     function numTex(n,col){ const c=document.createElement("canvas"); c.width=c.height=128; const x=c.getContext("2d"); x.fillStyle="#"+col.toString(16).padStart(6,"0"); x.fillRect(0,0,128,128); x.fillStyle="#fff8ea"; x.font="900 84px Arial"; x.textAlign="center"; x.textBaseline="middle"; x.fillText(n,64,70); return new T.CanvasTexture(c); }
-    function makeMyna(par,at){ const g=at?pivot(par,at.x,at.y,at.z):pivot(par,.27,1.58,-.02), v={}; sph(.11,MBODY,0,0,0,g,1,.9,1.3); const tail=new T.Mesh(new T.ConeGeometry(.06,.18,8),MBODY); tail.rotation.x=-2.2; tail.position.set(0,-.02,-.17); g.add(tail);
+    function makeMyna(par,at){ const g=at?pivot(par,at.x,at.y,at.z):pivot(par,.27,1.58,-.02), v={}; if(at) g.scale.setScalar(.78); sph(.11,MBODY,0,0,0,g,1,.9,1.3); const tail=new T.Mesh(new T.ConeGeometry(.06,.18,8),MBODY); tail.rotation.x=-2.2; tail.position.set(0,-.02,-.17); g.add(tail);
       v.head=pivot(g,0,.1,.08); sph(.075,MBODY,0,0,0,v.head); for(const sx of [-1,1]){ sph(.028,MYEL,sx*.055,-.01,.02,v.head,.5,1,1); sph(.018,WHITE,sx*.045,.025,.045,v.head); sph(.01,IRIS,sx*.05,.025,.058,v.head); }
       const bk=new T.Mesh(new T.ConeGeometry(.03,.09,10),MBEAK); bk.rotation.x=Math.PI/2; bk.position.set(0,-.01,.11); v.head.add(bk);
       v.wl=pivot(g,-.09,.03,0); sph(.07,MBODY,-.02,0,-.02,v.wl,.35,.8,1.3); sph(.02,WHITE,-.04,0,.03,v.wl); v.wr=pivot(g,.09,.03,0); sph(.07,MBODY,.02,0,-.02,v.wr,.35,.8,1.3); sph(.02,WHITE,.04,0,.03,v.wr);
@@ -2376,7 +2376,7 @@ Antworte NUR mit JSON in genau dieser Form:
       const w=S.word; rgStop(); rgSay("Neues Wort: "+cap(w)+"!"); rgSay(cap(w)+" … "+Lsay((window.Laut?Laut.unitAt(w,0):{k:w[0]}).k)+"."); }
     function collect(l){ const nd=S.word[S.idx]; scene.remove(l.m); scene.remove(l.ring); S.letters=S.letters.filter(o=>o!==l);
       if(l.ch===nd){ sfx("good"); S.idx++; S.findT=0; S.remN=0; wordHUD(true);
-        if(S.idx>=S.word.length){ earnTaler(TAL.alphabetFertig,"Wort fertig!"); if(isHost()) netSend({t:"taler",n:TAL.alphabetFertig,w:"Wort fertig!"}); S.budget+=26; S.wordsToday++; S.words.push(S.word); S.swordLvl++; setSword(); celebrate(); clearLetters();
+        if(S.idx>=S.word.length){ earnTaler(TAL.alphabetFertig,"Wort fertig!"); if(isHost()) netSend({t:"taler",n:TAL.alphabetFertig,w:"Wort fertig!"}); S.budget+=26; S.wordsToday++; S.words.push(S.word); S.swordLvl++; setSword(); celebrate(); Figur.cheer(pv.fig); clearLetters(); /* Torjubel */
           banner("🎉 "+cap(S.word)+"! +26 Blöcke 🧱<br>🏮 Deine Laterne leuchtet heller!",3.5);
           rgStop(); rgSay("Super! "+cap(S.word)+"! Du bekommst sechsundzwanzig Blöcke, und deine Laterne leuchtet heller!");
           const done=S.word, did=S.wordId, em=S.emoji;
@@ -3472,7 +3472,7 @@ Antworte NUR mit JSON in genau dieser Form:
     stars++; store.set("stars",stars); renderHeader(); speak(t); }
   /* Erster Start: Myna stellt sich vor */
   const INTRO="Hallo, ich bin Myna – ich spreche alles nach!";
-  if(!store.get("intro",false)){ setBubble(INTRO+" Drück auf den gelben Knopf und sag etwas!"); const once=()=>{ removeEventListener("pointerdown",once,true); store.set("intro",true); speak(INTRO); }; addEventListener("pointerdown",once,true); }
+  if(!store.get("intro",false)){ setBubble(INTRO+" Drück auf den gelben Knopf und sag etwas!"); const once=()=>{ removeEventListener("pointerdown",once,true); store.set("intro",true); setTimeout(()=>window.MeineFigur&&MeineFigur.firstChoice&&MeineFigur.firstChoice(),9000); speak(INTRO); }; addEventListener("pointerdown",once,true); }
   else if(STORE) setBubble("Hallo"+(cfg.name?" "+cfg.name:"")+"! Drück auf den gelben Knopf und sag etwas – ich spreche es nach!");
 
   /* ---------- wiring ---------- */

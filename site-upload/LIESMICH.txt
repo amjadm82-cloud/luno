@@ -6,7 +6,7 @@ SEITEN
 - datenschutz.html / en-datenschutz.html – ERSETZT die alte datenschutz.html (neu: Zahlung auf der Webseite über RevenueCat/Stripe)
 - nutzungsbedingungen.html / en-nutzungsbedingungen.html – mit Web-Kauf und 14 Tagen Erstattung
 - konto-loeschen.html / en-konto-loeschen.html – nötig für Google Play
-- myna-kind.png – Bild (Kind mit Fussball und Myna)
+- myna-kind.png – Luno (Junge mit Fussball, Myna auf der Schulter) · myna-maedchen.png – Mädchen mit Fussball und Myna (beide auch für die Startseite)
 
 TECHNIK (für konto.html, nicht ändern)
 - myna-web.js – Anmeldung (Firebase, gleiches Konto wie in der App) und Kauf (RevenueCat Web Billing)

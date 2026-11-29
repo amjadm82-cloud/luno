@@ -21,6 +21,7 @@
   .mf-name{position:absolute;bottom:10px;left:0;right:0;text-align:center;font:900 1.3rem Nunito,sans-serif;color:#2a2160;text-shadow:0 2px 0 #fff}
   .mf-opts{overflow:auto;padding:16px 18px 20px}.mf-opts h2{margin:0 50px 6px 0;font:900 1.6rem Nunito,sans-serif}.mf-opts h3{margin:14px 0 6px;font:900 1.05rem Nunito,sans-serif}
   .mf-x{position:absolute;top:10px;right:10px;width:48px;height:48px;border-radius:50%;border:0;background:#ff4d6d;color:#fff;font:900 1.4rem sans-serif;z-index:2;cursor:pointer}
+  .mf-gender{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 10px}.mf-g{position:relative;border:5px solid #e6e1ff;border-radius:22px;background:linear-gradient(#e9f6ff,#cfe9ff);padding:4px;cursor:pointer}.mf-g img{width:100%;height:170px;object-fit:contain;display:block}.mf-g span{position:absolute;left:8px;top:6px;font-size:2rem}.mf-g.on{border-color:#5ee6c4;box-shadow:0 0 0 3px #5ee6c4}
   .mf-figs{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
   .mf-fig{border:4px solid #e6e1ff;background:#fff;border-radius:18px;padding:4px 2px 6px;font:900 .82rem Nunito,sans-serif;color:#2a2160;cursor:pointer;text-align:center}
   .mf-fig img{width:100%;height:96px;object-fit:contain;display:block}.mf-fig.on{border-color:#5ee6c4;background:#f0fffa}
@@ -42,7 +43,7 @@
       const img=document.createElement("img"); img.className="kid3d"; img.id="kid3d"; img.alt=T("Meine Figur mit Myna auf der Schulter"); img.hidden=true; wrap.append(img);
       img.onclick=()=>svg.dispatchEvent(new MouseEvent("click",{bubbles:true}));
       const b=document.createElement("button"); b.className="figbtn"; b.id="btn-fig"; b.textContent="👕 "+T("Meine Figur"); b.onclick=e=>{ e.stopPropagation(); open(); }; wrap.append(b); }
-    const c=Figur.load(); const url=Figur.snapshot(c,420,640,{pose:"wave",ball:c.fig==="fussball",ry:-.25});
+    const c=Figur.load(); const url=Figur.snapshot(c,420,640,{pose:"wave",ball:/fussball/.test(Figur.full(c).fig),ry:-.25});
     const img=$("#kid3d"); if(url){ img.src=url; img.hidden=false; svg.style.display="none"; } }
 
   /* ---------- Dialog «Meine Figur» ---------- */
@@ -70,9 +71,10 @@
     const ownedN=()=>Object.keys(c.owned||{}).length;
     const render=()=>{ const tal=Figur.taler(), cur=Figur.full(c);
       opts.innerHTML=`<h2>👕 ${T("Meine Figur")}</h2><p class="mf-hint">${T("Wähle deine Figur und mach sie zu deiner eigenen! Myna sitzt immer auf deiner Schulter.")}</p>
-      <div class="mf-figs">${Object.keys(F).map(k=>`<button class="mf-fig${c.fig===k?" on":""}" data-fig="${k}"><img alt="" src="${Figur.snapshot({fig:k},160,190,{head:false,myna:false,ry:-.3})||""}">${F[k].e} ${esc(T(F[k].n))}</button>`).join("")}</div>
+      <div class="mf-gender">${["b","m"].map(gg=>`<button class="mf-g${cur.g===gg?" on":""}" data-g="${gg}" aria-label="${gg==="b"?esc(T("Junge")):esc(T("Mädchen"))}"><img alt="" src="${Figur.snapshot({fig:Figur.LIST(gg)[0]},220,300,{myna:false,ry:-.25,pose:"wave"})||""}"><span>${gg==="b"?"👦":"👧"}</span></button>`).join("")}</div>
+      <div class="mf-figs">${Figur.LIST(cur.g).map(k=>`<button class="mf-fig${c.fig===k?" on":""}" data-fig="${k}"><img alt="" src="${Figur.snapshot({fig:k},160,190,{head:false,myna:false,ry:-.3})||""}">${F[k].e} ${esc(T(F[k].n))}</button>`).join("")}</div>
       <h3>🙂 ${T("Hautfarbe")}</h3><div class="mf-row">${Figur.SKINS.map((h,i)=>`<button class="mf-sw${cur.skin===i?" on":""}" data-skin="${i}" style="background:${hex(h)}" aria-label="${i+1}"></button>`).join("")}</div>
-      <h3>💇 ${T("Frisur")}</h3><div class="mf-row">${Figur.HAIRS.map(([k,n])=>`<button class="mf-b${cur.hair===k?" on":""}" data-hair="${k}">${esc(T(n))}</button>`).join("")}</div>
+      <h3>💇 ${T("Frisur")}</h3><div class="mf-row">${(cur.g==="b"?Figur.HAIRS_B:Figur.HAIRS_M).map(([k,n])=>`<button class="mf-b${cur.hair===k?" on":""}" data-hair="${k}">${esc(T(n))}</button>`).join("")}</div>
       <div class="mf-row" style="margin-top:6px">${Figur.HAIRC.map((h,i)=>`<button class="mf-sw${cur.hc===i?" on":""}" data-hc="${i}" style="background:${hex(h)}"></button>`).join("")}</div>
       <h3>👕 ${T("Kleiderfarbe")}</h3><div class="mf-row">${SHIRTS.map(h=>`<button class="mf-sw${cur.shirt===h?" on":""}" data-shirt="${h}" style="background:${hex(h)}"></button>`).join("")}</div>
       <h3>👟 ${T("Schuhe")}</h3><div class="mf-row">${SHOES.map(h=>`<button class="mf-sw${cur.shoes===h?" on":""}" data-shoes="${h}" style="background:${hex(h)}"></button>`).join("")}</div>
@@ -85,6 +87,7 @@
       <p class="mf-hint">${T("Mond-Taler verdienst du in der Block-Welt, wenn du Wörter richtig sagst. Sie sind nur Spielgeld.")}</p>
       <button class="mf-ok">✅ ${T("Fertig")}</button>`;
       const set=(k,v)=>{ c[k]=v; Figur.save(c); rebuild(); render(); };
+      opts.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{ const gg=b.dataset.g; if(Figur.full(c).g===gg) return; const keep={nr:c.nr,name:c.name,owned:c.owned,on:c.on}; c=Object.assign({fig:Figur.LIST(gg)[0]},keep); delete c.nr; c.name=keep.name; c.owned=keep.owned; c.on=keep.on; Figur.save(c); rebuild(); render(); });
       opts.querySelectorAll("[data-fig]").forEach(b=>b.onclick=()=>{ const k=b.dataset.fig; const keep={nr:c.nr,name:c.name,owned:c.owned,on:c.on}; c=Object.assign({fig:k},keep); Figur.save(c); rebuild(); render(); });
       opts.querySelectorAll("[data-skin]").forEach(b=>b.onclick=()=>set("skin",+b.dataset.skin));
       opts.querySelectorAll("[data-hair]").forEach(b=>b.onclick=()=>set("hair",b.dataset.hair));
@@ -105,7 +108,12 @@
     const be=new T3.Mesh(new T3.ConeGeometry(.026,.08,10),new T3.MeshStandardMaterial({color:0xff9a1c})); be.rotation.x=Math.PI/2; be.position.set(0,-.01,.08); h.add(be);
     for(const s of [-1,1]){ const y=new T3.Mesh(new T3.SphereGeometry(.025,10,8),new T3.MeshStandardMaterial({color:0xffd21c})); y.scale.set(.6,1,1); y.position.set(s*.05,0,-.02); h.add(y); const e=new T3.Mesh(new T3.SphereGeometry(.013,8,6),new T3.MeshBasicMaterial({color:0xffffff})); e.position.set(s*.04,.025,.04); h.add(e); }
     const tl=new T3.Mesh(new T3.ConeGeometry(.05,.15,8),B); tl.rotation.x=-2.2; tl.position.set(0,-.03,-.15); p.add(tl); p.rotation.y=.3; }
-  window.MeineFigur={open,homePic};
+  /* Erster Start: Junge oder Mädchen (grosse Bilder, keine Texte nötig); Standard bleibt der Luno-Junge */
+  async function firstChoice(){ if(Figur.has()||document.querySelector(".mf-ov,.mf-first")) return; if(!(await three())) return;
+    const d=document.createElement("div"); d.className="mf-ov mf-first"; d.innerHTML='<div class="mf-box" style="display:block;max-width:760px;padding:18px;text-align:center"><div class="mf-gender" style="grid-template-columns:1fr 1fr">'+["b","m"].map(gg=>'<button class="mf-g" data-g="'+gg+'"><img alt="" style="height:min(52vh,420px)" src="'+(Figur.snapshot({fig:Figur.LIST(gg)[0]},360,540,{ry:-.25,pose:"wave",ball:true})||"")+'"><span>'+(gg==="b"?"👦":"👧")+'</span></button>').join("")+'</div></div>';
+    document.body.append(d); d.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{ Figur.save({fig:Figur.LIST(b.dataset.g)[0]}); d.remove(); homePic(); if(window.speakFn) speakFn(""); });
+    d.onclick=e=>{ if(e.target===d){ d.remove(); } }; }
+  window.MeineFigur={open,homePic,firstChoice};
   const go=()=>{ (window.I18N&&I18N.ready?I18N.ready:Promise.resolve()).then(()=>setTimeout(homePic,300)); };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",go); else go();
 })();
