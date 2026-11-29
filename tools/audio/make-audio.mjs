@@ -31,11 +31,11 @@ const pieces = t => String(t).split(/(?<=[.!?…:])\s+|\s+[–—-]\s+|,\s+/).ma
 /* feste Myna-Sätze aus dem Code: alle Text-Bausteine in sayChunk( … ), speak( … ), say( … ), Laut-Hilfen */
 function codePhrases() { const out = new Set(); const files = ["index.html", ...fs.readdirSync(path.join(root, "js")).filter(f => f.endsWith(".js")).map(f => "js/" + f)];
   for (const f of files) { const s = rd(f); const re = /\b(\w*[sS]ay\w*|speak\w*|sagen)\(|\bconst [A-Z_]{3,}\s*=\s*(?=["'`])/g; let m;
-    while ((m = re.exec(s))) { let i = m.index + m[0].length, depth = 1, q = null, cur = "", lits = []; if (!m[0].endsWith("(")) { /* Konstante: nur das eine Literal */ const qq = s[i]; const e = s.indexOf(qq, i + 1); if (e > i) { const l = s.slice(i + 1, e); if (/\p{L}{2}/u.test(l) && /\s/.test(l) && l.length < 220) out.add(l); } continue; }
+    while ((m = re.exec(s))) { let i = m.index + m[0].length, depth = 1, q = null, cur = "", lits = []; if (!m[0].endsWith("(")) { /* Konstante: nur das eine Literal */ const qq = s[i]; const e = s.indexOf(qq, i + 1); if (e > i) { const l = s.slice(i + 1, e); if (/\p{L}{2}/u.test(l) && /\s/.test(l) && l.length < 1200) out.add(l); } continue; }
       for (; i < s.length && depth > 0 && i - m.index < 1200; i++) { const c = s[i];
         if (q) { if (c === "\\") { cur += s[++i]; continue; } if (c === q) { lits.push(cur); cur = ""; q = null; } else cur += c; continue; }
         if (c === '"' || c === "'" || c === "`") { q = c; continue; } if (c === "(") depth++; else if (c === ")") depth--; }
-      for (let l of lits) { if (m[1] && /^banner|^msg$/.test(m[1])) l = l.replace(/<br>|<small>|<\/small>|<b>|<\/b>/g, " ").replace(/<[^>]*>/g, " "); if (/\p{L}{2}/u.test(l) && !/[<>{}=;]|^\s*(https?:|audio\/|vendor\/|#|\.)/.test(l) && l.length < 220) out.add(l.replace(/\$\{[^}]*\}/g, " ").trim()); } } }
+      for (let l of lits) { if (m[1] && /^banner|^msg$/.test(m[1])) l = l.replace(/<br>|<small>|<\/small>|<b>|<\/b>/g, " ").replace(/<[^>]*>/g, " "); if (/\p{L}{2}/u.test(l) && !/[<>{}=;]|^\s*(https?:|audio\/|vendor\/|#|\.)/.test(l) && l.length < 1200) out.add(l.replace(/\$\{[^}]*\}/g, " ").trim()); } } }
   return [...out]; }
 function wishPhrases() { try { const w = JSON.parse(rd("config/wuensche.json")); const o = []; (function walk(n) { if (typeof n === "string") { if (/\p{L}{3}/u.test(n) && n.length < 160 && !/^[a-z_]+$/.test(n)) o.push(n); } else if (n && typeof n === "object") for (const k in n) if (!/^(id|key|stichwoerter|keywords|emoji|_info)$/i.test(k)) walk(n[k]); })(w.saetze || w); return o; } catch { return []; } }
 
@@ -51,6 +51,11 @@ function collect(lang) { const T = i18n(lang), W = JSON.parse(rd(`i18n/words-${l
       add(de ? c.capDe : c.capEn, "stadt"); add((de ? c.capDe : c.capEn) + ".", "stadt"); add(de ? c.kontDe : c.kontEn, "land"); } } catch {}
   const isEN = s => !/[äöüßÄÖÜ]/.test(s) && /\b(the|you|your|press|which|this|is|are|and|for|yes|let's|well|great|one|play|now|countries|capital)\b/i.test(s) && !/\b(der|die|das|und|ist|du|ich|nicht|ein|eine|mit|zu)\b/i.test(s);
   for (const p0 of [...codePhrases(), ...wishPhrases()]) { const p = p0.replace(/^[\s.,!?:;…–-]+/, ""); const en = isEN(p); if (lang === "de" && en) continue; const t = en ? p : T(p); if (lang === "en" && !en && t === p) continue; add(t, "myna", { satz: true }); pieces(t).forEach(x => add(x, "myna", { satz: true })); }
+  /* Laden-Sachen (Autos, Extras) und Wünsche – Namen auch als Frage («Helm?») */
+  const names = [...rd("index.html").matchAll(/\b\w+:\{n:"([^"]+)",e:"/g), ...rd("js/figur.js").matchAll(/\b\w+:\{n:"([^"]+)",e:"/g)].map(m => m[1]);
+  try { const w = JSON.parse(rd("config/wuensche.json")); for (const x of [...(w.klein || []), ...(w.gross || [])]) names.push(lang === "de" ? x.de : x.en); } catch {}
+  for (const n of names) { const t = lang === "de" ? n : T(n); add(t, "laden"); add(t + "?", "laden"); }
+  for (let d = 1; d <= 4; d++) { add(lang === "de" ? `Tag ${d}!` : `Day ${d}!`, "myna"); add(lang === "de" ? `Stufe ${d} ist offen!` : `Level ${d} is open!`, "myna"); }
   /* Zahlen 0–20 und Countdown */
   for (let i = 0; i <= 20; i++) add(lang === "de" ? ["null","eins","zwei","drei","vier","fünf","sechs","sieben","acht","neun","zehn","elf","zwölf","dreizehn","vierzehn","fünfzehn","sechzehn","siebzehn","achtzehn","neunzehn","zwanzig"][i] : ["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen","twenty"][i], "zahl");
   return items; }
