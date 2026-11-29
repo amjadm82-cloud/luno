@@ -1,0 +1,14 @@
+{
+  "name": "mynalingua-audio",
+  "private": true,
+  "type": "module",
+  "description": "Einmalige Erzeugung der Sprach-Audiodateien (nur auf dem eigenen Rechner, Schlüssel nie im Repository)",
+  "scripts": {
+    "stimmproben": "node stimmproben.mjs",
+    "audio": "node make-audio.mjs",
+    "audio:pruefen": "node make-audio.mjs --nur-liste"
+  },
+  "dependencies": {
+    "ffmpeg-static": "^5.2.0"
+  }
+}
