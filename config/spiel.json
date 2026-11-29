@@ -1,0 +1,23 @@
+{
+  "_info": "MynaLingua – Spiel-Einstellungen. Werte hier ändern, ohne Code anzupassen.",
+  "taler": {
+    "wortGesprochen": 5,
+    "satzGesprochen": 15,
+    "alphabetFertig": 15,
+    "wortBaum": 20
+  },
+  "preise": { "ufo": 600 },
+  "miete": { "taler": 20, "sekunden": 60 },
+  "lernen": {
+    "richtigBisSitzt": 3,
+    "verschiedeneTage": 2,
+    "geschriebenAbStufe": 3,
+    "geschriebenNoetig": 1,
+    "stufeOffenAbProzent": 80,
+    "fehlversucheBisLob": 2,
+    "bonusAufgabeJedes": 8,
+    "wiederholungTage": [1, 3, 7, 14]
+  },
+  "gratis": { "stufen": [0], "themenpakete": 2, "spiel": "ballons" },
+  "mundbild": { "aktiv": false, "basisUrl": "https://portal.lenatherapy.com/clips/", "fehlerBisClip": 3, "maxProRunde": 1 }
+}

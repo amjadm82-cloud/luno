@@ -408,7 +408,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
 <script src="js/native.js"></script>
 <script src="i18n/i18n.js"></script>
 <script>
-(async () => { await I18N.ready; const WL=window.WL, T=I18N.t, LANG=I18N.lang;
+(async () => { await I18N.ready; const WL=window.WL, T=I18N.t, LANG=I18N.lang, GC=window.MYNA_GAME||{}, TAL=Object.assign({wortGesprochen:5,satzGesprochen:15,alphabetFertig:15,wortBaum:20},GC.taler||{});
   const $ = s => document.querySelector(s);
   /* Speicher: Einstellungen gelten fürs Gerät, Spielstände pro Kinderprofil ("luno.<profil>.<schlüssel>"; erstes Profil ohne Zusatz) */
   const PID=(()=>{ try{ return JSON.parse(localStorage.getItem("luno.profile")||'""')||""; }catch{ return ""; } })();
@@ -2286,7 +2286,7 @@ Antworte NUR mit JSON in genau dieser Form:
       rgStop(); rgSay("Neues Wort: "+cap(w)+"!"); rgSayL(w); rgSay("Finde zuerst das "+Lwie(w[0])+"!"); }
     function collect(l){ const nd=S.word[S.idx]; scene.remove(l.m); scene.remove(l.ring); S.letters=S.letters.filter(o=>o!==l);
       if(l.ch===nd){ sfx("good"); S.idx++; wordHUD();
-        if(S.idx>=S.word.length){ earnTaler(50,"Wort fertig!"); if(isHost()) netSend({t:"taler",n:50,w:"Wort fertig!"}); S.budget+=26; S.wordsToday++; S.words.push(S.word); S.swordLvl++; setSword(); celebrate(); clearLetters();
+        if(S.idx>=S.word.length){ earnTaler(TAL.alphabetFertig,"Wort fertig!"); if(isHost()) netSend({t:"taler",n:TAL.alphabetFertig,w:"Wort fertig!"}); S.budget+=26; S.wordsToday++; S.words.push(S.word); S.swordLvl++; setSword(); celebrate(); clearLetters();
           banner("🎉 "+cap(S.word)+"! +26 Blöcke 🧱<br>⚔️ Dein Schwert wird größer und stärker!",3.5);
           rgStop(); rgSay("Super! "+cap(S.word)+"! Du bekommst sechsundzwanzig Blöcke, und dein Schwert wird größer und stärker!");
           setTimeout(()=>{ if(S.on && S.phase==="day") newWord(); },2800); setTimeout(()=>micHint(),1200); return; }
@@ -2397,8 +2397,8 @@ Antworte NUR mit JSON in genau dieser Form:
       suv:{n:"Diamant-SUV",e:"💎",price:400,max:22,acc:15,len:4.6,wid:1.95,seat:[-.42,1.38,.15],off:.95,d:"Luxus-Geländewagen mit Glasdach"},
       monster:{n:"Monster-Truck",e:"🦖",price:500,max:20,acc:14,len:4.2,wid:2.6,seat:[-.45,2.75,.2],off:1,d:"Riesige Räder – fährt überall!"},
       hyper:{n:"Kristall-Hyper",e:"🔷",price:800,max:32,acc:26,len:4.5,wid:1.95,seat:[-.38,.92,-.15],d:"Traumauto: das schnellste Auto der Welt"},
-      ufo:{n:"Ufo-Gleiter",e:"🛸",price:1000,max:26,acc:20,len:3.6,wid:3.6,seat:[0,1.55,0],off:1,d:"Schwebt über alles – aus dem Weltall!"}};
-    const RENT=20, RENT_S=60; // Miete für ein fremdes Auto: 20 Taler, 1 Minute – der Besitzer bekommt das Geld
+      ufo:{n:"Ufo-Gleiter",e:"🛸",price:(GC.preise&&GC.preise.ufo)||600,max:26,acc:20,len:3.6,wid:3.6,seat:[0,1.55,0],off:1,d:"Schwebt über alles – aus dem Weltall!"}};
+    const RENT=(GC.miete&&GC.miete.taler)||20, RENT_S=(GC.miete&&GC.miete.sekunden)||60; // Miete für ein fremdes Auto: 20 Taler, 1 Minute – der Besitzer bekommt das Geld
     const ownerOf=c=>{ const m=/^own(\d)-/.exec(c&&c.id||""); return m?+m[1]:0; }, foreign=c=>{ const o=ownerOf(c); return !!o&&o!==RG_PLAYER; };
     /* Glanz-Spiegelung für Lack und Glas (eigener Himmel, kein Bild nötig) */
     const ENV=(()=>{ try{ const c=document.createElement("canvas"); c.width=256; c.height=128; const g=c.getContext("2d"); const gr=g.createLinearGradient(0,0,0,128); gr.addColorStop(0,"#5aa8ff"); gr.addColorStop(.45,"#dff1ff"); gr.addColorStop(.5,"#ffffff"); gr.addColorStop(.55,"#9aa3ad"); gr.addColorStop(1,"#3a4048"); g.fillStyle=gr; g.fillRect(0,0,256,128);
@@ -2811,9 +2811,9 @@ Antworte NUR mit JSON in genau dieser Form:
       const bi=document.querySelector("#rg-boost i"); if(bi){ const w=Math.round(S.boostT/BOOST_T*50)*2+"%"; if(bi.style.width!==w) bi.style.width=w; } }
     function nearBoss(){ const pp=player.position; let best=null, bd=40; for(const m of S.monsters){ if(!m.boss||m.dead) continue; const d=Math.hypot(m.g.position.x-pp.x,m.g.position.z-pp.z); if(d<bd){ bd=d; best=m; } } return best; }
     function talkWin(t){ S.talk=null; showTalk(null); if(!S.useAI&&SR) setMic("ok"); S.boost=Math.min(3,S.boost+(t.sentence?2:1)); S.boostT=BOOST_T*(t.sentence?1.6:1); boostHUD(); sfx("good");
-      if(t.sentence){ earnTaler(60,"Satz!"); feed(10,10); } else if(!t.letter){ S.spoken++; store.set(SPK_KEY,S.spoken); if(S.level<2&&S.spoken>=20) setTimeout(levelUp,1500); }
+      if(t.sentence){ earnTaler(TAL.satzGesprochen,"Satz!"); feed(10,10); } else if(!t.letter){ earnTaler(TAL.wortGesprochen,""); S.spoken++; store.set(SPK_KEY,S.spoken); if(S.level<2&&S.spoken>=20) setTimeout(levelUp,1500); }
       if(t.letter){ feed(15,15); setTimeout(()=>yum("🔤","Buchstaben-Snack!"),300); } else feed(6,6);
-      if(t.sign&&S.sign){ poof(S.sign.g.position,16); dropSign(); S.boost=Math.min(3,S.boost+1); boostHUD(); setTimeout(()=>bannerLocal("📜 Wort-Baum geschafft! Extra-Tempo! ⚡",2.5),2300); if(typeof earnTaler==="function") earnTaler(20,"Wort-Baum"); }
+      if(t.sign&&S.sign){ poof(S.sign.g.position,16); dropSign(); S.boost=Math.min(3,S.boost+1); boostHUD(); setTimeout(()=>bannerLocal("📜 Wort-Baum geschafft! Extra-Tempo! ⚡",2.5),2300); if(typeof earnTaler==="function") earnTaler(TAL.wortBaum,"Wort-Baum"); }
       if(S.phase==="build"){ const nb=t.sentence?20:10; if(isClient()) netSend({t:"blocks",n:nb}); else { S.budget+=nb; info(); } setTimeout(()=>bannerLocal("🧱 +"+nb+" Blöcke! Weiterbauen!",2.2),400); }
       if(S.phase==="day"){ const sec=t.sentence?20:10; if(isClient()) netSend({t:"bonus",s:sec}); else addBonus(sec,RG_PLAYER); }
       const boss=S.phase==="night"?nearBoss():null; if(boss){ beam(boss); if(isClient()) netSend({t:"zap",i:boss.id}); else bossDamage(boss); }
