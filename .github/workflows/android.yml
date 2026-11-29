@@ -17,7 +17,8 @@ jobs:
         with: { node-version: 22, cache: npm, cache-dependency-path: app/package-lock.json }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
-      - uses: android-actions/setup-android@v3
+      - name: Android-SDK (auf dem GitHub-Runner vorinstalliert)
+        run: echo "ANDROID_HOME=$ANDROID_HOME"; ls $ANDROID_HOME/platforms | tail -3
       - run: npm ci
       - name: Web-Teil bauen (Zugangsdaten nur aus GitHub-Secrets)
         env: { MYNA_CONFIG_JSON: "${{ secrets.MYNA_CONFIG_JSON }}" }
