@@ -112,6 +112,7 @@
   async function rcLogin(uid){ const P=plug("Purchases"); if(!P||!(await rcInit())) return; try{ const r=await P.logIn({appUserID:uid}); setPremium(r.customerInfo); }catch(e){} }
   async function rcLogout(){ const P=plug("Purchases"); if(!P||!rcReady) return; try{ await P.logOut(); }catch(e){} }
   async function paywall(){ await rcInit(); const P=plug("Purchases"); let pk={};
+    if(P&&rcReady){ try{ const ci=await P.getCustomerInfo(); setPremium(ci.customerInfo); }catch(e){} if(premium()){ toast("✅ "+T("Abo gefunden – alles ist offen.")); return; } }
     if(P&&rcReady){ try{ const o=await P.getOfferings(); const cur=o&&o.current; (cur&&cur.availablePackages||[]).forEach(p=>{ if(p.packageType==="MONTHLY") pk.m=p; if(p.packageType==="ANNUAL") pk.y=p; }); }catch(e){} }
     const pm=pk.m?pk.m.product.priceString:"CHF 10.00", py=pk.y?pk.y.product.priceString:"CHF 60.00";
     const store=PLATFORM==="ios"?"Apple":PLATFORM==="android"?"Google Play":"App Store / Google Play";
@@ -121,7 +122,8 @@
       <div class="myna-err"></div>
       <p class="myna-small">${T("Nach 7 Tagen gratis wird das Abo automatisch verlängert (monatlich bzw. jährlich) und über dein Konto bei")} ${store} ${T("abgerechnet, wenn du es nicht mindestens 24 Stunden vor Ablauf kündigst. Kündigen und verwalten kannst du es jederzeit in den Einstellungen von")} ${store}. ${T("Familienfreigabe bei Apple ist möglich.")}</p>
       <p class="myna-small"><a href="#" data-l="privacy">${T("Datenschutz")}</a> · <a href="#" data-l="terms">${T("Nutzungsbedingungen")}</a></p>
-      <button class="myna-btn ghost" data-r="1">${T("Käufe wiederherstellen")}</button>`);
+      <div class="myna-row"><button class="myna-btn ghost" data-r="1">${T("Käufe wiederherstellen")}</button>${LS.get("fam.uid",null)?"":`<button class="myna-btn ghost" data-acc="1">🔑 ${T("Schon ein Abo? Mit Elternkonto anmelden")}</button>`}</div>`);
+    const ac=d.querySelector("[data-acc]"); if(ac) ac.onclick=()=>{ d.remove(); parentsArea(); };
     const er=d.querySelector(".myna-err"); d.querySelectorAll("[data-l]").forEach(a=>a.onclick=e=>{ e.preventDefault(); openLink(a.dataset.l); });
     d.querySelectorAll("[data-p]").forEach(b=>b.onclick=async()=>{ const p=pk[b.dataset.p]; if(!P||!p){ er.textContent=T("Kaufen geht nur in der App aus dem App Store oder Google Play."); return; }
       try{ const r=await P.purchasePackage({aPackage:p}); setPremium(r.customerInfo); if(premium()){ d.remove(); toast("🎉 "+T("Danke! Alle Spiele sind jetzt offen.")); } }catch(e){ if(!(e&&(e.userCancelled||/cancel/i.test(e.message||"")))) er.textContent=T("Der Kauf hat nicht geklappt. Bitte später nochmal versuchen."); } });

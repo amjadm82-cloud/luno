@@ -3,25 +3,42 @@ import os,re,shutil
 R=os.path.abspath(os.path.join(os.path.dirname(__file__),"..","..")); S=os.path.join(R,"site"); O=os.path.join(R,"site-upload")
 shutil.rmtree(O,ignore_errors=True); os.makedirs(O)
 css=open(os.path.join(S,"style.css")).read(); shutil.copy(os.path.join(S,"img/icon.png"),os.path.join(O,"myna-kind.png"))
-MAP={"":"index.html","datenschutz":"datenschutz.html","impressum":"impressum.html","nutzungsbedingungen":"nutzungsbedingungen.html","preise":"preise.html","konto-loeschen":"konto-loeschen.html","support":"mailto:support@mynalingua.com",
-     "en":"index.html","en/privacy":"datenschutz.html","en/imprint":"impressum.html","en/terms":"en-nutzungsbedingungen.html","en/pricing":"en-preise.html","en/delete-account":"en-konto-loeschen.html","en/support":"mailto:support@mynalingua.com"}
-WANT=["preise","nutzungsbedingungen","konto-loeschen","en/pricing","en/terms","en/delete-account"]
+MAP={"":"index.html","datenschutz":"datenschutz.html","impressum":"impressum.html","nutzungsbedingungen":"nutzungsbedingungen.html","preise":"preise.html","konto-loeschen":"konto-loeschen.html","konto":"konto.html","support":"mailto:support@mynalingua.com",
+     "en":"index.html","en/privacy":"en-datenschutz.html","en/account":"en-konto.html","en/imprint":"impressum.html","en/terms":"en-nutzungsbedingungen.html","en/pricing":"en-preise.html","en/delete-account":"en-konto-loeschen.html","en/support":"mailto:support@mynalingua.com"}
+WANT=["preise","nutzungsbedingungen","konto-loeschen","konto","datenschutz","en/pricing","en/terms","en/delete-account","en/account","en/privacy"]
+for f in ["myna-web.js","konto.js","konto-config.js"]: shutil.copy(os.path.join(S,f),os.path.join(O,f))
 for k in WANT:
     h=open(os.path.join(S,k,"index.html")).read()
     h=re.sub(r'<link rel="stylesheet" href="[^"]*style.css">','<style>'+css+'</style>',h)
     h=re.sub(r'(src|href)="(?:\.\./)*img/icon.png"',r'\1="myna-kind.png"',h)
     def fix(m):
         u=m.group(1); u=re.sub(r'^(\./|(\.\./)+)','',u).strip('/')
-        u=u.split('?')[0]
-        return 'href="'+MAP.get(u,u)+'"'
+        q=('?'+u.split('?',1)[1]) if '?' in u else ''; u=u.split('?')[0].strip('/')
+        return 'href="'+MAP.get(u,u)+q+'"'
     h=re.sub(r'href="((?:\./|\.\./)[^"]*|/[^"]*)"',fix,h)
+    h=re.sub(r'src="(?:\./|(?:\.\./)+)([^"]+\.js)"',r'src="\1"',h)
     open(os.path.join(O,MAP[k]),"w").write(h)
-open(os.path.join(O,"LIESMICH.txt"),"w").write("""Dateien für mynalingua.com (einfach in den Hauptordner der Webseite hochladen):
-- preise.html / en-preise.html  – Preise: gratis 10 Wörter, MynaLingua Familie CHF 10/Monat oder CHF 60/Jahr
-- nutzungsbedingungen.html / en-nutzungsbedingungen.html
-- konto-loeschen.html / en-konto-loeschen.html  – nötig für Google Play
-- myna-kind.png – neues Bild (Kind mit Fussball und Myna), kann auch auf der Startseite verwendet werden
-Die Links zeigen auf deine bestehenden Seiten datenschutz.html und impressum.html.
-Bitte im Menü der Startseite einen Link auf preise.html ergänzen.
+open(os.path.join(O,"LIESMICH.txt"),"w").write("""Dateien für mynalingua.com – alle in den Hauptordner der Webseite hochladen (bestehende gleichnamige Dateien ersetzen).
+
+SEITEN
+- preise.html / en-preise.html – Gratis (10 Wörter) und MynaLingua Familie CHF 10/Monat oder CHF 60/Jahr, mit Knopf „Jetzt abonnieren“
+- konto.html / en-konto.html – Elternkonto: anmelden, Konto erstellen, Passwort vergessen, Abo kaufen, Abo verwalten
+- datenschutz.html / en-datenschutz.html – ERSETZT die alte datenschutz.html (neu: Zahlung auf der Webseite über RevenueCat/Stripe)
+- nutzungsbedingungen.html / en-nutzungsbedingungen.html – mit Web-Kauf und 14 Tagen Erstattung
+- konto-loeschen.html / en-konto-loeschen.html – nötig für Google Play
+- myna-kind.png – Bild (Kind mit Fussball und Myna)
+
+TECHNIK (für konto.html, nicht ändern)
+- myna-web.js – Anmeldung (Firebase, gleiches Konto wie in der App) und Kauf (RevenueCat Web Billing)
+- konto.js – Ablauf der Konto-Seite
+
+EINMAL AUSFÜLLEN
+- konto-config.js – die 4 Firebase-Werte und den RevenueCat-Web-Schlüssel (rcb_…) eintragen. Das sind öffentliche Kennungen, keine Passwörter.
+  Solange dort „HIER_…“ steht, zeigt konto.html „Das Elternkonto wird gerade eingerichtet“.
+
+WICHTIG
+- Die Webseite braucht HTTPS (Schloss im Browser). Ohne HTTPS funktionieren Anmeldung und Bezahlung nicht.
+- In Firebase → Authentication → Settings → Authorized domains: mynalingua.com und www.mynalingua.com eintragen.
+- Im Menü der Startseite Links auf preise.html und konto.html („Anmelden“) ergänzen.
 """)
 print(sorted(os.listdir(O)))

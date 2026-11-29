@@ -2,7 +2,7 @@
 
 Anbieter: Medisonia GmbH, Im langen Loh 147A, 4054 Basel, UID CHE-492.098.227
 Bundle ID / Package: `com.medisonia.mynalingua` · Kategorie: Bildung (Apple: Kids, 6–8) · Support: support@mynalingua.com
-Datenschutz-URL: https://mynalingua.com/datenschutz.html · Nutzungsbedingungen: https://mynalingua.com/nutzungsbedingungen.html (EN: en-nutzungsbedingungen.html) · Konto löschen: https://mynalingua.com/konto-loeschen.html
+Datenschutz-URL: https://mynalingua.com/datenschutz.html (EN: en-datenschutz.html) · Elternkonto/Abo auf der Webseite: https://mynalingua.com/konto.html · Nutzungsbedingungen: https://mynalingua.com/nutzungsbedingungen.html (EN: en-nutzungsbedingungen.html) · Konto löschen: https://mynalingua.com/konto-loeschen.html
 
 ---
 
@@ -87,7 +87,7 @@ FOR PARENTS
 MYNALINGUA FAMILY
 Free: the whole Block World with shops and cars to try, plus 10 words per language. “MynaLingua Family” unlocks all words and all games: CHF 10 per month or CHF 60 per year (only CHF 5 per month), each with a 7-day free trial. The subscription renews automatically unless cancelled at least 24 hours before the end of the period. Cancel any time in your Apple or Google Play subscription settings. Apple Family Sharing is supported.
 
-Privacy: https://mynalingua.com/datenschutz.html
+Privacy: https://mynalingua.com/en-datenschutz.html
 Terms: https://mynalingua.com/en-nutzungsbedingungen.html
 
 **Screenshot captions:** 1 Myna repeats everything · 2 Find letters · 3 Speak words · 4 Build, drive, eat healthy · 5 Play together
@@ -105,6 +105,10 @@ Terms: https://mynalingua.com/en-nutzungsbedingungen.html
 | RevenueCat | Paket `$rc_monthly` | Paket `$rc_annual` |
 
 RevenueCat: Entitlement `premium`, Offering `default` mit beiden Paketen. Familienfreigabe in App Store Connect bei beiden Abos einschalten.
+
+**Webseite (mynalingua.com/konto.html):** dieselben zwei Abos zusätzlich in RevenueCat → Web Billing anlegen (Stripe verbinden), CHF 10/Monat und CHF 60/Jahr mit 7 Tagen gratis, beide am Entitlement `premium`, Offering `default` mit `$rc_monthly` und `$rc_annual`. Ein Web-Abo gilt in der App automatisch, weil Webseite und App dieselbe Konto-ID (Firebase-UID) an RevenueCat geben.
+
+**Wichtig für die Store-Texte:** Die Webseiten-Preise und „auf der Webseite kaufen“ dürfen **nicht** in der App und **nicht** im Store-Text stehen (Apple 3.1.1/3.1.3, Google Play Zahlungsrichtlinie, Kids-Kategorie). Erlaubt ist nur „Mit Elternkonto anmelden“.
 
 ---
 
@@ -127,7 +131,7 @@ Kids-Kategorie: Altersgruppe 6–8. Keine Drittanbieter-Werbung oder -Analyse. E
 
 - Daten werden verschlüsselt übertragen: **Ja**
 - Nutzer können die Löschung beantragen: **Ja** (in der App und unter https://mynalingua.com/konto-loeschen.html)
-- Daten an Dritte weitergegeben: **Nein** (nur Auftragsbearbeiter: Google Firebase, RevenueCat)
+- Daten an Dritte weitergegeben: **Nein** (nur Auftragsbearbeiter: Google Firebase, RevenueCat; Web-Zahlungen: Stripe)
 - Erhobene Daten (alle optional, nur mit Elternkonto bzw. Kauf):
   - Persönliche Daten → E-Mail-Adresse (Kontoverwaltung), Nutzer-IDs (App-Funktionalität)
   - Finanzdaten → Kaufverlauf (App-Funktionalität)
@@ -145,4 +149,5 @@ Keine Gewalt ausser comichaften Fantasie-Monstern ohne Blut (Apple: „Zeichentr
 - Gratis: Block-Welt mit Läden, Autos und den ersten 10 Wörtern je Sprache. Danach und für alle weiteren Spiele: Abo „MynaLingua Familie“ (Sandbox).
 - Konto ist optional; alle Spiele funktionieren ohne Konto. Konto löschen: Elternbereich → Elternkonto → Konto löschen.
 - Zusammen spielen braucht zwei Geräte mit demselben Elternkonto oder Familien-Code.
+- Multiplatform (Apple 3.1.3(b)): Familien, die auf mynalingua.com abonniert haben, melden sich mit demselben Elternkonto an. Das Abo ist in der App ebenso per In-App-Kauf erhältlich; die App verlinkt nicht auf andere Kaufwege.
 - Test-Elternkonto für die Prüfung: (vor dem Einreichen anlegen und hier eintragen)

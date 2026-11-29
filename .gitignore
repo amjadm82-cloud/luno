@@ -7,3 +7,4 @@ app/ios/App/Pods/
 *.jks
 *.p8
 *.mobileprovision
+konto-config.js

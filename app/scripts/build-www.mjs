@@ -5,7 +5,7 @@ fs.rmSync(www,{recursive:true,force:true}); fs.mkdirSync(www,{recursive:true});
 let html=fs.readFileSync(path.join(root,"index.html"),"utf8");
 html=html.replace("<head>",'<head>\n<script>window.MYNA_STORE=true;</script>');
 fs.writeFileSync(path.join(www,"index.html"),html);
-for(const d of ["i18n","vendor","js"]) fs.cpSync(path.join(root,d),path.join(www,d),{recursive:true});
+for(const d of ["i18n","vendor","js","config","audio"]) if(fs.existsSync(path.join(root,d))) fs.cpSync(path.join(root,d),path.join(www,d),{recursive:true});
 // Zugangsdaten (Firebase, RevenueCat) kommen aus app/myna-config.json oder der Umgebung – nie aus dem Repository
 const cfgFile=path.join(here,"../myna-config.json");
 const cfg=process.env.MYNA_CONFIG_JSON||(fs.existsSync(cfgFile)?fs.readFileSync(cfgFile,"utf8"):null);
