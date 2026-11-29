@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#141a3d">
 <meta name="mobile-web-app-capable" content="yes">
 <style>*{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}</style>
@@ -2037,6 +2037,9 @@ Antworte NUR mit JSON in genau dieser Form:
   .rg-btn{width:66px;height:66px;font-size:1.7rem}.rg-btn.sword{width:78px;height:78px}.rg-btn.mic{width:74px;height:74px}.rg-joy{width:130px;height:130px}.rg-drive{bottom:84px;font-size:1.2rem;padding:8px 20px}.rg-site{bottom:140px}.rg-boost{bottom:170px}.rg-michint{bottom:120px;right:140px;font-size:.9rem}
   .rg-time .rg-tbig{font-size:1.6rem}.rg-time{min-width:120px;padding:4px 12px}.rg-help{width:54px;height:54px;font-size:1.3rem}.rg-info{font-size:.85rem;padding:5px 10px;bottom:6px}.rg-pal{bottom:44px}.rg-pal button{width:40px;height:40px} }
 .rg-dogbtn{pointer-events:auto;height:44px;border-radius:22px;border:3px solid #fff;background:#000a;color:#fff;font:900 .85rem Nunito,sans-serif;padding:0 10px;margin-top:10px}
+.rg-zoomfix{position:fixed;z-index:9999;display:flex;align-items:center;justify-content:center;background:#0b1640cc;pointer-events:auto}
+.rg-zoomfix .box{background:#fffdf5;color:#2a2160;border-radius:22px;padding:18px 22px;text-align:center;font:800 18px Nunito,sans-serif;max-width:90%;box-shadow:0 6px 0 #0005}
+.rg-zoomfix b{display:block;font-size:24px;margin-bottom:6px}.rg-zoomfix button{margin-top:12px;font:900 20px Nunito,sans-serif;border:0;border-radius:16px;padding:12px 22px;background:#5ee6c4;color:#2a2160}
 .rg-loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font:800 1.6rem Nunito,sans-serif;background:#2d6fb5;text-align:center}
 `; document.head.append(st); }
   // Pixel-Texturen (eigene, prozedural; mit Kanten-Schattierung für echten Block-Look)
@@ -2739,7 +2742,22 @@ Antworte NUR mit JSON in genau dieser Form:
     $("#rg-dog").onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); S.dogOn=!S.dogOn; store.set("rg.dog",S.dogOn); dogBtn(); bannerLocal(S.dogOn?"🐶 Der Hund kommt mit!":"🐶 Der Hund wartet zu Hause.",1.8); };
     $("#rg-help").onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); help(); };
     const onResize=()=>{ renderer.setSize(W(),H()); camera.aspect=W()/H(); camera.updateProjectionMatrix(); }; addEventListener("resize",onResize);
-    function stop(){ S.on=false; S.talk=null; stopSpeaking(); cancelAnimationFrame(S.raf); try{ NET.conn&&NET.conn.close(); NET.peer&&NET.peer.destroy(); }catch{} removeEventListener("keydown",kd); removeEventListener("keyup",ku); removeEventListener("resize",onResize); rgStop(); renderer.dispose(); root.remove(); }
+    // ---------- Browser-Zoom sperren (Touchpad-Pinch, Ctrl/Cmd+Mausrad, Ctrl/Cmd+Plus/Minus, Doppeltipp, iPad-Gesten) ----------
+    const zWheel=e=>{ if(e.ctrlKey||e.metaKey) e.preventDefault(); }, zGest=e=>e.preventDefault(), zDbl=e=>e.preventDefault(),
+      zKey=e=>{ if((e.ctrlKey||e.metaKey)&&["+","-","=","0","_"].includes(e.key)) e.preventDefault(); }, zTouch=e=>{ if(e.touches&&e.touches.length>1) e.preventDefault(); else if(e.scale!==undefined&&e.scale!==1) e.preventDefault(); };
+    let lastTouchEnd=0; const zTouchEnd=e=>{ const n=Date.now(); if(n-lastTouchEnd<320 && !e.target.closest("button")) e.preventDefault(); lastTouchEnd=n; };
+    addEventListener("wheel",zWheel,{passive:false}); addEventListener("keydown",zKey,true); for(const ev of ["gesturestart","gesturechange","gestureend"]) document.addEventListener(ev,zGest,{passive:false});
+    root.addEventListener("dblclick",zDbl); document.addEventListener("touchmove",zTouch,{passive:false}); root.addEventListener("touchend",zTouchEnd,{passive:false});
+    const zoomOff=()=>{ removeEventListener("wheel",zWheel); removeEventListener("keydown",zKey,true); for(const ev of ["gesturestart","gesturechange","gestureend"]) document.removeEventListener(ev,zGest); document.removeEventListener("touchmove",zTouch); const z=document.querySelector(".rg-zoomfix"); if(z) z.remove(); };
+    // Wächter: falls doch vergrössert wurde -> grosser Hinweis im sichtbaren Bereich
+    function zoomWatch(){ const v=window.visualViewport; const zoomed=!!v && v.scale>1.06; let d=document.querySelector(".rg-zoomfix");
+      if(!zoomed){ if(d) d.remove(); return; }
+      if(!d){ d=document.createElement("div"); d.className="rg-zoomfix"; const mac=/Mac/.test(navigator.platform)&&navigator.maxTouchPoints<2;
+        d.innerHTML='<div class="box"><b>🔍 Das Bild ist vergrössert</b>'+(mac?'Mit <u>zwei Fingern doppelt tippen</u> oder auf dem Touchpad mit zwei Fingern <u>zusammenschieben</u>.':'Mit zwei Fingern <u>zusammenschieben</u>.')+'<br>Tipp: Mit den Tasten <b style="display:inline;font-size:inherit">W A S D</b> kannst du immer laufen.<br><button>↩️ Zurück zur normalen Ansicht</button></div>';
+        d.querySelector("button").onclick=()=>{ const m=document.querySelector('meta[name="viewport"]'); if(m){ const c=m.content; m.content=c.replace(/,?maximum-scale=[^,]*/,"")+",maximum-scale=1"; setTimeout(()=>m.content=c,300); } scrollTo(0,0); };
+        document.body.append(d); stopSpeaking(); sayChunk("Das Bild ist zu gross. Hol bitte Mama oder Papa."); }
+      const s=1/v.scale; d.style.left=v.offsetLeft+"px"; d.style.top=v.offsetTop+"px"; d.style.width=v.width+"px"; d.style.height=v.height+"px"; d.firstChild.style.transform="scale("+Math.max(s,.35)+")"; }
+    function stop(){ S.on=false; S.talk=null; stopSpeaking(); zoomOff(); cancelAnimationFrame(S.raf); try{ NET.conn&&NET.conn.close(); NET.peer&&NET.peer.destroy(); }catch{} removeEventListener("keydown",kd); removeEventListener("keyup",ku); removeEventListener("resize",onResize); rgStop(); renderer.dispose(); root.remove(); }
     $("#rg-close").onclick=stop;
     function endScreen(win){ if(S.phase==="end") return; S.phase="end"; if(isHost()) netSend({t:"end",win}); const stars=win?(S.hearts>=9?3:S.hearts>=5?2:1):0; if(win) bank.add(S.words.length*10,1);
       const d=document.createElement("div"); d.className="rg-end"; d.innerHTML=`<div class="st">${win?"🏆 "+"⭐".repeat(stars)+"☆".repeat(3-stars):"💔"}</div><p>${win?(cfg.name||"Du")+" hat alle 4 Nächte überlebt! 🌙 Sogar die Bosse!":"Oh nein, die Monster haben dich erwischt! (Tag "+(S.day+1)+" von 4)"}<br>📝 ${S.words.length} Wörter: ${S.words.map(cap).join(", ")||"–"}<br>⚔️ ${S.kills} Monster besiegt</p><div><button id="rg-again">Nochmal</button><button id="rg-quit">Zurück zu Luno</button></div>`;
@@ -2797,6 +2815,7 @@ Antworte NUR mit JSON in genau dieser Form:
       if(S.phase==="day"||S.phase==="build"||S.phase==="night"){ const w=S.phase+S.day; if(rs===30&&S.warn!==w+"30"){ S.warn=w+"30"; rgSay(S.phase==="night"?"Noch dreißig Sekunden, dann geht die Sonne auf!":"Noch dreißig Sekunden!"); }
         if(rs===10&&S.warn!==w+"10"){ S.warn=w+"10"; rgSay("Noch zehn Sekunden!"); } } }
     function loop(now){ if(!S.on) return; const rdt=Math.min(.25,Math.max(0,(now-S.last)/1000)), dt=Math.min(.05,rdt), pdt=rdt; /* Physik nutzt die echte Zeit, in Teilschritten von max. 0,1 m */ S.last=now; if(S.phase!=="end") S.t+=rdt; // Uhr = echte Zeit, auch wenn das Tablet ruckelt
+      S.zwT=(S.zwT||0)-rdt; if(S.zwT<=0){ S.zwT=.4; zoomWatch(); }
       adaptQuality(rdt); tickBoost(rdt); bossHUD(dt); tickSparks(dt); tickSign(dt);
       const tl=$("#rg-time"), dl="<small>Tag "+(S.day+1)+"/4"+(NET.connected?" · 👥 2 Spieler":(NET.role==="client"?" · ⏳ warte auf Spieler 1":""))+"</small>";
       const TOT={day:S.dayLen+S.bonus,build:S.buildLen,night:S.nightLen,shop:600};
