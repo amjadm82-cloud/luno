@@ -12,8 +12,13 @@ service cloud.firestore {
       match /kids/{kid} {
         allow read, write: if isOwner(uid) || isMember(uid);
       }
+      // Geräte der Familie (Gerätegrenze der Abo-Stufe: 2 / 4 / 6 gleichzeitig)
+      match /devices/{dev} {
+        allow read, write: if isOwner(uid) || isMember(uid);
+      }
       match /members/{member} {
-        allow read, delete: if isOwner(uid);
+        allow read: if isOwner(uid);
+        allow delete: if isOwner(uid) || (signedIn() && request.auth.uid == member);
         allow create: if signedIn() && request.auth.uid == member
           && request.resource.data.code == get(/databases/$(db)/documents/families/$(uid)).data.familyCode;
       }

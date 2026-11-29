@@ -17,11 +17,11 @@ const { chromium } = require('playwright'); const fs=require('fs');
  // Gerät A: Konto anlegen, 2 Kinder, Code
  const A=await mk('A'); await parents(A); await A.fill('[data-k=email]','eltern@test.ch'); await A.fill('[data-k=pw]','geheim123'); await A.click('[data-new]'); await A.waitForTimeout(1500);
  await A.waitForSelector('.myna-code'); R.code=await A.$eval('.myna-code',e=>e.textContent); R.rcUser=await A.evaluate(()=>window.__rcUser);
- await A.click('[data-add]'); await A.fill('[data-k=n]','Ryan'); await A.click('[data-save]'); await A.waitForTimeout(300); await A.click('[data-add]'); await A.fill('[data-k=n]','Adam'); await A.click('[data-a="🐼"]'); await A.click('[data-save]'); await A.waitForTimeout(300);
+ await A.click('[data-edit="0"]'); await A.fill('[data-k=n]','Ryan'); await A.click('[data-save]'); await A.waitForTimeout(300); await A.click('[data-add]'); await A.fill('[data-k=n]','Adam'); await A.click('[data-a="🐼"]'); await A.click('[data-save]'); await A.waitForTimeout(300);
  await A.evaluate(()=>{ localStorage.setItem('luno.rg.taler','123'); dispatchEvent(new Event('myna-progress')); }); await A.waitForTimeout(5000);
  const db=await (await fetch('http://127.0.0.1:9100',{method:'POST',body:JSON.stringify({op:'dump'})})).json(); R.cloudKids=Object.keys(db).filter(k=>k.includes('/kids/')).map(k=>db[k].name+(db[k].progress['rg.taler']?':'+db[k].progress['rg.taler']:'')); 
  // Kauf + Wiederherstellen
- await A.click('[data-sub]'); await A.click('.myna-plan.best'); await A.waitForTimeout(500); R.premiumA=await A.evaluate(()=>MynaFamily.premium());
+ await A.click('[data-sub]'); await A.click('[data-buy="familie"]'); await A.waitForTimeout(500); R.premiumA=await A.evaluate(()=>MynaFamily.premium());
  // Gerät B: Familien-Code
  const B=await mk('B'); await parents(B); await B.fill('[data-k=code]',R.code); await B.click('[data-join]'); await B.waitForTimeout(3000);
  R.kidsB=await B.evaluate(()=>JSON.parse(localStorage.getItem('luno.profiles')).map(p=>p.name)); R.roomSame=(await A.evaluate(()=>localStorage.getItem('luno.fam.room')))===(await B.evaluate(()=>localStorage.getItem('luno.fam.room')));

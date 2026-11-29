@@ -55,5 +55,60 @@
     "runden": 2,
     "gegnerTempo": 0.8,
     "tempo": 10
+  },
+  "abo": {
+    "_info": "Abo-Stufen (eine Abo-Gruppe bei Apple/Google, Wechsel nach oben/unten möglich). Grenzen und Preise hier ändern; RevenueCat kann sie über die Metadaten des Angebots (offering metadata: {\"stufen\":{\"familie\":{\"kinder\":2,\"geraete\":2}}}) überschreiben. Familienfreigabe bei Apple AUS.",
+    "entitlement": "premium",
+    "gratisTage": 7,
+    "ohneAbo": {
+      "kinder": 2,
+      "geraete": 2
+    },
+    "geraetAktivMinuten": 3,
+    "geraetVergessenTage": 30,
+    "stufen": [
+      {
+        "id": "familie",
+        "name": "Familie",
+        "nameEn": "Family",
+        "kinder": 2,
+        "geraete": 2,
+        "preisMonat": 10,
+        "preisJahr": 60,
+        "produkte": [
+          "mynalingua_family_monthly",
+          "mynalingua_family_yearly"
+        ]
+      },
+      {
+        "id": "familieplus",
+        "name": "Familie Plus",
+        "nameEn": "Family Plus",
+        "kinder": 4,
+        "geraete": 4,
+        "preisMonat": 16,
+        "preisJahr": 96,
+        "produkte": [
+          "mynalingua_familyplus_monthly",
+          "mynalingua_familyplus_yearly"
+        ]
+      },
+      {
+        "id": "familiemax",
+        "name": "Familie Max",
+        "nameEn": "Family Max",
+        "kinder": 6,
+        "geraete": 6,
+        "preisMonat": 22,
+        "preisJahr": 132,
+        "produkte": [
+          "mynalingua_familymax_monthly",
+          "mynalingua_familymax_yearly"
+        ]
+      }
+    ]
+  },
+  "mehrspieler": {
+    "maxSpieler": 6
   }
 }

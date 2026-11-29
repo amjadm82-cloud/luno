@@ -43,7 +43,7 @@ D=dict(EN); D.update(EN2)
 import os
 if os.path.exists('en3.py'): exec(open('en3.py').read()); D.update(EN3)
 if os.path.exists("en4.py"): exec(open("en4.py").read()); D.update(EN4)
-for _f,_v in [("en5.py","EN5"),("en6.py","EN6"),("en7.py","EN7")]:
+for _f,_v in [("en5.py","EN5"),("en6.py","EN6"),("en7.py","EN7"),("en8.py","EN8")]:
     if os.path.exists(_f): exec(open(_f).read()); D.update(globals()[_v])
 D2={"_info":"MynaLingua – englische Texte. Schlüssel = deutscher Originaltext im Code, Wert = Übersetzung.",**{k:v for k,v in sorted(D.items())}}
 json.dump(D2,open(L+'ui-en.json','w'),ensure_ascii=False,indent=1)
