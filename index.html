@@ -2021,6 +2021,7 @@ Antworte NUR mit JSON in genau dieser Form:
 .rg-shop .it button{font:900 1.1rem Nunito,sans-serif;border:0;border-radius:14px;padding:10px 14px;background:#5ee6c4;color:#2a2160;width:100%}
 .rg-shop .it button:disabled{background:#e5e5e5;color:#888}
 .rg-shop .it.special{grid-column:1/-1;border-color:#ffd36e;background:linear-gradient(135deg,#fff9e0,#efeaff)}.rg-shop .it.special .em{font-size:4.2rem}
+.rg-shop .sec{grid-column:1/-1;margin:8px 0 0;font:900 1.25rem Nunito,sans-serif}.rg-shop .sec small{font-size:.85rem;opacity:.7}.rg-shop .it.good{border-color:#9be7a0;background:#f3fff3}.rg-shop .hb{background:#ffe066;border-radius:10px;padding:1px 8px;font-size:.8rem}.rg-shop .it.own{border-color:#5ee6c4}.rg-shop .sp{font-size:.75rem;color:#6a5cff;letter-spacing:1px}
 .rg-shop .bar{height:12px;background:#eee;border-radius:8px;overflow:hidden;width:100%}.rg-shop .bar i{display:block;height:100%;background:#ffd36e}
 .rg-shop .close{margin-top:14px;font:900 1.2rem Nunito,sans-serif;border:0;border-radius:16px;padding:12px 22px;background:#ffd36e;color:#2a2160}
 .rg-yum{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%) scale(.3);font:900 4.5rem Nunito,sans-serif;z-index:7;pointer-events:none;transition:transform .35s cubic-bezier(.3,1.6,.5,1),opacity .6s .9s;text-align:center;color:#fff;text-shadow:0 4px 0 #0005}
@@ -2129,7 +2130,7 @@ Antworte NUR mit JSON in genau dieser Form:
     // ---------- Strassen (Mondstein mit Leuchtlinien) ----------
     const md=(v,m)=>((v%m)+m)%m;
     // Läden und Kristall-Schloss (Bauplätze bleiben frei von Bäumen)
-    const SITES=[{id:"sweets",x:-12,z:20,r:7},{id:"carshop",x:24,z:20,r:7},{id:"castle",x:24,z:-10,r:9}];
+    const SITES=[{id:"sweets",x:-12,z:20,r:7},{id:"carshop",x:24,z:21,r:9},{id:"castle",x:24,z:-10,r:9}];
     const ROAD_RECTS=[[-1,1,4,10],[-13,-11,14,16],[23,25,14,16],[10,19,-11,-9]]; // Einfahrt Haus, Zufahrten Läden und Schloss
     const isRoadCell=(x,z)=>{ const a=md(x-8,48), b=md(z-12,48); if(a<=1||a>=47||b<=1||b>=47) return true; for(const [x0,x1,z0,z1] of ROAD_RECTS) if(x>=x0&&x<=x1&&z>=z0&&z<=z1) return true; return false; };
     const nearRoad=(x,z,d)=>{ for(let dx=-d;dx<=d;dx++) for(let dz=-d;dz<=d;dz++) if(isRoadCell(x+dx,z+dz)) return true; return false; };
@@ -2415,7 +2416,82 @@ Antworte NUR mit JSON in genau dieser Form:
       racer:{n:"Blitz-Racer",e:"⚡",price:350,max:28,acc:22,len:3.1,wid:1.7,seat:[0,.98,-.25],d:"Super schnell – der schnellste Flitzer!"},
       limo:{n:"Gold-Limousine",e:"👑",price:450,max:19,acc:12,len:4.2,wid:1.8,seat:[0,1.2,.2],d:"Luxus mit Gold und Chrom"},
       rally:{n:"Wüsten-Rallye",e:"🏜️",price:300,max:21,acc:16,len:2.9,wid:2.0,seat:[0,1.78,-.1],off:1,d:"Rallye-Auto: auch im Gelände voll schnell"},
-      dragon:{n:"Drachen-Wagen",e:"🐉",price:600,max:23,acc:17,len:3.4,wid:1.9,seat:[0,1.5,-.05],off:1,d:"Fantasie-Auto: schwebt und schlägt mit den Flügeln!"}};
+      dragon:{n:"Drachen-Wagen",e:"🐉",price:600,max:23,acc:17,len:3.4,wid:1.9,seat:[0,1.5,-.05],off:1,d:"Fantasie-Auto: schwebt und schlägt mit den Flügeln!"},
+      kombi:{n:"Familien-Kombi",e:"🚗",price:60,max:16,acc:11,len:4.2,wid:1.8,seat:[-.4,1.15,.05],d:"Viel Platz, fährt ruhig und sicher"},
+      pickup:{n:"Mini-Pickup",e:"🛻",price:90,max:16,acc:12,len:4.0,wid:1.85,seat:[-.4,1.35,.45],off:.9,d:"Kleiner Pickup mit Ladefläche"},
+      icecream:{n:"Eiswagen",e:"🍦",price:150,max:14,acc:10,len:4.6,wid:2.0,seat:[-.45,1.55,1.3],d:"Mit Riesen-Eis auf dem Dach – und Musik!"},
+      police:{n:"Polizei-Streife",e:"🚓",price:220,max:21,acc:16,len:4.4,wid:1.85,seat:[-.4,1.12,.1],d:"Blaulicht und Sirene – Tatütata!"},
+      fire:{n:"Feuerwehr",e:"🚒",price:260,max:16,acc:10,len:5.6,wid:2.2,seat:[-.5,1.75,1.75],d:"Gross, rot, mit Leiter und Blaulicht"},
+      suv:{n:"Diamant-SUV",e:"💎",price:400,max:22,acc:15,len:4.6,wid:1.95,seat:[-.42,1.38,.15],off:.95,d:"Luxus-Geländewagen mit Glasdach"},
+      monster:{n:"Monster-Truck",e:"🦖",price:500,max:20,acc:14,len:4.2,wid:2.6,seat:[-.45,2.75,.2],off:1,d:"Riesige Räder – fährt überall!"},
+      hyper:{n:"Kristall-Hyper",e:"🔷",price:800,max:32,acc:26,len:4.5,wid:1.95,seat:[-.38,.92,-.15],d:"Traumauto: das schnellste Auto der Welt"},
+      ufo:{n:"Ufo-Gleiter",e:"🛸",price:1000,max:26,acc:20,len:3.6,wid:3.6,seat:[0,1.55,0],off:1,d:"Schwebt über alles – aus dem Weltall!"}};
+    const RENT=20, RENT_S=60; // Miete für ein fremdes Auto: 20 Taler, 1 Minute – der Besitzer bekommt das Geld
+    const ownerOf=c=>{ const m=/^own(\d)-/.exec(c&&c.id||""); return m?+m[1]:0; }, foreign=c=>{ const o=ownerOf(c); return !!o&&o!==RG_PLAYER; };
+    /* Glanz-Spiegelung für Lack und Glas (eigener Himmel, kein Bild nötig) */
+    const ENV=(()=>{ try{ const c=document.createElement("canvas"); c.width=256; c.height=128; const g=c.getContext("2d"); const gr=g.createLinearGradient(0,0,0,128); gr.addColorStop(0,"#5aa8ff"); gr.addColorStop(.45,"#dff1ff"); gr.addColorStop(.5,"#ffffff"); gr.addColorStop(.55,"#9aa3ad"); gr.addColorStop(1,"#3a4048"); g.fillStyle=gr; g.fillRect(0,0,256,128);
+      g.fillStyle="#ffffff"; for(let i=0;i<6;i++) g.fillRect(20+i*40,40,22,10); const t=new T.CanvasTexture(c); t.mapping=T.EquirectangularReflectionMapping; const pm=new T.PMREMGenerator(renderer); const e=pm.fromEquirectangular(t).texture; pm.dispose(); t.dispose(); return e; }catch(e){ return null; } })();
+    const paint=(col,o)=>new T.MeshStandardMaterial(Object.assign({color:col,metalness:.55,roughness:.22,envMap:ENV,envMapIntensity:1.1},o||{}));
+    const GLASS=new T.MeshStandardMaterial({color:0x10182a,metalness:.9,roughness:.05,envMap:ENV,envMapIntensity:1.4}), CHROME=new T.MeshStandardMaterial({color:0xe8edf3,metalness:1,roughness:.12,envMap:ENV}),
+      TIRE=new T.MeshStandardMaterial({color:0x17171b,roughness:.92}), RIM=new T.MeshStandardMaterial({color:0xcfd5de,metalness:.95,roughness:.22,envMap:ENV}), BLACK=new T.MeshStandardMaterial({color:0x111216,roughness:.6}),
+      HEAD=new T.MeshStandardMaterial({color:0xffffff,emissive:0xfff6d8,emissiveIntensity:1.6}), TAIL=new T.MeshStandardMaterial({color:0xd0102a,emissive:0xff1030,emissiveIntensity:1.2});
+    [GLASS,CHROME,TIRE,RIM,BLACK,HEAD,TAIL].forEach(m=>m.userData.keep=true);
+    /* Realistische Karosserie: Seitenprofil mit Radläufen, abgerundet extrudiert */
+    function proBody(g,L,W,yb,top,col,arches,mat){ const sh=new T.Shape(); sh.moveTo(L/2,yb); let x=L/2;
+      const ar=[...arches].sort((a,b)=>b[0]-a[0]); for(const [z,r] of ar){ sh.lineTo(z+r,yb); sh.absarc(z,yb,r,0,Math.PI,false); }
+      sh.lineTo(-L/2,yb); for(const [z,y] of top) sh.lineTo(z,y); sh.lineTo(L/2,yb);
+      const bv=Math.min(.16,W*.09), geo=new T.ExtrudeGeometry(sh,{depth:W-2*bv,bevelEnabled:true,bevelSize:bv,bevelThickness:bv,bevelSegments:3,curveSegments:10}); geo.translate(0,0,-(W-2*bv)/2);
+      const m=new T.Mesh(geo,mat||paint(col)); m.rotation.y=-Math.PI/2; m.castShadow=true; g.add(m); return m; }
+    function proGlass(g,W,pts,mat){ const sh=new T.Shape(); sh.moveTo(pts[0][0],pts[0][1]); for(const [z,y] of pts.slice(1)) sh.lineTo(z,y); const bv=.08, geo=new T.ExtrudeGeometry(sh,{depth:W-2*bv,bevelEnabled:true,bevelSize:bv,bevelThickness:bv,bevelSegments:2}); geo.translate(0,0,-(W-2*bv)/2);
+      const m=new T.Mesh(geo,mat||GLASS); m.rotation.y=-Math.PI/2; g.add(m); return m; }
+    function proWheel(g,v,x,z,r,w,front){ const p=pivot(g,x,r,z), q=pivot(p,0,0,0); const t=new T.Mesh(new T.CylinderGeometry(r,r,w,28),TIRE); t.rotation.z=Math.PI/2; t.castShadow=true; q.add(t);
+      const rim=new T.Mesh(new T.CylinderGeometry(r*.64,r*.64,w+.02,24),RIM); rim.rotation.z=Math.PI/2; q.add(rim); const s=Math.sign(x)||1;
+      for(let i=0;i<5;i++){ const a=i/5*Math.PI*2, sp=new T.Mesh(new T.BoxGeometry(.04,r*.55,r*.13),BLACK); sp.position.set(s*(w/2+.012),Math.cos(a)*r*.32,Math.sin(a)*r*.32); sp.rotation.x=-a; q.add(sp); }
+      const cap=new T.Mesh(new T.CylinderGeometry(r*.16,r*.16,w+.05,12),CHROME); cap.rotation.z=Math.PI/2; q.add(cap); v.wheels.push({q,r}); if(front) v.front.push(p); return p; }
+    function lamps(g,L,W,y,front,back,ys){ for(const s of [-1,1]){ const h=new T.Mesh(new T.BoxGeometry(W*.26,.13,.06),HEAD); h.position.set(s*W*.3,y,L/2+(front||0)); h.userData.keepE=true; g.add(h);
+        const t=new T.Mesh(new T.BoxGeometry(W*.28,.12,.06),TAIL); t.position.set(s*W*.3,ys||y+.05,-L/2-(back||0)); t.userData.keepE=true; g.add(t); } }
+    function mirrors(g,W,y,z,col){ for(const s of [-1,1]){ const m=new T.Mesh(new T.BoxGeometry(.2,.13,.1),paint(col)); m.position.set(s*(W/2+.08),y,z); g.add(m); } }
+    function plate(g,y,z,back){ const c=document.createElement("canvas"); c.width=128; c.height=32; const x=c.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,128,32); x.fillStyle="#1a2352"; x.font="900 22px Arial"; x.textAlign="center"; x.fillText("MOND 1",64,24);
+      const m=new T.Mesh(new T.PlaneGeometry(.52,.13),new T.MeshBasicMaterial({map:new T.CanvasTexture(c)})); m.position.set(0,y,z); if(back) m.rotation.y=Math.PI; g.add(m); }
+    const PRO={
+      kombi(g,v){ const L=4.2,W=1.8; proBody(g,L,W,.32,[[-2.1,.95],[-2.0,1.05],[-1.2,1.08],[1.0,1.0],[1.9,.86],[2.1,.62]],0x3d7bd9,[[1.35,.42],[-1.3,.42]]);
+        proGlass(g,W-.22,[[-1.98,1.02],[-1.9,1.55],[-1.6,1.6],[.2,1.58],[1.0,1.04]]); mirrors(g,W,1.12,.95,0x3d7bd9); part(1.4,.06,1.7,0x222222,0,1.62,-.7,g); lamps(g,L,W,.82,0,0,.95); plate(g,.48,2.13); plate(g,.6,-2.13,true);
+        for(const [z,f] of [[1.35,1],[-1.3,0]]) for(const s of [-1,1]) proWheel(g,v,s*.78,z,.38,.26,f); },
+      pickup(g,v){ const L=4.0,W=1.85; proBody(g,L,W,.42,[[-2.0,1.12],[-.35,1.12],[-.35,1.15],[1.0,1.12],[1.85,1.0],[2.0,.72]],0xff7a1a,[[1.3,.46],[-1.25,.46]]);
+        proGlass(g,W-.22,[[-.3,1.12],[-.25,1.7],[.45,1.72],[1.0,1.15]]); part(W-.1,.1,1.6,0x2a2a2a,0,1.13,-1.15,g); for(const s of [-1,1]) part(.08,.35,1.6,0xff7a1a,s*(W/2-.05),1.3,-1.15,g,{metalness:.5,roughness:.25,envMap:ENV});
+        part(W-.1,.35,.08,0xff7a1a,0,1.3,-1.96,g,{metalness:.5,roughness:.25,envMap:ENV}); part(W*.7,.25,.08,0x222222,0,.72,2.03,g); mirrors(g,W,1.25,1.0,0xff7a1a); lamps(g,L,W,.92,0,0,1.0); plate(g,.6,-2.04,true);
+        for(const [z,f] of [[1.3,1],[-1.25,0]]) for(const s of [-1,1]) proWheel(g,v,s*.8,z,.44,.3,f); },
+      icecream(g,v){ const L=4.6,W=2.0; proBody(g,L,W,.36,[[-2.3,2.3],[-2.2,2.4],[1.3,2.4],[1.6,2.2],[2.15,1.2],[2.3,.75]],0xfff4fb,[[1.5,.44],[-1.45,.44]],paint(0xfff4fb,{metalness:.2,roughness:.3}));
+        proGlass(g,W-.2,[[1.25,1.35],[1.3,2.1],[1.55,2.12],[2.1,1.3]]); for(const s of [-1,1]){ const st=new T.Mesh(new T.BoxGeometry(.04,.22,4.2),new T.MeshBasicMaterial({color:0xff7ab6})); st.position.set(s*(W/2+.01),1.15,-.1); g.add(st); const w=new T.Mesh(new T.BoxGeometry(.04,.7,1.4),GLASS); w.position.set(s*(W/2+.01),1.75,-.6); g.add(w); }
+        const cone=new T.Mesh(new T.ConeGeometry(.45,1.3,18),new T.MeshStandardMaterial({color:0xe0a050,roughness:.7})); cone.rotation.x=Math.PI; cone.position.set(0,3.05,-.5); g.add(cone);
+        ball(.48,0xff9ad5,0,3.75,-.5,g); ball(.42,0xfff3c4,0,4.2,-.5,g); ball(.36,0x8a5a3a,0,4.55,-.5,g); glow(ball(.12,0xff3b3b,0,4.9,-.5,g,{emissive:0xff2020,emissiveIntensity:.8}));
+        lamps(g,L,W,.95,0,0,1.1); plate(g,.55,-2.31,true); for(const [z,f] of [[1.5,1],[-1.45,0]]) for(const s of [-1,1]) proWheel(g,v,s*.86,z,.42,.3,f); },
+      police(g,v){ const L=4.4,W=1.85; const b=proBody(g,L,W,.3,[[-2.2,.9],[-2.05,.98],[-1.25,1.0],[1.05,.95],[2.0,.8],[2.2,.56]],0xffffff,[[1.4,.4],[-1.4,.4]],paint(0xf4f6fa,{metalness:.35}));
+        proGlass(g,W-.22,[[-1.3,.98],[-.85,1.45],[.25,1.47],[1.05,.96]]); for(const s of [-1,1]){ const st=new T.Mesh(new T.BoxGeometry(.04,.26,3.6),new T.MeshBasicMaterial({color:0x1d4fd6})); st.position.set(s*(W/2+.012),.68,0); g.add(st); }
+        part(1.1,.12,.3,0x222222,0,1.52,-.25,g); v.flash=[]; for(const s of [-1,1]){ const l=new T.Mesh(new T.BoxGeometry(.48,.13,.26),new T.MeshBasicMaterial({color:s<0?0x2050ff:0xff2030})); l.position.set(s*.28,1.62,-.25); g.add(l); v.flash.push(l); }
+        mirrors(g,W,1.05,.9,0xf4f6fa); lamps(g,L,W,.76,0,0,.85); plate(g,.45,2.23); plate(g,.55,-2.23,true); for(const [z,f] of [[1.4,1],[-1.4,0]]) for(const s of [-1,1]) proWheel(g,v,s*.8,z,.37,.26,f); },
+      fire(g,v){ const L=5.6,W=2.2; proBody(g,L,W,.5,[[-2.8,2.2],[1.55,2.2],[1.6,2.55],[2.65,2.55],[2.8,2.2],[2.8,.9]],0xd8121f,[[1.9,.6],[-1.75,.6]]);
+        proGlass(g,W-.2,[[1.7,1.55],[1.7,2.4],[2.55,2.4],[2.82,1.55]]); for(let i=0;i<5;i++) part(.08,.08,4.0,0xd9dde3,(i%2?.35:-.35),2.32+(i>1?.12:0),-.6,g,{metalness:.9,roughness:.3});
+        for(let i=0;i<9;i++) part(.78,.06,.06,0xd9dde3,0,2.38,-2.4+i*.45,g,{metalness:.9,roughness:.3}); for(const s of [-1,1]) for(let i=0;i<3;i++) part(.04,.6,.9,0xe6e9ee,s*(W/2+.01),1.4,-2.2+i*1.1,g,{metalness:.8,roughness:.3});
+        v.flash=[]; for(const s of [-1,1]){ const l=new T.Mesh(new T.BoxGeometry(.5,.14,.25),new T.MeshBasicMaterial({color:s<0?0x2050ff:0x2050ff})); l.position.set(s*.4,2.65,2.1); g.add(l); v.flash.push(l); }
+        part(W*.8,.3,.06,0x222222,0,.95,2.82,g); lamps(g,L,W,1.15,.02,0,1.2); for(const [z,f] of [[1.9,1],[-1.75,0]]) for(const s of [-1,1]) proWheel(g,v,s*.9,z,.54,.38,f); },
+      suv(g,v){ const L=4.6,W=1.95; proBody(g,L,W,.42,[[-2.3,1.2],[-2.2,1.32],[-1.3,1.34],[1.1,1.25],[2.15,1.1],[2.3,.78]],0x1b1f2a,[[1.5,.5],[-1.45,.5]],paint(0x1b1f2a,{metalness:.75,roughness:.18}));
+        proGlass(g,W-.24,[[-2.15,1.3],[-2.05,1.85],[-1.7,1.9],[.35,1.88],[1.15,1.3]]); for(const s of [-1,1]) part(.06,.06,3.1,0xd9dde3,s*.72,1.95,-.4,g,{metalness:1,roughness:.15,envMap:ENV});
+        part(W*.55,.32,.06,0x0d0d10,0,.95,2.31,g); part(W*.5,.04,.065,0xe8edf3,0,1.06,2.32,g,{metalness:1,roughness:.1}); mirrors(g,W,1.4,1.0,0x1b1f2a); lamps(g,L,W,1.12,0,0,1.2); plate(g,.65,-2.33,true);
+        for(const [z,f] of [[1.5,1],[-1.45,0]]) for(const s of [-1,1]) proWheel(g,v,s*.82,z,.5,.32,f); },
+      monster(g,v){ const L=4.2,W=2.6; proBody(g,L,W*.8,1.45,[[-2.1,2.25],[-.6,2.3],[-.5,2.95],[.65,2.95],[1.0,2.3],[1.95,2.2],[2.1,1.75]],0x2bc04a,[]);
+        proGlass(g,W*.8-.2,[[-.45,2.3],[-.42,2.88],[.6,2.88],[.95,2.32]]); for(const s of [-1,1]){ const st=new T.Mesh(new T.BoxGeometry(.04,.3,3.6),new T.MeshBasicMaterial({color:0xffe066})); st.position.set(s*(W*.4+.012),1.85,0); g.add(st); }
+        part(1.6,.25,3.2,0x333333,0,1.2,0,g); for(const s of [-1,1]) for(const z of [1.25,-1.25]) part(.12,.9,.12,0xc0c5cc,s*.6,1.0,z,g,{metalness:.9,roughness:.3});
+        v.flash=null; lamps(g,L,W*.8,2.0,0,0,2.05); for(const [z,f] of [[1.35,1],[-1.35,0]]) for(const s of [-1,1]) proWheel(g,v,s*1.05,z,.95,.7,f); },
+      hyper(g,v){ const L=4.5,W=1.95; proBody(g,L,W,.22,[[-2.25,.85],[-2.15,.92],[-1.2,.95],[-.4,1.16],[.5,1.12],[1.3,.8],[2.15,.55],[2.25,.36]],0x15a6ff,[[1.45,.38],[-1.4,.4]],paint(0x15a6ff,{metalness:.8,roughness:.12,envMapIntensity:1.5}));
+        proGlass(g,W-.45,[[-.95,.98],[-.4,1.18],[.5,1.14],[1.25,.84]]); part(1.9,.06,.42,0x111216,0,1.18,-2.0,g); for(const s of [-1,1]){ part(.06,.3,.1,0x111216,s*.75,1.0,-2.0,g); const sc=new T.Mesh(new T.BoxGeometry(.05,.22,.9),BLACK); sc.position.set(s*(W/2+.01),.58,-.5); g.add(sc); }
+        const ls=new T.Mesh(new T.BoxGeometry(W*.9,.05,.05),new T.MeshBasicMaterial({color:0x6ef0ff})); ls.position.set(0,.58,2.24); g.add(ls); lamps(g,L,W,.55,0,0,.75); plate(g,.42,-2.26,true);
+        for(const [z,f,r] of [[1.45,1,.36],[-1.4,0,.38]]) for(const s of [-1,1]) proWheel(g,v,s*.84,z,r,.34,f); },
+      ufo(g,v){ const d=new T.Mesh(new T.SphereGeometry(1.8,40,16),paint(0xc9d2e0,{metalness:.9,roughness:.15})); d.scale.set(1,.24,1); d.position.y=1.0; g.add(d);
+        const dome=new T.Mesh(new T.SphereGeometry(.85,28,16,0,Math.PI*2,0,Math.PI/2),new T.MeshStandardMaterial({color:0x9fe8ff,transparent:true,opacity:.45,metalness:.5,roughness:.05,envMap:ENV})); dome.position.y=1.25; g.add(dome);
+        const ring=pivot(g,0,.95,0); v.spin=ring; for(let i=0;i<10;i++){ const a=i/10*Math.PI*2; glow(ball(.12,[0xff4d6d,0xffe066,0x5ee6c4][i%3],Math.sin(a)*1.6,0,Math.cos(a)*1.6,ring,{emissive:[0xff2050,0xffcc00,0x20d0a0][i%3],emissiveIntensity:1.6})); }
+        const hv=new T.Mesh(new T.TorusGeometry(1.0,.07,8,30),new T.MeshBasicMaterial({color:0x6ef0ff})); hv.rotation.x=Math.PI/2; hv.position.y=.25; g.add(hv); v.hover=hv; v.bob=true; }
+    };
     const carCirc={}; for(const k in VEH){ const V=VEH[k], r=V.wid/2, n=Math.max(2,Math.ceil(V.len/V.wid)+1), a=[]; for(let i=0;i<n;i++) a.push(-V.len/2+r+(V.len-2*r)*i/(n-1)); carCirc[k]={r,offs:a}; }
     S.cars=[]; S.drive=null; S.gas=false; S.brake=false; S.roadsOn=true; updateChunks(0,7,true);
     function mkCar(type){ const g=new T.Group(), v={wheels:[],front:[]};
@@ -2424,7 +2500,8 @@ Antworte NUR mit JSON in genau dieser Form:
         for(let i=0;i<8;i++){ const tr=new T.Mesh(new T.BoxGeometry(w*1.02,r*.18,r*.3),new T.MeshStandardMaterial({color:0x14142a})); const a=i/8*Math.PI*2; tr.position.set(0,Math.cos(a)*r*.97,Math.sin(a)*r*.97); tr.rotation.x=-a; q.add(tr); }
         v.wheels.push({q,r}); if(front) v.front.push(p); return p; };
       const strip=(w,h,d,col,x,y,z)=>{ const m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshBasicMaterial({color:col})); m.position.set(x,y,z); g.add(m); (v.strips=v.strips||[]).push(m); return m; };
-      if(type==="buggy"){ // Mond-Mini: rundes, freundliches Start-Auto mit Glaskabine
+      if(PRO[type]) PRO[type](g,v);
+      else if(type==="buggy"){ // Mond-Mini: rundes, freundliches Start-Auto mit Glaskabine
         const b=ball(1,0x5ee6c4,0,.72,0,g,{roughness:.28,metalness:.15}); b.scale.set(.86,.42,1.32); const cab=ball(.72,0x9fe8ff,0,1.1,-.15,g,{roughness:.05,transparent:true,opacity:.55}); cab.scale.set(.95,.62,1.05);
         const rf=ball(.62,0x5ee6c4,0,1.36,-.15,g,{roughness:.3}); rf.scale.set(.98,.25,.98); part(1.5,.12,.2,0xdfe6ff,0,.55,1.28,g,{metalness:.6,roughness:.3}); part(1.5,.12,.2,0xdfe6ff,0,.55,-1.28,g,{metalness:.6,roughness:.3});
         for(const x of [-.5,.5]){ glow(ball(.15,0xfff7c0,x,.8,1.22,g,{emissive:0xfff2a0,emissiveIntensity:2})); glow(ball(.1,0xff4d6d,x,.8,-1.27,g,{emissive:0xff2a4a,emissiveIntensity:1.5})); }
@@ -2486,7 +2563,9 @@ Antworte NUR mit JSON in genau dieser Form:
     function carBlock(px,py,pz){ if(py>1.5||!S.cars||!S.cars.length) return false; for(const c of S.cars){ if(c===S.drive) continue; for(const [cx,cz,r] of carCircles(c,c.x,c.z,c.h)) if(Math.hypot(px-cx,pz-cz)<r+.26) return true; } return false; }
     function carSafe(c,px,pz){ updateChunks(px,pz,true); for(let r=0;r<=20;r+=.5){ const n=r===0?1:Math.max(8,Math.round(r*6)); for(let i=0;i<n;i++){ const a=i/n*Math.PI*2, x=px+Math.sin(a)*r, z=pz+Math.cos(a)*r; for(const h of [c.h,0,Math.PI/2,Math.PI,-Math.PI/2]) if(carFree(c,x,z,h)){ c.x=x; c.z=z; c.h=h; c.spd=0; return true; } } } return false; }
     function carHead(c,cap){ c.v.head.visible=!!cap; if(cap) c.v.cap.material.color.setHex(cap); }
-    function vroom(type){ try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); const n=actx.currentTime, o=actx.createOscillator(), g=actx.createGain(), f=actx.createBiquadFilter();
+    function jingle(notes,wave,dur){ try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); const t0=actx.currentTime; notes.forEach((f,i)=>{ const o=actx.createOscillator(), g=actx.createGain(); o.type=wave||"triangle"; o.frequency.value=f; g.gain.setValueAtTime(.0001,t0+i*(dur||.18)); g.gain.exponentialRampToValueAtTime(.13,t0+i*(dur||.18)+.02); g.gain.exponentialRampToValueAtTime(.0001,t0+i*(dur||.18)+(dur||.18)*.95); o.connect(g); g.connect(actx.destination); o.start(t0+i*(dur||.18)); o.stop(t0+(i+1)*(dur||.18)); }); }catch{} }
+    function vroom(type){ if(type==="icecream"){ jingle([784,659,784,880,784,659,523,587,659],"square",.17); return; } if(type==="police"||type==="fire"){ jingle([960,720,960,720,960,720],"sawtooth",.32); return; } if(type==="ufo"){ jingle([300,600,1200,900,1500],"sine",.14); return; }
+      try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); const n=actx.currentTime, o=actx.createOscillator(), g=actx.createGain(), f=actx.createBiquadFilter();
         o.type="sawtooth"; f.type="lowpass"; f.frequency.value=type==="truck"?500:900; const a=type==="truck"?45:type==="roller"?110:80; o.frequency.setValueAtTime(a,n); o.frequency.exponentialRampToValueAtTime(a*3.2,n+.35); o.frequency.exponentialRampToValueAtTime(a*1.6,n+(type==="truck"?1.2:.7));
         g.gain.setValueAtTime(.0001,n); g.gain.exponentialRampToValueAtTime(type==="truck"?.35:.2,n+.08); g.gain.exponentialRampToValueAtTime(.0001,n+(type==="truck"?1.4:.8)); o.connect(f); f.connect(g); g.connect(actx.destination); o.start(n); o.stop(n+1.5);
         if(type==="truck"){ const o2=actx.createOscillator(), g2=actx.createGain(); o2.type="triangle"; o2.frequency.setValueAtTime(660,n+.5); o2.frequency.setValueAtTime(880,n+.65); o2.frequency.setValueAtTime(1100,n+.8); g2.gain.setValueAtTime(.0001,n); g2.gain.setValueAtTime(.12,n+.5); g2.gain.exponentialRampToValueAtTime(.0001,n+1.1); o2.connect(g2); g2.connect(actx.destination); o2.start(n+.5); o2.stop(n+1.2); } }catch{} }
@@ -2496,11 +2575,20 @@ Antworte NUR mit JSON in genau dieser Form:
     function exitCar(quiet){ const c=S.drive; if(!c) return; S.drive=null; c.driver=null; c.spd=0; carHead(c,0); S.gas=S.brake=false; player.visible=true;
       const sx=Math.cos(c.h), sz=-Math.sin(c.h), r=carCirc[c.type].r+.8; placeSafe(c.x+sx*r,c.z+sz*r); carUI(); if(!quiet) sfx("tick"); }
     function carUI(){ const d=S.drive; $("#rg-jump").className="rg-btn "+(d?"gas":"jump"); $("#rg-jump").innerHTML=d?"⬆️<small>Gas</small>":"🦘<small>Springen</small>"; $("#rg-sword").className="rg-btn "+(d?"brake":"sword"); $("#rg-sword").innerHTML=d?"🛑<small>Bremse</small>":"⚔️<small>Schlagen</small>"; S.driveBtn=""; driveBtn(); }
-    function driveBtn(){ const b=$("#rg-drive"); let txt="", out=false; if(S.drive){ txt="🚪 Aussteigen"; out=true; } else if(!S.ko&&S.phase!=="end"&&S.phase!=="intro"){ const c=nearCar(); if(c){ txt=VEH[c.type].e+" Fahren"; S.nearC=c; } }
+    const rented=c=>S.rent&&c&&S.rent.id===c.id, pName=n=>"Spieler "+n;
+    function rentCar(c){ if(!c||!foreign(c)) return; if(!spendTaler(RENT)){ bannerLocal("🔑 Das ist das Auto von "+pName(ownerOf(c))+".<br>Mieten kostet "+RENT+" 🪙 – sag Wörter, dann bekommst du Taler!",3.5); sfx("bad"); return; }
+      S.rent={id:c.id,until:Date.now()+RENT_S*1000,owner:ownerOf(c)}; netSend({t:"rent",id:c.id,n:RENT,ty:c.type}); enterCar(c); bannerLocal("🔑 Gemietet für 1 Minute!<br><small>"+pName(S.rent.owner)+" bekommt deine "+RENT+" 🪙. Danach fährt das Auto zurück.</small>",3.5); }
+    function returnCar(id,px,pz){ const c=S.cars.find(q=>q.id===id); if(!c||c.driver==="me") return; c.driver=null; c.spd=0; carHead(c,0); poof({x:c.x,y:1,z:c.z},10); carSafe(c,px+3,pz+1); carMesh(c,0); poof({x:c.x,y:1,z:c.z},10); }
+    function tickRent(){ if(!S.rent) return; const left=S.rent.until-Date.now(); if(left>0) return; const id=S.rent.id; S.rent=null; if(S.drive&&S.drive.id===id) exitCar(true);
+      bannerLocal("⏰ Mietzeit vorbei!<br><small>Das Auto fährt zurück zu seinem Besitzer.</small>",3); netSend({t:"carback",id}); if(other) returnCar(id,other.position.x,other.position.z); S.driveBtn=""; }
+    function driveBtn(){ tickRent(); const b=$("#rg-drive"); let txt="", out=false; const rl=S.rent?Math.max(0,Math.ceil((S.rent.until-Date.now())/1000)):0, rt=S.rent?" · 🔑 "+Math.floor(rl/60)+":"+String(rl%60).padStart(2,"0"):"";
+      if(S.drive){ txt="🚪 Aussteigen"+(rented(S.drive)?rt:""); out=true; } else if(!S.ko&&S.phase!=="end"&&S.phase!=="intro"){ const c=nearCar(); if(c){ txt=foreign(c)&&!rented(c)?"🔑 Mieten "+RENT+" 🪙":VEH[c.type].e+" Fahren"+(rented(c)?rt:""); S.nearC=c; } }
       if(S.driveBtn===txt) return; S.driveBtn=txt; b.hidden=!txt; b.textContent=txt; b.className="rg-drive"+(out?" out":""); }
     function carMesh(c,dt){ c.g.position.set(c.x,0,c.z); c.g.rotation.y=c.h; for(const w of c.v.wheels) w.q.rotation.x+=c.spd*dt/w.r; for(const f of c.v.front) f.rotation.y=(c.steer||0)*.45;
       if(c.v.flame){ const k=.6+Math.min(1.4,Math.abs(c.spd)/8)+Math.random()*.2; c.v.flame.scale.set(1,k,1); }
-      if(c.v.wL&&c.type==="dragon"){ const tt=performance.now()/1000, f=Math.sin(tt*(4+Math.abs(c.spd)/3))*(.25+Math.min(.5,Math.abs(c.spd)/25)); c.v.wL.rotation.z=f; c.v.wR.rotation.z=-f; c.g.position.y=.12+Math.sin(tt*2.2)*.08; c.v.hover.scale.setScalar(1+Math.sin(tt*5)*.06); } if(c.v.strips&&c.type==="truck"){ const k=.6+.4*Math.sin(performance.now()/180); for(const m of c.v.strips) m.material.color.setHSL(m.position.y>1.2?.47:.9,.9,.45+.15*k); } }
+      if(c.v.wL&&c.type==="dragon"){ const tt=performance.now()/1000, f=Math.sin(tt*(4+Math.abs(c.spd)/3))*(.25+Math.min(.5,Math.abs(c.spd)/25)); c.v.wL.rotation.z=f; c.v.wR.rotation.z=-f; c.g.position.y=.12+Math.sin(tt*2.2)*.08; c.v.hover.scale.setScalar(1+Math.sin(tt*5)*.06); } if(c.v.flash){ const on=Math.floor(performance.now()/220)%2; c.v.flash.forEach((l,i)=>l.visible=c.driver?(i%2===on):true); }
+      if(c.v.bob){ const tt=performance.now()/1000; c.g.position.y=.35+Math.sin(tt*2)*.1; if(c.v.spin) c.v.spin.rotation.y+=dt*(1+Math.abs(c.spd)/6); }
+      if(c.v.strips&&c.type==="truck"){ const k=.6+.4*Math.sin(performance.now()/180); for(const m of c.v.strips) m.material.color.setHSL(m.position.y>1.2?.47:.9,.9,.45+.15*k); } }
     function driveTick(dt){ const c=S.drive, V=VEH[c.type], pp=player.position; const [mx,mz]=S.carIn||[0,0]; S.carIn=[0,0];
       let thr=-mz; if(S.gas) thr=1; if(S.brake) thr=c.spd>.5?-1.8:-1;
       const road=onRoad(c.x,c.z), maxF=V.max*(road?1.35:(S.roadsOn?(V.off||.75):1))*(S.boost?1.15:1), maxR=V.max*.4;
@@ -2526,55 +2614,83 @@ Antworte NUR mit JSON in genau dieser Form:
       try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); const t0=actx.currentTime; [988,1319,1568].forEach((f,i)=>{ const o=actx.createOscillator(), g=actx.createGain(); o.type="triangle"; o.frequency.value=f; g.gain.setValueAtTime(.0001,t0+i*.08); g.gain.exponentialRampToValueAtTime(.18,t0+i*.08+.02); g.gain.exponentialRampToValueAtTime(.0001,t0+i*.08+.25); o.connect(g); g.connect(actx.destination); o.start(t0+i*.08); o.stop(t0+i*.08+.3); }); }catch{} }
     function spendTaler(n){ if(S.taler<n) return false; S.taler-=n; store.set(TALER_KEY,S.taler); talerHUD(); return true; }
     talerHUD();
-    // ---------- Läden: Naschladen und Auto-Laden (feste Gebäude an der Strasse) ----------
+    // ---------- Läden: Mond-Markt und Auto-Laden (feste Gebäude an der Strasse) ----------
     const siteSolid=new Set(); S.food=100; S.drink=100; S.glowT=0; S.jumpT=0;
     const DOORS={sweets:[-12,15.8],carshop:[24,15.8],castle:[19.2,-10]};
     function solidDisc(cx,cz,r,h){ for(let x=Math.floor(cx-r);x<=Math.ceil(cx+r);x++) for(let z=Math.floor(cz-r);z<=Math.ceil(cz+r);z++) if(Math.hypot(x-cx,z-cz)<=r) for(let y=0;y<h;y++) siteSolid.add(x+","+y+","+z); }
     function signBoard(w,e,x,y,z,ry,sc){ const m=new T.Mesh(new T.PlaneGeometry(3.2*(sc||1),1.6*(sc||1)),new T.MeshBasicMaterial({map:signTex(w,e),transparent:true,side:T.DoubleSide})); m.position.set(x,y,z); m.rotation.y=ry||0; scene.add(m); return m; }
-    function buildShops(){ // Naschladen: runder rosa Laden mit Minz-Kuppel und Riesen-Lolli
+    function buildShops(){ // Mond-Markt: runder rosa Laden mit Minz-Kuppel und Riesen-Lolli
       { const g=new T.Group(); g.position.set(-12,0,20); cyl(3.3,3.3,3.2,0xff9ad5,0,1.6,0,g); const dm=ball(3.5,0x5ee6c4,0,3.2,0,g); dm.scale.set(1,.55,1);
         for(let i=0;i<16;i++){ const a=i/16*Math.PI*2; const aw=new T.Mesh(new T.BoxGeometry(1.4,.5,.15),new T.MeshLambertMaterial({color:i%2?0xffffff:0xff4d6d})); aw.position.set(Math.sin(a)*3.45,3.0,Math.cos(a)*3.45); aw.rotation.y=a; g.add(aw); }
         cyl(.12,.12,3,0xffffff,0,6,0,g); const lp=cyl(1.1,1.1,.25,0xffd36e,0,7.6,0,g); lp.rotation.x=Math.PI/2; for(let i=0;i<3;i++){ const r=new T.Mesh(new T.TorusGeometry(.35+i*.28,.09,8,24),new T.MeshLambertMaterial({color:[0xff4d6d,0x5ee6c4,0x9b6bff][i]})); r.position.set(0,7.6,.14); g.add(r); }
         const door=part(1.6,2.2,.2,0x6a3fa0,0,1.1,-3.25,g); door.material.emissive&&0; scene.add(g); g.traverse(o=>{ if(o.isMesh){ o.castShadow=true; o.receiveShadow=true; } });
-        signBoard("Naschladen","🍭",-12,4.6,16.0,Math.PI,.9); solidDisc(-12,20,3.4,5); }
-      // Auto-Laden: lila Mond-Garage mit leuchtendem Mond
-      { const g=new T.Group(); g.position.set(24,0,20); const b=part(7,3.6,6,0x6a5cff,0,1.8,0,g); part(7.4,.4,6.4,0x2a2160,0,3.8,0,g);
-        for(let i=0;i<5;i++) part(4.2,.35,.12,i%2?0xdfe6ff:0xb9c6ff,0,.4+i*.55,-3.02,g);
-        const mn=new T.Mesh(new T.TorusGeometry(1.0,.25,10,28,Math.PI*1.25),new T.MeshStandardMaterial({color:0xffe066,emissive:0xffcc00,emissiveIntensity:1.4})); mn.position.set(0,5.0,0); mn.rotation.z=.6; g.add(mn);
-        for(const x of [-3.2,3.2]){ const st=new T.Mesh(new T.BoxGeometry(.12,3.4,.12),new T.MeshBasicMaterial({color:0x6ef0ff})); st.position.set(x,1.8,-3.05); g.add(st); }
-        scene.add(g); g.traverse(o=>{ if(o.isMesh){ o.castShadow=true; o.receiveShadow=true; } }); signBoard("Auto-Laden","🚗",24,4.6,16.75,Math.PI,.9);
-        for(let x=21;x<=27;x++) for(let z=17;z<=23;z++) for(let y=0;y<5;y++) siteSolid.add(x+","+y+","+z); } }
+        signBoard("Mond-Markt","🍎",-12,4.6,16.0,Math.PI,.9); solidDisc(-12,20,3.4,5); }
+      // Autohaus: grosser Glas-Showroom mit Drehteller, Fahnen, Pylon und Vordach
+      { const g=new T.Group(); g.position.set(24,0,21); const W=12.4, D=8.4, Hh=4.2, fz=-D/2;
+        const wall=new T.MeshStandardMaterial({color:0xeef1f5,roughness:.55}), dark=new T.MeshStandardMaterial({color:0x2b3140,roughness:.45,metalness:.3}),
+          alu=new T.MeshStandardMaterial({color:0xc9ced6,metalness:.9,roughness:.25,envMap:ENV}), floor=new T.MeshStandardMaterial({color:0xd9dde3,roughness:.12,metalness:.15,envMap:ENV}),
+          glass=new T.MeshStandardMaterial({color:0xbfe6ff,transparent:true,opacity:.22,metalness:.6,roughness:.04,envMap:ENV,envMapIntensity:1.6,depthWrite:false});
+        const box=(w,h,d,m,x,y,z)=>{ const o=new T.Mesh(new T.BoxGeometry(w,h,d),m); o.position.set(x,y,z); o.castShadow=true; o.receiveShadow=true; g.add(o); return o; };
+        box(W+1.6,.12,D+3.2,floor,0,.06,-.8); // Boden innen + Vorplatz
+        box(W,Hh,.3,wall,0,Hh/2,D/2); box(.3,Hh,D,wall,-W/2,Hh/2,0); box(.3,Hh,D,wall,W/2,Hh/2,0); // Rück- und Seitenwände
+        box(W+.8,.5,D+.8,dark,0,Hh+.25,0); box(W+.8,.08,D+.8,alu,0,Hh+.54,0); // Dach mit Alu-Kante
+        box(5.2,.25,3.0,dark,0,Hh-.3,fz-1.5); for(const x of [-2.4,2.4]) box(.16,Hh-.4,.16,alu,x,(Hh-.4)/2,fz-2.9); // Vordach
+        for(let i=0;i<6;i++){ const l=new T.Mesh(new T.BoxGeometry(.5,.04,.5),new T.MeshBasicMaterial({color:0xfffbe8})); l.position.set(-1.8+(i%3)*1.8,Hh-.44,fz-.9-Math.floor(i/3)*1.2); g.add(l); }
+        const gl=new T.Mesh(new T.BoxGeometry(W-.3,Hh-.1,.06),glass); gl.position.set(0,(Hh-.1)/2,fz); g.add(gl); // Glasfront
+        for(let i=0;i<=8;i++){ const x=-W/2+.15+i*(W-.3)/8; box(.1,Hh,.14,alu,x,Hh/2,fz); } box(W,.12,.16,alu,0,Hh-.06,fz); box(W,.12,.16,alu,0,.12,fz);
+        for(let i=0;i<3;i++){ const l=new T.Mesh(new T.BoxGeometry(2.2,.05,.4),new T.MeshBasicMaterial({color:0xffffff})); l.position.set(-3.8+i*3.8,Hh-.03,0); g.add(l); } // Deckenlichter
+        const band=new T.Mesh(new T.PlaneGeometry(W*.62,.62),new T.MeshBasicMaterial({map:signTex("Autohaus","🚘"),transparent:true})); band.position.set(0,Hh+.25,fz-.42); band.rotation.y=Math.PI; g.add(band);
+        const tt=new T.Mesh(new T.CylinderGeometry(2.3,2.3,.14,40),alu); tt.position.set(0,.19,.6); g.add(tt); const ring=new T.Mesh(new T.TorusGeometry(2.3,.04,6,48),new T.MeshBasicMaterial({color:0x6ef0ff})); ring.rotation.x=Math.PI/2; ring.position.set(0,.27,.6); g.add(ring);
+        const spin=pivot(g,0,.26,.6); const show=mkCar("hyper"); scene.remove(show.g); show.g.position.set(0,0,0); spin.add(show.g);
+        const s2=mkCar("suv"); scene.remove(s2.g); s2.g.position.set(-4.2,.12,1.8); s2.g.rotation.y=.5; g.add(s2.g); const s3=mkCar("police"); scene.remove(s3.g); s3.g.position.set(4.2,.12,1.8); s3.g.rotation.y=-.5; g.add(s3.g);
+        for(const [x,col] of [[-6.6,0xff4d6d],[-5.6,0xffd34d],[5.6,0x5ee6c4],[6.6,0x6a5cff]]){ box(.08,6,.08,alu,x,3,fz-3.6); const fl=new T.Mesh(new T.PlaneGeometry(.9,1.4),new T.MeshLambertMaterial({color:col,side:T.DoubleSide})); fl.position.set(x+.47,5.2,fz-3.6); g.add(fl); (g.userData.flags=g.userData.flags||[]).push(fl); }
+        for(const x of [-5.4,5.4]){ cyl(.45,.38,.7,0x8a8f99,x,.35,fz-1.3,g); ball(.6,0x3fae5a,x,1.15,fz-1.3,g); }
+        scene.add(g); g.traverse(o=>{ if(o.isMesh){ o.receiveShadow=true; } }); S.dealer={spin,g};
+        const py=new T.Group(); py.position.set(31.6,0,15.4); part(.9,4.2,.5,0x2b3140,0,2.1,0,py); const ps=new T.Mesh(new T.PlaneGeometry(1.6,.8),new T.MeshBasicMaterial({map:signTex("Autos","🚗"),transparent:true})); ps.rotation.z=Math.PI/2; ps.position.set(0,2.6,-.26); ps.rotation.y=Math.PI; py.add(ps); scene.add(py);
+        for(let y=0;y<5;y++) siteSolid.add("31,"+y+",15");
+        for(let x=18;x<=30;x++) for(let z=17;z<=25;z++) for(let y=0;y<5;y++) siteSolid.add(x+","+y+","+z); } }
     buildShops();
+    const HEALTHY=[{e:"🥦",n:"Brokkoli",p:3,food:30,heal:1,boost:1,t:"Macht stark und schnell!"},{e:"🍎",n:"Apfel",p:2,food:20,drink:5,heal:1,t:"Knackig und gesund"},
+      {e:"🥕",n:"Karotte",p:2,food:20,heal:1,glow:10,t:"Gut für die Augen – du leuchtest!"},{e:"🍌",n:"Banane",p:3,food:30,heal:1,jump:15,t:"Energie: höher springen!"},
+      {e:"🍓",n:"Erdbeeren",p:3,food:15,drink:10,heal:1,t:"Süss und gesund"},{e:"🍉",n:"Wassermelone",p:3,food:10,drink:40,heal:1,t:"Viel Wasser drin"},
+      {e:"🥒",n:"Gurke",p:2,food:10,drink:25,heal:1,t:"Frisch gegen Durst"},{e:"🍇",n:"Trauben",p:3,food:20,drink:10,heal:1,t:"Kleine Kraft-Kugeln"},
+      {e:"🍅",n:"Tomate",p:2,food:15,drink:10,heal:1,t:"Rot und lecker"},{e:"🥛",n:"Milch",p:3,food:10,drink:30,heal:1,t:"Für starke Knochen"}].map(x=>Object.assign(x,{good:1}));
     const SWEETS=[{e:"🍭",n:"Mond-Lolli",p:5,food:30,glow:20,t:"Macht satt – und du leuchtest!"},{e:"🍬",n:"Sternen-Bonbon",p:5,food:10,boost:1,t:"Du rennst schneller!"},
       {e:"🍫",n:"Kristall-Schokolade",p:6,food:50,t:"Macht richtig satt"},{e:"🍦",n:"Mond-Eis",p:5,food:15,drink:10,jump:15,t:"Du springst höher!"},
-      {e:"🧃",n:"Sternen-Saft",p:4,drink:40,t:"Gegen Durst"},{e:"🥤",n:"Blubber-Limo",p:5,drink:30,boost:1,t:"Durst weg und schneller"},{e:"💧",n:"Mond-Wasser",p:3,drink:35,t:"Frisch und klar"}];
+      {e:"🧃",n:"Sternen-Saft",p:4,drink:40,t:"Gegen Durst"},{e:"🥤",n:"Blubber-Limo",p:5,drink:30,boost:1,t:"Durst weg und schneller"},{e:"💧",n:"Mond-Wasser",p:3,drink:35,heal:1,good:1,t:"Frisch und klar – gesund!"}];
+    const FOODS=HEALTHY.concat(SWEETS);
     function feed(f,d){ S.food=Math.min(100,S.food+(f||0)); S.drink=Math.min(100,S.drink+(d||0)); if(typeof barsHUD==="function") barsHUD(); }
     function yum(e,txt){ const el=document.createElement("div"); el.className="rg-yum"; el.innerHTML=e+"<small>"+txt+"</small>"; root.append(el); requestAnimationFrame(()=>requestAnimationFrame(()=>{ el.style.transform="translate(-50%,-50%) scale(1)"; el.style.opacity="0"; })); setTimeout(()=>el.remove(),1600);
       poof(player.position,14); try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); const t0=actx.currentTime; for(let i=0;i<3;i++){ const o=actx.createOscillator(), g=actx.createGain(); o.type="square"; o.frequency.setValueAtTime(520-i*60,t0+i*.13); g.gain.setValueAtTime(.0001,t0+i*.13); g.gain.exponentialRampToValueAtTime(.08,t0+i*.13+.02); g.gain.exponentialRampToValueAtTime(.0001,t0+i*.13+.1); o.connect(g); g.connect(actx.destination); o.start(t0+i*.13); o.stop(t0+i*.13+.12); } }catch{} }
     function eat(it){ if(!spendTaler(it.p)){ bannerLocal("🪙 Dafür brauchst du noch "+(it.p-S.taler)+" Mond-Taler.",2.5); sfx("bad"); return false; }
-      feed(it.food,it.drink); if(it.boost){ S.boost=Math.min(3,S.boost+it.boost); S.boostT=BOOST_T; boostHUD(); } if(it.jump) S.jumpT=it.jump; if(it.glow) S.glowT=it.glow;
-      yum(it.e,["Mmmh!","Lecker!","Hmm, fein!"][Math.floor(Math.random()*3)]); stopSpeaking(); sayChunk(["Mmmh, lecker!","Hmm, das schmeckt!","Lecker!"][Math.floor(Math.random()*3)]); return true; }
+      feed(it.food,it.drink); if(it.heal&&S.hearts<LIVES&&!S.ko){ S.hearts=Math.min(LIVES,S.hearts+it.heal); hearts(); } if(it.boost){ S.boost=Math.min(3,S.boost+it.boost); S.boostT=BOOST_T; boostHUD(); } if(it.jump) S.jumpT=it.jump; if(it.glow) S.glowT=it.glow;
+      if(it.good){ yum(it.e,it.heal?"Gesund! +1 ⭐":"Gesund!"); stopSpeaking(); sayChunk(["Mmmh, gesund und lecker! Das macht stark!","Super, das ist gesund!","Lecker und gesund!"][Math.floor(Math.random()*3)]); }
+      else { yum(it.e,["Mmmh!","Lecker!","Hmm, fein!"][Math.floor(Math.random()*3)]); stopSpeaking(); sayChunk(["Mmmh, lecker!","Hmm, das schmeckt!","Lecker!"][Math.floor(Math.random()*3)]); } return true; }
     const aura=new T.Mesh(new T.SphereGeometry(1.1,16,12),new T.MeshBasicMaterial({color:0xfff07a,transparent:true,opacity:.28,depthWrite:false})); aura.position.y=1.1; aura.visible=false; player.add(aura);
-    function tickTreats(dt){ if(S.glowT>0){ S.glowT-=dt; aura.visible=true; const k=1+Math.sin(performance.now()/180)*.08; aura.scale.set(k,k,k); if(Math.random()<dt*6) spark(player.position.x+(Math.random()-.5),player.position.y+1+Math.random(),player.position.z+(Math.random()-.5),0,1,0,.6); } else aura.visible=false; if(S.jumpT>0) S.jumpT-=dt; }
+    function tickTreats(dt){ if(S.dealer){ S.dealer.spin.rotation.y+=dt*.5; const ft=performance.now()/400; (S.dealer.g.userData.flags||[]).forEach((f,i)=>f.rotation.y=Math.sin(ft+i)*.35); } if(S.glowT>0){ S.glowT-=dt; aura.visible=true; const k=1+Math.sin(performance.now()/180)*.08; aura.scale.set(k,k,k); if(Math.random()<dt*6) spark(player.position.x+(Math.random()-.5),player.position.y+1+Math.random(),player.position.z+(Math.random()-.5),0,1,0,.6); } else aura.visible=false; if(S.jumpT>0) S.jumpT-=dt; }
     function shopUI(kind){ closeShop(); const d=document.createElement("div"); d.className="rg-shop"; root.append(d); const draw=()=>{
         let items="";
-        if(kind==="sweets") items=SWEETS.map((it,i)=>`<div class="it"><div class="em">${it.e}</div><b>${it.n}</b><small>${it.t}</small><button data-i="${i}" ${S.taler<it.p?"disabled":""}>🪙 ${it.p}</button></div>`).join("");
-        else items=["truck","racer","limo","rally","dragon","flitzer","roller"].map(k=>{ const V=VEH[k], own=S.owned.includes(k), sp=Math.min(V.free||0,S.spoken||0);
+        const food=(it,i)=>`<div class="it${it.good?" good":""}"><div class="em">${it.e}</div><b>${it.n}</b><small>${it.t}</small>${it.heal?'<span class="hb">+1 ⭐ Mond-Stern</span>':""}<button data-i="${i}" ${S.taler<it.p?"disabled":""}>🪙 ${it.p}</button></div>`;
+        const TIERS=[["🚦 Stufe 1 · Start",0,100],["🛣️ Stufe 2 · Gute Fahrt",101,300],["🏁 Stufe 3 · Profi",301,600],["🌟 Stufe 4 · Traumautos",601,1e9]];
+        const car=k=>{ const V=VEH[k], own=S.owned.includes(k), sp=Math.min(V.free||0,S.spoken||0);
             const can=V.free?sp>=V.free:S.taler>=V.price, lab=own?"✅ Gehört dir":V.free?(can?"🎁 Gratis holen!":"🎤 Noch "+(V.free-sp)+" Wörter sagen"):"🪙 "+V.price;
             const bar=!own&&(V.free||V.price>S.taler)?`<div class="bar"><i style="width:${V.free?sp/V.free*100:Math.min(100,S.taler/V.price*100)}%"></i></div>`:"";
-            return `<div class="it${V.premium?" special":""}"><div class="em">${V.e}</div><b>${V.n}${V.premium?" ⭐ Spezial":""}</b><small>${V.d}</small>${bar}<button data-k="${k}" ${own||!can?"disabled":""}>${lab}</button></div>`; }).join("");
-        d.innerHTML=`<div class="box"><button class="rg-xbtn" aria-label="Schliessen">✕</button><h2>${kind==="sweets"?"🍭 Naschladen":"🚗 Auto-Laden"}<span class="tl">🪙 ${S.taler}</span></h2><div class="note">Mond-Taler sind Spielgeld – du verdienst sie mit Wörtern.</div><div class="grid">${items}</div><button class="close">✕ Fertig</button></div>`;
-        d.querySelectorAll("button[data-i]").forEach(b=>b.onpointerdown=e=>{ e.stopPropagation(); if(eat(SWEETS[+b.dataset.i])) draw(); });
+            return `<div class="it${V.premium?" special":""}${own?" own":""}"><div class="em">${V.e}</div><b>${V.n}${V.premium?" ⭐ Spezial":""}</b><small>${V.d}</small><span class="sp">⚡ ${"▮".repeat(Math.round(V.max/6))}</span>${bar}<button data-k="${k}" ${own||!can?"disabled":""}>${lab}</button></div>`; };
+        if(kind==="sweets") items=`<h3 class="sec">🥦 Gesund &amp; stark <small>– jedes gibt einen Mond-Stern zurück!</small></h3>`+FOODS.map((it,i)=>it.good?food(it,i):"").join("")+`<h3 class="sec">🍭 Süsses</h3>`+FOODS.map((it,i)=>it.good?"":food(it,i)).join("");
+        else { const ks=Object.keys(VEH).filter(k=>k!=="buggy").sort((a,b)=>(VEH[a].free?-1:VEH[a].price)-(VEH[b].free?-1:VEH[b].price)); const nOwn=ks.filter(k=>S.owned.includes(k)).length;
+          items=`<h3 class="sec">🔑 Deine Autos: ${nOwn+1} von ${ks.length+1} <small>– gekaufte Autos bleiben für immer bei dir</small></h3>`+ks.filter(k=>VEH[k].premium).map(car).join("")+TIERS.map(([t,a,b])=>{ const l=ks.filter(k=>!VEH[k].premium&&VEH[k].price>=a&&VEH[k].price<=b); return l.length?`<h3 class="sec">${t}</h3>`+l.map(car).join(""):""; }).join(""); }
+        d.innerHTML=`<div class="box"><button class="rg-xbtn" aria-label="Schliessen">✕</button><h2>${kind==="sweets"?"🍎 Mond-Markt":"🚘 Autohaus"}<span class="tl">🪙 ${S.taler}</span></h2><div class="note">Mond-Taler sind Spielgeld – du verdienst sie mit Wörtern.</div><div class="grid">${items}</div><button class="close">✕ Fertig</button></div>`;
+        d.querySelectorAll("button[data-i]").forEach(b=>b.onpointerdown=e=>{ e.stopPropagation(); if(eat(FOODS[+b.dataset.i])) draw(); });
         d.querySelectorAll("button[data-k]").forEach(b=>b.onpointerdown=e=>{ e.stopPropagation(); buyCar(b.dataset.k); draw(); });
         d.querySelector(".close").onpointerdown=e=>{ e.stopPropagation(); closeShop(); }; }; draw();
-      stopSpeaking(); sayChunk(kind==="sweets"?"Willkommen im Naschladen! Was möchtest du?":"Willkommen im Auto-Laden!"); }
+      stopSpeaking(); sayChunk(kind==="sweets"?"Willkommen im Mond-Markt! Obst und Gemüse machen stark!":"Willkommen im Autohaus! Welches Auto möchtest du?"); }
     function closeShop(){ const d=root.querySelector(".rg-shop"); if(d) d.remove(); }
     // ✕ oben rechts und Tippen neben das Fenster schliessen jedes Fenster (Läden, Schloss, Mikrofon-Hilfe)
     root.addEventListener("pointerdown",e=>{ const ov=e.target.closest(".rg-shop,.rg-mhelp"); if(!ov) return; if(e.target.closest(".rg-xbtn")||e.target===ov){ e.stopPropagation(); e.preventDefault(); if(ov.classList.contains("rg-mhelp")) S.noMic=true; ov.remove(); } },true);
     function buyCar(k){ const V=VEH[k]; if(S.owned.includes(k)) return; if(V.free){ if((S.spoken||0)<V.free){ sfx("bad"); return; } } else if(!spendTaler(V.price)){ sfx("bad"); return; } S.owned.push(k); store.set(OWN_KEY,S.owned);
-      const c=addCar(k,"own"+RG_PLAYER+"-"+k,24,13,Math.PI/2); carSafe(c,28,13); carMesh(c,0); vroom(k); celebrate(); bannerLocal("🎉 "+V.e+" "+V.n+" gehört jetzt dir!<br><small>Er steht vor dem Auto-Laden.</small>",3.5); }
+      const c=addCar(k,"own"+RG_PLAYER+"-"+k,24,13,Math.PI/2); carSafe(c,28,13); carMesh(c,0); vroom(k); celebrate(); bannerLocal("🎉 "+V.e+" "+V.n+" gehört jetzt dir – für immer!<br><small>Er steht vor dem Autohaus.</small>",3.5); }
     function nearSite(){ const pp=player.position; if(pp.y>2) return null; for(const [id,[x,z]] of Object.entries(DOORS)){ if(id==="castle"&&typeof castleUI!=="function") continue; if(Math.hypot(pp.x-x,pp.z-z)<3.2) return id; } return null; }
-    function siteBtn(){ const b=$("#rg-site"), id=(S.ko||S.phase==="end"||S.phase==="intro")?null:nearSite(); const txt=id==="sweets"?"🍭 Naschladen":id==="carshop"?"🚗 Auto-Laden":id==="castle"?"🏰 Kristall-Schloss":""; if(b.dataset.t===txt) return; b.dataset.t=txt; b.hidden=!txt; b.textContent=txt; b.dataset.id=id||""; }
+    function siteBtn(){ const b=$("#rg-site"), id=(S.ko||S.phase==="end"||S.phase==="intro")?null:nearSite(); const txt=id==="sweets"?"🍎 Mond-Markt":id==="carshop"?"🚘 Autohaus":id==="castle"?"🏰 Kristall-Schloss":""; if(b.dataset.t===txt) return; b.dataset.t=txt; b.hidden=!txt; b.textContent=txt; b.dataset.id=id||""; }
     // ---------- Essen & Trinken: zwei Balken, die langsam sinken ----------
     function barsHUD(){ const f=Math.max(0,Math.round(S.food)), d=Math.max(0,Math.round(S.drink)), k=f+"|"+d; if(S.barK===k) return; S.barK=k;
       $("#rg-food").style.width=f+"%"; $("#rg-drink").style.width=d+"%"; document.querySelector("#rg-bars .food").classList.toggle("low",f<25); document.querySelector("#rg-bars .drink").classList.toggle("low",d<25); }
@@ -2585,7 +2701,7 @@ Antworte NUR mit JSON in genau dieser Form:
       if(!on&&cloud){ poof(cloud.g.position,6); dropObj(cloud.g); cloud=null; } }
     function tickBars(dt){ const live=S.phase==="day"||S.phase==="build"||S.phase==="night"; if(live&&!S.ko&&!(S.sleepT>0)){ S.food-=dt*100/480; S.drink-=dt*100/360; }
       barsHUD(); const low=Math.min(S.food,S.drink);
-      if(low<25&&!S.warned){ S.warned=true; const what=S.food<S.drink?"Hunger":"Durst"; bannerLocal("😋 Luno hat "+what+"!<br>Kauf etwas im 🍭 Naschladen oder sag Buchstaben ins 🎤 Mikrofon!",4); stopSpeaking(); sayChunk("Ich habe "+what+"! Kauf mir etwas im Naschladen, oder sag Buchstaben ins Mikrofon."); }
+      if(low<25&&!S.warned){ S.warned=true; const what=S.food<S.drink?"Hunger":"Durst"; bannerLocal("😋 Luno hat "+what+"!<br>Kauf etwas im 🍎 Mond-Markt oder sag Buchstaben ins 🎤 Mikrofon!",4); stopSpeaking(); sayChunk("Ich habe "+what+"! Kauf mir etwas im Mond-Markt, oder sag Buchstaben ins Mikrofon."); }
       if(low>=30){ S.warned=false; } warnCloud(low<25&&!(S.sleepT>0));
       if(cloud){ cloud.ph+=dt; const pp=player.position; cloud.g.position.set(pp.x+Math.cos(cloud.ph*.8)*2.2,pp.y+3.2+Math.sin(cloud.ph*2)*.2,pp.z+Math.sin(cloud.ph*.8)*2.2); cloud.g.lookAt(camera.position); }
       if(low<=0&&!(S.sleepT>0)) fallAsleep();
@@ -2773,7 +2889,7 @@ Antworte NUR mit JSON in genau dieser Form:
     for(const [id,k] of [["#rg-jump","gas"],["#rg-sword","brake"]]) for(const ev of ["pointerup","pointercancel","pointerleave"]) $(id).addEventListener(ev,()=>{ S[k]=false; });
     $("#rg-site").onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); const id=e.currentTarget.dataset.id; if(id==="castle") castleUI(); else if(id) shopUI(id); };
     $("#rg-next").onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); if(S.phase==="shop"&&!isClient()) askRound(); };
-    $("#rg-drive").onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); if(S.drive) exitCar(); else enterCar(nearCar()); };
+    $("#rg-drive").onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); if(S.drive) exitCar(); else { const c=nearCar(); if(foreign(c)&&!rented(c)) rentCar(c); else enterCar(c); } };
     $("#rg-mic").onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); talk(true); };
     S.dogOn=!!store.get("rg.dog",false); const dogBtn=()=>{ $("#rg-dog").textContent=S.dogOn?"🐶 folgt":"🐶 zu Hause"; }; dogBtn();
     $("#rg-dog").onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); S.dogOn=!S.dogOn; store.set("rg.dog",S.dogOn); dogBtn(); bannerLocal(S.dogOn?"🐶 Der Hund kommt mit!":"🐶 Der Hund wartet zu Hause.",1.8); };
@@ -2837,7 +2953,7 @@ Antworte NUR mit JSON in genau dieser Form:
         banner("🌙 Nacht "+(d+1)+": "+Object.keys(waves).map(k=>names[k]).join(", ")+"!<br>🪨 Der Stein-Freund hilft dir!"+(waves.warden||waves.dragon?"<br>🎤 Bosse besiegst du mit Wörtern!":""),5);
         rgStop(); rgSay("Achtung, die Nacht beginnt! Geh in dein Haus! "+(waves.dragon&&waves.warden?"Der Mond-Drache und der Schattenwächter kommen! ":waves.dragon?"Der Mond-Drache kommt! Bleib unter einem Dach! ":waves.warden?"Der Schattenwächter kommt! ":"")+(waves.warden||waves.dragon?"Bosse besiegst du nur mit Wörtern: Drück auf das Mikrofon und sag das Wort laut! ":"")+"Pass auf die Zisch-Blobs auf, nur sie können dein Haus sprengen. Der Stein-Freund hilft dir."); }
       if(p==="morning"){ S.day++; if(S.day>=4){ endScreen(true); return; } setPhase("shop"); return; }
-      if(p==="shop"){ clearNight(); exitCar(true); placeSafe(0,9); banner("🛍️ Einkaufspause! (höchstens 10 Minuten)<br>🍭 Naschladen · 🚗 Auto-Laden · 🏰 Schloss",4.5); rgStop(); rgSay("Einkaufspause! Fahr zu den Läden und kauf dir etwas mit deinen Mond-Talern. Wenn du fertig bist, drück auf nächste Runde."); }
+      if(p==="shop"){ clearNight(); exitCar(true); placeSafe(0,9); banner("🛍️ Einkaufspause! (höchstens 10 Minuten)<br>🍎 Mond-Markt · 🚘 Autohaus · 🏰 Schloss",4.5); rgStop(); rgSay("Einkaufspause! Fahr zu den Läden und kauf dir etwas mit deinen Mond-Talern. Wenn du fertig bist, drück auf nächste Runde."); }
       $("#rg-next").hidden=!(p==="shop"&&!isClient()); }
     function clearNight(){ for(const m of S.monsters) dropObj(m.g); S.monsters=[]; for(const a of S.arrows) scene.remove(a.m); S.arrows=[]; if(S.golem){ dropObj(S.golem.g); S.golem=null; } clearLetters(); S.word=""; wordHUD(); buildUI(false); }
     rgStop(); rgSay("Willkommen in deiner Block-Welt"+(cfg.name?", "+cfg.name:"")+"! Das Spiel dauert vier Tage. Am Tag sammelst du Wörter und bekommst Blöcke. Dann baust du selbst dein Haus. In der Nacht kommen Monster. Lauf mit dem Kreis links, spring mit dem Känguru und kämpfe mit dem Schwert! Drück auf das Mikrofon und sag das Wort laut, dann wirst du super schnell!"); buildUI(false);
@@ -3016,6 +3132,8 @@ Antworte NUR mit JSON in genau dieser Form:
       else if(o.t==="ui") bannerLocal(o.b,o.s);
       else if(o.t==="say") sayChunk(o.x,o.r); else if(o.t==="sayL") sayLetters(o.x); else if(o.t==="stop") stopSpeaking();
       else if(o.t==="hurt") hurt(o.n);
+      else if(o.t==="rent"){ earnTaler(o.n|0,"Miete"); const V=VEH[o.ty]||{e:"🚗",n:"Auto"}; bannerLocal("🔑 "+pName(RG_PLAYER===1?2:1)+" mietet deinen "+V.e+" "+V.n+" für 1 Minute.<br><small>Du bekommst "+(o.n|0)+" 🪙 – danach kommt er zurück zu dir!</small>",4); }
+      else if(o.t==="carback"){ setTimeout(()=>returnCar(o.id,player.position.x,player.position.z),700); bannerLocal("🚗 Dein Auto ist wieder da!",2.5); }
       else if(o.t==="pick" && NET.role==="client") clientPick(o.m);
       else if(o.t==="taler" && NET.role==="client") earnTaler(o.n,o.w);
       else if(o.t==="bonusfx" && NET.role==="client") bonusFx(o.a,o.w);
@@ -3075,7 +3193,7 @@ Antworte NUR mit JSON in genau dieser Form:
           if(m.boom){ const f=m.fuse; if(f>=0){ const sc=1+f*.35; m.g.scale.set(sc,1+f*.2,sc); m.v.cap.material.emissive.setHex(Math.floor(f*8)%2?0xffffff:0); } }
           m.hit=Math.max(0,(m.hit||0)-dt); m.g.traverse(q=>{ if(q.isMesh&&q.material.emissive&&!q.userData.keepE) q.material.emissive.setHex(m.hit>0?0x662222:0); }); }
         if(cGolem&&cGolem.tgt){ const g=cGolem.g.position; g.x+=(cGolem.tgt[0]-g.x)*Math.min(1,dt*10); g.z+=(cGolem.tgt[1]-g.z)*Math.min(1,dt*10); cGolem.g.rotation.y=cGolem.tgt[2]; } } }
-    S.net=NET; S.player=player; S.dbg={trees,treeSolid,siteSolid,carBlock,unstuck,freeAt,camera,scene,renderer,other:()=>other,spawnLetter}; S.setPhase=setPhase; S.hurt=hurt; S.revive=revive; S.enterCar=enterCar; S.updateChunks=updateChunks; S.sentOk=sentOk; S.levelUp=levelUp; S.castleUI=castleUI; S.shopUI=shopUI; S.eat=eat; S.SWEETS=SWEETS; S.buyCar=buyCar; S.feed=feed; S.earnTaler=earnTaler; S.spendTaler=spendTaler; S.spawnSign=spawnSign; S.onRoad=onRoad; S.isRoadCell=isRoadCell; S.SITES=SITES; S.spawnLetter=spawnLetter; S.chunks=chunks; S.exitCar=exitCar; S.nearCar=nearCar; S.addCar=addCar; S.carFree=carFree; S.askRound=askRound; S.addBonus=addBonus; S.help=help; S.talkOk=talkOk; S.micHelp=micHelp; S.setMic=setMic; S.talk=null; S.tapWorld=tapWorld; S.tryPlace=tryPlace; S.PLAN=PLAN; window.__rg=S;
+    S.net=NET; S.player=player; S.dbg={trees,treeSolid,siteSolid,carBlock,unstuck,freeAt,camera,scene,renderer,other:()=>other,spawnLetter}; S.setPhase=setPhase; S.hurt=hurt; S.revive=revive; S.enterCar=enterCar; S.addCarDbg=(k,id,x,z,h)=>{ const c=addCar(k,id,x,z,h); carMesh(c,0); return c; }; S.updateChunks=updateChunks; S.sentOk=sentOk; S.levelUp=levelUp; S.castleUI=castleUI; S.shopUI=shopUI; S.eat=eat; S.SWEETS=SWEETS; S.buyCar=buyCar; S.feed=feed; S.earnTaler=earnTaler; S.spendTaler=spendTaler; S.spawnSign=spawnSign; S.onRoad=onRoad; S.isRoadCell=isRoadCell; S.SITES=SITES; S.spawnLetter=spawnLetter; S.chunks=chunks; S.exitCar=exitCar; S.nearCar=nearCar; S.addCar=addCar; S.carFree=carFree; S.askRound=askRound; S.addBonus=addBonus; S.help=help; S.talkOk=talkOk; S.micHelp=micHelp; S.setMic=setMic; S.talk=null; S.tapWorld=tapWorld; S.tryPlace=tryPlace; S.PLAN=PLAN; window.__rg=S;
     try{ const tmp=Object.keys(mk).map(k=>{ const m=mk[k](); m.g.position.set(0,-40,0); scene.add(m.g); return m.g; }); const vis=[]; for(const gh of ghosts.values()) if(!gh.visible){ gh.visible=true; vis.push(gh); }
       renderer.compile(scene,camera); tmp.forEach(dropObj); vis.forEach(gh=>gh.visible=false); }catch(e){}
     S.owned.filter(t=>VEH[t]).forEach((t,i)=>{ const c=addCar(t,"own"+RG_PLAYER+"-"+t,12+Math.floor(i/4)*5,6-(i%4)*5,0); carSafe(c,c.x,c.z); carMesh(c,0); });
