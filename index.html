@@ -404,6 +404,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
   </form>
 </dialog>
 
+<script src="js/native.js"></script>
 <script src="i18n/i18n.js"></script>
 <script>
 (async () => { await I18N.ready; const WL=window.WL, T=I18N.t, LANG=I18N.lang;
@@ -1943,7 +1944,7 @@ Antworte NUR mit JSON in genau dieser Form:
 .rg-boost small{display:block;font-size:.75rem;color:#fff}.rg-boost i{display:block;height:8px;border-radius:6px;background:#ffe66d;margin-top:4px}
 .rg-talk{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);background:#fffdf5;color:#2a2160;border-radius:24px;padding:12px 26px;text-align:center;pointer-events:none;box-shadow:0 8px 0 #0004;border:5px solid #ffd36e;min-width:220px}
 .rg-talk .em{font-size:2.8rem;line-height:1.1}.rg-talk .w{font:900 clamp(2.2rem,8vw,3.8rem) Nunito,sans-serif;letter-spacing:2px}.rg-talk .st{font:800 1.05rem Nunito,sans-serif;margin-top:2px}
-.rg-talk.listen{border-color:#ff7ab6}.rg-talk .w.sent{font-size:clamp(1.6rem,5vw,2.6rem);letter-spacing:0;max-width:80vw}
+.rg-talk.listen{border-color:#ff7ab6}.rg-talk .rg-said{margin-top:8px;font:900 1.2rem Nunito,sans-serif;border:0;border-radius:16px;padding:12px 20px;background:#5ee6c4;color:#2a2160;box-shadow:0 4px 0 #2fb89a}.rg-talk .w.sent{font-size:clamp(1.6rem,5vw,2.6rem);letter-spacing:0;max-width:80vw}
 .rg-boss{background:#2a1450dd;color:#fff;border-radius:12px;padding:3px 10px;font:800 .95rem Nunito,sans-serif;pointer-events:none;text-align:center}
 .rg-micask{position:absolute;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;z-index:5}
 .rg-micask .box{background:#fffdf5;border-radius:26px;padding:20px 24px;max-width:min(92vw,430px);text-align:center;color:#2a2160;font:700 1.05rem Nunito,sans-serif}
@@ -2730,7 +2731,8 @@ Antworte NUR mit JSON in genau dieser Form:
     const talkSay=t=>t.letter?Lsay(t.text):t.sentence?t.text:cap(t.text);
     function showTalk(t,st){ const el=$("#rg-talk"), mic=$("#rg-mic"); if(!t){ el.hidden=true; mic.classList.remove("on"); return; }
       el.hidden=false; el.className="rg-talk"+(st==="listen"?" listen":""); const w=t.letter?t.text.toUpperCase()+" "+t.text.toLowerCase():t.sentence?t.text:cap(t.text);
-      el.innerHTML=`<div class="em">${t.emoji||""}</div><div class="w${t.sentence?" sent":""}">${w}</div><div class="st">${st==="say"?"🔊 Hör gut zu …":st==="listen"?"🎤 Jetzt du! Sag es laut!":st==="tap"?"👆 Tippe auf 🎤 und sag es!":"🙂 Fast! Nochmal!"}</div>`; mic.classList.toggle("on",st==="listen"); }
+      el.innerHTML=`<div class="em">${t.emoji||""}</div><div class="w${t.sentence?" sent":""}">${w}</div><div class="st">${st==="say"?"🔊 Hör gut zu …":st==="listen"?"🎤 Jetzt du! Sag es laut!":st==="tap"?"👆 Tippe auf 🎤 und sag es!":st==="tapsay"?"":"🙂 Fast! Nochmal!"}</div>${st==="tapsay"?'<button class="rg-said">✅ Ich hab es gesagt!</button>':""}`; mic.classList.toggle("on",st==="listen");
+      el.style.pointerEvents=st==="tapsay"?"auto":""; const sb=el.querySelector(".rg-said"); if(sb) sb.onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); if(S.talk===t){ talkWin(t); } }; }
     function hearOnce(t,ms){ return new Promise(res=>{
       const viaAI=()=>{ if(!(hasRec()&&(cfg.okey||mode==="proxy"))) return res({err:"none"});
         navigator.mediaDevices.getUserMedia({audio:true}).then(st=>{ const ch=[]; const mr=new MediaRecorder(st); mr.ondataavailable=e=>ch.push(e.data);
@@ -2780,12 +2782,14 @@ Antworte NUR mit JSON in genau dieser Form:
     // Jedes Tippen fragt das Mikrofon neu an (so kann der Browser wieder um Erlaubnis bitten)
     async function ensureMic(){ if(!canHear()){ setMic("none"); return "none"; }
       if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)) return SR?"ok":"none";
+      if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()){ if(!store.get("rg.mic",0)&&!(await micIntro())) return "later"; store.set("rg.mic",1); setMic("ok"); return "ok"; } /* App: Erlaubnis fragt die Spracherkennung selbst */
       let perm=null; try{ perm=(await navigator.permissions.query({name:"microphone"})).state; }catch{}
       if(perm!=="granted" && !store.get("rg.mic",0) && !(await micIntro())) return "later";
       try{ const st=await navigator.mediaDevices.getUserMedia({audio:true}); st.getTracks().forEach(x=>x.stop()); setMic("ok"); store.set("rg.mic",1); return "ok"; }
       catch(e){ setMic("bad"); return e&&e.name==="NotFoundError"?"nodevice":"denied"; } }
     async function talk(fromTap){ if(S.phase==="end"||S.phase==="intro"||S.ko) return;
       if(S.talk){ if(S.talk.wait&&fromTap){ S.talk.wait(); } return; }
+      if(S.noMic){ const t=pickTalk(); S.talk=t; showTalk(t,"say"); stopSpeaking(); sayChunk("Sag: "+talkSay(t)+"!"); await Promise.race([speechDone(), new Promise(r=>setTimeout(r,3500))]); if(S.talk===t) showTalk(t,"tapsay"); return; } /* Tippen statt Sprechen */
       if(!canHear()){ setMic("none"); if(!S.noMic){ micHelp("none"); return; } }
       else { const m=await ensureMic(); if(m==="later") return; if(m!=="ok"){ if(cfg.okey||mode==="proxy"){ S.useAI=true; } else { micHelp(m); return; } } }
       const t=pickTalk(); S.talk=t; showTalk(t,"say"); stopSpeaking(); sayChunk("Sag: "+talkSay(t)+"!");
