@@ -1,7 +1,11 @@
 # MynaLingua – Sprach-Audiodateien mit Google Chirp 3 HD erzeugen (Schlüssel nur als GitHub-Secret GOOGLE_TTS_KEY, nie im Code)
-# Start: GitHub → Actions → «Audio» → Run workflow → Auftrag wählen. Fertige Dateien werden automatisch ins Repository übernommen.
+# Läuft automatisch nach jeder Änderung an Texten/Code (nur Fehlendes). Manuell: GitHub → Actions → «Audio» → Run workflow → Auftrag wählen. Fertige Dateien werden automatisch ins Repository übernommen.
 name: Audio
 on:
+  # neue Wörter/Sätze → fehlende Audiodateien automatisch nachproduzieren
+  push:
+    branches: [main]
+    paths: ["index.html", "js/**", "i18n/**", "config/**", "tools/audio/**"]
   workflow_dispatch:
     inputs:
       auftrag:
@@ -22,7 +26,8 @@ jobs:
     defaults: { run: { working-directory: tools/audio } }
     env:
       GOOGLE_TTS_KEY: ${{ secrets.GOOGLE_TTS_KEY }}
-      STIMME: ${{ inputs.stimme }}
+      STIMME: ${{ inputs.stimme || 'Aoede' }}
+      AUFTRAG: ${{ inputs.auftrag || 'audio' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -32,17 +37,17 @@ jobs:
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
       - run: npm install --no-audit --no-fund
       - name: Hörproben
-        if: inputs.auftrag == 'stimmproben'
+        if: env.AUFTRAG == 'stimmproben'
         run: node stimmproben.mjs
       - name: Alle fehlenden Audiodateien
-        if: inputs.auftrag == 'audio'
+        if: env.AUFTRAG == 'audio'
         run: node make-audio.mjs
       - name: Dateien zum Herunterladen
         uses: actions/upload-artifact@v4
-        with: { name: "audio-${{ inputs.auftrag }}", path: "store/stimmproben\naudio\nstore/laute-pruefen.md", if-no-files-found: ignore }
+        with: { name: "audio-${{ env.AUFTRAG }}", path: "store/stimmproben\naudio\nstore/laute-pruefen.md", if-no-files-found: ignore }
       - name: Ergebnis übernehmen
         working-directory: .
         run: |
           git config user.name "MynaLingua Audio"; git config user.email "audio@mynalingua.com"
           for f in store/stimmproben audio store/laute-pruefen.md; do [ -e "$f" ] && git add -A "$f"; done
-          if git diff --cached --quiet; then echo "Nichts Neues."; else git commit -m "Audio: ${{ inputs.auftrag }} (${{ inputs.stimme }})" && git pull --rebase -q && git push; fi
+          if git diff --cached --quiet; then echo "Nichts Neues."; else git commit -m "Audio: $AUFTRAG ($STIMME)" && git pull --rebase -q && git push; fi
