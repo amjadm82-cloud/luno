@@ -1,0 +1,972 @@
+{
+ "WORDS_SHORT": [
+  "Hund",
+  "Ball",
+  "Maus",
+  "Haus",
+  "Auto",
+  "Mond",
+  "Baum",
+  "Igel",
+  "Ente",
+  "Kuh",
+  "Hase",
+  "Eis",
+  "Bus",
+  "Kuchen",
+  "Sonne",
+  "Katze",
+  "Fisch"
+ ],
+ "WORDS_LONG": [
+  "Rakete",
+  "Tiger",
+  "Zebra",
+  "Apfel",
+  "Biene",
+  "Pferd",
+  "Vogel",
+  "Stern",
+  "Blume",
+  "Banane",
+  "Giraffe",
+  "Pinguin",
+  "Delfin",
+  "Planet"
+ ],
+ "ROBO_POOL": [
+  "Baum",
+  "Haus",
+  "blau",
+  "schnell",
+  "Ball",
+  "Fisch",
+  "Mond",
+  "laut",
+  "klein",
+  "Hut",
+  "grün",
+  "Stern",
+  "Bett",
+  "Tisch"
+ ],
+ "ROBO_S2": [
+  "Der Hund spielt.",
+  "Die Sonne scheint.",
+  "Das Auto ist rot.",
+  "Ich esse einen Apfel.",
+  "Der Vogel singt.",
+  "Wir spielen Fußball.",
+  "Mama liest ein Buch.",
+  "Ich habe eine Katze.",
+  "Der Ball ist rund.",
+  "Papa kocht Suppe."
+ ],
+ "ROBO_S3": [
+  "Der kleine Hund spielt im Garten.",
+  "Heute gehen wir in den Park.",
+  "Die Rakete fliegt zum Mond.",
+  "Mein Bruder baut einen großen Turm.",
+  "Im Winter fällt weißer Schnee.",
+  "Ich trinke gerne kalte Milch.",
+  "Der Zug fährt schnell über die Brücke.",
+  "Wir bauen eine Burg aus Sand."
+ ],
+ "LR_W1": [
+  "Ball",
+  "Hund",
+  "Maus",
+  "Eis",
+  "Mond",
+  "Bus",
+  "Hut",
+  "Fisch",
+  "Baum",
+  "Kuh"
+ ],
+ "LR_W2": [
+  "Son-ne",
+  "Au-to",
+  "Ha-se",
+  "Ka-tze",
+  "Ra-ke-te",
+  "Ba-na-ne",
+  "To-ma-te",
+  "Bie-ne",
+  "Lö-we",
+  "Gi-raf-fe"
+ ],
+ "LR_S": [
+  "Der Hund spielt.",
+  "Die Sonne scheint.",
+  "Das Auto ist rot.",
+  "Der Ball ist rund.",
+  "Ich mag Eis.",
+  "Die Maus ist klein.",
+  "Der Fisch schwimmt.",
+  "Mama lacht."
+ ],
+ "LR_LET": "AMOSLEINUTRHBD",
+ "DE_LETTER": {
+  "A": "A",
+  "B": "Beh",
+  "C": "Zeh",
+  "D": "Deh",
+  "E": "E",
+  "F": "Eff",
+  "G": "Geh",
+  "H": "Hah",
+  "I": "I",
+  "J": "Jott",
+  "K": "Kah",
+  "L": "Ell",
+  "M": "Emm",
+  "N": "Enn",
+  "O": "O",
+  "P": "Peh",
+  "Q": "Kuh",
+  "R": "Err",
+  "S": "Ess",
+  "T": "Teh",
+  "U": "U",
+  "V": "Fau",
+  "W": "Weh",
+  "X": "Iks",
+  "Y": "Ypsilon",
+  "Z": "Zett",
+  "Ä": "Ä",
+  "Ö": "Ö",
+  "Ü": "Ü"
+ },
+ "LETTER_TRY": {
+  "A": [
+   "A.",
+   "Ah!",
+   "Der Buchstabe A."
+  ],
+  "E": [
+   "E.",
+   "Eh!",
+   "Der Buchstabe E."
+  ],
+  "I": [
+   "I.",
+   "Ih!",
+   "Der Buchstabe I."
+  ],
+  "O": [
+   "O.",
+   "Oh!",
+   "Der Buchstabe O."
+  ],
+  "U": [
+   "U.",
+   "Uh!",
+   "Der Buchstabe U."
+  ],
+  "Ä": [
+   "Ä.",
+   "Äh!",
+   "Der Buchstabe Ä."
+  ],
+  "Ö": [
+   "Ö.",
+   "Öh!",
+   "Der Buchstabe Ö."
+  ],
+  "Ü": [
+   "Ü.",
+   "Üh!",
+   "Der Buchstabe Ü."
+  ],
+  "Y": [
+   "Ypsilon.",
+   "Der Buchstabe Ypsilon."
+  ]
+ },
+ "DE_WIE": {
+  "A": "Affe",
+  "B": "Ball",
+  "C": "Clown",
+  "D": "Dino",
+  "E": "Esel",
+  "F": "Fisch",
+  "G": "Giraffe",
+  "H": "Hund",
+  "I": "Igel",
+  "J": "Jojo",
+  "K": "Katze",
+  "L": "Löwe",
+  "M": "Maus",
+  "N": "Nase",
+  "O": "Oma",
+  "P": "Pinguin",
+  "Q": "Qualle",
+  "R": "Rakete",
+  "S": "Sonne",
+  "T": "Tiger",
+  "U": "Uhu",
+  "V": "Vogel",
+  "W": "Wal",
+  "X": "Xylofon",
+  "Y": "Yak",
+  "Z": "Zebra",
+  "Ä": "Äpfel",
+  "Ö": "Öl",
+  "Ü": "Überraschung"
+ },
+ "RG_SENT": [
+  [
+   "Das Haus ist rot.",
+   "🏠"
+  ],
+  [
+   "Ich fahre schnell.",
+   "🚗"
+  ],
+  [
+   "Der Hund ist lieb.",
+   "🐶"
+  ],
+  [
+   "Die Sonne ist heiß.",
+   "☀️"
+  ],
+  [
+   "Ich mag Eis.",
+   "🍦"
+  ],
+  [
+   "Der Mond ist hell.",
+   "🌙"
+  ],
+  [
+   "Wir spielen Ball.",
+   "⚽"
+  ],
+  [
+   "Die Katze schläft.",
+   "🐱"
+  ],
+  [
+   "Ich bin stark.",
+   "💪"
+  ],
+  [
+   "Das Auto ist blau.",
+   "🚙"
+  ],
+  [
+   "Der Baum ist groß.",
+   "🌳"
+  ],
+  [
+   "Ich esse einen Apfel.",
+   "🍎"
+  ],
+  [
+   "Wir bauen ein Haus.",
+   "🧱"
+  ],
+  [
+   "Der Drache fliegt hoch.",
+   "🐉"
+  ],
+  [
+   "Ich trinke Saft.",
+   "🧃"
+  ],
+  [
+   "Die Blume ist gelb.",
+   "🌼"
+  ],
+  [
+   "Mein Freund ist da.",
+   "🤝"
+  ],
+  [
+   "Der Zug fährt schnell.",
+   "🚂"
+  ],
+  [
+   "Ich springe hoch.",
+   "🦘"
+  ],
+  [
+   "Das Schloss glitzert.",
+   "🏰"
+  ],
+  [
+   "Der Fisch kann schwimmen.",
+   "🐟"
+  ],
+  [
+   "Ich sehe einen Stern.",
+   "⭐"
+  ]
+ ],
+ "LD_DATA": [
+  [
+   "Ägypten",
+   "eg",
+   "Kairo",
+   "Afrika",
+   26.8,
+   30.8,
+   5,
+   1,
+   [
+    "aegypten",
+    "egypten"
+   ]
+  ],
+  [
+   "Argentinien",
+   "ar",
+   "Buenos Aires",
+   "Südamerika",
+   -38.4,
+   -63.6,
+   3,
+   1
+  ],
+  [
+   "Australien",
+   "au",
+   "Canberra",
+   "Australien",
+   -25.3,
+   133.8,
+   3,
+   1
+  ],
+  [
+   "Algerien",
+   "dz",
+   "Algier",
+   "Afrika",
+   28,
+   1.7,
+   4,
+   1
+  ],
+  [
+   "Brasilien",
+   "br",
+   "Brasília",
+   "Südamerika",
+   -14.2,
+   -51.9,
+   3,
+   1
+  ],
+  [
+   "Belgien",
+   "be",
+   "Brüssel",
+   "Europa",
+   50.5,
+   4.5,
+   7,
+   1
+  ],
+  [
+   "China",
+   "cn",
+   "Peking",
+   "Asien",
+   35.9,
+   104.2,
+   3,
+   0
+  ],
+  [
+   "Chile",
+   "cl",
+   "Santiago",
+   "Südamerika",
+   -35.7,
+   -71.5,
+   3,
+   0
+  ],
+  [
+   "Deutschland",
+   "de",
+   "Berlin",
+   "Europa",
+   51.2,
+   10.4,
+   5,
+   1
+  ],
+  [
+   "Dänemark",
+   "dk",
+   "Kopenhagen",
+   "Europa",
+   56.3,
+   9.5,
+   6,
+   null,
+   [
+    "daenemark"
+   ]
+  ],
+  [
+   "Estland",
+   "ee",
+   "Tallinn",
+   "Europa",
+   58.6,
+   25,
+   6,
+   0
+  ],
+  [
+   "Frankreich",
+   "fr",
+   "Paris",
+   "Europa",
+   46.6,
+   2.2,
+   5,
+   1
+  ],
+  [
+   "Finnland",
+   "fi",
+   "Helsinki",
+   "Europa",
+   64.9,
+   26,
+   4,
+   0
+  ],
+  [
+   "Griechenland",
+   "gr",
+   "Athen",
+   "Europa",
+   39.1,
+   22,
+   6,
+   0
+  ],
+  [
+   "Ghana",
+   "gh",
+   "Accra",
+   "Afrika",
+   7.9,
+   -1,
+   6,
+   1
+  ],
+  [
+   "Island",
+   "is",
+   "Reykjavík",
+   "Europa",
+   64.9,
+   -19,
+   5,
+   0
+  ],
+  [
+   "Italien",
+   "it",
+   "Rom",
+   "Europa",
+   42.5,
+   12.5,
+   5,
+   null
+  ],
+  [
+   "Indien",
+   "in",
+   "Neu-Delhi",
+   "Asien",
+   21,
+   78.9,
+   4,
+   0
+  ],
+  [
+   "Irland",
+   "ie",
+   "Dublin",
+   "Europa",
+   53.4,
+   -8.2,
+   6,
+   null
+  ],
+  [
+   "Japan",
+   "jp",
+   "Tokio",
+   "Asien",
+   36.2,
+   138.3,
+   4,
+   1
+  ],
+  [
+   "Jordanien",
+   "jo",
+   "Amman",
+   "Asien",
+   31.2,
+   36.5,
+   6,
+   1
+  ],
+  [
+   "Kanada",
+   "ca",
+   "Ottawa",
+   "Nordamerika",
+   56.1,
+   -106.3,
+   3,
+   1
+  ],
+  [
+   "Kenia",
+   "ke",
+   "Nairobi",
+   "Afrika",
+   0,
+   37.9,
+   5,
+   0
+  ],
+  [
+   "Kroatien",
+   "hr",
+   "Zagreb",
+   "Europa",
+   45.1,
+   15.2,
+   6,
+   1
+  ],
+  [
+   "Kolumbien",
+   "co",
+   "Bogotá",
+   "Südamerika",
+   4.6,
+   -74.3,
+   5,
+   1
+  ],
+  [
+   "Libanon",
+   "lb",
+   "Beirut",
+   "Asien",
+   33.9,
+   35.9,
+   8,
+   0
+  ],
+  [
+   "Luxemburg",
+   "lu",
+   "Luxemburg",
+   "Europa",
+   49.8,
+   6.1,
+   8,
+   0
+  ],
+  [
+   "Mexiko",
+   "mx",
+   "Mexiko-Stadt",
+   "Nordamerika",
+   23.6,
+   -102.6,
+   4,
+   1
+  ],
+  [
+   "Marokko",
+   "ma",
+   "Rabat",
+   "Afrika",
+   31.8,
+   -7.1,
+   5,
+   1
+  ],
+  [
+   "Norwegen",
+   "no",
+   "Oslo",
+   "Europa",
+   64.5,
+   11.5,
+   4,
+   1
+  ],
+  [
+   "Niederlande",
+   "nl",
+   "Amsterdam",
+   "Europa",
+   52.1,
+   5.3,
+   7,
+   1,
+   [
+    "holland"
+   ]
+  ],
+  [
+   "Neuseeland",
+   "nz",
+   "Wellington",
+   "Australien",
+   -41,
+   174,
+   5,
+   1
+  ],
+  [
+   "Österreich",
+   "at",
+   "Wien",
+   "Europa",
+   47.5,
+   14.6,
+   6,
+   1,
+   [
+    "oesterreich"
+   ]
+  ],
+  [
+   "Portugal",
+   "pt",
+   "Lissabon",
+   "Europa",
+   39.4,
+   -8.2,
+   6,
+   1
+  ],
+  [
+   "Polen",
+   "pl",
+   "Warschau",
+   "Europa",
+   51.9,
+   19.1,
+   5,
+   null
+  ],
+  [
+   "Russland",
+   "ru",
+   "Moskau",
+   "Europa",
+   61.5,
+   90,
+   2,
+   0
+  ],
+  [
+   "Schweiz",
+   "ch",
+   "Bern",
+   "Europa",
+   46.8,
+   8.2,
+   7,
+   1
+  ],
+  [
+   "Spanien",
+   "es",
+   "Madrid",
+   "Europa",
+   40.5,
+   -3.7,
+   5,
+   1
+  ],
+  [
+   "Syrien",
+   "sy",
+   "Damaskus",
+   "Asien",
+   34.8,
+   39,
+   6,
+   0
+  ],
+  [
+   "Schweden",
+   "se",
+   "Stockholm",
+   "Europa",
+   62,
+   15,
+   4,
+   null
+  ],
+  [
+   "Türkei",
+   "tr",
+   "Ankara",
+   "Asien",
+   39,
+   35.2,
+   5,
+   null,
+   [
+    "tuerkei",
+    "turkei"
+   ]
+  ],
+  [
+   "Tunesien",
+   "tn",
+   "Tunis",
+   "Afrika",
+   34,
+   9.5,
+   6,
+   1
+  ],
+  [
+   "Thailand",
+   "th",
+   "Bangkok",
+   "Asien",
+   15.9,
+   100.9,
+   5,
+   0
+  ],
+  [
+   "USA",
+   "us",
+   "Washington",
+   "Nordamerika",
+   39.8,
+   -98.6,
+   3,
+   1,
+   [
+    "amerika",
+    "vereinigte staaten",
+    "u s a"
+   ]
+  ],
+  [
+   "Ukraine",
+   "ua",
+   "Kiew",
+   "Europa",
+   48.4,
+   31.2,
+   5,
+   null
+  ],
+  [
+   "Ungarn",
+   "hu",
+   "Budapest",
+   "Europa",
+   47.2,
+   19.5,
+   6,
+   null
+  ],
+  [
+   "Vietnam",
+   "vn",
+   "Hanoi",
+   "Asien",
+   14.1,
+   108.3,
+   5,
+   0
+  ],
+  [
+   "Zypern",
+   "cy",
+   "Nikosia",
+   "Europa",
+   35.1,
+   33.4,
+   8,
+   0
+  ]
+ ],
+ "RG_WORDS": "Hund🐶 Katze🐱 Maus🐭 Kuh🐮 Pferd🐴 Schaf🐑 Ziege🐐 Ente🦆 Huhn🐔 Hase🐰 Igel🦔 Fuchs🦊 Wolf🐺 Bär🐻 Löwe🦁 Tiger🐯 Affe🐒 Zebra🦓 Fisch🐟 Wal🐳 Hai🦈 Biene🐝 Käfer🐞 Frosch🐸 Vogel🐦 Eule🦉 Schlange🐍 Schnecke🐌 Raupe🐛 Spinne🕷️ Ball⚽ Auto🚗 Bus🚌 Zug🚂 Boot⛵ Rad🚲 Haus🏠 Baum🌳 Blume🌸 Sonne☀️ Mond🌙 Stern⭐ Wolke☁️ Regen🌧️ Schnee❄️ Eis🍦 Apfel🍎 Birne🍐 Banane🍌 Kirsche🍒 Brot🍞 Milch🥛 Käse🧀 Ei🥚 Tomate🍅 Karotte🥕 Pizza🍕 Kuchen🍰 Keks🍪 Saft🧃 Tisch🪑 Stuhl🪑 Bett🛏️ Tür🚪 Lampe💡 Uhr⏰ Buch📖 Stift✏️ Heft📓 Schule🏫 Hut🎩 Schuh👟 Hose👖 Jacke🧥 Mütze🧢 Socke🧦 Hand✋ Fuß🦶 Nase👃 Ohr👂 Auge👁️ Mund👄 Zahn🦷 Herz❤️ Burg🏰 Krone👑 Ring💍 Geld💰 Schatz💎 Drache🐉 Ritter🛡️ König🤴 Rakete🚀 Kerze🕯️ Glocke🔔 Trommel🥁 Gitarre🎸 Puppe🪆 Roboter🤖 Pilz🍄 Blatt🍃 Berg⛰️ Meer🌊 Insel🏝️ Feuer🔥 Brücke🌉 Stein🪨 Sand🏖️ Zelt⛺ Kran🏗️ Tor🥅 Zwerg🧙 Pirat🏴‍☠️ Hexe🧹 Nest🪺 Kamel🐫",
+ "LETTER_HEAR": {
+  "A": [
+   "a",
+   "ah",
+   "aa"
+  ],
+  "B": [
+   "b",
+   "be",
+   "beh",
+   "bee",
+   "bä"
+  ],
+  "C": [
+   "c",
+   "ce",
+   "ze",
+   "zeh",
+   "tse",
+   "tseh",
+   "see",
+   "zee",
+   "zeh"
+  ],
+  "D": [
+   "d",
+   "de",
+   "deh",
+   "dee"
+  ],
+  "E": [
+   "e",
+   "eh",
+   "ee"
+  ],
+  "F": [
+   "f",
+   "ef",
+   "eff"
+  ],
+  "G": [
+   "g",
+   "ge",
+   "geh",
+   "gee"
+  ],
+  "H": [
+   "h",
+   "ha",
+   "hah",
+   "haa"
+  ],
+  "I": [
+   "i",
+   "ih",
+   "ie",
+   "ii"
+  ],
+  "J": [
+   "j",
+   "jot",
+   "jott",
+   "yot",
+   "jod"
+  ],
+  "K": [
+   "k",
+   "ka",
+   "kah",
+   "kaa"
+  ],
+  "L": [
+   "l",
+   "el",
+   "ell"
+  ],
+  "M": [
+   "m",
+   "em",
+   "emm"
+  ],
+  "N": [
+   "n",
+   "en",
+   "enn"
+  ],
+  "O": [
+   "o",
+   "oh",
+   "oo"
+  ],
+  "P": [
+   "p",
+   "pe",
+   "peh",
+   "pee"
+  ],
+  "Q": [
+   "q",
+   "ku",
+   "kuh",
+   "kuu"
+  ],
+  "R": [
+   "r",
+   "er",
+   "err",
+   "ähr",
+   "ehr"
+  ],
+  "S": [
+   "s",
+   "es",
+   "ess"
+  ],
+  "T": [
+   "t",
+   "te",
+   "teh",
+   "tee"
+  ],
+  "U": [
+   "u",
+   "uh",
+   "uu"
+  ],
+  "V": [
+   "v",
+   "vau",
+   "fau",
+   "pfau",
+   "fao"
+  ],
+  "W": [
+   "w",
+   "we",
+   "weh",
+   "wee"
+  ],
+  "X": [
+   "x",
+   "ix",
+   "iks",
+   "ics"
+  ],
+  "Y": [
+   "y",
+   "ypsilon",
+   "üpsilon",
+   "upsilon"
+  ],
+  "Z": [
+   "z",
+   "zet",
+   "zett",
+   "set",
+   "tset"
+  ]
+ }
+}
