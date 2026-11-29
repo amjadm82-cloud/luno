@@ -1,0 +1,3 @@
+"CFBundleDisplayName" = "MynaLingua";
+"NSMicrophoneUsageDescription" = "MynaLingua listens when your child repeats words, so that Myna can say whether it was right. Recordings are not stored.";
+"NSSpeechRecognitionUsageDescription" = "MynaLingua listens when your child repeats words, so that Myna can say whether it was right. Recordings are not stored.";

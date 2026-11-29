@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">MynaLingua</string>
+    <string name="title_activity_main">MynaLingua</string>
+    <string name="package_name">com.medisonia.mynalingua</string>
+    <string name="custom_url_scheme">com.medisonia.mynalingua</string>
+    <string name="mic_rationale">MynaLingua listens when your child repeats words, so that Myna can say whether it was right. Recordings are not stored.</string>
+</resources>

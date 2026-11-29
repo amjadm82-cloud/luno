@@ -2743,7 +2743,7 @@ Antworte NUR mit JSON in genau dieser Form:
             const r=await fetch("https://api.openai.com/v1/audio/transcriptions",{method:"POST",headers:{Authorization:"Bearer "+cfg.okey},body:fd}); const j=await r.json(); res({alts:j.text?[j.text]:[]}); }catch{ res({alts:[]}); } };
           mr.start(); setTimeout(()=>{ if(mr.state==="recording") mr.stop(); },2800); }).catch(e=>{ setMic("bad"); res({err:e&&e.name==="NotFoundError"?"audio-capture":"not-allowed"}); }); };
       if(!SR || S.useAI) return viaAI();
-      let r; try{ r=new SR(); }catch{ return viaAI(); } r.lang=I18N.speechLang(); r.interimResults=true; r.maxAlternatives=5; r.continuous=false;
+      let r; try{ r=new SR(); }catch{ return viaAI(); } r.lang=I18N.speechLang(); r.interimResults=true; r.maxAlternatives=5; window.__srHint=t&&t.text; r.continuous=false;
       let alts=[], done=false; const fin=v=>{ if(done) return; done=true; try{ r.abort(); }catch{} res(v); };
       r.onresult=e=>{ alts=[]; for(const x of e.results) for(const y of x) alts.push(y.transcript); if(talkOk(t,alts)||e.results[e.results.length-1].isFinal) fin({alts}); };
       r.onstart=()=>setMic("ok");

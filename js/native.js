@@ -10,7 +10,7 @@
       async start(){ if(this._on) return; this._on=true; const fire=(n,e)=>{ try{ this["on"+n]&&this["on"+n](e||{}); }catch(x){} };
         try{ let pm=await SRP.checkPermissions(); if(pm.speechRecognition!=="granted") pm=await SRP.requestPermissions();
           if(pm.speechRecognition!=="granted"){ fire("error",{error:"not-allowed"}); fire("end"); this._on=false; return; }
-          fire("start"); const r=await SRP.start({language:this.lang,maxResults:Math.max(1,this.maxAlternatives||1),partialResults:false,popup:false});
+          fire("start"); const r=await SRP.start({language:this.lang,maxResults:Math.max(3,this.maxAlternatives||1),partialResults:false,popup:false,useOnDeviceRecognition:true,contextualStrings:window.__srHint?[String(window.__srHint)]:undefined});
           const m=(r&&r.matches)||[]; if(m.length){ const alts=m.map(t=>({transcript:t,confidence:1})); alts.isFinal=true; const res=[alts]; fire("result",{results:res,resultIndex:0}); } else fire("error",{error:"no-speech"});
         }catch(e){ fire("error",{error:/permission|denied|not.?allowed/i.test(String(e&&e.message))?"not-allowed":"no-speech"}); }
         this._on=false; fire("end"); }

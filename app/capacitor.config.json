@@ -1,0 +1,12 @@
+{
+  "appId": "com.medisonia.mynalingua",
+  "appName": "MynaLingua",
+  "webDir": "www",
+  "backgroundColor": "#141a3d",
+  "ios": { "contentInset": "never", "backgroundColor": "#141a3d", "limitsNavigationsToAppBoundDomains": false },
+  "android": { "backgroundColor": "#141a3d", "allowMixedContent": false, "captureInput": false },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 1200, "backgroundColor": "#141a3d", "showSpinner": false },
+    "FirebaseAuthentication": { "skipNativeAuth": true, "providers": ["apple.com", "google.com"] }
+  }
+}

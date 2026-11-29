@@ -1,0 +1,43 @@
+# MynaLingua – iOS-App bauen (Prüf-Build immer, TestFlight-Upload wenn App-Store-Connect-Schlüssel hinterlegt)
+name: iOS
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["index.html", "js/**", "i18n/**", "vendor/**", "app/**", ".github/workflows/ios.yml"]
+jobs:
+  build:
+    runs-on: macos-latest
+    defaults: { run: { working-directory: app } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: app/package-lock.json }
+      - run: npm ci
+      - name: Web-Teil bauen
+        env: { MYNA_CONFIG_JSON: "${{ secrets.MYNA_CONFIG_JSON }}" }
+        run: npm run www
+      - name: Firebase-Datei für iOS
+        env: { GOOGLE_SERVICE_PLIST: "${{ secrets.GOOGLE_SERVICE_INFO_PLIST }}" }
+        run: if [ -n "$GOOGLE_SERVICE_PLIST" ]; then echo "$GOOGLE_SERVICE_PLIST" > ios/App/App/GoogleService-Info.plist; else echo "Hinweis: GOOGLE_SERVICE_INFO_PLIST fehlt"; fi
+      - run: npx cap sync ios
+      - name: Prüf-Build (Simulator, ohne Signatur)
+        working-directory: app/ios/App
+        run: xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build | tail -40
+      - name: TestFlight (automatische Signatur mit App-Store-Connect-API-Schlüssel)
+        if: ${{ env.ASC_KEY != '' }}
+        env:
+          ASC_KEY: ${{ secrets.ASC_API_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        working-directory: app/ios/App
+        run: |
+          echo "$ASC_KEY" > $RUNNER_TEMP/asc.p8
+          AUTH="-allowProvisioningUpdates -authenticationKeyPath $RUNNER_TEMP/asc.p8 -authenticationKeyID $ASC_KEY_ID -authenticationKeyIssuerID $ASC_ISSUER"
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -archivePath $RUNNER_TEMP/App.xcarchive -destination 'generic/platform=iOS' DEVELOPMENT_TEAM=$TEAM_ID CURRENT_PROJECT_VERSION=${{ github.run_number }} $AUTH archive | tail -30
+          cat > $RUNNER_TEMP/export.plist <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>destination</key><string>upload</string><key>teamID</key><string>$TEAM_ID</string><key>signingStyle</key><string>automatic</string></dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath $RUNNER_TEMP/App.xcarchive -exportOptionsPlist $RUNNER_TEMP/export.plist -exportPath $RUNNER_TEMP/out $AUTH | tail -30

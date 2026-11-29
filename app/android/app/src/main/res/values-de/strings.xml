@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MynaLingua</string>
+    <string name="title_activity_main">MynaLingua</string>
+    <string name="mic_rationale">MynaLingua hört zu, wenn dein Kind Wörter nachspricht, damit Myna sagen kann, ob es richtig war. Aufnahmen werden nicht gespeichert.</string>
+</resources>
