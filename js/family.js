@@ -65,8 +65,8 @@
       d.querySelectorAll(".myna-kid").forEach(b=>b.onclick=()=>{ const id=b.dataset.id; d.remove(); if(id!==active().id) switchTo(id); res(id); }); }); }
   function progressKeys(p){ const out={}; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(!k||k.indexOf("luno.")) continue; const r=k.slice(5);
       if(p.id){ if(r.indexOf(p.id+".")===0) out[r.slice(p.id.length+1)]=localStorage.getItem(k); }
-      else if(/^(rg\.(taler|cars|castle|level|spoken)|stars$|bank$)/.test(r)) out[r]=localStorage.getItem(k); } return out; }
-  function applyProgress(p,prog){ for(const k in prog){ if(!/^(rg\.|stars$|bank$)/.test(k)||/^rg\.(mic|dog)$/.test(k)) continue; try{ localStorage.setItem("luno."+(p.id?p.id+".":"")+k,prog[k]); }catch(e){} } }
+      else if(/^(rg\.(taler|cars|castle|level|spoken)|stars$|bank$|lern\.)/.test(r)) out[r]=localStorage.getItem(k); } return out; }
+  function applyProgress(p,prog){ for(const k in prog){ if(!/^(rg\.|stars$|bank$|lern\.)/.test(k)||/^rg\.(mic|dog)$/.test(k)) continue; try{ localStorage.setItem("luno."+(p.id?p.id+".":"")+k,prog[k]); }catch(e){} } }
 
   /* ---------- 3. Elternkonto (Firebase: Anmelden, Fortschritt synchronisieren, Familien-Code, Konto löschen) ---------- */
   const FB={ok:false,user:null};
@@ -103,7 +103,7 @@
 
   /* ---------- 4. Abo (RevenueCat: Apple + Google, verknüpft mit dem Elternkonto) ---------- */
   const ENT="premium"; let rcReady=false;
-  const FREE=["ballons","lese","laender"], TRIAL_GAMES={ryan:1}; /* gratis: 2 Lernpakete + Länder-Spiel, Block-Welt 1× zum Ausprobieren */
+  const GR=((window.MYNA_GAME||{}).gratis)||{}, FREE=[GR.spiel||"ryan"], TRIAL_GAMES={}; /* gratis: Stufe 0 + erste 2 Themenpakete in einem Spiel (config/spiel.json) */
   const premium=()=>{ if(!STORE) return true; const p=LS.get("premium",null); return !!(p&&p.until>Date.now()); };
   function setPremium(info){ const e=info&&info.entitlements&&info.entitlements.active&&info.entitlements.active[ENT];
     LS.set("premium",e?{until:Date.now()+3*864e5,exp:e.expirationDate||null}:null); markLocks(); }
@@ -165,7 +165,7 @@
       ${profiles.map((p,i)=>`<div class="myna-card myna-row"><span style="font-size:2rem">${esc(p.avatar)}</span><b style="flex:1">${esc(p.name||T("Kind"))}</b><button class="myna-btn ghost" data-edit="${i}">✏️</button>${profiles.length>1?`<button class="myna-btn warn" data-delk="${i}">🗑️</button>`:""}</div>`).join("")}
       ${profiles.length<MAXK?`<button class="myna-btn" data-add="1">➕ ${T("Kind hinzufügen")}</button>`:""}
       <p class="hint">${T("Nur Vorname oder Spitzname und ein Tier-Bild. Kein Geburtsdatum, keine Fotos.")}</p>
-      <h3>⭐ ${T("Abo")}</h3><div class="myna-card">${premium()?"✅ "+T("MynaLingua Familie ist aktiv."):T("Gratis-Version: 3 Spiele offen.")}</div>
+      <h3>⭐ ${T("Abo")}</h3><div class="myna-card">${premium()?"✅ "+T("MynaLingua Familie ist aktiv."):T("Gratis-Version: Block-Welt mit den ersten Wörtern.")}</div>
       <div class="myna-row"><button class="myna-btn gold" data-sub="1">${premium()?T("Abo ansehen"):T("Alle Spiele freischalten")}</button><button class="myna-btn ghost" data-manage="1">${T("Abo verwalten / kündigen")}</button></div>
       <h3>🔑 ${T("Elternkonto")}</h3><div data-acc></div>
       <h3>🎤 ${T("Mikrofon")}</h3><p class="hint">${T("Myna hört nur zu, solange der Mikrofon-Knopf leuchtet. Aufnahmen werden nicht gespeichert. Ohne Mikrofon kann man auch tippen statt sprechen.")}</p><p class="hint">${micTxt}</p>
@@ -220,7 +220,7 @@
       try{ await deleteAccount(); d.remove(); toast("✅ "+T("Konto und alle Daten wurden gelöscht.")); }catch(e){ er.textContent=authErr(e); } }; }
 
   /* ---------- Einbindung ---------- */
-  window.MynaFamily={gate,parentsArea,paywall,beforeBlockWorld,roomId,premium,pickKid,profiles:()=>profiles,active};
+  window.MynaFamily={gate,parentsArea,paywall,beforeBlockWorld,roomId,premium,pickKid,askParents,profiles:()=>profiles,active};
   if(STORE){
     addEventListener("click",async e=>{ const t=e.target;
       if(t.closest("#btn-parents")){ e.stopImmediatePropagation(); e.preventDefault(); if(await gate()) parentsArea(); return; }

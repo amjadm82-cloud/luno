@@ -6,8 +6,13 @@
     "alphabetFertig": 15,
     "wortBaum": 20
   },
-  "preise": { "ufo": 600 },
-  "miete": { "taler": 20, "sekunden": 60 },
+  "preise": {
+    "ufo": 600
+  },
+  "miete": {
+    "taler": 20,
+    "sekunden": 60
+  },
   "lernen": {
     "richtigBisSitzt": 3,
     "verschiedeneTage": 2,
@@ -16,8 +21,25 @@
     "stufeOffenAbProzent": 80,
     "fehlversucheBisLob": 2,
     "bonusAufgabeJedes": 8,
-    "wiederholungTage": [1, 3, 7, 14]
+    "wiederholungTage": [
+      1,
+      3,
+      7,
+      14
+    ]
   },
-  "gratis": { "stufen": [0], "themenpakete": 2, "spiel": "ballons" },
-  "mundbild": { "aktiv": false, "basisUrl": "https://portal.lenatherapy.com/clips/", "fehlerBisClip": 3, "maxProRunde": 1 }
+  "gratis": {
+    "stufen": [
+      0
+    ],
+    "themenpakete": 2,
+    "spiel": "ryan",
+    "_info": "Ohne Abo: Stufe 0 und die ersten 2 Themenpakete von Stufe 1, nur im Spiel 'ryan' (Block-Welt)"
+  },
+  "mundbild": {
+    "aktiv": false,
+    "basisUrl": "https://portal.lenatherapy.com/clips/",
+    "fehlerBisClip": 3,
+    "maxProRunde": 1
+  }
 }

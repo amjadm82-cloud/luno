@@ -1,0 +1,2 @@
+EN5={"Hoch":"Up","Runter":"Down","Propeller-Flieger":"Propeller Plane","Ein echtes kleines Flugzeug – hebt ab!":"A real little plane – it takes off!","Fantasie-Auto: fliegt und schlägt mit den Flügeln!":"Fantasy car: flies and flaps its wings!",
+"Fliegt über alles – aus dem Weltall!":"Flies over everything – from outer space!","⬆️ Hoch · ⬇️ Runter · Joystick lenken, ⏩ Gas":"⬆️ Up · ⬇️ Down · steer with the joystick, ⏩ gas","Joystick lenken, ⏩ Gas, 🛑 Bremse":"Steer with the joystick, ⏩ gas, 🛑 brake"}

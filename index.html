@@ -451,6 +451,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
 
 <script src="js/native.js"></script>
 <script src="i18n/i18n.js"></script>
+<script src="js/lernplan.js"></script>
 <script>
 (async () => { await I18N.ready; const WL=window.WL, T=I18N.t, LANG=I18N.lang, GC=window.MYNA_GAME||{}, TAL=Object.assign({wortGesprochen:5,satzGesprochen:15,alphabetFertig:15,wortBaum:20},GC.taler||{});
   const $ = s => document.querySelector(s);
@@ -618,7 +619,11 @@ dialog p{margin:0 0 12px;color:#5a5296}
     player.play().catch(()=>{ talking(false); res(); }); }); }
   const audioCache=new Map();
   let ttsPauseUntil=0;
-  function getAudio(text, rate){ if(cfg.tts==="browser" || Date.now()<ttsPauseUntil) return Promise.resolve(null);
+  /* Vorab erzeugte Audiodateien für Wörter, Sätze und Laute (audio/manifest-<sprache>.json), sonst Gerätestimme */
+  let AUDIO={}; fetch("audio/manifest-"+LANG+".json").then(r=>r.ok?r.json():{}).then(m=>{ AUDIO=m||{}; }).catch(()=>{});
+  const anorm=t=>String(t).toLowerCase().replace(/[^\p{L}\p{N} ]/gu,"").replace(/\s+/g," ").trim();
+  function getAudio(text, rate){ const af=AUDIO[anorm(text)]; if(af) return fetch(af).then(r=>r.ok?r.blob():null).catch(()=>null);
+    if(cfg.tts==="browser" || Date.now()<ttsPauseUntil) return Promise.resolve(null);
     const key=(cfg.tts||"")+"|"+(rate||"")+"|"+text; if(audioCache.has(key)) return audioCache.get(key);
     const p=cloudAudio(text, rate).catch(e=>{ const m=String(e.message||"");
       if(/429/.test(m)){ ttsPauseUntil=Date.now()+60000; note("Google-Stimme: Gratis-Limit kurz erreicht, Myna spricht 1 Minute mit der Gerätestimme. Mit eingerichteter Abrechnung in AI Studio passiert das nicht."); }
@@ -944,6 +949,7 @@ Antworte NUR mit JSON in genau dieser Form:
   const WORDS_LONG=WL.WORDS_LONG;
   function wordIdeas(){ const age=+cfg.age||5; const pool=(age<=5?WORDS_SHORT.filter(w=>w.length<=5):WORDS_SHORT.concat(WORDS_LONG)).slice();
     const out=[]; const add=w=>{ w=String(w||"").replace(/[^A-Za-zÄÖÜäöüß]/g,""); if(w.length>=2 && w.length<=12 && !out.some(x=>x.toLowerCase()===w.toLowerCase())) out.push(cap(w)); };
+    if(window.Lern){ for(let i=0;i<3;i++){ const e=Lern.next("collect",{maxLen:8}); if(e) add(e.w); } if(out.length>=3) return out.slice(0,4); } /* Lernplan: neue und fällige Wörter */
     if(lastImageWord) add(lastImageWord);
     for(const f of facts){ const m=f.match(/:\s*([A-Za-zÄÖÜäöüß]{3,12})$/); if(m) add(m[1]); }
     while(out.length<3 && pool.length) add(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
@@ -1989,6 +1995,8 @@ Antworte NUR mit JSON in genau dieser Form:
 .rg-boost small{display:block;font-size:.75rem;color:#fff}.rg-boost i{display:block;height:8px;border-radius:6px;background:#ffe66d;margin-top:4px}
 .rg-talk{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);background:#fffdf5;color:#2a2160;border-radius:24px;padding:12px 26px;text-align:center;pointer-events:none;box-shadow:0 8px 0 #0004;border:5px solid #ffd36e;min-width:220px}
 .rg-talk .em{font-size:2.8rem;line-height:1.1}.rg-talk .w{font:900 clamp(2.2rem,8vw,3.8rem) Nunito,sans-serif;letter-spacing:2px}.rg-talk .st{font:800 1.05rem Nunito,sans-serif;margin-top:2px}
+.rg-fx{position:absolute;left:50%;top:30%;font-size:6rem;z-index:5;pointer-events:none;transform:translate(-50%,-50%)}.rg-fx.bounce{animation:fxB 1.2s ease 1}.rg-fx.hop{animation:fxH .5s ease 4}.rg-fx.drive{animation:fxD 2.1s ease-in 1}
+@keyframes fxB{0%{transform:translate(-50%,-50%) scale(.2)}40%{transform:translate(-50%,-50%) scale(1.3)}100%{transform:translate(-50%,-50%) scale(1);opacity:0}}@keyframes fxH{50%{transform:translate(-50%,-90%)}}@keyframes fxD{0%{transform:translate(-50%,-50%) scaleX(-1)}30%{transform:translate(-60%,-50%) scaleX(-1)}100%{transform:translate(-50%,-50%) translateX(60vw) scaleX(-1);opacity:0}}
 .rg-talk.listen{border-color:#ff7ab6}.rg-talk .rg-said{margin-top:8px;font:900 1.2rem Nunito,sans-serif;border:0;border-radius:16px;padding:12px 20px;background:#5ee6c4;color:#2a2160;box-shadow:0 4px 0 #2fb89a}.rg-talk .w.sent{font-size:clamp(1.6rem,5vw,2.6rem);letter-spacing:0;max-width:80vw}
 .rg-boss{background:#2a1450dd;color:#fff;border-radius:12px;padding:3px 10px;font:800 .95rem Nunito,sans-serif;pointer-events:none;text-align:center}
 .rg-micask{position:absolute;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;z-index:5}
@@ -2331,7 +2339,7 @@ Antworte NUR mit JSON in genau dieser Form:
       g.textAlign="center"; g.textBaseline="middle"; g.font="110px sans-serif"; g.fillText(e||"📜",100,132); g.fillStyle="#2a2160"; g.font="900 "+(w.length>7?70:92)+"px Nunito, Arial Black, sans-serif"; g.fillText(w,320,136);
       const t=new T.CanvasTexture(c); t.anisotropy=4; return t; }
     function spawnSign(){ if(S.sign||S.phase!=="day") return; const pp=player.position; const ts=trees.filter(t=>{ const d=Math.hypot(t.x-pp.x,t.z-pp.z); return d>6&&d<24; }); if(!ts.length) return;
-      const t=ts[Math.floor(Math.random()*ts.length)], [w,e]=RG_WORDS[Math.floor(Math.random()*RG_WORDS.length)];
+      const t=ts[Math.floor(Math.random()*ts.length)], le=window.Lern&&Lern.next("collect"), [w,e]=le?[le.w,le.bild]:RG_WORDS[Math.floor(Math.random()*RG_WORDS.length)]; S.signId=le&&le.id;
       const g=new T.Group(); const tx=signTex(cap(w),e); const pl=new T.Mesh(new T.PlaneGeometry(2.4,1.2),new T.MeshBasicMaterial({map:tx,transparent:true,side:T.DoubleSide})); g.add(pl);
       const st=new T.Mesh(new T.CylinderGeometry(.05,.05,1,6),new T.MeshLambertMaterial({color:0x8a5a2b})); st.position.y=-1.0; g.add(st);
       const ring=new T.Mesh(new T.TorusGeometry(1.0,.06,8,28),new T.MeshBasicMaterial({color:0xffe066})); ring.rotation.x=Math.PI/2; ring.position.y=-1.35; g.add(ring);
@@ -2340,12 +2348,12 @@ Antworte NUR mit JSON in genau dieser Form:
     function tickSign(dt){ if(S.phase!=="day"){ dropSign(); return; } S.signT=(S.signT||20)-dt; if(!S.sign&&S.signT<=0){ S.signT=35; spawnSign(); }
       const sg=S.sign; if(!sg) return; sg.g.lookAt(camera.position.x,sg.g.position.y,camera.position.z); sg.ring.rotation.z+=dt*2; sg.g.position.y=8.5+Math.sin(performance.now()/400)*.12;
       const pp=player.position; if(Math.hypot(pp.x-sg.x,pp.z-sg.z)>30){ dropSign(); return; }
-      if(!S.talk && pp.y>5.5 && Math.hypot(pp.x-sg.x,pp.z-sg.z)<1.8 && (S.signAsk||0)<performance.now()){ S.signAsk=performance.now()+6000; S.forceTalk={text:sg.w,letter:false,emoji:sg.e,sign:true}; talk(true); } }
+      if(!S.talk && pp.y>5.5 && Math.hypot(pp.x-sg.x,pp.z-sg.z)<1.8 && (S.signAsk||0)<performance.now()){ S.signAsk=performance.now()+6000; S.forceTalk={text:sg.w,id:S.signId,letter:false,emoji:sg.e,sign:true}; talk(true); } }
     function clearLetters(){ for(const l of S.letters){ scene.remove(l.m); scene.remove(l.ring); } S.letters=[]; }
     function ensureLetters(){ const nd=S.word[S.idx]; if(!nd) return; if(!S.letters.some(l=>l.ch===nd)) spawnLetter(nd);
       while(S.letters.length<7){ let ch; if(Math.random()<.45){ ch=S.word[S.idx+1+Math.floor(Math.random()*Math.max(1,S.word.length-S.idx-1))]||nd; } else { do{ ch=ALPHA[Math.floor(Math.random()*26)]; }while(ch===nd); } spawnLetter(ch); } }
-    function newWord(){ if(!S.deck.length) S.deck=[...RG_WORDS].sort(()=>Math.random()-.5); const [w,e]=S.deck.pop(); S.word=w; S.emoji=e; S.idx=0; clearLetters(); ensureLetters(); wordHUD();
-      rgStop(); rgSay("Neues Wort: "+cap(w)+"!"); rgSayL(w); rgSay("Finde zuerst das "+Lwie(w[0])+"!"); }
+    function newWord(){ const le=window.Lern&&Lern.next("collect"); if(le){ S.word=le.w.toUpperCase(); S.emoji=le.bild; S.wordId=le.id; } else { if(!S.deck.length) S.deck=[...RG_WORDS].sort(()=>Math.random()-.5); const [w,e]=S.deck.pop(); S.word=w; S.emoji=e; } S.idx=0; clearLetters(); ensureLetters(); wordHUD();
+      const w=S.word; rgStop(); rgSay("Neues Wort: "+cap(w)+"!"); rgSayL(w); rgSay("Finde zuerst das "+Lwie(w[0])+"!"); }
     function collect(l){ const nd=S.word[S.idx]; scene.remove(l.m); scene.remove(l.ring); S.letters=S.letters.filter(o=>o!==l);
       if(l.ch===nd){ sfx("good"); S.idx++; wordHUD();
         if(S.idx>=S.word.length){ earnTaler(TAL.alphabetFertig,"Wort fertig!"); if(isHost()) netSend({t:"taler",n:TAL.alphabetFertig,w:"Wort fertig!"}); S.budget+=26; S.wordsToday++; S.words.push(S.word); S.swordLvl++; setSword(); celebrate(); clearLetters();
@@ -2655,7 +2663,7 @@ Antworte NUR mit JSON in genau dieser Form:
 
     // ---------- Mond-Taler: Spielgeld (nie mit echtem Geld kaufbar), pro Gerät gespeichert ----------
     const TALER_KEY="rg.taler"+PK(); S.taler=store.get(TALER_KEY,0);
-    function talerHUD(){ $("#rg-taler").innerHTML=`🪙 ${S.taler} <small>Mond-Taler · ${S.level>=2?"⭐ Level 2 – Sätze":"Level 1 · "+Math.min(20,S.spoken||0)+"/20 Wörter"}</small>`; }
+    function talerHUD(){ const ls=window.Lern&&Lern.stats(); $("#rg-taler").innerHTML=`🪙 ${S.taler} <small>Mond-Taler · ${ls?"Stufe "+ls.stufe+" · "+ls.sitzt+"/"+ls.total+" sitzen":S.level>=2?"⭐ Level 2 – Sätze":"Level 1 · "+Math.min(20,S.spoken||0)+"/20 Wörter"}</small>`; }
     function earnTaler(n,why){ S.taler+=n; store.set(TALER_KEY,S.taler); talerHUD(); const el=document.createElement("div"); el.className="rg-coin"; el.textContent="+"+n+" 🪙"+(why?" "+why:"");
       const rr=root.getBoundingClientRect(); el.style.left=(rr.width/2-60)+"px"; el.style.top=(rr.height*.45)+"px"; root.append(el); let tr=$("#rg-taler").getBoundingClientRect(), tx=tr.left-rr.left-rr.width/2+80, ty=tr.top-rr.top-rr.height*.45;
       if(player.visible&&pv.myna){ const v=new T.Vector3(); pv.myna.g.getWorldPosition(v); v.project(camera); if(v.z<1){ tx=(v.x+1)/2*rr.width-rr.width/2+60-30; ty=(1-v.y)/2*rr.height-rr.height*.45-10; } mynaFlap(); } /* Münze fliegt zu Myna */
@@ -2808,8 +2816,14 @@ Antworte NUR mit JSON in genau dieser Form:
       return best>=.6; } // nachsichtig: die meisten Wörter genügen
     function levelUp(){ S.level=2; store.set(LVL_KEY,2); talerHUD(); celebrate(); poof(player.position,30); bannerLocal("🎉 LEVEL 2!<br>Jetzt sagst du kurze Sätze – das gibt mehr Taler!",4.5); setTimeout(()=>{ stopSpeaking(); sayChunk("Super! Level zwei! Jetzt sagst du kurze Sätze."); },2600); }
     function pickTalk(){ if(S.forceTalk){ const f=S.forceTalk; S.forceTalk=null; return f; }
-      if(S.level>=2 && Math.random()<.45){ const [t,e]=RG_SENT[Math.floor(Math.random()*RG_SENT.length)]; return {text:t,letter:false,sentence:true,emoji:e}; } const nd=S.phase==="day"&&S.word?S.word[S.idx]:null; if(nd&&Math.random()<.35) return {text:nd,letter:true,emoji:"🔤"};
+      const nd=S.phase==="day"&&S.word?S.word[S.idx]:null; if(nd&&Math.random()<.3) return {text:nd,id:"L-"+nd,letter:true,emoji:"🔤"};
+      const le=window.Lern&&Lern.next("speak"); if(le) return {text:le.w,id:le.id,letter:false,sentence:!!le.satz,emoji:le.bild,fx:le.fx,anim:le.anim,bonus:le.bonus};
+      if(S.level>=2 && Math.random()<.45){ const [t,e]=RG_SENT[Math.floor(Math.random()*RG_SENT.length)]; return {text:t,letter:false,sentence:true,emoji:e}; }
       const [w,e]=RG_WORDS[Math.floor(Math.random()*RG_WORDS.length)]; return {text:w,letter:false,emoji:e}; }
+    /* kleiner Spass-Effekt zum Wort: Tiere machen ihr Geräusch, Fahrzeuge fahren los */
+    function wordFx(t){ const d=document.createElement("div"); d.className="rg-fx "+(t.anim||"bounce"); d.textContent=t.emoji||"⭐"; root.append(d); setTimeout(()=>d.remove(),2200); if(t.fx){ setTimeout(()=>sayChunk(t.fx),700); } }
+    function lernResult(t,ok){ if(!window.Lern||!t.id) return; const r=Lern.result(t.id,ok); talerHUD();
+      if(r.neueStufe!=null){ setTimeout(()=>{ celebrate(); poof(player.position,30); bannerLocal("🎉 Stufe "+r.neueStufe+" ist offen!<br>Super gelernt!",4.5); stopSpeaking(); sayChunk("Super! Stufe "+r.neueStufe+" ist offen!"); },1800); } }
     const talkSay=t=>t.letter?Lsay(t.text):t.sentence?t.text:cap(t.text);
     function showTalk(t,st){ const el=$("#rg-talk"), mic=$("#rg-mic"); if(!t){ el.hidden=true; mic.classList.remove("on"); return; }
       el.hidden=false; el.className="rg-talk"+(st==="listen"?" listen":""); const w=t.letter?t.text.toUpperCase()+" "+t.text.toLowerCase():t.sentence?t.text:cap(t.text);
@@ -2872,10 +2886,10 @@ Antworte NUR mit JSON in genau dieser Form:
       catch(e){ setMic("bad"); return e&&e.name==="NotFoundError"?"nodevice":"denied"; } }
     async function talk(fromTap){ if(S.phase==="end"||S.phase==="intro"||S.ko) return;
       if(S.talk){ if(S.talk.wait&&fromTap){ S.talk.wait(); } return; }
-      if(S.noMic){ const t=pickTalk(); S.talk=t; showTalk(t,"say"); stopSpeaking(); sayChunk("Sag: "+talkSay(t)+"!"); await Promise.race([speechDone(), new Promise(r=>setTimeout(r,3500))]); if(S.talk===t) showTalk(t,"tapsay"); return; } /* Tippen statt Sprechen */
+      if(S.noMic){ const t=pickTalk(); S.talk=t; showTalk(t,"say"); stopSpeaking(); sayChunk("Sag:"); sayChunk(talkSay(t)+"!"); await Promise.race([speechDone(), new Promise(r=>setTimeout(r,3500))]); if(S.talk===t) showTalk(t,"tapsay"); return; } /* Tippen statt Sprechen */
       if(!canHear()){ setMic("none"); if(!S.noMic){ micHelp("none"); return; } }
       else { const m=await ensureMic(); if(m==="later") return; if(m!=="ok"){ if(cfg.okey||mode==="proxy"){ S.useAI=true; } else { micHelp(m); return; } } }
-      const t=pickTalk(); S.talk=t; showTalk(t,"say"); stopSpeaking(); sayChunk("Sag: "+talkSay(t)+"!");
+      const t=pickTalk(); S.talk=t; showTalk(t,"say"); stopSpeaking(); sayChunk("Sag:"); sayChunk(talkSay(t)+"!");
       await Promise.race([speechDone(), new Promise(r=>setTimeout(r,3500))]); await new Promise(r=>setTimeout(r,150));
       if(!canHear()){ showTalk(t,"listen"); await new Promise(r=>setTimeout(r,3200)); if(S.talk===t) talkWin(t); return; } // ohne Spracherkennung: Ehrlich-Modus
       for(let tries=0;tries<2;tries++){ if(!S.on||S.talk!==t) return; showTalk(t,"listen"); let r=await hearOnce(t,t.sentence?9000:6000);
@@ -2886,13 +2900,13 @@ Antworte NUR mit JSON in genau dieser Form:
         if(S.talk!==t) return;
         if(talkOk(t,r.alts)){ talkWin(t); return; }
         if(tries===0){ showTalk(t,"again"); sayChunk("Fast! Nochmal: "+talkSay(t)+"!"); await Promise.race([speechDone(), new Promise(r=>setTimeout(r,2600))]); await new Promise(r=>setTimeout(r,150)); } }
-      if(S.talk===t){ S.talk=null; showTalk(null); sayChunk("Gut probiert! Drück nochmal auf das Mikrofon."); } }
+      if(S.talk===t){ S.talk=null; showTalk(null); lernResult(t,false); mynaNod(); sfx("good"); bannerLocal("👍 Gut probiert!<br><small>Das Wort kommt später nochmal.</small>",2.5); sayChunk("Gut probiert! Das üben wir später nochmal."); } }
     function boostHUD(){ const el=$("#rg-boost"); el.hidden=!S.boost; if(S.boost) el.innerHTML=`${"⚡".repeat(S.boost)} ${BOOST[S.boost].n}<small>${S.boost>=3?"🦘 Riesen-Sprünge!":"🦘 Höhere Sprünge"}</small><i></i>`; }
     function tickBoost(dt){ if(!S.boost) return; S.boostT-=dt; if(S.boostT<=0){ S.boost--; S.boostT=S.boost?BOOST_T:0; boostHUD(); if(!S.boost) micHint("🎤 Sag ein Wort, dann wirst du wieder schnell!"); }
       const bi=document.querySelector("#rg-boost i"); if(bi){ const w=Math.round(S.boostT/BOOST_T*50)*2+"%"; if(bi.style.width!==w) bi.style.width=w; } }
     function nearBoss(){ const pp=player.position; let best=null, bd=40; for(const m of S.monsters){ if(!m.boss||m.dead) continue; const d=Math.hypot(m.g.position.x-pp.x,m.g.position.z-pp.z); if(d<bd){ bd=d; best=m; } } return best; }
-    function talkWin(t){ S.talk=null; showTalk(null); mynaNod(); mynaFlap(); if(!S.useAI&&SR) setMic("ok"); S.boost=Math.min(3,S.boost+(t.sentence?2:1)); S.boostT=BOOST_T*(t.sentence?1.6:1); boostHUD(); sfx("good");
-      if(t.sentence){ earnTaler(TAL.satzGesprochen,"Satz!"); feed(10,10); } else if(!t.letter){ earnTaler(TAL.wortGesprochen,""); S.spoken++; store.set(SPK_KEY,S.spoken); if(S.level<2&&S.spoken>=20) setTimeout(levelUp,1500); }
+    function talkWin(t){ S.talk=null; showTalk(null); mynaNod(); mynaFlap(); lernResult(t,true); if(!t.letter) wordFx(t); if(!S.useAI&&SR) setMic("ok"); S.boost=Math.min(3,S.boost+(t.sentence?2:1)); S.boostT=BOOST_T*(t.sentence?1.6:1); boostHUD(); sfx("good");
+      if(t.sentence){ earnTaler(TAL.satzGesprochen*(t.bonus?2:1),t.bonus?"Bonus!":"Satz!"); feed(10,10); } else if(!t.letter){ earnTaler(TAL.wortGesprochen*(t.bonus?2:1),t.bonus?"Bonus!":""); S.spoken++; store.set(SPK_KEY,S.spoken); if(!window.Lern&&S.level<2&&S.spoken>=20) setTimeout(levelUp,1500); }
       if(t.letter){ feed(15,15); setTimeout(()=>yum("🔤","Buchstaben-Snack!"),300); } else feed(6,6);
       if(t.sign&&S.sign){ poof(S.sign.g.position,16); dropSign(); S.boost=Math.min(3,S.boost+1); boostHUD(); setTimeout(()=>bannerLocal("📜 Wort-Baum geschafft! Extra-Tempo! ⚡",2.5),2300); if(typeof earnTaler==="function") earnTaler(TAL.wortBaum,"Wort-Baum"); }
       if(S.phase==="build"){ const nb=t.sentence?20:10; if(isClient()) netSend({t:"blocks",n:nb}); else { S.budget+=nb; info(); } setTimeout(()=>bannerLocal("🧱 +"+nb+" Blöcke! Weiterbauen!",2.2),400); }
@@ -2985,7 +2999,7 @@ Antworte NUR mit JSON in genau dieser Form:
     function pickMin(m){ S.picked=m; sfx("tick"); if(!NET.connected) return startRound(m);
       netSend({t:"pick",m}); const d=pickUI(`<h2>⏱️ ${m} Minuten</h2><p>🔵 Warte, bis Spieler 2 auf OK drückt …</p>`);
       S.pickT=setTimeout(()=>{ if(S.phase!=="pick") return; const b=document.createElement("button"); b.className="skip"; b.textContent="▶️ Ohne Warten starten"; b.onpointerdown=e=>{ e.stopPropagation(); startRound(S.picked); }; d.append(b); },20000); }
-    function startRound(m){ clearTimeout(S.pickT); closePick(); S.roundMin=m; S.dayLen=m*60; S.bonus=0; S.bonusFull=false; setPhase("day"); }
+    function startRound(m){ if(window.Lern){ Lern.neueRunde(); if(STORE&&Lern.gratisFertig()&&window.MynaFamily) setTimeout(()=>MynaFamily.askParents(),1500); } clearTimeout(S.pickT); closePick(); S.roundMin=m; S.dayLen=m*60; S.bonus=0; S.bonusFull=false; setPhase("day"); }
     function clientPick(m){ S.roundMin=m; const d=pickUI(`<h2>⏱️ Spieler 1 hat <b>${m} Minuten</b> gewählt</h2><button class="ok">✅ OK</button>`); stopSpeaking(); sayChunk("Spieler eins hat "+m+" Minuten gewählt. Drück auf OK!");
       d.querySelector(".ok").onpointerdown=e=>{ e.stopPropagation(); netSend({t:"ok"}); pickUI(`<h2>👍 Gleich geht's los!</h2>`); sfx("good"); }; }
     // ---------- Bonuszeit: jedes richtig gesprochene Wort +10 s (max. +2 Min pro Runde) ----------
