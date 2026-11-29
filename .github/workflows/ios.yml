@@ -9,6 +9,8 @@ jobs:
   build:
     runs-on: macos-latest
     defaults: { run: { working-directory: app } }
+    env:
+      HAS_ASC: ${{ secrets.ASC_API_KEY_P8 != '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -19,13 +21,14 @@ jobs:
         run: npm run www
       - name: Firebase-Datei für iOS
         env: { GOOGLE_SERVICE_PLIST: "${{ secrets.GOOGLE_SERVICE_INFO_PLIST }}" }
-        run: if [ -n "$GOOGLE_SERVICE_PLIST" ]; then echo "$GOOGLE_SERVICE_PLIST" > ios/App/App/GoogleService-Info.plist; else echo "Hinweis: GOOGLE_SERVICE_INFO_PLIST fehlt"; fi
+        run: |
+          if [ -n "$GOOGLE_SERVICE_PLIST" ]; then echo "$GOOGLE_SERVICE_PLIST" > ios/App/App/GoogleService-Info.plist; else echo "Hinweis: GOOGLE_SERVICE_INFO_PLIST fehlt"; fi
       - run: npx cap sync ios
       - name: Prüf-Build (Simulator, ohne Signatur)
         working-directory: app/ios/App
         run: xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build | tail -40
       - name: TestFlight (automatische Signatur mit App-Store-Connect-API-Schlüssel)
-        if: ${{ env.ASC_KEY != '' }}
+        if: env.HAS_ASC == 'true'
         env:
           ASC_KEY: ${{ secrets.ASC_API_KEY_P8 }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
