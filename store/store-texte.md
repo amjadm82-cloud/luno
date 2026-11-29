@@ -1,0 +1,148 @@
+# MynaLingua – Store-Texte und Datenschutz-Angaben
+
+Anbieter: Medisonia GmbH, Im langen Loh 147A, 4054 Basel, UID CHE-492.098.227
+Bundle ID / Package: `com.medisonia.mynalingua` · Kategorie: Bildung (Apple: Kids, 6–8) · Support: support@mynalingua.com
+Datenschutz-URL: https://mynalingua.com/datenschutz/ (EN: /en/privacy/) · Nutzungsbedingungen: https://mynalingua.com/nutzungsbedingungen/ (EN: /en/terms/) · Konto löschen: https://mynalingua.com/konto-loeschen/
+
+---
+
+## Deutsch
+
+**App-Name:** MynaLingua
+**Untertitel (Apple, max. 30):** Lernspiele: Lesen & Sprechen
+**Kurzbeschreibung (Google, max. 80):** Myna, der sprechende Vogel: Buchstaben, Wörter und Sätze spielend lernen.
+**Werbetext (Apple, max. 170):** Neu: Block-Welt mit Autohaus und gesundem Mond-Markt. Wörter sagen, Haus bauen, zusammen spielen – ohne Werbung und ohne Tracking.
+**Stichwörter (Apple, max. 100 Zeichen):** lesen,lernen,buchstaben,abc,sprechen,kinder,erstklässler,wörter,deutsch,englisch,schule,vorschule
+
+**Beschreibung:**
+Hallo, ich bin Myna – ich spreche alles nach!
+
+MynaLingua ist eine Lern-App für Kinder von 6 bis 8 Jahren. Mit Myna, dem freundlichen sprechenden Vogel, lernen Kinder Buchstaben, Wörter und erste Sätze auf Deutsch oder Englisch – in kurzen Spielen, die Spass machen.
+
+SPIELE
+• Buchstaben-Ballons, -Rennen, -Karussell, -Lauf und Raketen-Flug: Buchstaben in der richtigen Reihenfolge finden
+• Lese-Rallye: Buchstaben, Wörter und Sätze lesen und dafür Turbo im Rennen bekommen
+• Robo-Flitzer: Wörter und Sätze sammeln
+• Länder-Spiel: Flaggen und Hauptstädte entdecken
+• Block-Welt 3D: Wörter sprechen, mit Blöcken ein eigenes Haus bauen, Autos im Autohaus kaufen, im Mond-Markt gesund essen und Monster-Nächte überstehen
+
+SPRECHEN STATT NUR TIPPEN
+Kinder sagen die Wörter laut, Myna hört zu. Die Spracherkennung läuft über das Gerät, Aufnahmen werden nicht gespeichert. Ohne Mikrofon geht es auch mit Tippen.
+
+ZUSAMMEN SPIELEN
+Zwei Geschwister spielen im eigenen Familienraum – ohne Chat, ohne fremde Personen, ohne öffentliche Lobby.
+
+FÜR ELTERN
+• Elternbereich mit Elternsperre
+• Bis zu 4 Kinderprofile – nur Vorname und Tierbild, kein Geburtsdatum, keine Fotos
+• Optionales Elternkonto: Fortschritt auf allen Geräten
+• Keine Werbung, kein Tracking, keine Analyse-Tools
+• Spielgeld in den Spielen kann nie mit echtem Geld gekauft werden
+• Offline spielbar (ausser Zusammen-Spielen und Kauf)
+
+MYNALINGUA FAMILIE
+Ein Teil der Spiele ist gratis. Mit „MynaLingua Familie“ sind alle Spiele offen: CHF 10 pro Monat oder CHF 60 pro Jahr (nur CHF 5 pro Monat), jeweils 7 Tage gratis. Das Abo verlängert sich automatisch, wenn es nicht mindestens 24 Stunden vor Ablauf gekündigt wird. Kündigen jederzeit in den Abo-Einstellungen von Apple bzw. Google Play. Familienfreigabe bei Apple ist möglich.
+
+Datenschutz: https://mynalingua.com/datenschutz/
+Nutzungsbedingungen: https://mynalingua.com/nutzungsbedingungen/
+
+**Bildunterschriften der Screenshots:** 1 Myna spricht alles nach · 2 Buchstaben finden · 3 Wörter sprechen · 4 Bauen, fahren, gesund essen · 5 Zusammen spielen
+
+---
+
+## English
+
+**App name:** MynaLingua
+**Subtitle (Apple, max. 30):** Learning games: read & speak
+**Short description (Google, max. 80):** Myna, the talking bird: learn letters, words and sentences through play.
+**Promotional text (Apple, max. 170):** New: Block World with a car dealer and a healthy Moon Market. Say words, build a house, play together – no ads, no tracking.
+**Keywords (Apple, max. 100 characters):** reading,phonics,abc,letters,speaking,kids,words,spelling,german,english,school,learn
+
+**Description:**
+Hi, I'm Myna – I repeat everything you say!
+
+MynaLingua is a learning app for children aged 6 to 8. With Myna, the friendly talking bird, children learn letters, words and first sentences in English or German – in short, fun games.
+
+GAMES
+• Letter Balloons, Race, Carousel, Run and Rocket Flight: find the letters in the right order
+• Reading Rally: read letters, words and sentences and earn turbo for the race
+• Robo Racer: collect words and sentences
+• Countries Game: discover flags and capitals
+• Block World 3D: say words, build your own house with blocks, buy cars at the car dealer, eat healthy food at the Moon Market and survive monster nights
+
+SPEAK, DON'T JUST TAP
+Children say the words out loud and Myna listens. Speech recognition runs through the device; recordings are not stored. Without a microphone, children can tap instead.
+
+PLAY TOGETHER
+Two siblings play in their own family room – no chat, no strangers, no public lobby.
+
+FOR PARENTS
+• Parents' area with parental gate
+• Up to 4 child profiles – first name and animal picture only, no date of birth, no photos
+• Optional parent account: progress on all devices
+• No ads, no tracking, no analytics tools
+• Play money in the games can never be bought with real money
+• Plays offline (except playing together and purchases)
+
+MYNALINGUA FAMILY
+Some games are free. “MynaLingua Family” unlocks all games: CHF 10 per month or CHF 60 per year (only CHF 5 per month), each with a 7-day free trial. The subscription renews automatically unless cancelled at least 24 hours before the end of the period. Cancel any time in your Apple or Google Play subscription settings. Apple Family Sharing is supported.
+
+Privacy: https://mynalingua.com/en/privacy/
+Terms: https://mynalingua.com/en/terms/
+
+**Screenshot captions:** 1 Myna repeats everything · 2 Find letters · 3 Speak words · 4 Build, drive, eat healthy · 5 Play together
+
+---
+
+## Abos (App Store Connect und Google Play gleich anlegen)
+
+| | Monatlich | Jährlich |
+|---|---|---|
+| Produkt-ID | `mynalingua_family_monthly` | `mynalingua_family_yearly` |
+| Preis | CHF 10.00 | CHF 60.00 |
+| Gratis-Test | 7 Tage | 7 Tage |
+| Abo-Gruppe (Apple) | MynaLingua Familie | MynaLingua Familie |
+| RevenueCat | Paket `$rc_monthly` | Paket `$rc_annual` |
+
+RevenueCat: Entitlement `premium`, Offering `default` mit beiden Paketen. Familienfreigabe in App Store Connect bei beiden Abos einschalten.
+
+---
+
+## Apple „App Privacy“ (Datenschutz-Angaben)
+
+Tracking: **Nein** (keine Daten werden zum Tracking genutzt).
+
+| Datentyp | Erhoben? | Mit Identität verknüpft | Zweck |
+|---|---|---|---|
+| Kontaktinfo → E-Mail-Adresse | Ja (nur mit Elternkonto) | Ja | App-Funktionalität |
+| Kennungen → Benutzer-ID | Ja (Konto-ID, anonyme Kauf-ID) | Ja | App-Funktionalität |
+| Käufe → Kaufverlauf | Ja | Ja | App-Funktionalität |
+| Nutzerinhalte → Sonstige (Spitzname, Tierbild, Spielstand) | Ja (nur mit Elternkonto) | Ja | App-Funktionalität |
+| Audiodaten | Nein (Spracherkennung des Geräts, keine Übertragung an uns) | – | – |
+| Standort, Kontakte, Fotos, Browserverlauf, Suchverlauf, Diagnose, Nutzungsdaten, Werbedaten | Nein | – | – |
+
+Kids-Kategorie: Altersgruppe 6–8. Keine Drittanbieter-Werbung oder -Analyse. Externe Links, Käufe und Konto nur hinter der Elternsperre.
+
+## Google Play „Datensicherheit“
+
+- Daten werden verschlüsselt übertragen: **Ja**
+- Nutzer können die Löschung beantragen: **Ja** (in der App und unter https://mynalingua.com/konto-loeschen/)
+- Daten an Dritte weitergegeben: **Nein** (nur Auftragsbearbeiter: Google Firebase, RevenueCat)
+- Erhobene Daten (alle optional, nur mit Elternkonto bzw. Kauf):
+  - Persönliche Daten → E-Mail-Adresse (Kontoverwaltung), Nutzer-IDs (App-Funktionalität)
+  - Finanzdaten → Kaufverlauf (App-Funktionalität)
+  - App-Aktivitäten → Sonstige nutzergenerierte Inhalte: Spitzname, Tierbild, Spielstand (App-Funktionalität)
+- Nicht erhoben: Standort, Audio (wird nicht gespeichert oder übertragen), Fotos, Kontakte, Geräte-IDs für Werbung, Absturz- und Nutzungsanalyse
+- Zielgruppe: Kinder 6–8 (Familienrichtlinie), Teilnahme an „Lehrerempfehlung“ optional beantragen
+
+## Altersfreigabe (Fragebogen)
+
+Keine Gewalt ausser comichaften Fantasie-Monstern ohne Blut (Apple: „Zeichentrick-/Fantasy-Gewalt: selten/mild“), keine Glücksspiele, kein unkontrollierter Webzugang, keine Kommunikation mit Fremden, kein nutzergenerierter Inhalt für andere sichtbar. Erwartet: Apple 4+ (Kids 6–8), Google PEGI 7 / USK 6.
+
+## Hinweise für die App-Prüfung (Review Notes)
+
+- Elternsperre: Rechenaufgabe (zweistellig × einstellig) oder Zahl aus Zahlwörtern eintippen.
+- Gratis: Buchstaben-Ballons, Lese-Rallye, Länder-Spiel, Block-Welt 1× zum Ausprobieren. Übrige Spiele: Abo „MynaLingua Familie“ (Sandbox).
+- Konto ist optional; alle Spiele funktionieren ohne Konto. Konto löschen: Elternbereich → Elternkonto → Konto löschen.
+- Zusammen spielen braucht zwei Geräte mit demselben Elternkonto oder Familien-Code.
+- Test-Elternkonto für die Prüfung: (vor dem Einreichen anlegen und hier eintragen)
