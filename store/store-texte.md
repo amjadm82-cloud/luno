@@ -33,7 +33,7 @@ SPRECHEN STATT NUR TIPPEN
 Kinder sagen die Wörter laut, Myna hört zu. Die Spracherkennung läuft über das Gerät, Aufnahmen werden nicht gespeichert. Ohne Mikrofon gibt es kleine Tipp-Aufgaben. Punkte gibt es nur für richtige Antworten.
 
 ZUSAMMEN SPIELEN
-Zwei Geschwister spielen im eigenen Familienraum – ohne Chat, ohne fremde Personen, ohne öffentliche Lobby.
+Bis zu 6 Kinder spielen zusammen – Geschwister im eigenen Familienraum und, wenn beide Eltern zustimmen, Cousins oder Freunde aus verbundenen Familien. Ohne Chat, ohne fremde Personen, ohne öffentliche Lobby.
 
 FÜR ELTERN
 • Elternbereich mit Elternsperre
@@ -84,7 +84,7 @@ SPEAK, DON'T JUST TAP
 Children say the words out loud and Myna listens. Speech recognition runs through the device; recordings are not stored. Without a microphone there are small tap tasks. Points only for correct answers.
 
 PLAY TOGETHER
-Two siblings play in their own family room – no chat, no strangers, no public lobby.
+Up to 6 children play together – siblings in their own family room and, if both parents agree, cousins or friends from connected families. No chat, no strangers, no public lobby.
 
 FOR PARENTS
 • Parents' area with parental gate
@@ -137,9 +137,11 @@ Tracking: **Nein** (keine Daten werden zum Tracking genutzt).
 | Kontaktinfo → E-Mail-Adresse | Ja (nur mit Elternkonto) | Ja | App-Funktionalität |
 | Kennungen → Benutzer-ID | Ja (Konto-ID, anonyme Kauf-ID) | Ja | App-Funktionalität |
 | Käufe → Kaufverlauf | Ja | Ja | App-Funktionalität |
-| Nutzerinhalte → Sonstige (Spitzname, Tierbild, Spielstand) | Ja (nur mit Elternkonto) | Ja | App-Funktionalität |
+| Nutzerinhalte → Sonstige (Spitzname, Tierbild, Spielfigur, Spielstand) | Ja (nur mit Elternkonto) | Ja | App-Funktionalität |
 | Audiodaten | Nein (Spracherkennung des Geräts, keine Übertragung an uns) | – | – |
 | Standort, Kontakte, Fotos, Browserverlauf, Suchverlauf, Diagnose, Nutzungsdaten, Werbedaten | Nein | – | – |
+
+Freundes-Familien: Spitzname, Tierbild und Spielfigur sind nur für Familien sichtbar, die BEIDE Eltern im Elternbereich bestätigt haben (Code 24 h, einmalig) – kein Chat, keine Texteingabe, keine Fremden, keine öffentliche Lobby.
 
 Kids-Kategorie: Altersgruppe 5 und jünger (Alternative 6–8; die App ist ab 4 Jahren gemacht). Keine Drittanbieter-Werbung oder -Analyse. Externe Links, Käufe und Konto nur hinter der Elternsperre.
 
@@ -151,13 +153,13 @@ Kids-Kategorie: Altersgruppe 5 und jünger (Alternative 6–8; die App ist ab 4 
 - Erhobene Daten (alle optional, nur mit Elternkonto bzw. Kauf):
   - Persönliche Daten → E-Mail-Adresse (Kontoverwaltung), Nutzer-IDs (App-Funktionalität)
   - Finanzdaten → Kaufverlauf (App-Funktionalität)
-  - App-Aktivitäten → Sonstige nutzergenerierte Inhalte: Spitzname, Tierbild, Spielstand (App-Funktionalität)
+  - App-Aktivitäten → Sonstige nutzergenerierte Inhalte: Spitzname, Tierbild, Spielfigur, Spielstand (App-Funktionalität; Spitzname/Figur nur für von beiden Eltern bestätigte Freundes-Familien sichtbar)
 - Nicht erhoben: Standort, Audio (wird nicht gespeichert oder übertragen), Fotos, Kontakte, Geräte-IDs für Werbung, Absturz- und Nutzungsanalyse
 - Zielgruppe: Kinder ab 4 (Altersgruppen «bis 5» und «6–8», Familienrichtlinie), Teilnahme an „Lehrerempfehlung“ optional beantragen
 
 ## Altersfreigabe (Fragebogen)
 
-**Keine Gewalt:** kein Schlagen, Kämpfen oder Schiessen, keine Angst- oder Grusel-Inhalte. Die «Buchstaben-Diebe» (Kicher-Geist, Mond-Drachi) sind freundlich, kichern und geben Buchstaben zurück. Beim Autorennen gibt es keinen Crash-Schaden. Apple-Fragebogen: überall «Keine». Keine Glücksspiele, kein unkontrollierter Webzugang, keine Kommunikation mit Fremden, kein nutzergenerierter Inhalt für andere sichtbar. **Erwartet: Apple 4+, Google/IARC PEGI 3 / USK 0.**
+**Keine Gewalt:** kein Schlagen, Kämpfen oder Schiessen, keine Angst- oder Grusel-Inhalte. Die «Buchstaben-Diebe» (Kicher-Geist, Mond-Drachi) sind freundlich, kichern und geben Buchstaben zurück. Beim Autorennen gibt es keinen Crash-Schaden. Apple-Fragebogen: überall «Keine». Keine Glücksspiele, kein unkontrollierter Webzugang, keine Kommunikation mit Fremden (kein Chat, kein Text). Spitzname und Spielfigur sind nur für von beiden Eltern bestätigte Freundes-Familien sichtbar; IARC-Frage «Können Nutzer interagieren?»: Ja, nur eingeschränkt (gemeinsames Spielen ohne Kommunikation, nur mit Zustimmung der Eltern). **Erwartet: Apple 4+, Google/IARC PEGI 3 / USK 0.**
 
 ## Hinweise für die App-Prüfung (Review Notes)
 

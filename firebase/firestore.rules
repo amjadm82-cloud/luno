@@ -5,12 +5,29 @@ service cloud.firestore {
     function signedIn() { return request.auth != null; }
     function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
     function isMember(uid) { return signedIn() && exists(/databases/$(db)/documents/families/$(uid)/members/$(request.auth.uid)); }
+    function famDev(uid) { return isOwner(uid) || isMember(uid); }
+    function link(code) { return get(/databases/$(db)/documents/links/$(code)).data; }
 
     match /families/{uid} {
       allow read, write: if isOwner(uid);
       allow read: if isMember(uid);
       match /kids/{kid} {
         allow read, write: if isOwner(uid) || isMember(uid);
+      }
+      // Freundes-Familien: families/A/friends/B – A liest; B darf seine Karte (Kinder: Vorname + Figur, Einladung) bei A nur pflegen,
+      // wenn B die Verbindung selbst angefragt hat oder A die Verbindung schon bestätigt hat. Entfernen dürfen beide Seiten.
+      match /friends/{other} {
+        allow read: if famDev(uid);
+        allow create, update: if famDev(uid)
+          || (famDev(other) && (exists(/databases/$(db)/documents/families/$(other)/requests/$(uid))
+                                || exists(/databases/$(db)/documents/families/$(other)/friends/$(uid))));
+        allow delete: if famDev(uid) || famDev(other);
+      }
+      // Anfrage von Familie B an Familie A – nur mit gültigem, noch freiem Einladungs-Code von A
+      match /requests/{other} {
+        allow read, delete: if isOwner(uid);
+        allow create: if isOwner(other) && link(request.resource.data.code).from == uid && link(request.resource.data.code).to == other
+          && link(request.resource.data.code).exp > request.time.toMillis();
       }
       // Geräte der Familie (Gerätegrenze der Abo-Stufe: 2 / 4 / 6 gleichzeitig)
       match /devices/{dev} {
@@ -22,6 +39,14 @@ service cloud.firestore {
         allow create: if signedIn() && request.auth.uid == member
           && request.resource.data.code == get(/databases/$(db)/documents/families/$(uid)).data.familyCode;
       }
+    }
+    // Einladungs-Codes für Freundes-Familien: 24 Stunden gültig, einmalig (erst «to» setzen, dann löscht A den Code nach Bestätigung)
+    match /links/{code} {
+      allow get: if signedIn();
+      allow create: if signedIn() && request.resource.data.from == request.auth.uid && request.resource.data.exp <= request.time.toMillis() + 86400000 + 60000;
+      allow update: if signedIn() && !("to" in resource.data) && resource.data.exp > request.time.toMillis()
+        && request.resource.data.to == request.auth.uid && request.resource.data.from == resource.data.from && request.resource.data.exp == resource.data.exp;
+      allow delete: if signedIn() && resource.data.from == request.auth.uid;
     }
     // Familien-Code → Familienraum (nur einzeln abrufbar, nicht auflistbar)
     match /codes/{code} {

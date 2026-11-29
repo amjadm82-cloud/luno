@@ -7,6 +7,7 @@ const prof={tab:{viewport:{width:1280,height:800},userAgent:'Mozilla/5.0 (Linux;
   phone:{viewport:{width:844,height:390},userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1',hasTouch:true,isMobile:true,deviceScaleFactor:3},
   desk:{viewport:{width:1280,height:800}}}[dev];
 const mkCtx=async(perm=true)=>{ const ctx=await b.newContext(Object.assign({permissions:perm?['microphone']:[]},prof));
+ if(process.env.MAXP) await ctx.route('**/config/spiel.json',async r=>{ const j=JSON.parse(require('fs').readFileSync('/home/claude/luno/config/spiel.json','utf8')); j.mehrspieler={maxSpieler:+process.env.MAXP}; r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(j)}); });
  if(process.env.MUND) await ctx.route('**/config/spiel.json',async r=>{ const j=JSON.parse(require('fs').readFileSync('/home/claude/luno/config/spiel.json','utf8')); j.mundbild.aktiv=true; j.mundbild.basisUrl='http://127.0.0.1:8808/'; r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(j)}); });
  const wav=fs.readFileSync(__dirname+'/tone.wav').toString('base64');
  await ctx.route('https://texttospeech.googleapis.com/**', r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({audioContent:wav})}));

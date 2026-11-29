@@ -76,7 +76,7 @@ for (const lang of LANGS) {
   if (!ONLY_LIST) fs.writeFileSync(path.join(root, `audio/manifest-${lang}.json`), JSON.stringify(man));
   console.log(`${lang}: ${Object.keys(man).length - 3} Texte, ${man.__laute.length} Laute`); }
 if (!ONLY_LIST) fs.writeFileSync(path.join(root, "store/laute-pruefen.md"), ["# Laute zum Abhören (Teil A3)", "",
-  "Jeden Laut einzeln anhören (Ordner `audio/de` bzw. `audio/en`). Klingt einer falsch: in `js/laute.js` die Lautschrift (IPA) anpassen, die Datei löschen und auf GitHub «Audio» (auftrag = audio) nochmal starten – es wird nur die fehlende Datei neu erzeugt.", "",
+  "Am einfachsten: `store/laute-alle-de.mp3` und `store/laute-alle-en.mp3` (alle Laute in der Reihenfolge der Tabelle, vor jedem Laut ein Piepton). Oder jeden Laut einzeln anhören (Ordner `audio/de` bzw. `audio/en`). Klingt einer falsch: in `js/laute.js` die Lautschrift (IPA) anpassen, die Datei löschen und auf GitHub «Audio» (auftrag = audio) nochmal starten – es wird nur die fehlende Datei neu erzeugt.", "",
   "| Sprache | Laut | Ersatztext | Lautschrift | Datei | ok? |", "|---|---|---|---|---|---|", ...lautRows, ""].join("\n"));
 fs.rmSync(TMP, { recursive: true, force: true });
 console.log(`Fertig: ${made} neue Dateien, ${failed} Fehler, ${chars} Zeichen${ONLY_LIST ? " (würden erzeugt)" : ""}`);

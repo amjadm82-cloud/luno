@@ -10,4 +10,10 @@ EN8={
 "pro Jahr":"per year","pro Monat":"per month","Aktuelles Abo":"Current plan","Wechseln":"Switch",
 "Familien-Code für ein weiteres Gerät:":"Family code for another device:","Geräte":"Devices","dieses Gerät":"this device","spielt gerade":"playing now",
 "wartet (Gerätegrenze)":"waiting (device limit)","nicht aktiv":"not active","Entfernen":"Remove","Gerät entfernen?":"Remove device?",
+"lädt dich ein!":"is inviting you!","Mitspielen":"Join in","Später":"Later","Freundes-Familien verbinden geht mit dem Elternkonto auf dem ersten Gerät.":"Connecting friend families works with the parent account on the first device.",
+"Cousins, Nachbarn oder Freunde mit eigenem MynaLingua-Konto. Erst wenn beide Eltern zustimmen, sehen die Kinder sich beim «Zusammen spielen» – nur Vorname und Figur, kein Chat.":"Cousins, neighbours or friends with their own MynaLingua account. Only when both parents agree do the children see each other under “Play together” – first name and character only, no chat.",
+"So sehen andere Familien euch:":"How other families see you:","möchte sich verbinden.":"would like to connect.","Bestätigen":"Confirm","Ablehnen":"Decline","wartet auf Bestätigung der anderen Familie":"waiting for the other family to confirm",
+"Einladungs-Code erstellen":"Create invitation code","Gültig 24 Stunden, nur einmal. Die andere Familie gibt ihn in ihrem Elternbereich ein, danach bestätigst du hier.":"Valid for 24 hours, single use. The other family enters it in their parents' area, then you confirm here.",
+"Code einer anderen Familie eingeben:":"Enter another family's code:","Jetzt muss die andere Familie bestätigen.":"Now the other family needs to confirm.","Verbunden!":"Connected!","Verbindung zu dieser Familie entfernen?":"Remove the connection to this family?","Verbindung entfernt.":"Connection removed.",
+"Freundes-Familien":"Friend families","Mit wem spielst du?":"Who are you playing with?","Meine Familie":"My family","Einladen":"Invite","Einladung geschickt!":"Invitation sent!","Los":"Go",
 }

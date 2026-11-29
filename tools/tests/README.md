@@ -23,3 +23,8 @@ Vorbereitung: `npm i playwright peerjs peer three@0.128` im Test-Ordner, Web-Ser
 | race2.js (`node run.js race2.js mp tab`) | Rennen zu zweit im Familienraum: Einladung, Mitfahren, jeder sieht das andere Auto |
 | sTracks.js [strecken] | Alle 5 Strecken (Mond-Stadt, Wüste, Schnee-Berge, Küste, Nacht-Stadt) und neue Autos starten ohne Fehler |
 | sLauf.js | Myna-Lauf 3D: Start, Spurwechsel, Buchstaben-Tor, Jetpack, Ende mit Taler |
+| sAbo.js (+ mockfb_srv.js) | Teil E: Abo-Stufen – Familie 2 Kinder/2 Geräte, 3. Profil und 3. Gerät gesperrt mit Hinweis, gleichzeitige Geräte, Geräteliste, Wechsel auf Familie Plus → 4 frei |
+| sLaender.js | Teil C: Länder-Spiel im Flugmodus (nur localhost), 8 Stufen, Flaggen, eigene Karte, Freischalten; keine KI-Spiele, keine Schlüssel-Felder mehr |
+| sMulti.js (`node run.js sMulti.js mp tab`) | Teil B: 4 Spieler in der Block-Welt (jeder sieht 3 Figuren), Rennen zu viert (echte Autos statt Computer-Gegner) |
+| sVoll.js (`MAXP=3 node run.js sVoll.js mp tab`) | Teil B: Raum voll → weiterer Spieler wird freundlich abgewiesen |
+| sFreunde.js (+ mockfb_srv.js) | Teil B: Freundes-Familien – Code 24 h/einmalig, erst nach Bestätigung sichtbar, fremder Code abgewiesen, Einladung, Entfernen wirkt sofort (neuer Raum) |

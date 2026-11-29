@@ -119,8 +119,13 @@
     const me=mkCarObj(o.car,true); me.name=o.playerName||T_("Du"); me.me=true;
     const types=(o.aiTypes||["buggy","kombi","pickup","suv"]).filter(t=>t!==o.car).slice(0,3); while(types.length<3) types.push("buggy");
     const ai=types.map((t,i)=>{ const c=mkCarObj(t,false); c.name=["Kiko","Mimi","Bo"][i]; c.x=[-2.6,2.6,0][i]; c.s=-(i+1)*7; c.tx=c.x; c.base=cfg.tempo*cfg.gegnerTempo*(1-i*.04); return c; });
-    me.s=0; me.x=0; let remote=null; if(o.net&&o.net.connected){ remote=ai.shift(); sc.remove(remote.g); const rc=mkCarObj(o.remoteCar||"buggy",false); rc.name=o.otherName||T_("Spieler 2"); rc.remote=true; rc.s=-5; rc.x=2.6; remote=rc; }
-    const all=()=>[me,...ai,...(remote?[remote]:[])];
+    me.s=0; me.x=0;
+    /* Mitspieler aus dem Familienraum (bis 5): je ein echtes Auto, ersetzt einen Computer-Gegner */
+    const remotes=new Map(), LANE=[2.6,-2.6,0,2.6,-2.6];
+    const addRemote=(id,car,name)=>{ if(remotes.has(id)) return remotes.get(id); if(ai.length){ const a=ai.shift(); sc.remove(a.g); } const rc=mkCarObj(car||"buggy",false); rc.name=name||T_("Spieler")+" "+id; rc.remote=true; rc.s=-5*(remotes.size+1); rc.x=LANE[remotes.size%5]; remotes.set(id,rc); return rc; };
+    if(o.net&&o.remoteCar) addRemote(o.remoteId||1,o.remoteCar,o.otherName);
+    let remote=null; /* (alt) erstes Mitspieler-Auto */
+    const all=()=>[me,...ai,...remotes.values()];
     const L=TR.L, LAPS=cfg.runden, END=L*LAPS;
     /* Buchstaben-Tore */
     const GATES=[.12,.29,.45,.62,.78,.92].map(f=>({s:f*L,letters:null,meshes:[],passed:-1}));
@@ -154,9 +159,9 @@
     /* Ablauf */
     let phase="count", cT=3.6, last=performance.now(), raf=0, finishOrder=[], hint=0, fpsAcc=0, fpsN=0, lastPos=4, curveCount=0;
     const lapEl=$("[data-lap]",d), posEl=$("[data-pos]",d);
-    A={net:msg=>{ if(remote&&msg.t==="rcPos"){ remote.ns=msg.s; remote.nx=msg.x; remote.vel=msg.v; } if(msg.t==="rcGo"&&waiting){ waiting=false; } }};
+    A={net:msg=>{ if(msg.t==="rcPos"&&o.net){ const r=addRemote(msg._p||1,msg.car,msg.nm); remote=remote||r; r.ns=msg.s; r.nx=msg.x; r.vel=msg.v; } if(msg.t==="rcGo"&&waiting){ waiting=false; } }};
     let waiting=!!(o.net&&o.net.connected&&o.mp==="inviter"); let waitT=10;
-    A.dbg={me,ai,TR,END,GATES,L,get word(){ return word; },get idx(){ return idx; },get phase(){ return phase; },get tal(){ return tal; },get remote(){ return remote; },get waiting(){ return waiting; },get cT(){ return cT; }};
+    A.dbg={me,ai,TR,END,GATES,L,get word(){ return word; },get idx(){ return idx; },get phase(){ return phase; },get tal(){ return tal; },get remote(){ return remote; },get remotes(){ return [...remotes.values()]; },get waiting(){ return waiting; },get cT(){ return cT; }};
     newWord(); GATES.forEach(setGate);
     say(T_("Achtung, fertig …"));
     const place=c=>{ const sorted=all().slice().sort((a,b)=>(b.done?1e9-b.doneAt:b.s)-(a.done?1e9-a.doneAt:a.s)); return sorted.indexOf(c)+1; };
@@ -174,7 +179,7 @@
       else if(phase!=="race") me.vel*=.96;
       /* Gegner (einfache Stufe: langsamer) */
       for(const c of ai){ if(phase==="race"&&!c.done){ const rb=me.s-c.s>40?1.08:c.s-me.s>40?.9:1; const target=c.base*rb; c.vel+=(target-c.vel)*Math.min(1,dt); c.s+=c.vel*dt; if(Math.random()<dt*.25) c.tx=[-2.6,0,2.6][Math.floor(Math.random()*3)]; c.x+=(c.tx-c.x)*Math.min(1,dt*1.2); c.steer=(c.tx-c.x)*-.3; } }
-      if(remote){ if(remote.ns!=null){ remote.s+=(remote.ns-remote.s)*Math.min(1,dt*6); remote.x+=(remote.nx-remote.x)*Math.min(1,dt*6); } }
+      for(const r of remotes.values()){ if(r.ns!=null){ r.s+=(r.ns-r.s)*Math.min(1,dt*6); r.x+=(r.nx-r.x)*Math.min(1,dt*6); } }
       /* weiches Abprallen zwischen Autos (kein Schaden) */
       const cs=all(); for(let i=0;i<cs.length;i++) for(let j=i+1;j<cs.length;j++){ const a=cs[i], b=cs[j]; const ds=a.s-b.s, dx=a.x-b.x; if(Math.abs(ds)<3.6&&Math.abs(dx)<1.9){ const push=(1.9-Math.abs(dx))*.5*(dx>=0?1:-1); if(!a.remote) a.x+=push; if(!b.remote) b.x-=push; if(a===me||b===me){ if(!me.soft){ me.soft=.8; sfx("tick"); } } } } me.soft=Math.max(0,(me.soft||0)-dt);
       /* Tore und Taler */
@@ -190,7 +195,7 @@
       const pl=place(me); posEl.textContent="🏆 "+T_("Platz")+" "+pl+"/"+all().length; if(phase==="race"&&pl<lastPos&&me.s>20){ msg("🚀 "+T_("Überholt!"),1.4); } lastPos=pl;
       hint-=dt; if(phase==="race"&&hint<=0){ hint=9; const sp=sample(TR,me.s+25), sp0=sample(TR,me.s); const ang=Math.abs(Math.atan2(sp.t.x,sp.t.z)-Math.atan2(sp0.t.x,sp0.t.z)); if(ang>.35&&ang<6){ curveCount++; if(curveCount%2) { msg("🌀 "+T_("Super Kurve!"),1.4); say(T_("Super Kurve!")); } } }
       /* Netz */
-      if(o.net&&o.net.connected){ A.nt=(A.nt||0)-dt; if(A.nt<=0){ A.nt=.12; o.net.send({t:"rcPos",s:+me.s.toFixed(2),x:+me.x.toFixed(2),v:+me.vel.toFixed(1)}); } }
+      if(o.net&&o.net.connected){ A.nt=(A.nt||0)-dt; if(A.nt<=0){ A.nt=.12; o.net.send({t:"rcPos",s:+me.s.toFixed(2),x:+me.x.toFixed(2),v:+me.vel.toFixed(1),car:o.car,nm:o.playerName||""}); } }
       /* Darstellung */
       for(const c of all()) putCar(c,dt);
       if(me.driver){ Figur.tick(me.driver,dt,{sit:true}); } if(TR.snow){ TR.snow.position.set(me.g.position.x,me.g.position.y-((now/1000*3)%60)+30,me.g.position.z); }

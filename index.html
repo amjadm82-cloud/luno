@@ -1790,9 +1790,14 @@ dialog p{margin:0 0 12px;color:#5a5296}
       yaw:Math.PI, pitch:.55, joy:{x:0,y:0}, hurtT:0, swing:0, vy:0, onGround:true, raf:0, last:performance.now(), on:true, wrong:0, faceYaw:0, deck:[...RG_WORDS].sort(()=>Math.random()-.5), budget:0, spawnT:0, kills:0, bonus:0, roundMin:5, tool:"build", sel:"diamond", plan:false, buildLen:120};
     const key=(x,y,z)=>x+","+y+","+z, cell=v=>Math.round(v);
     // ---------- Netzwerk (privater Familien-Raum, nur Spieldaten, kein Chat) ----------
-    const NET={role:window.MYNA_SOLO?"solo":RG_PLAYER===2?"client":"host", peer:null, conn:null, connected:false, poseT:0, stateT:0, last:{}};
+    /* Bis zu 6 Spieler (config/spiel.json → mehrspieler.maxSpieler): Spieler 1 ist Gastgeber und verteilt alles (Stern), jeder sieht die Figur der anderen */
+    const MAXP=Math.max(2,+(((window.MYNA_GAME||{}).mehrspieler||{}).maxSpieler)||6);
+    const NET={role:window.MYNA_SOLO?"solo":RG_PLAYER===2?"client":"host", peer:null, conn:null, connected:false, poseT:0, stateT:0, last:{}, conns:new Map(), others:new Map(), figs:new Map(), names:new Map(), keyP:new Map(), me:RG_PLAYER===2?0:1};
     const isHost=()=>NET.role==="host"&&NET.connected, isClient=()=>NET.role==="client"&&NET.connected;
-    const netSend=o=>{ try{ if(NET.conn&&NET.conn.open) NET.conn.send(o); }catch{} };
+    const netSend=o=>{ try{ if(NET.role==="host"){ for(const c of NET.conns.keys()) if(c.open&&c.ok) c.send(o); } else if(NET.conn&&NET.conn.open) NET.conn.send(o); }catch{} };
+    const MYK=(RG_PLAYER===2?"c":"h")+Math.random().toString(36).slice(2,6); /* Kennung dieses Geräts für eigene Autos */
+    const RELAY=new Set(["p","fig","rcPos","rcGo","rcInvite","wishfx","hello","rent","carback"]); /* vom Gastgeber an alle anderen weitergereicht */
+    const myName=()=>{ try{ const pr=window.MynaFamily&&MynaFamily.active&&MynaFamily.active(); return (pr&&pr.name)||cfg.name||""; }catch(e){ return cfg.name||""; } };
     const rgSay=(t,r)=>{ sayChunk(t,r); if(isHost()) netSend({t:"say",x:t,r}); };
     const rgSayL=w=>{ sayLetters(w); if(isHost()) netSend({t:"sayL",x:w}); };
     const rgStop=()=>{ stopSpeaking(); if(isHost()) netSend({t:"stop"}); };
@@ -2024,7 +2029,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
       hyper:{n:"Kristall-Hyper",e:"🔷",price:800,max:32,acc:26,len:4.5,wid:1.95,seat:[-.38,.92,-.15],d:"Traumauto: das schnellste Auto der Welt"},
       ufo:{n:"Ufo-Gleiter",e:"🛸",price:(GC.preise&&GC.preise.ufo)||600,max:26,acc:20,len:3.6,wid:3.6,seat:[0,1.55,0],off:1,fly:1,d:"Fliegt über alles – aus dem Weltall!"}};
     const RENT=(GC.miete&&GC.miete.taler)||20, RENT_S=(GC.miete&&GC.miete.sekunden)||60; // Miete für ein fremdes Auto: 20 Taler, 1 Minute – der Besitzer bekommt das Geld
-    const ownerOf=c=>{ const m=/^own(\d)-/.exec(c&&c.id||""); return m?+m[1]:0; }, foreign=c=>{ const o=ownerOf(c); return !!o&&o!==RG_PLAYER; };
+    const ownerOf=c=>{ const m=/^own([^-]+)-/.exec(c&&c.id||""); return m?m[1]:0; }, foreign=c=>{ const o=ownerOf(c); return !!o&&o!==MYK; };
     /* Glanz-Spiegelung für Lack und Glas (eigener Himmel, kein Bild nötig) */
     const ENV=(()=>{ try{ const c=document.createElement("canvas"); c.width=256; c.height=128; const g=c.getContext("2d"); const gr=g.createLinearGradient(0,0,0,128); gr.addColorStop(0,"#5aa8ff"); gr.addColorStop(.45,"#dff1ff"); gr.addColorStop(.5,"#ffffff"); gr.addColorStop(.55,"#9aa3ad"); gr.addColorStop(1,"#3a4048"); g.fillStyle=gr; g.fillRect(0,0,256,128);
       g.fillStyle="#ffffff"; for(let i=0;i<6;i++) g.fillRect(20+i*40,40,22,10); const t=new T.CanvasTexture(c); t.mapping=T.EquirectangularReflectionMapping; const pm=new T.PMREMGenerator(renderer); const e=pm.fromEquirectangular(t).texture; pm.dispose(); t.dispose(); return e; }catch(e){ return null; } })();
@@ -2195,12 +2200,12 @@ dialog p{margin:0 0 12px;color:#5a5296}
       if((c.y||0)>.05){ c.y=0; c.vy=0; carSafe(c,c.x,c.z); carMesh(c,0); } /* in der Luft ausgestiegen: Flieger landet sicher am Boden */
       const sx=Math.cos(c.h), sz=-Math.sin(c.h), r=carCirc[c.type].r+.8; placeSafe(c.x+sx*r,c.z+sz*r); carUI(); if(!quiet) sfx("tick"); }
     function carUI(){ const d=S.drive; if(typeof flyUI==="function") flyUI(); $("#rg-jump").className="rg-btn "+(d?"gas":"jump"); $("#rg-jump").innerHTML=d?"⏩<small>Gas</small>":"🦘<small>Springen</small>"; $("#rg-sword").className="rg-btn "+(d?"brake":"sword"); $("#rg-sword").innerHTML=d?"🛑<small>Bremse</small>":"⚔️<small>Schlagen</small>"; S.driveBtn=""; driveBtn(); }
-    const rented=c=>S.rent&&c&&S.rent.id===c.id, pName=n=>"Spieler "+n;
+    const rented=c=>S.rent&&c&&S.rent.id===c.id, pName=n=>typeof n==="string"?(NET.names.get(NET.keyP.get(n))||"Besitzer"):(NET.names.get(n)||("Spieler "+n));
     function rentCar(c){ if(!c||!foreign(c)) return; if(!spendTaler(RENT)){ bannerLocal("🔑 Das ist das Auto von "+pName(ownerOf(c))+".<br>Mieten kostet "+RENT+" 🪙 – sag Wörter, dann bekommst du Taler!",3.5); sfx("bad"); return; }
-      S.rent={id:c.id,until:Date.now()+RENT_S*1000,owner:ownerOf(c)}; netSend({t:"rent",id:c.id,n:RENT,ty:c.type}); enterCar(c); bannerLocal("🔑 Gemietet für 1 Minute!<br><small>"+pName(S.rent.owner)+" bekommt deine "+RENT+" 🪙. Danach fährt das Auto zurück.</small>",3.5); }
+      S.rent={id:c.id,until:Date.now()+RENT_S*1000,owner:ownerOf(c)}; netSend({t:"rent",id:c.id,n:RENT,ty:c.type,to:S.rent.owner}); enterCar(c); bannerLocal("🔑 Gemietet für 1 Minute!<br><small>"+pName(S.rent.owner)+" bekommt deine "+RENT+" 🪙. Danach fährt das Auto zurück.</small>",3.5); }
     function returnCar(id,px,pz){ const c=S.cars.find(q=>q.id===id); if(!c||c.driver==="me") return; c.driver=null; c.spd=0; carHead(c,0); poof({x:c.x,y:1,z:c.z},10); carSafe(c,px+3,pz+1); carMesh(c,0); poof({x:c.x,y:1,z:c.z},10); }
     function tickRent(){ if(!S.rent) return; const left=S.rent.until-Date.now(); if(left>0) return; const id=S.rent.id; S.rent=null; if(S.drive&&S.drive.id===id) exitCar(true);
-      bannerLocal("⏰ Mietzeit vorbei!<br><small>Das Auto fährt zurück zu seinem Besitzer.</small>",3); netSend({t:"carback",id}); if(other) returnCar(id,other.position.x,other.position.z); S.driveBtn=""; }
+      bannerLocal("⏰ Mietzeit vorbei!<br><small>Das Auto fährt zurück zu seinem Besitzer.</small>",3); netSend({t:"carback",id,to:ownerOf({id})}); if(other) returnCar(id,other.position.x,other.position.z); S.driveBtn=""; }
     function driveBtn(){ tickRent(); const b=$("#rg-drive"); let txt="", out=false; const rl=S.rent?Math.max(0,Math.ceil((S.rent.until-Date.now())/1000)):0, rt=S.rent?" · 🔑 "+Math.floor(rl/60)+":"+String(rl%60).padStart(2,"0"):"";
       if(S.drive){ txt="🚪 Aussteigen"+(rented(S.drive)?rt:""); out=true; } else if(!S.ko&&S.phase!=="end"&&S.phase!=="intro"){ const c=nearCar(); if(c){ txt=foreign(c)&&!rented(c)?"🔑 Mieten "+RENT+" 🪙":VEH[c.type].e+" Fahren"+(rented(c)?rt:""); S.nearC=c; } }
       if(S.driveBtn===txt) return; S.driveBtn=txt; b.hidden=!txt; b.textContent=txt; b.className="rg-drive"+(out?" out":""); }
@@ -2323,7 +2328,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
     // ✕ oben rechts und Tippen neben das Fenster schliessen jedes Fenster (Läden, Schloss, Mikrofon-Hilfe)
     root.addEventListener("pointerdown",e=>{ const ov=e.target.closest(".rg-shop,.rg-mhelp"); if(!ov) return; if(e.target.closest(".rg-xbtn")||e.target===ov){ e.stopPropagation(); e.preventDefault(); if(ov.classList.contains("rg-mhelp")) S.noMic=true; ov.remove(); } },true);
     function buyCar(k){ const V=VEH[k]; if(S.owned.includes(k)) return; if(V.free){ if((S.spoken||0)<V.free){ sfx("bad"); return; } } else if(!spendTaler(V.price)){ sfx("bad"); return; } S.owned.push(k); store.set(OWN_KEY,S.owned);
-      const c=addCar(k,"own"+RG_PLAYER+"-"+k,24,13,Math.PI/2); carSafe(c,28,13); carMesh(c,0); vroom(k); celebrate(); bannerLocal("🎉 "+V.e+" "+V.n+" gehört jetzt dir – für immer!<br><small>Er steht vor dem Autohaus.</small>",3.5); }
+      const c=addCar(k,"own"+MYK+"-"+k,24,13,Math.PI/2); carSafe(c,28,13); carMesh(c,0); vroom(k); celebrate(); bannerLocal("🎉 "+V.e+" "+V.n+" gehört jetzt dir – für immer!<br><small>Er steht vor dem Autohaus.</small>",3.5); }
     /* ---------- Autorennen (js/rennen.js) ---------- */
     { const sg=new T.Group(); const post=new T.Mesh(new T.CylinderGeometry(.12,.12,3.2,10),new T.MeshStandardMaterial({color:0xffffff})); post.position.y=1.6; sg.add(post);
       const cvs=document.createElement("canvas"); cvs.width=256; cvs.height=128; const cx=cvs.getContext("2d"); for(let i=0;i<8;i++) for(let j=0;j<4;j++){ cx.fillStyle=(i+j)%2?"#2a2160":"#fff"; cx.fillRect(i*32,j*32,32,32); } cx.fillStyle="#ffd36e"; cx.fillRect(16,24,224,80); cx.fillStyle="#2a2160"; cx.font="900 52px sans-serif"; cx.textAlign="center"; cx.textBaseline="middle"; cx.fillText("RENNEN",128,66);
@@ -2340,11 +2345,11 @@ dialog p{margin:0 0 12px;color:#5a5296}
       if(conn&&!invite) netSend({t:"rcInvite",car:pick,track:trk}); if(conn&&invite) netSend({t:"rcGo",car:pick});
       const GR=Object.assign({taler:[30,20,10,5],runden:2,gegnerTempo:.8,tempo:10},GC.rennen||{});
       Rennen.start({T,car:pick,track:trk,makeCar:mkCar,carInfo:k=>VEH[k],fig:Figur.load(),config:GR,nextWord:()=>window.Lern&&Lern.next("collect"),
-        say:x=>{ stopSpeaking(); sayChunk(x); },sfx,speak:raceSpeak,net:conn?{connected:true,send:netSend}:null,mp:invite?"joiner":"inviter",remoteCar:invite&&invite.car,otherName:pName(RG_PLAYER===1?2:1),playerName:pName(RG_PLAYER),
+        say:x=>{ stopSpeaking(); sayChunk(x); },sfx,speak:raceSpeak,net:NET.role!=="solo"?{get connected(){ return NET.connected; },send:netSend}:null,mp:invite?"joiner":"inviter",remoteCar:invite&&invite.car,remoteId:(invite&&invite._p)||1,otherName:pName((invite&&invite._p)||1),playerName:myName()||pName(NET.me||RG_PLAYER),
         aiTypes:Object.keys(VEH).filter(k=>!VEH[k].fly&&k!==pick&&k!=="ufo").sort(()=>Math.random()-.5).slice(0,3),
         onEnd:r=>{ S.paused=false; S.last=performance.now(); root.style.visibility=""; const tot=(r.prize||0)+(r.coins||0); if(tot>0) earnTaler(tot,"Rennen"); if(r.place) setTimeout(()=>bannerLocal("🏁 Platz "+r.place+"! +"+tot+" 🪙",3),400); if(r.again) setTimeout(()=>startRace(),400); } }); }
-    function raceInvite(o){ if(!window.Rennen||Rennen.active()) return; const d=document.createElement("div"); d.className="rg-shop"; d.innerHTML='<div class="box" style="max-width:460px;text-align:center"><button class="rg-xbtn" aria-label="Schliessen">✕</button><h2>🏁 '+pName(RG_PLAYER===1?2:1)+' startet ein Rennen!</h2><p>Willst du mitfahren?</p><button class="close" data-ja style="background:#5ee6c4">🚗 Ja, mitfahren!</button></div>'; root.append(d);
-      stopSpeaking(); sayChunk("Rennen! Willst du mitfahren?"); d.querySelector("[data-ja]").onpointerdown=e=>{ e.stopPropagation(); d.remove(); startRace(o); }; setTimeout(()=>{ if(d.isConnected) d.remove(); },15000); }
+    function raceInvite(o){ if(!window.Rennen||Rennen.active()) return; const d=document.createElement("div"); d.className="rg-shop"; d.innerHTML='<div class="box" style="max-width:460px;text-align:center"><button class="rg-xbtn" aria-label="Schliessen">✕</button><h2>🏁 '+pName(o._p||1)+' startet ein Rennen!</h2><p>Willst du mitfahren?</p><button class="close" data-ja style="background:#5ee6c4">🚗 Ja, mitfahren!</button></div>'; root.append(d);
+      stopSpeaking(); sayChunk("Rennen! Willst du mitfahren?"); d.querySelector("[data-ja]").onpointerdown=e=>{ e.stopPropagation(); d.remove(); startRace(o); }; setTimeout(()=>{ if(d.isConnected) d.remove(); },30000); }
     S.startRace=startRace;
     function nearSite(){ const pp=S.drive?{x:S.drive.x,y:0,z:S.drive.z}:player.position; if(pp.y>2) return null; for(const [id,[x,z]] of Object.entries(DOORS)){ if(id==="castle"&&typeof castleUI!=="function") continue; if(Math.hypot(pp.x-x,pp.z-z)<3.2) return id; } return null; }
     function siteBtn(){ const b=$("#rg-site"), id=(S.ko||S.phase==="end"||S.phase==="intro")?null:nearSite(); const txt=id==="sweets"?"🍎 Mond-Markt":id==="carshop"?"🚘 Autohaus":id==="castle"?"🏰 Kristall-Schloss":id==="race"?"🏁 Rennen":""; if(b.dataset.t===txt) return; b.dataset.t=txt; b.hidden=!txt; b.textContent=txt; b.dataset.id=id||""; }
@@ -2780,9 +2785,21 @@ dialog p{margin:0 0 12px;color:#5a5296}
     function spawnLetterAt(ch,x,z,y=1,id){ const m=new T.Mesh(letterGeo,letterMat(ch)); m.position.set(x,y,z); m.castShadow=true; scene.add(m);
       const ring=new T.Mesh(ringGeo,ringMat); ring.rotation.x=-Math.PI/2; ring.position.set(x,y>2?7.06:.06,z); scene.add(ring);
       const l={ch,m,ring,ph:Math.random()*6,by:y,id}; S.letters.push(l); return l; }
-    function onData(o){ if(!o||!S.on) return; NET.lastRx=performance.now(); if(o.t==="takeover"&&NET.role==="host"){ yieldRoom(); return; } if(o.t==="hb") return;
+    function onData(o,c){ if(!o||!S.on) return; NET.lastRx=performance.now(); if(c) c.lastRx=NET.lastRx;
+      if(NET.role==="host"&&c){ if(!c.ok){ if(o.t!=="hello") return; if(window.MynaFamily&&MynaFamily.allowedFam&&!MynaFamily.allowedFam(o.fam)){ try{ c.send({t:"denied"}); }catch{} setTimeout(()=>{ try{ c.close(); }catch{} },300); return; } hostAccept(c); }
+        o._p=c.pnum; if(RELAY.has(o.t)) for(const cc of NET.conns.keys()) if(cc!==c&&cc.open&&cc.ok) try{ cc.send(o); }catch{} }
+      if(o.t==="you"){ NET.me=o.n; NET.names.set(o.n,myName()); return; } if(o.t==="roomfull"||o.t==="denied"){ roomRefused(o.t); return; }
+      const sp=o._p||1; if(sp===NET.me) return; if(o.t==="hello"){ if(o.nm) NET.names.set(sp,o.nm); if(o.k) NET.keyP.set(o.k,sp); return; }
+      other=NET.others.get(sp)||null; S.otherFig=NET.figs.get(sp)||null; NET.cur=sp;
+      onData1(o); if(other) NET.others.set(sp,other); if(o.t==="fig") NET.figs.set(sp,o.c); }
+    function roomRefused(why){ NET.role="solo"; try{ NET.conn&&NET.conn.close(); }catch{} try{ NET.peer&&NET.peer.destroy(); }catch{} const w=$("#rg-wait"); if(w) w.remove();
+      bannerLocal(why==="roomfull"?"👥 Der Raum ist schon voll ("+MAXP+" Spieler). Du spielst alleine.":"🔒 Dieser Raum ist nur für die eigene Familie und verbundene Freundes-Familien.",4.5); }
+    function hostAccept(c){ if(c.ok) return; c.ok=true; NET.conn=c; NET.connected=true; const pp=player.position; sfx("win"); try{ c.send({t:"you",n:c.pnum}); c.send({t:"hello",nm:myName(),k:MYK,_p:1}); c.send({t:"fig",c:Figur.load()}); for(const [p,f] of NET.figs) c.send({t:"fig",c:f,_p:p}); for(const [p,n] of NET.names) if(p!==1) c.send({t:"hello",nm:n,k:[...NET.keyP].find(e=>e[1]===p)?.[0],_p:p}); }catch(e){}
+      bannerLocal("👥 "+(NET.names.get(c.pnum)||"Spieler "+c.pnum)+" spielt mit!",3); try{ c.send(fullOf()); c.send(stateOf()); c.send(poseOf()); if(S.phase==="pick"&&S.picked){ c.send({t:"pick",m:S.picked}); } else if(S.phase==="pick") askRound(); }catch(e){} }
+    function onData1(o){ if(o.t==="takeover"&&NET.role==="host"){ yieldRoom(); return; } if(o.t==="hb") return;
       if(o.t==="rcPos"||o.t==="rcGo"){ if(window.Rennen) Rennen.onNet(o); return; } if(o.t==="rcInvite"){ raceInvite(o); return; }
       if(o.t==="fig"){ S.otherFig=o.c; if(other){ const pos=other.position.clone(), ry=other.rotation.y, vis=other.visible; scene.remove(other); const n=makeBoy(o.c); n.g.userData.pv=n.pv; other=n.g; other.position.copy(pos); other.rotation.y=ry; other.visible=vis; } return; }
+      if(o.t==="gone"){ hideOther(NET.others.get(o.p)); return; }
       if(o.t==="p") applyPose(o);
       else if(o.t==="s" && NET.role==="client") applyState(o);
       else if(o.t==="full" && NET.role==="client"){ for(const b of [...S.blocks.values()]) removeBlock(b); for(const [x,y,z,k] of o.B) addBlock(x,y,z,k); }
@@ -2791,7 +2808,8 @@ dialog p{margin:0 0 12px;color:#5a5296}
       else if(o.t==="ui") bannerLocal(o.b,o.s);
       else if(o.t==="say") sayChunk(o.x,o.r); else if(o.t==="sayL") sayLetters(o.x); else if(o.t==="stop") stopSpeaking();
       else if(o.t==="hurt") hurt(o.n); else if(o.t==="sfx") sfx(o.k);
-      else if(o.t==="rent"){ earnTaler(o.n|0,"Miete"); const V=VEH[o.ty]||{e:"🚗",n:"Auto"}; bannerLocal("🔑 "+pName(RG_PLAYER===1?2:1)+" mietet deinen "+V.e+" "+V.n+" für 1 Minute.<br><small>Du bekommst "+(o.n|0)+" 🪙 – danach kommt er zurück zu dir!</small>",4); }
+      else if((o.t==="rent"||o.t==="carback")&&o.to&&o.to!==MYK){ /* gilt einem anderen Mitspieler */ }
+      else if(o.t==="rent"){ earnTaler(o.n|0,"Miete"); const V=VEH[o.ty]||{e:"🚗",n:"Auto"}; bannerLocal("🔑 "+pName(o._p||1)+" mietet deinen "+V.e+" "+V.n+" für 1 Minute.<br><small>Du bekommst "+(o.n|0)+" 🪙 – danach kommt er zurück zu dir!</small>",4); }
       else if(o.t==="carback"){ setTimeout(()=>returnCar(o.id,player.position.x,player.position.z),700); bannerLocal("🚗 Dein Auto ist wieder da!",2.5); }
       else if(o.t==="pick" && NET.role==="client") clientPick(o.m);
       else if(o.t==="taler" && NET.role==="client") earnTaler(o.n,o.w);
@@ -2808,12 +2826,22 @@ dialog p{margin:0 0 12px;color:#5a5296}
         
         else if(o.t==="done" && S.phase==="build") setPhase("night");
         else if(o.t==="blocks" && S.phase==="build"){ S.budget+=Math.min(20,o.n|0); info(); } } }
-    function hookConn(c){ const prev=NET.conn; NET.conn=c; if(prev&&prev!==c){ try{ prev.close(); }catch{} } /* neueste Verbindung gewinnt */
-      c.on("open",()=>{ NET.connected=true; NET.lastRx=performance.now(); sfx("win"); try{ c.send({t:"fig",c:Figur.load()}); }catch(e){} if(NET.role==="client"){ const pp=player.position; if(coveredAbove()||(Math.abs(pp.x)<4.5&&Math.abs(pp.z)<4.5)||!freeAt(pp.x,pp.y,pp.z)){ placeSafe(3,9); S.yaw=Math.PI; } } bannerLocal(NET.role==="host"?"👥 Spieler 2 ist da! Ihr spielt jetzt zusammen.":"👥 Verbunden mit Spieler 1!",3);
-        const w=$("#rg-wait"); if(w) w.remove(); if(NET.role==="host"){ netSend(fullOf()); netSend(stateOf()); netSend(poseOf()); if(S.phase==="pick"&&S.picked){ netSend({t:"pick",m:S.picked}); } else if(S.phase==="pick") askRound(); } });
-      c.on("data",onData);
+    function hookConn(c){
+      if(NET.role==="host"){ const used=new Set([...NET.conns.values()]); let n=0; for(let k=2;k<=MAXP;k++) if(!used.has(k)){ n=k; break; }
+        if(n){ c.pnum=n; NET.conns.set(c,n); c.lastRx=performance.now(); } /* Nummer sofort reservieren (mehrere Spieler gleichzeitig) */
+        c.on("open",()=>{ if(!n){ try{ c.send({t:"roomfull"}); }catch{} setTimeout(()=>{ try{ c.close(); }catch{} },300); return; } c.lastRx=performance.now(); });
+        c.on("data",d=>onData(d,c)); c.on("close",()=>connClosed(c)); c.on("error",()=>connClosed(c)); return; }
+      const prev=NET.conn; NET.conn=c; if(prev&&prev!==c){ try{ prev.close(); }catch{} } /* neueste Verbindung gewinnt */
+      c.on("open",()=>{ NET.connected=true; NET.lastRx=performance.now(); try{ c.send({t:"hello",fam:(window.MynaFamily&&MynaFamily.famId&&MynaFamily.famId())||null,nm:myName(),k:MYK}); c.send({t:"fig",c:Figur.load()}); }catch(e){} const pp=player.position; if(coveredAbove()||(Math.abs(pp.x)<4.5&&Math.abs(pp.z)<4.5)||!freeAt(pp.x,pp.y,pp.z)){ placeSafe(3,9); S.yaw=Math.PI; } bannerLocal("👥 Verbunden – ihr spielt zusammen!",3);
+        const w=$("#rg-wait"); if(w) w.remove(); });
+      c.on("data",d=>onData(d,null));
       c.on("close",()=>connClosed(c)); }
-    function connClosed(c){ { if(NET.conn!==c) return; NET.connected=false; NET.conn=null; if(NET.role==="client"&&S.on) setTimeout(connectHost,1500); /* automatisch neu verbinden */ if(other){ other.visible=false; const oc=other.userData.car; if(oc){ oc.driver=null; carHead(oc,0); other.userData.car=null; } } if(NET.role==="host"&&S.phase==="pick"&&S.picked) startRound(S.picked); if(NET.role==="client") closePick(); if(S.on && S.phase!=="end"){ bannerLocal(NET.role==="host"?"👋 Spieler 2 hat das Spiel verlassen. Du spielst alleine weiter.":"👋 Verbindung zu Spieler 1 verloren.",3.5); if(NET.role==="client") waitHost(); } } }
+    function hideOther(g){ if(!g) return; g.visible=false; const oc=g.userData.car; if(oc){ oc.driver=null; carHead(oc,0); g.userData.car=null; } }
+    function connClosed(c){
+      if(NET.role==="host"){ if(!NET.conns.has(c)) return; const p=NET.conns.get(c); NET.conns.delete(c); const was=c.ok; c.ok=false; hideOther(NET.others.get(p)); const nm=NET.names.get(p)||("Spieler "+p);
+        NET.connected=[...NET.conns.keys()].some(x=>x.ok); if(NET.conn===c) NET.conn=[...NET.conns.keys()].find(x=>x.ok)||null; netSend({t:"gone",p});
+        if(!NET.connected&&S.phase==="pick"&&S.picked) startRound(S.picked); if(was&&S.on&&S.phase!=="end") bannerLocal("👋 "+nm+" hat das Spiel verlassen."+(NET.connected?"":" Du spielst alleine weiter."),3.5); return; }
+      if(NET.conn!==c) return; NET.connected=false; NET.conn=null; if(S.on) setTimeout(connectHost,1500); /* automatisch neu verbinden */ for(const g of NET.others.values()) hideOther(g); closePick(); if(S.on && S.phase!=="end"){ bannerLocal("👋 Verbindung zu Spieler 1 verloren.",3.5); waitHost(); } }
     function peerOpts(){ return Object.assign({debug:0,config:{iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:global.stun.twilio.com:3478"}]}}, window.LUNO_PEER||{}); }
     async function netStart(){ if(!S.on||NET.role==="solo"||(NET.peer&&!NET.peer.destroyed)) return; const ok=await rgLoadPeer(); if(!S.on||NET.role==="solo") return;
       if(!ok||!window.Peer){ if(NET.role==="client") waitHost(); setTimeout(netStart,4000); return; } /* langsames Netz: einfach weiter versuchen */
@@ -2832,26 +2860,27 @@ dialog p{margin:0 0 12px;color:#5a5296}
     // Alter Spieler 1: Raum freigeben, allein weiterspielen
     function yieldRoom(){ NET.yielded=true; const c=NET.conn; NET.conn=null; NET.connected=false; try{ c&&c.close(); }catch{} try{ NET.peer&&NET.peer.destroy(); }catch{} NET.role="solo";
       if(other) other.visible=false; bannerLocal("📱 Spieler 1 wurde auf einem anderen Gerät oder Tab gestartet.<br>Dieses Spiel läuft jetzt alleine weiter.",5); }
-    function connectHost(){ if(!S.on||NET.connected||NET.role!=="client"||!NET.peer||NET.peer.destroyed) return; try{ const c=NET.peer.connect(RG_ROOM,{reliable:true}); hookConn(c); }catch{} setTimeout(()=>{ if(!NET.connected) connectHost(); },5000); }
+    function connectHost(){ if(!S.on||NET.connected||NET.role!=="client"||!NET.peer||NET.peer.destroyed) return; try{ const c=NET.peer.connect(RG_ROOM,{reliable:true}); hookConn(c); }catch{} setTimeout(()=>{ if(!NET.connected&&NET.role==="client") connectHost(); },9000); }
     function waitHost(failed){ if($("#rg-wait")||NET.role!=="client") return; const d=document.createElement("div"); d.id="rg-wait"; d.className="rg-end"; d.style.background="#000a";
       d.innerHTML='<div class="st">👥</div><p>'+(failed?"Mehrspieler ist gerade nicht erreichbar.":"Spieler 2: Warte auf Spieler 1 …<br><small>Spieler 1 öffnet „Block-Welt“ auf dem anderen Gerät.</small>")+'</p><div><button id="rg-solo">▶️ Alleine spielen</button></div>';
       root.append(d); $("#rg-solo").onclick=()=>{ d.remove(); NET.role="solo"; try{ NET.peer&&NET.peer.destroy(); }catch{} if(S.phase==="intro") askRound(); }; }
     function netTick(dt,now){ if(!NET.connected) return;
-      if(performance.now()-(NET.lastRx||performance.now())>6000){ const c=NET.conn; try{ c&&c.close(); }catch{} if(c) connClosed(c); return; } /* Lebenszeichen fehlt: tote Verbindung lösen und neu verbinden */ NET.poseT-=dt; if(NET.poseT<=0){ NET.poseT=.08; netSend(poseOf()); }
+      if(NET.role==="host"){ const nowp=performance.now(); for(const c of [...NET.conns.keys()]) if(nowp-(c.lastRx||nowp)>12000){ try{ c.close(); }catch{} connClosed(c); } if(!NET.connected) return; }
+      else if(performance.now()-(NET.lastRx||performance.now())>12000){ const c=NET.conn; try{ c&&c.close(); }catch{} if(c) connClosed(c); return; } /* Lebenszeichen fehlt: tote Verbindung lösen und neu verbinden */ NET.poseT-=dt; if(NET.poseT<=0){ NET.poseT=.08; netSend(poseOf()); }
       if(NET.role==="host"){ NET.stateT-=dt; if(NET.stateT<=0){ NET.stateT=.12; netSend(stateOf()); } }
-      // anderen Spieler weich bewegen
-      if(other&&other.userData.target){ const o=other.userData.target, k=Math.min(1,dt*12); other.position.x+=(o.x-other.position.x)*k; other.position.y+=(o.y-other.position.y)*k; other.position.z+=(o.z-other.position.z)*k; other.rotation.y=o.r;
+      // andere Spieler weich bewegen
+      for(const og of NET.others.values()){ other=og; if(other&&other.visible&&other.userData.target){ const o=other.userData.target, k=Math.min(1,dt*12); other.position.x+=(o.x-other.position.x)*k; other.position.y+=(o.y-other.position.y)*k; other.position.z+=(o.z-other.position.z)*k; other.rotation.y=o.r;
         const opv=other.userData.pv, w=o.w?Math.sin(now/70)*.8:0; opv.legL.rotation.x=w; opv.legR.rotation.x=-w; opv.armL.rotation.x=-w*.8; opv.armR.rotation.x=o.s?-2.2:w*.8;
         if(opv.lvl!==o.l){ opv.lvl=o.l; const lv=Math.min(o.l,RG_SWORDS.length-1); opv.blade.emissive.setHex(RG_SWORDS[lv].c); opv.blade.emissiveIntensity=.5+lv*.25; const sc=1+lv*.08; opv.sword.scale.set(sc,sc,sc); }
         other.rotation.z=o.ko?1.4:0;
-        const oc=other.userData.car; if(oc){ oc.x=other.position.x; oc.z=other.position.z; oc.y=Math.max(0,other.position.y); let d=(oc.oh||0)-oc.h; d=Math.atan2(Math.sin(d),Math.cos(d)); oc.h+=d*Math.min(1,dt*12); oc.spd=oc.ospd||0; carMesh(oc,dt); } }
+        const oc=other.userData.car; if(oc){ oc.x=other.position.x; oc.z=other.position.z; oc.y=Math.max(0,other.position.y); let d=(oc.oh||0)-oc.h; d=Math.atan2(Math.sin(d),Math.cos(d)); oc.h+=d*Math.min(1,dt*12); oc.spd=oc.ospd||0; carMesh(oc,dt); } } }
       if(NET.role==="client"){ // Monster/Riese weich bewegen
         for(const m of S.monsters){ if(!m.tgt) continue; const p=m.g.position, k=Math.min(1,dt*10); p.x+=(m.tgt[0]-p.x)*k; p.y+=(m.tgt[1]-p.y)*k; p.z+=(m.tgt[2]-p.z)*k; m.g.rotation.y=m.tgt[3]; animThief(m,dt); }
         if(cGolem&&cGolem.tgt){ const g=cGolem.g.position; g.x+=(cGolem.tgt[0]-g.x)*Math.min(1,dt*10); g.z+=(cGolem.tgt[1]-g.z)*Math.min(1,dt*10); cGolem.g.rotation.y=cGolem.tgt[2]; } } }
     S.net=NET; S.player=player; S.dbg={trees,treeSolid,siteSolid,carBlock,unstuck,freeAt,camera,scene,renderer,other:()=>other,spawnLetter}; S.setPhase=setPhase; S.hurt=hurt; S.revive=revive; S.enterCar=enterCar; S.addCarDbg=(k,id,x,z,h)=>{ const c=addCar(k,id,x,z,h); carMesh(c,0); return c; }; S.updateChunks=updateChunks; S.sentOk=sentOk; S.levelUp=levelUp; S.castleUI=castleUI; S.shopUI=shopUI; S.eat=eat; S.SWEETS=SWEETS; S.buyCar=buyCar; S.feed=feed; S.earnTaler=earnTaler; S.spendTaler=spendTaler; S.spawnSign=spawnSign; S.onRoad=onRoad; S.isRoadCell=isRoadCell; S.SITES=SITES; S.spawnLetter=spawnLetter; S.chunks=chunks; S.exitCar=exitCar; S.nearCar=nearCar; S.addCar=addCar; S.carFree=carFree; S.askRound=askRound; S.addBonus=addBonus; S.help=help; S.talkOk=talkOk; S.micHelp=micHelp; S.setMic=setMic; S.talk=null; S.tapWorld=tapWorld; S.tryPlace=tryPlace; S.PLAN=PLAN; window.__rg=S;
     try{ const tmp=Object.keys(mk).map(k=>{ const m=mk[k](); m.g.position.set(0,-40,0); scene.add(m.g); return m.g; }); const vis=[]; for(const gh of ghosts.values()) if(!gh.visible){ gh.visible=true; vis.push(gh); }
       renderer.compile(scene,camera); tmp.forEach(dropObj); vis.forEach(gh=>gh.visible=false); }catch(e){}
-    S.owned.filter(t=>VEH[t]).forEach((t,i)=>{ const c=addCar(t,"own"+RG_PLAYER+"-"+t,12+Math.floor(i/4)*5,6-(i%4)*5,0); carSafe(c,c.x,c.z); carMesh(c,0); });
+    S.owned.filter(t=>VEH[t]).forEach((t,i)=>{ const c=addCar(t,"own"+MYK+"-"+t,12+Math.floor(i/4)*5,6-(i%4)*5,0); carSafe(c,c.x,c.z); carMesh(c,0); });
     // Startplatz: frei vor dem Haus (nie im Haus, auch wenn man später dazukommt)
     placeSafe(RG_PLAYER===2?2.5:0,11); S.yaw=Math.PI;
     S.raf=requestAnimationFrame(loop);

@@ -104,7 +104,7 @@
   let pushT=null; function schedulePush(){ if(!fam()||!FB.user) return; clearTimeout(pushT); pushT=setTimeout(pushKids,4000); }
   async function pushKids(){ const uid=fam(); if(!uid||!FB.user) return; const F=window.MynaFB, now=Date.now(); try{
       for(const p of profiles) await F.set(`families/${uid}/kids/${p.kid}`,{name:p.name||"",avatar:p.avatar||"🦊",lang:p.lang||"de",progress:progressKeys(p),updated:p.updated||now});
-      LS.set("fam.synced",now); }catch(e){ console.warn("sync",e); } }
+      LS.set("fam.synced",now); }catch(e){ console.warn("sync",e); } friendsPushKids(); }
   async function pullKids(){ const uid=fam(); if(!uid) return; const F=window.MynaFB; let list; try{ list=await F.list(`families/${uid}/kids`); }catch(e){ return; }
     let changed=false;
     /* neues Gerät: unberührtes Start-Profil übernimmt das erste Kind der Familie */
@@ -225,14 +225,75 @@
       setTimeout(()=>fin("host"),5000); }); }
   async function beforeBlockWorld(){ window.MYNA_SOLO=false; window.LUNO_PLAYER=1; window.MYNA_ROOM=null;
     const id=roomId(); if(CFG.peer) window.LUNO_PEER=CFG.peer;
-    const choice=await new Promise(res=>{ const d=overlay(`<h2>🧱 ${T("Block-Welt")}</h2><div class="myna-kids"><button class="myna-kid" data-c="solo"><span class="av">🙂</span>${T("Alleine spielen")}</button><button class="myna-kid" data-c="duo"><span class="av">👥</span>${T("Zusammen spielen")}</button></div>`,{onClose:()=>res(null)});
+    const choice=FR.pendingRoom?"duo":await new Promise(res=>{ const d=overlay(`<h2>🧱 ${T("Block-Welt")}</h2><div class="myna-kids"><button class="myna-kid" data-c="solo"><span class="av">🙂</span>${T("Alleine spielen")}</button><button class="myna-kid" data-c="duo"><span class="av">👥</span>${T("Zusammen spielen")}</button></div>`,{onClose:()=>res(null)});
       d.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{ d.remove(); res(b.dataset.c); }); });
     if(!choice) return false; if(choice==="solo"){ window.MYNA_SOLO=true; window.__rgRole="solo"; return true; }
+    let room=id; if(FR.pendingRoom){ room="myna-"+FR.pendingRoom; FR.pendingRoom=null; }
+    else if(id){ await friendsLoad(); const fs=friendsOk(); if(fs.length){ const pick=await new Promise(res=>{ const d=overlay(`<h2>👥 ${T("Mit wem spielst du?")}</h2>
+        <div class="myna-card myna-row"><span style="flex:1;font-size:1.1rem">🏠 <b>${T("Meine Familie")}</b><br><span class="hint">${profiles.map(p=>esc((p.avatar||"")+" "+(p.name||""))).join(" · ")}</span></span><button class="myna-btn" data-r="own">▶️ ${T("Los")}</button></div>
+        ${fs.map(f=>`<div class="myna-card myna-row"><span style="flex:1;font-size:1.1rem">👫 <b>${esc(f.fname||"")}</b><br><span class="hint">${(f.kids||[]).map(k=>esc(k.av+" "+k.n)).join(" · ")}</span></span><button class="myna-btn gold" data-inv="${esc(f.id)}">📨 ${T("Einladen")}</button><button class="myna-btn" data-join="${esc(f.id)}">▶️ ${T("Mitspielen")}</button></div>`).join("")}`,{onClose:()=>res(null)});
+        d.querySelector("[data-r]").onclick=()=>{ d.remove(); res("own"); };
+        d.querySelectorAll("[data-inv]").forEach(b=>b.onclick=async()=>{ const f=fs.find(x=>x.id===b.dataset.inv); try{ await inviteFriend(f); toast("📨 "+T("Einladung geschickt!")); }catch(e){} d.remove(); res("own"); });
+        d.querySelectorAll("[data-join]").forEach(b=>b.onclick=()=>{ const f=fs.find(x=>x.id===b.dataset.join); d.remove(); res(f&&f.room?"myna-"+f.room:"own"); }); });
+      if(!pick) return false; if(pick!=="own") room=pick; } }
     if(!id){ const d=overlay(`<h2>👥 ${T("Zusammen spielen")}</h2><p>${T("Dafür braucht ihr einen Familienraum. Eltern richten ihn im Elternbereich ein: mit dem Elternkonto anmelden oder den Familien-Code vom anderen Gerät eingeben.")}</p><button class="myna-btn" data-go="1">👨‍👩‍👧 ${T("Für Eltern")}</button>`);
       d.querySelector("[data-go]").onclick=async()=>{ d.remove(); if(await gate()) parentsArea(); }; return false; }
     const w=overlay(`<div style="text-align:center"><div style="font-size:3rem">🔄</div><h2 style="margin:0">${T("Familienraum wird gesucht …")}</h2></div>`,{close:false});
-    const role=await probeHost(id); w.remove(); if(role==="error"){ toast(T("Mehrspieler ist gerade nicht erreichbar.")); window.MYNA_SOLO=true; }
-    window.MYNA_ROOM=id; window.LUNO_PLAYER=role==="client"?2:1; window.__rgRole=role; return true; }
+    const role=await probeHost(room); w.remove(); if(role==="error"){ toast(T("Mehrspieler ist gerade nicht erreichbar.")); window.MYNA_SOLO=true; }
+    window.MYNA_ROOM=room; window.LUNO_PLAYER=role==="client"?2:1; window.__rgRole=role; return true; }
+
+  /* ---------- 5b. Freundes-Familien: nur nach Bestätigung BEIDER Eltern (Code 24 h, einmalig), sichtbar nur Vorname/Spitzname + Figur, kein Chat ---------- */
+  const FR={list:[],byId:new Map(),req:[],shownInv:LS.get("fr.inv",{})};
+  const myFam=()=>fam(), owner=()=>!!(FB.user&&!FB.user.isAnonymous&&!LS.get("fam.joined",false));
+  const famName=()=>LS.get("fam.name","")||(L("Familie von ","Family of ")+profiles.map(p=>p.name).filter(Boolean).slice(0,3).join(L(" und "," and ")));
+  const kidCards=()=>profiles.filter(p=>p.name).map(p=>{ let fig=null; try{ const k="luno."+(p.id?p.id+".":"")+"rg.figur"; fig=JSON.parse(localStorage.getItem(k)||"null"); }catch(e){} return {n:String(p.name).slice(0,20),av:p.avatar||"🦊",fig:fig&&{fig:fig.fig,g:fig.g,hair:fig.hair,skin:fig.skin}}; });
+  async function friendsLoad(){ const uid=myFam(); if(!uid||!FB.ok||!FB.user) return FR.list; const F=window.MynaFB;
+    try{ FR.list=await F.list(`families/${uid}/friends`); FR.byId=new Map(FR.list.map(f=>[f.id,f])); }catch(e){}
+    if(owner()) try{ FR.req=await F.list(`families/${uid}/requests`); }catch(e){}
+    if(!FR.pushed&&friendsOk().length){ FR.pushed=true; friendsPushKids(); } checkInvites(); return FR.list; }
+  const friendsOk=()=>FR.list.filter(f=>f.status==="ok");
+  async function friendsPushKids(){ const uid=myFam(); if(!uid||!FB.user) return; const kids=kidCards(); for(const f of friendsOk()) await window.MynaFB.merge(`families/${f.id}/friends/${uid}`,{kids,fname:famName()}).catch(()=>{}); }
+  async function linkCreate(){ const uid=myFam(), F=window.MynaFB, f=await F.get(`families/${uid}`); for(let i=0;i<8;i++){ const c=String(rnd(100000,999999)); if(await F.get(`links/${c}`).catch(()=>null)) continue;
+      await F.set(`links/${c}`,{from:uid,fname:famName(),room:f&&f.room,exp:Date.now()+864e5,at:Date.now()}); LS.set("fr.code",{c,exp:Date.now()+864e5}); return c; } throw new Error("code"); }
+  async function linkEnter(code){ const uid=myFam(), F=window.MynaFB, l=await F.get(`links/${code}`).catch(()=>null);
+    if(!l||l.to||!(l.exp>Date.now())) throw new Error(L("Dieser Einladungs-Code stimmt nicht oder ist abgelaufen.","This invitation code is wrong or has expired."));
+    if(l.from===uid) throw new Error(L("Das ist euer eigener Code.","That is your own code."));
+    const me=await F.get(`families/${uid}`); await F.merge(`links/${code}`,{to:uid});
+    await F.set(`families/${l.from}/requests/${uid}`,{fname:famName(),room:me&&me.room,code,at:Date.now()});
+    await F.set(`families/${uid}/friends/${l.from}`,{fname:l.fname||L("Familie","Family"),room:l.room,status:"wartet",at:Date.now()}); await friendsLoad(); }
+  async function reqConfirm(r){ const uid=myFam(), F=window.MynaFB, me=await F.get(`families/${uid}`);
+    await F.set(`families/${uid}/friends/${r.id}`,{fname:r.fname,room:r.room,status:"ok",at:Date.now()});
+    await F.merge(`families/${r.id}/friends/${uid}`,{fname:famName(),room:me&&me.room,status:"ok",kids:kidCards(),at:Date.now()});
+    await F.del(`families/${uid}/requests/${r.id}`).catch(()=>{}); if(r.code) await F.del(`links/${r.code}`).catch(()=>{}); LS.del("fr.code"); await friendsLoad(); friendsPushKids(); }
+  async function reqDecline(r){ const uid=myFam(), F=window.MynaFB; await F.del(`families/${uid}/requests/${r.id}`).catch(()=>{}); await F.del(`families/${r.id}/friends/${uid}`).catch(()=>{}); if(r.code) await F.del(`links/${r.code}`).catch(()=>{}); await friendsLoad(); }
+  async function friendRemove(f){ const uid=myFam(), F=window.MynaFB; await F.del(`families/${uid}/friends/${f.id}`).catch(()=>{}); await F.del(`families/${f.id}/friends/${uid}`).catch(()=>{});
+    /* neuer Raum: die entfernte Familie kommt auch mit dem alten Raum-Namen nicht mehr hinein */
+    const room=rid(24); await F.merge(`families/${uid}`,{room}).catch(()=>{}); LS.set("fam.room",room); await friendsLoad(); for(const g of friendsOk()) await F.merge(`families/${g.id}/friends/${uid}`,{room}).catch(()=>{}); }
+  /* Einladung eines Kindes der Freundes-Familie (nur Block-Welt/Rennen, kein Text) */
+  async function inviteFriend(f){ const uid=myFam(), me=await window.MynaFB.get(`families/${uid}`).catch(()=>null), k=active();
+    await window.MynaFB.merge(`families/${f.id}/friends/${uid}`,{invite:{from:k.name||L("Ein Kind","A child"),av:k.avatar||"🦊",room:(me&&me.room)||LS.get("fam.room",null),at:Date.now()}}); }
+  function checkInvites(){ const now=Date.now(); for(const f of friendsOk()){ const iv=f.invite; if(!iv||!(now-iv.at<120000)||FR.shownInv[f.id]===iv.at) continue; FR.shownInv[f.id]=iv.at; LS.set("fr.inv",FR.shownInv);
+      if(document.querySelector(".myna-ov")||(window.__myna&&document.getElementById("rg"))) continue;
+      const d=overlay(`<div style="text-align:center"><div style="font-size:3.4rem">${esc(iv.av||"📨")}</div><h2 style="margin:0">${esc(iv.from)} ${T("lädt dich ein!")}</h2><p>${esc(f.fname||"")} · 🧱 ${T("Block-Welt")}</p><div class="myna-row" style="justify-content:center"><button class="myna-btn" data-ja="1">▶️ ${T("Mitspielen")}</button><button class="myna-btn ghost" data-nein="1">${T("Später")}</button></div></div>`);
+      d.querySelector("[data-nein]").onclick=()=>d.remove(); d.querySelector("[data-ja]").onclick=()=>{ d.remove(); FR.pendingRoom=iv.room; const b=document.querySelector('[data-game="ryan"]'); if(b) b.click(); }; break; } }
+  setInterval(()=>{ if(!document.hidden&&STORE&&myFam()&&FB.user) friendsLoad(); },20000);
+  /* Gastgeber lässt nur die eigene Familie und bestätigte Freundes-Familien in den Raum */
+  function allowedFam(f){ if(!STORE||!CFG.firebase) return true; if(!f) return !myFam(); return f===myFam()||friendsOk().some(x=>x.id===f); }
+  async function friendsSection(box){ if(!owner()){ box.innerHTML=`<p class="hint">${T("Freundes-Familien verbinden geht mit dem Elternkonto auf dem ersten Gerät.")}</p>`; return; }
+    await friendsLoad(); const code=LS.get("fr.code",null), hasCode=code&&code.exp>Date.now();
+    box.innerHTML=`<p class="hint">${T("Cousins, Nachbarn oder Freunde mit eigenem MynaLingua-Konto. Erst wenn beide Eltern zustimmen, sehen die Kinder sich beim «Zusammen spielen» – nur Vorname und Figur, kein Chat.")}</p>
+      <label class="hint">${T("So sehen andere Familien euch:")}</label><input data-k="fname" maxlength="30" value="${esc(famName())}">
+      ${FR.req.map(r=>`<div class="myna-card myna-row"><span style="flex:1">🔔 <b>${esc(r.fname||"")}</b> ${T("möchte sich verbinden.")}</span><button class="myna-btn" data-ok="${esc(r.id)}">✅ ${T("Bestätigen")}</button><button class="myna-btn warn" data-no="${esc(r.id)}">${T("Ablehnen")}</button></div>`).join("")}
+      ${FR.list.map(f=>`<div class="myna-card myna-row"><span style="flex:1">${f.status==="ok"?"👫":"⏳"} <b>${esc(f.fname||"")}</b>${f.status==="ok"?`<br><span class="hint">${(f.kids||[]).map(k=>esc(k.av+" "+k.n)).join(" · ")}</span>`:`<br><span class="hint">${T("wartet auf Bestätigung der anderen Familie")}</span>`}</span><button class="myna-btn warn" data-rm="${esc(f.id)}">${T("Entfernen")}</button></div>`).join("")}
+      <div class="myna-row"><button class="myna-btn ghost" data-mk="1">➕ ${T("Einladungs-Code erstellen")}</button></div>${hasCode?`<div class="myna-code">${esc(code.c)}</div><p class="hint">${T("Gültig 24 Stunden, nur einmal. Die andere Familie gibt ihn in ihrem Elternbereich ein, danach bestätigst du hier.")}</p>`:""}
+      <p class="hint">${T("Code einer anderen Familie eingeben:")}</p><input data-k="fcode" inputmode="numeric" maxlength="6" placeholder="123456"><button class="myna-btn ghost" data-enter="1">${T("Verbinden")}</button><div class="myna-err" data-fe></div>`;
+    const er=box.querySelector("[data-fe]"), redo=()=>friendsSection(box);
+    box.querySelector("[data-k=fname]").onchange=e=>{ LS.set("fam.name",e.target.value.trim().slice(0,30)); friendsPushKids(); };
+    box.querySelector("[data-mk]").onclick=async()=>{ try{ await linkCreate(); redo(); }catch(e){ er.textContent=T("Das hat nicht geklappt."); } };
+    box.querySelector("[data-enter]").onclick=async()=>{ const c=box.querySelector("[data-k=fcode]").value.trim(); if(!/^\d{6}$/.test(c)){ er.textContent=T("Der Code hat 6 Ziffern."); return; } try{ await linkEnter(c); redo(); toast("⏳ "+T("Jetzt muss die andere Familie bestätigen.")); }catch(e){ er.textContent=e.message||T("Das hat nicht geklappt."); } };
+    box.querySelectorAll("[data-ok]").forEach(b=>b.onclick=async()=>{ await reqConfirm(FR.req.find(r=>r.id===b.dataset.ok)); redo(); toast("👫 "+T("Verbunden!")); });
+    box.querySelectorAll("[data-no]").forEach(b=>b.onclick=async()=>{ await reqDecline(FR.req.find(r=>r.id===b.dataset.no)); redo(); });
+    box.querySelectorAll("[data-rm]").forEach(b=>b.onclick=async()=>{ if(!confirmBox(T("Verbindung zu dieser Familie entfernen?"))) return; await friendRemove(FR.list.find(f=>f.id===b.dataset.rm)); redo(); toast("✅ "+T("Verbindung entfernt.")); }); }
 
   /* ---------- 6. Links nur hinter der Elternsperre ---------- */
   /* Seiten auf mynalingua.com (bestehende Webseite) */
@@ -256,6 +317,7 @@
       <h3>⭐ ${T("Abo")}</h3><div class="myna-card">${hasSub()?"✅ "+esc(tierName(curTier())||T("MynaLingua Familie"))+" "+T("ist aktiv.")+`<br><span class="hint">${esc(L(`bis ${limits().kinder} Kinderprofile · ${limits().geraete} Geräte gleichzeitig`,`up to ${limits().kinder} child profiles · ${limits().geraete} devices at once`))}</span>`:T("Gratis-Version: Block-Welt mit 10 Wörtern.")}</div>
       <div class="myna-row"><button class="myna-btn gold" data-sub="1">${hasSub()?T("Abo-Stufen ansehen"):T("Alle Spiele freischalten")}</button><button class="myna-btn ghost" data-manage="1">${T("Abo verwalten / kündigen")}</button></div>
       <h3>🔑 ${T("Elternkonto")}</h3><div data-acc></div>
+      ${CFG.firebase?`<h3>👫 ${T("Freundes-Familien")}</h3><div data-fr></div>`:""}
       <h3>🎤 ${T("Mikrofon")}</h3><p class="hint">${T("Myna hört nur zu, solange der Mikrofon-Knopf leuchtet. Aufnahmen werden nicht gespeichert. Ohne Mikrofon gibt es kleine Tipp-Aufgaben statt Sprechen; Punkte gibt es nur für richtige Lösungen.")}</p><p class="hint">${micTxt}</p>
       <h3>ℹ️ ${T("Infos")}</h3><div class="myna-row"><button class="myna-btn ghost" data-l="privacy">${T("Datenschutz")}</button><button class="myna-btn ghost" data-l="terms">${T("Nutzungsbedingungen")}</button><button class="myna-btn ghost" data-l="support">${T("Hilfe & Kontakt")}</button><button class="myna-btn ghost" data-l="imprint">${T("Impressum")}</button></div>
       <p class="myna-small">MynaLingua · Medisonia GmbH, Basel</p>`);
@@ -275,7 +337,7 @@
     if(signed){ acc.innerHTML=`<div class="myna-card">✅ ${T("Angemeldet als")} <b>${esc(u.email||"Apple/Google")}</b><br><span class="hint">${T("Fortschritt wird auf allen Geräten synchronisiert.")}</span></div>
         <p>${T("Familien-Code für ein weiteres Gerät:")}</p><div class="myna-code">${esc(LS.get("fam.code","------"))}</div><div class="myna-row"><button class="myna-btn ghost" data-renew="1">🔄 ${T("Neuen Code erstellen")}</button></div>
         <div class="myna-row"><button class="myna-btn ghost" data-out="1">${T("Abmelden")}</button><button class="myna-btn warn" data-del="1">🗑️ ${T("Konto löschen")}</button></div>`;
-      devList(acc);
+      devList(acc); { const fr=d.querySelector("[data-fr]"); if(fr) friendsSection(fr); }
       acc.querySelector("[data-renew]").onclick=async()=>{ try{ await newCode(fam()); d.remove(); parentsArea(); }catch(e){ toast(T("Das hat nicht geklappt.")); } };
       acc.querySelector("[data-out]").onclick=async()=>{ await pushKids(); await rcLogout(); await window.MynaFB.signOut(); ["fam.uid","fam.room","fam.code","fam.email"].forEach(LS.del); d.remove(); parentsArea(); };
       acc.querySelector("[data-del]").onclick=()=>{ d.remove(); deleteFlow(); }; return; }
@@ -318,7 +380,8 @@
       try{ await deleteAccount(); d.remove(); toast("✅ "+T("Konto und alle Daten wurden gelöscht.")); }catch(e){ er.textContent=authErr(e); } }; }
 
   /* ---------- Einbindung ---------- */
-  window.MynaFamily={gate,parentsArea,paywall,beforeBlockWorld,roomId,premium,pickKid,askParents,profiles:()=>profiles,active,limits,tier:curTier,ABO,devBeat:o=>devBeat(o),devBlocked:()=>devBlocked};
+  window.MynaFamily={gate,parentsArea,paywall,beforeBlockWorld,roomId,premium,pickKid,askParents,profiles:()=>profiles,active,limits,tier:curTier,ABO,devBeat:o=>devBeat(o),devBlocked:()=>devBlocked,
+    famId:()=>fam(),allowedFam,friends:()=>FR.list,friendsLoad,linkCreate,linkEnter,reqConfirm,friendRemove,inviteFriend};
   if(STORE){
     addEventListener("click",async e=>{ const t=e.target;
       if(t.closest("#btn-parents")){ e.stopImmediatePropagation(); e.preventDefault(); if(await gate()) parentsArea(); return; }
