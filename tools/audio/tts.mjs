@@ -4,6 +4,8 @@
 // Die Schlüssel werden nie ins Repository oder in die App geschrieben.
 import fs from "fs"; import os from "os"; import path from "path"; import readline from "readline"; import { execFileSync } from "child_process";
 
+// Der Schlüssel «Luno Stimme» ist auf Webseiten von amjadm82-cloud.github.io beschränkt (Google Cloud → Credentials) – darum dieser Referer
+export const REFERER = process.env.TTS_REFERER || "https://amjadm82-cloud.github.io/luno/";
 export const KEYFILE = path.join(os.homedir(), ".mynalingua-keys");
 export const KEYNAMES = { google: "GOOGLE_TTS_KEY", eleven: "ELEVENLABS_KEY", openai: "OPENAI_KEY" };
 
@@ -43,8 +45,9 @@ export async function synth(provider, key, lang, text, opts = {}) {
   if (provider === "google") {
     const ipa = opts.ipa; const voice = ipa ? { languageCode: VOICES.google[lang].languageCode, name: lang === "de" ? (process.env.LAUT_VOICE || "de-DE-Neural2-G") : (process.env.LAUT_VOICE || "en-GB-Neural2-A") } : VOICES.google[lang];
     const input = ipa ? { ssml: `<speak><prosody rate="slow"><phoneme alphabet="ipa" ph="${ipa}">${text}</phoneme></prosody></speak>` } : { text };
-    const r = await fetch("https://texttospeech.googleapis.com/v1/text:synthesize?key=" + key, { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ input, voice, audioConfig: { audioEncoding: "MP3", speakingRate: rate, sampleRateHertz: 24000 } }) });
+    const voice2 = opts.voice ? { languageCode: VOICES.google[lang].languageCode, name: opts.voice } : null;
+    const r = await fetch("https://texttospeech.googleapis.com/v1/text:synthesize?key=" + key, { method: "POST", headers: { "Content-Type": "application/json", Referer: REFERER },
+      body: JSON.stringify({ input, voice: ipa ? voice : (voice2 || voice), audioConfig: { audioEncoding: "MP3", speakingRate: rate, sampleRateHertz: 24000 } }) });
     if (!r.ok) throw new Error(`google ${r.status} ${(await r.text()).slice(0, 200)}`);
     return Buffer.from((await r.json()).audioContent, "base64");
   }

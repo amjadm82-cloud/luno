@@ -1,0 +1,45 @@
+# MynaLingua – Sprach-Audiodateien mit Google Chirp 3 HD erzeugen (Schlüssel nur als GitHub-Secret GOOGLE_TTS_KEY, nie im Code)
+# Start: GitHub → Actions → «Audio» → Run workflow → Auftrag wählen. Fertige Dateien werden automatisch ins Repository übernommen.
+name: Audio
+on:
+  workflow_dispatch:
+    inputs:
+      auftrag:
+        description: "stimmproben = 3 Hörproben je Sprache · audio = fehlende Dateien erzeugen (alles, was neu ist)"
+        type: choice
+        options: [stimmproben, audio]
+        default: stimmproben
+      stimme:
+        description: "Gewählte Stimme für «audio» (z. B. Leda, Aoede, Puck)"
+        default: Leda
+permissions:
+  contents: write
+concurrency: { group: audio, cancel-in-progress: false }
+jobs:
+  audio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults: { run: { working-directory: tools/audio } }
+    env:
+      GOOGLE_TTS_KEY: ${{ secrets.GOOGLE_TTS_KEY }}
+      STIMME: ${{ inputs.stimme }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Schlüssel vorhanden?
+        run: if [ -z "$GOOGLE_TTS_KEY" ]; then echo "::error::Secret GOOGLE_TTS_KEY fehlt (Settings → Secrets and variables → Actions)"; exit 1; fi
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+      - run: npm install --no-audit --no-fund
+      - name: Hörproben
+        if: inputs.auftrag == 'stimmproben'
+        run: node stimmproben.mjs
+      - name: Alle fehlenden Audiodateien
+        if: inputs.auftrag == 'audio'
+        run: node make-audio.mjs
+      - name: Ergebnis übernehmen
+        working-directory: .
+        run: |
+          git config user.name "MynaLingua Audio"; git config user.email "audio@mynalingua.com"
+          git add -A store/stimmproben audio store/laute-pruefen.md 2>/dev/null || true
+          if git diff --cached --quiet; then echo "Nichts Neues."; else git commit -m "Audio: ${{ inputs.auftrag }} (${{ inputs.stimme }})" && git pull --rebase -q && git push; fi
