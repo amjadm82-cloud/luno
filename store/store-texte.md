@@ -1,7 +1,7 @@
 # MynaLingua – Store-Texte und Datenschutz-Angaben
 
 Anbieter: Medisonia GmbH, Im langen Loh 147A, 4054 Basel, UID CHE-492.098.227
-Bundle ID / Package: `com.medisonia.mynalingua` · Kategorie: Bildung (Apple: Kids, 6–8) · Support: support@mynalingua.com
+Bundle ID / Package: `com.medisonia.mynalingua` · Kategorie: Bildung (Apple: Kids, 5 und jünger – Alternative 6–8) · Support: support@mynalingua.com
 Datenschutz-URL: https://mynalingua.com/datenschutz.html (EN: en-datenschutz.html) · Elternkonto/Abo auf der Webseite: https://mynalingua.com/konto.html · Nutzungsbedingungen: https://mynalingua.com/nutzungsbedingungen.html (EN: en-nutzungsbedingungen.html) · Konto löschen: https://mynalingua.com/konto-loeschen.html
 
 ---
@@ -17,17 +17,17 @@ Datenschutz-URL: https://mynalingua.com/datenschutz.html (EN: en-datenschutz.htm
 **Beschreibung:**
 Hallo, ich bin Myna – ich spreche alles nach!
 
-MynaLingua ist eine Lern-App für Kinder von 6 bis 8 Jahren. Mit Myna, dem freundlichen sprechenden Vogel, lernen Kinder Buchstaben, Wörter und erste Sätze auf Deutsch oder Englisch – in kurzen Spielen, die Spass machen.
+MynaLingua ist eine Lern-App für Kinder ab 4 Jahren. Mit Myna, dem freundlichen sprechenden Vogel, lernen Kinder Buchstaben, Wörter und erste Sätze auf Deutsch oder Englisch – in kurzen Spielen, die Spass machen.
 
 SPIELE
 • Buchstaben-Ballons, -Rennen, -Karussell, -Lauf und Raketen-Flug: Buchstaben in der richtigen Reihenfolge finden
 • Lese-Rallye: Buchstaben, Wörter und Sätze lesen und dafür Turbo im Rennen bekommen
 • Robo-Flitzer: Wörter und Sätze sammeln
 • Länder-Spiel: Flaggen und Hauptstädte entdecken
-• Block-Welt 3D: Wörter sprechen, mit Blöcken ein eigenes Haus bauen, Autos im Autohaus kaufen, im Mond-Markt gesund essen und Monster-Nächte überstehen
+• Block-Welt 3D: Wörter sprechen, mit Blöcken ein eigenes Haus bauen, Autos im Autohaus kaufen, im Mond-Markt gesund essen und in der Sternen-Nacht lustige Buchstaben-Diebe einholen – ganz ohne Kämpfen
 
 SPRECHEN STATT NUR TIPPEN
-Kinder sagen die Wörter laut, Myna hört zu. Die Spracherkennung läuft über das Gerät, Aufnahmen werden nicht gespeichert. Ohne Mikrofon geht es auch mit Tippen.
+Kinder sagen die Wörter laut, Myna hört zu. Die Spracherkennung läuft über das Gerät, Aufnahmen werden nicht gespeichert. Ohne Mikrofon gibt es kleine Tipp-Aufgaben. Punkte gibt es nur für richtige Antworten.
 
 ZUSAMMEN SPIELEN
 Zwei Geschwister spielen im eigenen Familienraum – ohne Chat, ohne fremde Personen, ohne öffentliche Lobby.
@@ -61,17 +61,17 @@ Nutzungsbedingungen: https://mynalingua.com/nutzungsbedingungen.html
 **Description:**
 Hi, I'm Myna – I repeat everything you say!
 
-MynaLingua is a learning app for children aged 6 to 8. With Myna, the friendly talking bird, children learn letters, words and first sentences in English or German – in short, fun games.
+MynaLingua is a learning app for children aged 4 and up. With Myna, the friendly talking bird, children learn letters, words and first sentences in English or German – in short, fun games.
 
 GAMES
 • Letter Balloons, Race, Carousel, Run and Rocket Flight: find the letters in the right order
 • Reading Rally: read letters, words and sentences and earn turbo for the race
 • Robo Racer: collect words and sentences
 • Countries Game: discover flags and capitals
-• Block World 3D: say words, build your own house with blocks, buy cars at the car dealer, eat healthy food at the Moon Market and survive monster nights
+• Block World 3D: say words, build your own house with blocks, buy cars at the car dealer, eat healthy food at the Moon Market and catch funny letter thieves on starry nights – no fighting at all
 
 SPEAK, DON'T JUST TAP
-Children say the words out loud and Myna listens. Speech recognition runs through the device; recordings are not stored. Without a microphone, children can tap instead.
+Children say the words out loud and Myna listens. Speech recognition runs through the device; recordings are not stored. Without a microphone there are small tap tasks. Points only for correct answers.
 
 PLAY TOGETHER
 Two siblings play in their own family room – no chat, no strangers, no public lobby.
@@ -125,7 +125,7 @@ Tracking: **Nein** (keine Daten werden zum Tracking genutzt).
 | Audiodaten | Nein (Spracherkennung des Geräts, keine Übertragung an uns) | – | – |
 | Standort, Kontakte, Fotos, Browserverlauf, Suchverlauf, Diagnose, Nutzungsdaten, Werbedaten | Nein | – | – |
 
-Kids-Kategorie: Altersgruppe 6–8. Keine Drittanbieter-Werbung oder -Analyse. Externe Links, Käufe und Konto nur hinter der Elternsperre.
+Kids-Kategorie: Altersgruppe 5 und jünger (Alternative 6–8; die App ist ab 4 Jahren gemacht). Keine Drittanbieter-Werbung oder -Analyse. Externe Links, Käufe und Konto nur hinter der Elternsperre.
 
 ## Google Play „Datensicherheit“
 
@@ -137,11 +137,11 @@ Kids-Kategorie: Altersgruppe 6–8. Keine Drittanbieter-Werbung oder -Analyse. E
   - Finanzdaten → Kaufverlauf (App-Funktionalität)
   - App-Aktivitäten → Sonstige nutzergenerierte Inhalte: Spitzname, Tierbild, Spielstand (App-Funktionalität)
 - Nicht erhoben: Standort, Audio (wird nicht gespeichert oder übertragen), Fotos, Kontakte, Geräte-IDs für Werbung, Absturz- und Nutzungsanalyse
-- Zielgruppe: Kinder 6–8 (Familienrichtlinie), Teilnahme an „Lehrerempfehlung“ optional beantragen
+- Zielgruppe: Kinder ab 4 (Altersgruppen «bis 5» und «6–8», Familienrichtlinie), Teilnahme an „Lehrerempfehlung“ optional beantragen
 
 ## Altersfreigabe (Fragebogen)
 
-Keine Gewalt ausser comichaften Fantasie-Monstern ohne Blut (Apple: „Zeichentrick-/Fantasy-Gewalt: selten/mild“), keine Glücksspiele, kein unkontrollierter Webzugang, keine Kommunikation mit Fremden, kein nutzergenerierter Inhalt für andere sichtbar. Erwartet: Apple 4+ (Kids 6–8), Google PEGI 7 / USK 6.
+**Keine Gewalt:** kein Schlagen, Kämpfen oder Schiessen, keine Angst- oder Grusel-Inhalte. Die «Buchstaben-Diebe» (Kicher-Geist, Mond-Drachi) sind freundlich, kichern und geben Buchstaben zurück. Beim Autorennen gibt es keinen Crash-Schaden. Apple-Fragebogen: überall «Keine». Keine Glücksspiele, kein unkontrollierter Webzugang, keine Kommunikation mit Fremden, kein nutzergenerierter Inhalt für andere sichtbar. **Erwartet: Apple 4+, Google/IARC PEGI 3 / USK 0.**
 
 ## Hinweise für die App-Prüfung (Review Notes)
 

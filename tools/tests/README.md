@@ -18,3 +18,4 @@ Vorbereitung: `npm i playwright peerjs peer three@0.128` im Test-Ordner, Web-Ser
 | fig2.js (`node run.js fig2.js mp tab`) | Mehrspieler: jedes Kind sieht die Figur des anderen |
 | sSuch.js | Suchwort: ganzes Wort sichtbar, Laut hervorgehoben, Wiederholung nach 8 s höchstens 3-mal, «Nochmal hören» |
 | sSuch2.js | Laut-Gruppen (Sch) als ein Laut, am Schluss «Sag das ganze Wort» |
+| sNacht.js | Teil A: Fangen statt Schlagen, Stolpern (1 Stern, sofort weiter), Snack-Pause ohne Verlust, Sternen-Nacht mit Buchstaben-Dieben, Fangen gibt Buchstaben zurück |

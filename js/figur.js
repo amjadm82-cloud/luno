@@ -26,7 +26,7 @@
     return Object.assign({},F,c,o,{F}); }
   const hexs=n=>"#"+(n>>>0).toString(16).padStart(6,"0");
 
-  function build(T,cfgIn){ const c=full(cfgIn), F=c.F, g=new T.Group(), root=new T.Group(); g.add(root); const pv={}, J={};
+  function build(T,cfgIn){ const c=full(cfgIn), F=c.F, g=new T.Group(), root=new T.Group(); g.add(root); const pv={}, J={root};
     const M=(col,o)=>new T.MeshStandardMaterial(Object.assign({color:col,roughness:.62,metalness:0},o||{}));
     const skin=M(SKINS[c.skin]||SKINS[1],{roughness:.55}); skin.emissive=new T.Color(0x3a1408); skin.emissiveIntensity=.08;
     const hairM=M(HAIRC[c.hc]||HAIRC[1],{roughness:.45}); const shirtM=M(c.shirt,{roughness:.7}), pantsM=M(c.pants,{roughness:.72}), shoeM=M(c.shoes,{roughness:.45});
@@ -195,6 +195,10 @@
     J.body.rotation.y=-hl*.18*(move>.1?1:0); J.body.rotation.x=move>.1?.06:0; J.head.rotation.y=hl*.12; J.head.rotation.z=Math.sin(f.t*1.3)*.02;
     if(J.cape) J.cape.rotation.x=.12+move*.5+Math.sin(f.t*6)*.04*(move>.1?1:.3);
     if(J.tail) J.tail.rotation.x=.45+Math.sin(f.t*7)*.12*(move>.1?1:.2);
+    /* Hinsetzen (müde / Snack-Pause) und Stolpern (sofort weiter) */
+    if(o.sit){ J.root.position.y+=(-.42-J.root.position.y)*Math.min(1,dt*6); J.hipL.rotation.x=J.hipR.rotation.x=-1.45; J.kneeL.rotation.x=J.kneeR.rotation.x=1.45; J.footL.rotation.x=J.footR.rotation.x=0; J.body.rotation.x=-.08; J.shL.rotation.x=J.shR.rotation.x=-.35; J.head.rotation.x=.12; }
+    else { J.root.position.y*=Math.max(0,1-dt*8); J.head.rotation.x=0; }
+    if(o.stumble>0){ const k=Math.sin(Math.min(1,o.stumble/.9)*Math.PI); J.body.rotation.x=.45*k; J.shL.rotation.x=-1.3*k; J.shR.rotation.x=-1.3*k; J.head.rotation.x=-.2*k; }
     /* Blinzeln */
     f.blink-=dt; if(f.blink<=0){ f.bl=.14; f.blink=2.5+Math.random()*3.5; } if(f.bl>0) f.bl-=dt; const closed=f.bl>0?Math.sin(f.bl/.14*Math.PI):0;
     for(const e of J.eyes){ e.userData.lid.rotation.x=-.62+closed*2.15; }

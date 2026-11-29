@@ -20,7 +20,7 @@
   const TTS=P("TextToSpeech");
   if(TTS){ let gen=0; const synth={ speaking:false, pending:false, paused:false, onvoiceschanged:null, getVoices(){ return []; },
       speak(u){ const g=++gen; synth.speaking=true; try{ u.onstart&&u.onstart({}); }catch(e){}
-        TTS.speak({text:String(u.text||""),lang:u.lang||"de-DE",rate:u.rate||1,pitch:u.pitch||1,volume:1,category:"playback"}).catch(()=>{}).then(()=>{ if(g!==gen) return; synth.speaking=false; try{ u.onend&&u.onend({}); }catch(e){} }); },
+        TTS.speak({text:String(u.text||""),lang:u.lang||"de-DE",rate:u.rate||1,pitch:u.pitch||1,volume:(u.volume!=null?u.volume:1),category:"playback"}).catch(()=>{}).then(()=>{ if(g!==gen) return; synth.speaking=false; try{ u.onend&&u.onend({}); }catch(e){} }); },
       cancel(){ gen++; synth.speaking=false; TTS.stop().catch(()=>{}); }, pause(){}, resume(){} };
     try{ Object.defineProperty(window,"speechSynthesis",{value:synth,configurable:true}); }catch(e){ window.speechSynthesis=synth; } }
   /* App im Hintergrund: Ton aus */

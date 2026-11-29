@@ -343,7 +343,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
     <button class="game ai-only" data-game="reime"><span class="em">🎵</span><b>Reim-Rakete</b><small>Was reimt sich auf Maus?</small></button>
     <button class="game ai-only" data-game="wissen"><span class="em">🌍</span><b>Warum-Fragen</b><small>Warum ist der Himmel blau?</small></button>
     <button class="game" data-game="rennen"><span class="em">🏎️</span><b>Buchstaben-Rennen</b><small>Fahre schnell und sammle die richtigen Buchstaben!</small></button>
-    <button class="game" data-game="ryan"><span class="em">🧱</span><b>Block-Welt 3D</b><small>4 Tage: Wörter finden, selbst ein Haus bauen, Monster-Nächte überleben!</small></button>
+    <button class="game" data-game="ryan"><span class="em">🧱</span><b>Block-Welt 3D</b><small>4 Tage: Wörter finden, selbst ein Haus bauen, Sternen-Nächte mit Buchstaben-Dieben!</small></button>
     <button class="game" data-game="laender"><span class="em">🌍</span><b>Länder-Spiel</b><small>Flagge anschauen: Stimmt das Land? Grün = Ja, Rot = Nein</small></button>
     <button class="game" data-game="lese"><span class="em">🏁</span><b>Lese-Rallye</b><small>Lesen lernen und Rennen fahren: Buchstaben, Wörter, Sätze</small></button>
     <button class="game" data-game="robo"><span class="em">🤖</span><b>Robo-Flitzer</b><small>Auto fährt, Roboter fliegt – Buchstaben, Wörter und Sätze sammeln!</small></button>
@@ -363,6 +363,8 @@ dialog p{margin:0 0 12px;color:#5a5296}
     <label for="p-lang">🌐 Sprache · Language</label>
     <select id="p-lang"><option value="de">Deutsch</option><option value="en">English</option></select>
     <label class="chk"><input type="checkbox" id="p-namen"> 🔤 Buchstabennamen zusätzlich zeigen</label>
+    <label for="p-volfx">🔊 Lautstärke Geräusche</label><input id="p-volfx" type="range" min="0" max="100" step="5">
+    <label for="p-volvoice">🗣️ Lautstärke Myna-Stimme</label><input id="p-volvoice" type="range" min="0" max="100" step="5">
     <div class="hint">Myna spricht Laute («mmm», «sss», «sch») statt Buchstabennamen. Eingeschaltet steht der Name zusätzlich daneben (z. B. M «Emm»).</div>
     <h3>Kind</h3>
     <div class="hint">Mehr braucht es nicht. Alles andere fragt Myna selbst im Gespräch und merkt es sich.</div>
@@ -549,7 +551,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
   function speakBrowser(text){ return new Promise(res=>{
     if(!window.speechSynthesis){ res(); return; }
     try{ speechSynthesis.cancel();
-      const u=new SpeechSynthesisUtterance(text); u.lang=I18N.speechLang(); u.rate=1.0; u.pitch=STORE?1.25:1.12;
+      const u=new SpeechSynthesisUtterance(text); u.lang=I18N.speechLang(); u.rate=1.0; u.pitch=STORE?1.25:1.12; try{ u.volume=Math.max(0,Math.min(1,+(localStorage.getItem('luno.vol.voice')??1))); }catch(e){}
       const v=voices.find(v=>v.name===cfg.voice)||voices[0]; if(v) u.voice=v;
       u.onstart=()=>talking(true); u.onend=u.onerror=()=>{ talking(false); res(); };
       speechSynthesis.speak(u);
@@ -617,7 +619,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
   }
   /* speech queue: sentences are fetched in parallel and played in order */
   let speechGen=0, sq=[], sqRunning=false, sqWaiters=[];
-  function playBlob(blob){ return new Promise(res=>{ const url=URL.createObjectURL(blob); player.src=url;
+  function playBlob(blob){ return new Promise(res=>{ const url=URL.createObjectURL(blob); player.src=url; try{ player.volume=Math.max(0,Math.min(1,+(localStorage.getItem('luno.vol.voice')??1))); }catch(e){}
     const rate=1+(+cfg.young||0)/100; player.preservesPitch=false; player.mozPreservesPitch=false; player.webkitPreservesPitch=false; player.playbackRate=rate; player.defaultPlaybackRate=rate;
     player.onplay=()=>talking(true); player.onended=player.onerror=()=>{ talking(false); URL.revokeObjectURL(url); res(); };
     player.play().catch(()=>{ talking(false); res(); }); }); }
@@ -968,15 +970,18 @@ Antworte NUR mit JSON in genau dieser Form:
   /* ---------- Buchstaben-Flug ---------- */
   const fly={on:false}; window.__lunoFly=fly;
   const ALPHA="ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ".split("");
-  function sfx(type){ try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); const n=actx.currentTime;
-    const tone=(f,t0,d,wave,vol)=>{ const o=actx.createOscillator(), g=actx.createGain(); o.type=wave; o.frequency.setValueAtTime(f,n+t0);
-      if(type==="bad") o.frequency.exponentialRampToValueAtTime(f*0.6,n+t0+d);
-      g.gain.setValueAtTime(.0001,n+t0); g.gain.exponentialRampToValueAtTime(vol,n+t0+.02); g.gain.exponentialRampToValueAtTime(.0001,n+t0+d);
+  /* Lautstärke (Elternbereich): Geräusche 0–1, Stimme 0–1 */
+  const VOL={fx:()=>{ try{ const v=localStorage.getItem("luno.vol.fx"); return v==null?.8:+v; }catch(e){ return .8; } }, voice:()=>{ try{ const v=localStorage.getItem("luno.vol.voice"); return v==null?1:+v; }catch(e){ return 1; } }}; window.MYNA_VOL=VOL;
+  function sfx(type){ try{ const mv=VOL.fx(); if(mv<=0.01) return; actx=actx||new (window.AudioContext||window.webkitAudioContext)(); const n=actx.currentTime;
+    const tone=(f,t0,d,wave,vol,f2)=>{ const o=actx.createOscillator(), g=actx.createGain(); o.type=wave; o.frequency.setValueAtTime(f,n+t0);
+      if(f2) o.frequency.exponentialRampToValueAtTime(f2,n+t0+d);
+      g.gain.setValueAtTime(.0001,n+t0); g.gain.exponentialRampToValueAtTime(Math.max(.0002,vol*mv),n+t0+.02); g.gain.exponentialRampToValueAtTime(.0001,n+t0+d);
       o.connect(g).connect(actx.destination); o.start(n+t0); o.stop(n+t0+d+.05); };
-    if(type==="good"){ tone(784,0,.15,"triangle",.25); tone(1175,.08,.2,"triangle",.25); }
-    else if(type==="bad"){ tone(180,0,.35,"square",.12); }
-    else if(type==="tick"){ tone(660,0,.12,"sine",.2); }
-    else if(type==="win"){ [523,659,784,1047,1319].forEach((f,i)=>tone(f,i*.11,.3,"triangle",.22)); }
+    if(type==="good"){ tone(784,0,.15,"triangle",.22); tone(1175,.08,.2,"triangle",.22); }
+    else if(type==="bad"){ tone(520,0,.22,"sine",.14,330); } /* sanftes «Hoppla», kein Brummen */
+    else if(type==="giggle"){ [880,1046,988,1175,1046,1318].forEach((f,i)=>tone(f,i*.07,.08,"sine",.12,f*1.15)); }
+    else if(type==="tick"){ tone(660,0,.12,"sine",.16); }
+    else if(type==="win"){ [523,659,784,1047,1319].forEach((f,i)=>tone(f,i*.11,.3,"triangle",.2)); }
   }catch{} }
   const WORD_EMOJI={HUND:"🐶",KATZE:"🐱",MAUS:"🐭",HASE:"🐰",BÄR:"🐻",TIGER:"🐯",LÖWE:"🦁",KUH:"🐮",SCHWEIN:"🐷",PFERD:"🐴",ZEBRA:"🦓",GIRAFFE:"🦒",ELEFANT:"🐘",AFFE:"🐵",FUCHS:"🦊",WOLF:"🐺",PANDA:"🐼",KOALA:"🐨",FROSCH:"🐸",ENTE:"🦆",HUHN:"🐔",VOGEL:"🐦",EULE:"🦉",PINGUIN:"🐧",FISCH:"🐟",HAI:"🦈",DELFIN:"🐬",WAL:"🐳",KRAKE:"🐙",KREBS:"🦀",SCHILDKRÖTE:"🐢",SCHLANGE:"🐍",KROKODIL:"🐊",DINO:"🦖",DINOSAURIER:"🦖",DRACHE:"🐉",BIENE:"🐝",KÄFER:"🐞",MARIENKÄFER:"🐞",MÜCKE:"🦟",FLIEGE:"🪰",AMEISE:"🐜",SCHMETTERLING:"🦋",RAUPE:"🐛",SCHNECKE:"🐌",SPINNE:"🕷️",IGEL:"🦔",EICHHÖRNCHEN:"🐿️",EINHORN:"🦄",APFEL:"🍎",BANANE:"🍌",BIRNE:"🍐",ERDBEERE:"🍓",KIRSCHE:"🍒",TRAUBE:"🍇",ORANGE:"🍊",KAROTTE:"🥕",MÖHRE:"🥕",EIS:"🍦",KUCHEN:"🍰",PIZZA:"🍕",BROT:"🍞",KÄSE:"🧀",EI:"🥚",MILCH:"🥛",BALL:"⚽",FUSSBALL:"⚽",AUTO:"🚗",BUS:"🚌",ZUG:"🚂",FLUGZEUG:"✈️",RAKETE:"🚀",SCHIFF:"🚢",BOOT:"⛵",FAHRRAD:"🚲",HAUS:"🏠",BAUM:"🌳",BLUME:"🌸",SONNE:"☀️",MOND:"🌙",STERN:"⭐",PLANET:"🪐",WOLKE:"☁️",REGEN:"🌧️",SCHNEE:"❄️",HERZ:"❤️",BUCH:"📖",UHR:"⏰",HANDY:"📱",ROBOTER:"🤖",KRONE:"👑",GESCHENK:"🎁",TROMMEL:"🥁",GITARRE:"🎸",VULKAN:"🌋",BERG:"⛰️",MEER:"🌊",FEUER:"🔥",SCHNEEMANN:"⛄",GESPENST:"👻",HUT:"🎩",SCHUH:"👟",BRILLE:"👓",SCHLÜSSEL:"🔑",LAMPE:"💡",TELEFON:"☎️",KAMERA:"📷",TOMATE:"🍅",GURKE:"🥒",ZITRONE:"🍋",WASSERMELONE:"🍉",ANANAS:"🍍"};
   async function emojiFor(word){ const w=word.toUpperCase(); if(WORD_EMOJI[w]) return WORD_EMOJI[w];
@@ -1437,7 +1442,7 @@ Antworte NUR mit JSON in genau dieser Form:
         stopSpeaking(); sayChunk("Puff! Das war ein "+Lsay(b.ch)+". Wir brauchen ein "+LwieW(fly.word,fly.idx)+".", .85); } };
     const msg=$("#fly-msg"); msg.textContent=cap(word); drawBalloons(ctx,cv,0);
     sayChunk("Buchstaben-Ballons! Unser Wort ist: "+cap(word)+"."); sayLetters(word);
-    sayChunk("Die Ballons fliegen langsam nach oben. Tippe die Buchstaben in der richtigen Reihenfolge an! Aber Vorsicht: Ein falscher Ballon platzt dir ins Gesicht. Goldene Ballons geben Extrapunkte. Zuerst suchst du das "+LwieW(word,0)+"."+(easy?" Diesmal leuchtet der richtige Ballon.":" Du hast drei Herzen.")+" Los geht's!");
+    sayChunk("Die Ballons fliegen langsam nach oben. Tippe die Buchstaben in der richtigen Reihenfolge an! Aber Vorsicht: Ein falscher Ballon macht Puff! Goldene Ballons geben Extrapunkte. Zuerst suchst du das "+LwieW(word,0)+"."+(easy?" Diesmal leuchtet der richtige Ballon.":" Du hast drei Herzen.")+" Los geht's!");
     Promise.race([speechDone(), new Promise(r=>setTimeout(r,18000))]).then(async()=>{ if(!fly.on) return;
       for(const c of ["3","2","1"]){ msg.textContent=c; sfx("tick"); await new Promise(r=>setTimeout(r,700)); if(!fly.on) return; }
       msg.textContent="Los!"; setTimeout(()=>{ if(msg.textContent===T("Los!")) msg.textContent=""; },600);
@@ -1942,10 +1947,10 @@ Antworte NUR mit JSON in genau dieser Form:
     round();
   }
 
-  /* ================= RYAN – 3D-Blockwelt (4 Tage): Wörter sammeln, Haus wird gebaut, Nacht mit Monstern überleben ================= */
+  /* ================= RYAN – 3D-Blockwelt (4 Tage): Wörter sammeln, Haus bauen, sanfte Sternen-Nacht mit Buchstaben-Dieben ================= */
   const RG_WORDS=WL.RG_WORDS.split(" ").map(s=>{ const m=s.match(/^([A-Za-zÄÖÜäöüß]+)(.*)$/); return [m[1].toUpperCase(),m[2]]; });
   const RG_PAL=[["diamond","Kristall"],["obsidian","Mondstein"],["iron","Silber"],["stone","Stein"],["planks","Holz"],["dirt","Erde"],["glass","Glas"],["roof","Dach"],["door","Tür"]];
-  const RG_SWORDS=[{n:"Holz",c:0x9b6a3a},{n:"Stein",c:0x8a8f99},{n:"Silber",c:0xe6e9ee},{n:"Gold",c:0xffd34d},{n:"Kristall",c:0xb9a8ff},{n:"Mondstein",c:0x5b4bd6},{n:"Super",c:0xff4d6d}];
+  const RG_SWORDS=[{n:"Kerzen",c:0xffb85c},{n:"Sonnen",c:0xffe066},{n:"Mond",c:0xc9d8ff},{n:"Gold",c:0xffd34d},{n:"Kristall",c:0xb9a8ff},{n:"Regenbogen",c:0xff9ad5},{n:"Super",c:0x7ff6ff}]; /* Sternen-Laterne: Stufen */
   let RG_PLAYER=window.LUNO_PLAYER===2?2:1, RG_ROOM="luno-familie-blockwelt-host";
   const SUCH=()=>Object.assign({wiederholSek:8,maxWiederholungen:3,ganzesWortSprechen:true},((window.MYNA_GAME||{}).suche)||{}); /* Suchwort: Wiederholung nach x s, höchstens n-mal pro Buchstabe */
   const PK=()=>STORE?"":RG_PLAYER; /* Store-App: Spielstand gehört dem Kinderprofil, nicht der Spielernummer */ window.__myna.PK=PK;
@@ -2068,6 +2073,7 @@ Antworte NUR mit JSON in genau dieser Form:
 .rg-bars .b.low i{animation:rgLow .8s infinite;border-color:#ff4d4d}@keyframes rgLow{50%{background:#ff4d4d66}}
 .rg-sleep{position:absolute;inset:0;z-index:7;background:#0b1640;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;font:900 clamp(1.4rem,4vw,2.2rem) Nunito,sans-serif;opacity:0;transition:opacity .8s;pointer-events:none}
 .rg-sleep .z{font-size:5rem;animation:rgZ 1.6s infinite}@keyframes rgZ{50%{transform:translateY(-14px) rotate(-6deg)}}
+.rg-sleep.snack{inset:auto;left:50%;top:18%;transform:translateX(-50%);background:#fffdf5ee;color:#2a2160;border-radius:26px;padding:14px 26px;box-shadow:0 8px 30px #0005;font-size:clamp(1.2rem,3.4vw,1.8rem)}.rg-sleep.snack .z{font-size:3rem}
 .rg-hearts .lb{font:800 .7rem Nunito,sans-serif;color:#fff;margin-left:4px;opacity:.85}
 @media (max-height:520px){ .rg-taler{top:62px;font-size:1rem;padding:2px 10px}.rg-bars{top:98px;padding:3px 8px;gap:3px}.rg-bars i{width:80px;height:10px}.rg-bars .b{font-size:.95rem}
   .rg-tools{top:146px;flex-direction:row;left:12px}.rg-tool{height:44px;min-width:56px;font-size:.75rem}.rg-word b{font-size:1.4rem}.rg-word span{min-width:28px;height:36px;font-size:1.3rem;line-height:30px}
@@ -2129,7 +2135,7 @@ Antworte NUR mit JSON in genau dieser Form:
       <div class="rg-banner" id="rg-banner" style="opacity:0"></div>
       <button class="rg-drive" id="rg-drive" hidden></button><button class="rg-drive rg-site" id="rg-site" hidden></button><button class="rg-next" id="rg-next" hidden>▶️ Nächste Runde</button>
       <div class="rg-joy" id="rg-joy"><div class="rg-knob" id="rg-knob"></div></div>
-      <div class="rg-btns"><button class="rg-btn mic" id="rg-mic">🎤<small>Sprechen</small><i class="mst" id="rg-mst"></i></button><button class="rg-btn up" id="rg-up" hidden>⬆️<small>Hoch</small></button><button class="rg-btn down" id="rg-down" hidden>⬇️<small>Runter</small></button><button class="rg-btn jump" id="rg-jump">🦘<small>Springen</small></button><button class="rg-btn sword" id="rg-sword">⚔️<small>Schlagen</small></button></div>
+      <div class="rg-btns"><button class="rg-btn mic" id="rg-mic">🎤<small>Sprechen</small><i class="mst" id="rg-mst"></i></button><button class="rg-btn up" id="rg-up" hidden>⬆️<small>Hoch</small></button><button class="rg-btn down" id="rg-down" hidden>⬇️<small>Runter</small></button><button class="rg-btn jump" id="rg-jump">🦘<small>Springen</small></button><button class="rg-btn sword" id="rg-sword">👋<small>Fangen</small></button></div>
       <div class="rg-tools"><button class="rg-tool on" id="rg-t-build">🧱 Bauen</button><button class="rg-tool" id="rg-t-dig">⛏️ Abbauen</button><button class="rg-tool" id="rg-t-plan">📐 Bauplan</button></div>
       <button class="rg-done" id="rg-done" hidden>✅ Fertig – die Nacht kann kommen</button>
       <div class="rg-pal" id="rg-pal"></div>
@@ -2219,10 +2225,12 @@ Antworte NUR mit JSON in genau dieser Form:
       for(const sx of [-1,1]) cyl2(.008,.008,.08,MBEAK,sx*.04,-.12,.02,g); v.g=g; v.nod=0; v.flap=0; return v; }
     /* Figur des Kindes (js/figur.js): eigene, hochwertige 3D-Figur mit Gelenken; Myna sitzt auf der Schulter */
     function makeBoy(cfg){ const f=Figur.build(T,cfg||Figur.load()); scene.add(f.g); const g=f.g, pv=f.pv; pv.fig=f;
-      pv.sword=pivot(f.J.elR,0,-.27,.06); pv.sword.rotation.x=-1.2;
-      pv.blade=new T.MeshStandardMaterial({color:0x9b6a3a,metalness:.3,roughness:.4,emissive:0x000000});
-      const blade=new T.Mesh(new T.BoxGeometry(.1,.75,.05),pv.blade); blade.position.set(0,-.42,0); blade.castShadow=true; pv.sword.add(blade);
-      part(.3,.07,.1,0x6b4a2b,0,-.04,0,pv.sword); part(.06,.18,.06,0x4a3220,0,.08,0,pv.sword);
+      /* Sternen-Laterne (statt Schwert): leuchtet mit jedem Wort heller */
+      pv.sword=pivot(f.J.elR,0,-.3,.04);
+      pv.blade=new T.MeshStandardMaterial({color:0xffe9a8,roughness:.3,emissive:0xffd36e,emissiveIntensity:.5});
+      const fr=new T.MeshStandardMaterial({color:0x6b4a2b,roughness:.6}); const hk=new T.Mesh(new T.TorusGeometry(.05,.012,6,12),fr); hk.position.y=-.02; pv.sword.add(hk);
+      const top=new T.Mesh(new T.ConeGeometry(.09,.07,6),fr); top.position.y=-.1; pv.sword.add(top); const glass=new T.Mesh(new T.CylinderGeometry(.075,.075,.16,8),pv.blade); glass.position.y=-.22; pv.sword.add(glass);
+      const bot=new T.Mesh(new T.CylinderGeometry(.09,.09,.03,8),fr); bot.position.y=-.31; pv.sword.add(bot);
       pv.myna=makeMyna(g,f.anchor); return {g,pv}; }
     const OTHER_DEF={fig:"ritter"}; /* bis die Figur des anderen Kindes ankommt */
     const me=makeBoy(Figur.load()); const player=me.g, pv=me.pv, bladeMat=pv.blade;
@@ -2249,7 +2257,7 @@ Antworte NUR mit JSON in genau dieser Form:
     let bannerT=0; const bannerLocal=(txt,sec=3)=>{ const b=$("#rg-banner"); b.innerHTML=txt; b.style.opacity=1; bannerT=sec; };
     const banner=(txt,sec=3)=>{ bannerLocal(txt,sec); if(isHost()) netSend({t:"ui",b:txt,s:sec}); };
     const iconURL={}; for(const [k] of RG_PAL) iconURL[k]=tex[k].image.toDataURL();
-    const info=()=>{ const sw=RG_SWORDS[Math.min(S.swordLvl,RG_SWORDS.length-1)]; $("#rg-info").innerHTML=`🧱 <b>${S.budget}</b> Blöcke · 📝 ${S.words.length} Wörter · ⚔️ ${sw.n}-Schwert`; };
+    const info=()=>{ const sw=RG_SWORDS[Math.min(S.swordLvl,RG_SWORDS.length-1)]; $("#rg-info").innerHTML=`🧱 <b>${S.budget}</b> Blöcke · 📝 ${S.words.length} Wörter · 🏮 ${sw.n}-Laterne`; };
     const palette=()=>{ const p=$("#rg-pal"); p.innerHTML=RG_PAL.map(([k,n])=>`<button class="${S.sel===k?"sel":""}" data-k="${k}" style="background-image:url(${iconURL[k]})"><i>${n}</i></button>`).join("");
       p.querySelectorAll("button").forEach(b=>b.onpointerdown=e=>{ e.stopPropagation(); S.sel=b.dataset.k; S.tool="build"; tools(); palette(); }); };
     const tools=()=>{ $("#rg-t-build").classList.toggle("on",S.tool==="build"); $("#rg-t-dig").classList.toggle("on",S.tool==="dig"); $("#rg-t-plan").classList.toggle("on",S.plan); };
@@ -2259,9 +2267,9 @@ Antworte NUR mit JSON in genau dieser Form:
       if(pop){ w.classList.remove("pop"); void w.offsetWidth; w.classList.add("pop"); }
       w.querySelector("#rg-hear").onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); sayWordSound(); S.findT=0; }; };
     function sayWordSound(){ if(!S.word||S.idx>=S.word.length) return; const u=window.Laut?Laut.unitAt(S.word,S.idx):{k:S.word[S.idx]}; rgStop(); rgSay(cap(S.word)+" … "+Lsay(u.k)+"."); }
-    function tickSuch(dt){ const now=performance.now()/1000; if(S.phase!=="day"||!S.word||S.idx>=S.word.length||S.talk||S.drive||app.classList.contains("talking")){ S.suchLast=now; return; } /* echte Uhr */
+    function tickSuch(dt){ const now=performance.now()/1000; if(!(S.phase==="day"||S.phase==="night")||!S.word||S.idx>=S.word.length||S.talk||S.drive||app.classList.contains("talking")){ S.suchLast=now; return; } /* echte Uhr */
       S.findT=(S.findT||0)+Math.min(1,now-(S.suchLast||now)); S.suchLast=now; const C=SUCH(); if(S.findT>=C.wiederholSek){ S.findT=0; S.remN=(S.remN||0)+1; if(S.remN<=C.maxWiederholungen) sayWordSound(); } }
-    const setSword=()=>{ const lv=Math.min(S.swordLvl,RG_SWORDS.length-1), sw=RG_SWORDS[lv]; bladeMat.color.setHex(sw.c); bladeMat.metalness=lv>=2?.7:.2; bladeMat.emissive.setHex(lv>=4?sw.c:0); bladeMat.emissiveIntensity=lv>=4?.35:0; const s=1+lv*.22; pv.sword.scale.set(1+lv*.12,s,1+lv*.12); info(); };
+    const setSword=()=>{ const lv=Math.min(S.swordLvl,RG_SWORDS.length-1), sw=RG_SWORDS[lv]; bladeMat.color.setHex(0xfff4d6); bladeMat.emissive.setHex(sw.c); bladeMat.emissiveIntensity=.5+lv*.25; const s=1+lv*.08; pv.sword.scale.set(s,s,s); info(); };
     hearts(); setSword(); palette();
     // Blöcke (Ryan baut selbst)
     function addBlock(x,y,z,k){ if(S.blocks.has(key(x,y,z))) return null; const m=new T.Mesh(box,blockMat[k]); m.position.set(x,y+.5,z); m.castShadow=true; m.receiveShadow=true; m.scale.set(.01,.01,.01); scene.add(m);
@@ -2344,7 +2352,7 @@ Antworte NUR mit JSON in genau dieser Form:
         else { const a=Math.random()*Math.PI*2, r=5+Math.random()*16; x=cx0+Math.cos(a)*r; z=cz0+Math.sin(a)*r; }
         tries++; }while(tries<45 && (!inWorld(x,z,2) || Math.hypot(x-player.position.x,z-player.position.z)<4 || (otherNear()&&Math.hypot(x-other.position.x,z-other.position.z)<4) || (y<2&&trees.some(t=>Math.hypot(t.x-x,t.z-z)<1.4)) || (Math.abs(x)<5 && Math.abs(z)<5) || S.blocks.has(key(cell(x),0,cell(z))) || S.blocks.has(key(cell(x),Math.floor(y),cell(z))) || (y<2&&siteSolid.has(cell(x)+",0,"+cell(z))) || S.letters.some(l=>Math.hypot(l.m.position.x-x,l.m.position.z-z)<2.5&&Math.abs(l.by-y)<2)));
       return spawnLetterAt(ch,x,z,y,(S.lid=(S.lid||0)+1)); }
-    const LMAT={}; const letterMat=ch=>LMAT[ch]||(LMAT[ch]=new T.MeshStandardMaterial({map:rgLetterTex(ch),roughness:.4,emissive:0x222244,emissiveIntensity:.25}));
+    const LMAT={}; const letterMat=ch=>LMAT[ch]||(LMAT[ch]=(()=>{ const tx=rgLetterTex(ch); return new T.MeshStandardMaterial({map:tx,emissiveMap:tx,roughness:.4,emissive:0xffffff,emissiveIntensity:.25}); })()); /* nachts leuchten die Buchstaben */
     // ---------- Wort-Bäume: ein Wort hängt oben im Baum – hinaufspringen und laut sagen ----------
     function signTex(w,e){ const c=document.createElement("canvas"); c.width=512; c.height=256; const g=c.getContext("2d");
       g.fillStyle="#fff3c4"; g.strokeStyle="#c58b2a"; g.lineWidth=14; const r=40; g.beginPath(); g.moveTo(r,8); g.arcTo(504,8,504,248,r); g.arcTo(504,248,8,248,r); g.arcTo(8,248,8,8,r); g.arcTo(8,8,504,8,r); g.closePath(); g.fill(); g.stroke();
@@ -2362,34 +2370,35 @@ Antworte NUR mit JSON in genau dieser Form:
       const pp=player.position; if(Math.hypot(pp.x-sg.x,pp.z-sg.z)>30){ dropSign(); return; }
       if(!S.talk && pp.y>5.5 && Math.hypot(pp.x-sg.x,pp.z-sg.z)<1.8 && (S.signAsk||0)<performance.now()){ S.signAsk=performance.now()+6000; S.forceTalk={text:sg.w,id:S.signId,letter:false,emoji:sg.e,sign:true}; talk(true); } }
     function clearLetters(){ for(const l of S.letters){ scene.remove(l.m); scene.remove(l.ring); } S.letters=[]; }
-    function ensureLetters(){ const nd=S.word[S.idx]; if(!nd) return; if(!S.letters.some(l=>l.ch===nd)) spawnLetter(nd);
+    function ensureLetters(){ const nd=S.word[S.idx]; if(!nd) return; if(!S.letters.some(l=>l.ch===nd)&&!S.monsters.some(m=>m.carry===nd)) spawnLetter(nd);
       while(S.letters.length<7){ let ch; if(Math.random()<.45){ ch=S.word[S.idx+1+Math.floor(Math.random()*Math.max(1,S.word.length-S.idx-1))]||nd; } else { do{ ch=ALPHA[Math.floor(Math.random()*26)]; }while(ch===nd); } spawnLetter(ch); } }
     function newWord(){ const le=window.Lern&&Lern.next("collect"); if(le){ S.word=le.w.toUpperCase(); S.emoji=le.bild; S.wordId=le.id; } else { if(!S.deck.length) S.deck=[...RG_WORDS].sort(()=>Math.random()-.5); const [w,e]=S.deck.pop(); S.word=w; S.emoji=e; } S.idx=0; S.findT=0; S.remN=0; clearLetters(); ensureLetters(); wordHUD(true);
       const w=S.word; rgStop(); rgSay("Neues Wort: "+cap(w)+"!"); rgSay(cap(w)+" … "+Lsay((window.Laut?Laut.unitAt(w,0):{k:w[0]}).k)+"."); }
     function collect(l){ const nd=S.word[S.idx]; scene.remove(l.m); scene.remove(l.ring); S.letters=S.letters.filter(o=>o!==l);
       if(l.ch===nd){ sfx("good"); S.idx++; S.findT=0; S.remN=0; wordHUD(true);
         if(S.idx>=S.word.length){ earnTaler(TAL.alphabetFertig,"Wort fertig!"); if(isHost()) netSend({t:"taler",n:TAL.alphabetFertig,w:"Wort fertig!"}); S.budget+=26; S.wordsToday++; S.words.push(S.word); S.swordLvl++; setSword(); celebrate(); clearLetters();
-          banner("🎉 "+cap(S.word)+"! +26 Blöcke 🧱<br>⚔️ Dein Schwert wird größer und stärker!",3.5);
-          rgStop(); rgSay("Super! "+cap(S.word)+"! Du bekommst sechsundzwanzig Blöcke, und dein Schwert wird größer und stärker!");
+          banner("🎉 "+cap(S.word)+"! +26 Blöcke 🧱<br>🏮 Deine Laterne leuchtet heller!",3.5);
+          rgStop(); rgSay("Super! "+cap(S.word)+"! Du bekommst sechsundzwanzig Blöcke, und deine Laterne leuchtet heller!");
           const done=S.word, did=S.wordId, em=S.emoji;
-          if(SUCH().ganzesWortSprechen){ setTimeout(()=>{ if(!S.on||S.phase!=="day"||S.talk) return; S.forceTalk={text:done,id:did,letter:false,emoji:em}; bannerLocal("🎤 "+cap(done)+"!<br><small>Sag das ganze Wort!</small>",2.5); talk(true); },3000); }
-          { const t0=performance.now(); const iv=setInterval(()=>{ if(!S.on||S.phase!=="day"){ clearInterval(iv); return; } if((performance.now()-t0>3600&&!S.talk&&!S.forceTalk)||(performance.now()-t0>15000&&!S.talk)){ clearInterval(iv); S.forceTalk=null; setTimeout(()=>{ if(S.on&&S.phase==="day") newWord(); },500); } },300); }
+          if(SUCH().ganzesWortSprechen){ setTimeout(()=>{ if(!S.on||!(S.phase==="day"||S.phase==="night")||S.talk) return; S.forceTalk={text:done,id:did,letter:false,emoji:em}; bannerLocal("🎤 "+cap(done)+"!<br><small>Sag das ganze Wort!</small>",2.5); talk(true); },3000); }
+          { const t0=performance.now(); const iv=setInterval(()=>{ if(!S.on||!(S.phase==="day"||S.phase==="night")){ clearInterval(iv); return; } if((performance.now()-t0>3600&&!S.talk&&!S.forceTalk)||(performance.now()-t0>15000&&!S.talk)){ clearInterval(iv); S.forceTalk=null; setTimeout(()=>{ if(S.on&&(S.phase==="day"||S.phase==="night")) newWord(); },500); } },300); }
           return; }
         rgStop(); rgSay("Gut gemacht! Jetzt suchst du das "+LwieW(S.word,S.idx)+".", .9); ensureLetters(); }
       else { if(S.grabRemote) netSend({t:"hurt",n:1}); else hurt(1); S.wrong++; banner("✗ Das war "+l.ch+" – wir brauchen "+nd+"!",2.2); rgStop(); rgSay("Hoppla! Das war ein "+Lsay(l.ch)+". Wir brauchen ein "+LwieW(S.word,S.idx)+".", .85); ensureLetters(); } }
-    function hurt(n){ if(S.hearts<=0 || S.phase==="end" || S.ko || (S.shieldT||0)>0) return; S.hearts=Math.max(0,S.hearts-n); hearts(); sfx("bad"); S.hurtT=.4;
+    /* Kein Angriff mehr: Mond-Sterne gehen nur beim Stolpern verloren (falscher Buchstabe), mit sofortiger zweiter Chance */
+    function hurt(n){ if(S.hearts<=0 || S.phase==="end" || S.ko || (S.shieldT||0)>0) return; S.hearts=Math.max(0,S.hearts-1); hearts(); sfx("bad"); S.stumbleT=.9;
       if(S.hearts<=0) knockOut(); }
     // Alle Mond-Sterne weg: kurz ausruhen, dann geht es AUTOMATISCH weiter (nie eingefroren, kein Spielende)
     const REVIVE_COST=20;
-    function knockOut(){ exitCar(true); S.ko=true; S.koT=5; S.koUntil=performance.now()+5000; S.talk=null; showTalk(null); closeShop();
+    function knockOut(){ exitCar(true); S.ko=true; S.koT=3; S.koUntil=performance.now()+3000; S.talk=null; showTalk(null); closeShop();
       let d=root.querySelector(".rg-ko"); if(!d){ d=document.createElement("div"); d.className="rg-ko"; root.append(d); }
-      d.innerHTML='<div class="box"><div class="z">💫</div><b>Alle Mond-Sterne sind weg!</b><div>Gleich geht es weiter … <span class="n">5</span></div><button>▶️ Jetzt weiterspielen</button><small>Kostet '+REVIVE_COST+' Mond-Taler (wenn du welche hast)</small></div>';
+      d.innerHTML='<div class="box"><div class="z">🌟</div><b>Kurze Pause!</b><div>Myna holt neue Mond-Sterne … <span class="n">3</span></div><button>▶️ Weiterspielen</button></div>';
       d.querySelector("button").onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); revive(); };
-      stopSpeaking(); sayChunk("Oh nein, alle Mond-Sterne sind weg! Gleich geht es weiter."); }
+      stopSpeaking(); sayChunk("Kurze Pause! Ich hole dir neue Mond-Sterne."); }
     function revive(){ if(!S.ko) return; S.ko=false; S.koT=0; const d=root.querySelector(".rg-ko"); if(d) d.remove();
-      const cost=Math.min(REVIVE_COST,S.taler); if(cost>0) spendTaler(cost);
+      const cost=0; /* keine Strafe */
       S.hearts=LIVES; hearts(); S.shieldT=4; S.food=Math.max(S.food,60); S.drink=Math.max(S.drink,60);
-      const night=S.phase==="night"; placeSafe(0,night?0:7,night); S.yaw=Math.PI; poof(player.position,18); sfx("good");
+      poof(player.position,18); sfx("good");
       bannerLocal("🌟 Neue Mond-Sterne! Weiter geht's!"+(cost?"<br><small>−"+cost+" Mond-Taler</small>":""),2.5); stopSpeaking(); sayChunk("Weiter geht's!"); }
     function tickKo(dt){ if(S.shieldT>0){ S.shieldT-=dt; player.visible=!S.drive&&(S.shieldT<=0||Math.floor(S.shieldT*8)%2===0); if(S.shieldT<=0) player.visible=!S.drive; }
       if(!S.ko) return; S.koT=Math.max(0,(S.koUntil-performance.now())/1000); const n=root.querySelector(".rg-ko .n"); if(n) n.textContent=Math.max(1,Math.ceil(S.koT)); if(S.koT<=0||S.phase==="end") revive(); }
@@ -2398,50 +2407,37 @@ Antworte NUR mit JSON in genau dieser Form:
     const cyl=(r1,r2,h,col,x,y,z,par,opt)=>{ const m=new T.Mesh(new T.CylinderGeometry(r1,r2,h,14),new T.MeshStandardMaterial(Object.assign({color:col,roughness:.5},opt||{}))); m.position.set(x,y,z); m.castShadow=true; par.add(m); return m; };
     const glow=(m)=>{ m.userData.keepE=true; return m; };
     const mk={
-      // Knochen-Grinser: rundes Skelett mit rot glühenden Augen und Bogen
-      skeleton(){ const g=new T.Group(); const v={}; const bone=0xf3efe2;
-        v.lL=pivot(g,-.15,.8); cyl(.07,.06,.8,bone,0,-.4,0,v.lL); v.lR=pivot(g,.15,.8); cyl(.07,.06,.8,bone,0,-.4,0,v.lR);
-        ball(.22,bone,0,.88,0,g); for(let i=0;i<4;i++){ const r=new T.Mesh(new T.TorusGeometry(.2-i*.015,.03,6,16),new T.MeshStandardMaterial({color:bone})); r.position.set(0,1.0+i*.12,0); r.rotation.x=Math.PI/2; g.add(r); } cyl(.05,.05,.6,bone,0,1.2,0,g);
-        v.aL=pivot(g,-.3,1.42); cyl(.05,.05,.7,bone,0,-.33,0,v.aL); v.aR=pivot(g,.3,1.42); cyl(.05,.05,.7,bone,0,-.33,0,v.aR); v.aL.rotation.x=v.aR.rotation.x=-1.4;
-        const bow=new T.Mesh(new T.TorusGeometry(.38,.035,8,16,Math.PI),new T.MeshStandardMaterial({color:0x5b3a8a})); bow.position.set(0,-.7,0); bow.rotation.set(0,Math.PI/2,Math.PI/2); v.aL.add(bow);
-        ball(.34,bone,0,1.78,0,g); ball(.24,0xe6dfcc,0,1.62,.08,g);
-        for(const x of [-.13,.13]){ ball(.09,0x1a0505,x,1.84,.27,g); glow(ball(.05,0xff2a2a,x,1.84,.33,g,{emissive:0xff2a2a,emissiveIntensity:2})); }
-        for(let i=-2;i<=2;i++) ball(.03,0x2a0a0a,i*.06,1.58,.31,g);
-        return {g,v,hp:3,speed:1.4,dmg:1,name:"Knochen-Grinser",ranged:true,shootT:2+Math.random()*2}; },
-      // Zisch-Blob: runder Stachel-Glibber, der zischt und explodiert (nur er kann Blöcke sprengen)
-      blob(){ const g=new T.Group(); const v={};
-        v.cap=ball(.62,0x3bd16f,0,.66,0,g,{roughness:.25,metalness:.1,emissive:0x000000}); v.body=v.cap;
-        for(let i=0;i<10;i++){ const a=i/10*Math.PI*2, b=.4+(i%3)*.35; const sp=new T.Mesh(new T.ConeGeometry(.11,.35,8),new T.MeshStandardMaterial({color:0xb14ad8,roughness:.4})); sp.position.set(Math.cos(a)*.55*Math.cos(b-.6),.66+Math.sin(b)*.45,Math.sin(a)*.55*Math.cos(b-.6)); sp.lookAt(0,.66,0); sp.rotateX(-Math.PI/2); g.add(sp); }
-        for(const x of [-.2,.2]){ ball(.15,0xffffff,x,.86,.5,g); glow(ball(.08,0xffe600,x,.86,.62,g,{emissive:0xffe600,emissiveIntensity:1.5})); }
-        const mouth=new T.Mesh(new T.TorusGeometry(.16,.04,6,14,Math.PI),new T.MeshStandardMaterial({color:0x14301f})); mouth.position.set(0,.55,.58); mouth.rotation.z=Math.PI; g.add(mouth);
-        return {g,v,hp:2,speed:1.9,dmg:0,name:"Zisch-Blob",boom:true,fuse:-1}; },
-      // BOSS Schattenwächter: schwebender, runder Kapuzen-Schatten mit goldenen Augen und Mond-Laterne (eigene Figur)
-      warden(){ const g=new T.Group(); const v={}; const cloak=0x47307f, deep=0x170d33;
-        const body=ball(1.0,cloak,0,1.55,0,g,{roughness:.6}); body.scale.set(1,1.25,1);
-        for(let i=0;i<12;i++){ const a=i/12*Math.PI*2; ball(.3,i%2?cloak:0x5b3f9e,Math.cos(a)*.82,.45,Math.sin(a)*.82,g); }
-        const hood=ball(.8,cloak,0,2.9,0,g); hood.scale.set(1,1.08,1); const face=ball(.56,deep,0,2.84,.38,g); face.scale.set(1,1,.55);
-        for(const x of [-.21,.21]) glow(ball(.14,0xffc93c,x,2.93,.66,g,{emissive:0xffb000,emissiveIntensity:2.2}));
-        for(let i=-2;i<=2;i++) glow(ball(.05,0xfff3c4,i*.1,2.66-Math.abs(i)*.02,.68,g,{emissive:0xfff0b0,emissiveIntensity:1}));
-        for(const x of [-.38,0,.38]){ const c=new T.Mesh(new T.ConeGeometry(.13,.5,12),new T.MeshStandardMaterial({color:0xc9a8ff,emissive:0x7d4fe0,emissiveIntensity:.7})); c.userData.keepE=true; c.position.set(x,3.72-Math.abs(x)*.35,0); c.rotation.z=-x*.6; g.add(c); }
-        v.aL=pivot(g,-1.0,2.0); ball(.3,cloak,0,-.45,.25,v.aL); v.aR=pivot(g,1.0,2.0); ball(.3,cloak,0,-.45,.25,v.aR);
-        cyl(.02,.02,.45,0xc8b26a,0,-.85,.45,v.aR); v.heart=glow(ball(.22,0xffe680,0,-1.15,.45,v.aR,{emissive:0xffd23c,emissiveIntensity:2}));
-        g.scale.set(1.25,1.25,1.25);
-        return {g,v,hp:4,speed:1.5,dmg:2,name:"Schattenwächter",heavy:true,boss:true}; },
-      // BOSS Mond-Drache: runder, lila-blauer Drache mit Mondsichel-Horn und Sternen-Flügeln (eigene Figur)
-      dragon(){ const g=new T.Group(); const v={}; const col=0x8fa8ff, belly=0xeef1ff;
-        const b=ball(1,col,0,0,0,g,{roughness:.35}); b.scale.set(1,.9,1.6); const bl=ball(.82,belly,0,-.25,.35,g); bl.scale.set(.85,.65,1.35);
-        const hd=ball(.75,col,0,.75,2.0,g); hd.scale.set(1.05,.95,1.05); ball(.36,0xb9c8ff,0,.5,2.6,g).scale.set(1.2,.75,1);
-        for(const x of [-.3,.3]){ ball(.2,0xffffff,x,1.0,2.55,g); ball(.1,0x1a1446,x,1.0,2.72,g); glow(ball(.04,0xffffff,x+.04,1.06,2.8,g,{emissive:0xffffff,emissiveIntensity:2})); }
-        const moonM=new T.MeshStandardMaterial({color:0xffe066,emissive:0xffcc00,emissiveIntensity:1.6}); const moon=new T.Mesh(new T.TorusGeometry(.38,.1,10,24,Math.PI*1.25),moonM); moon.userData.keepE=true; moon.position.set(0,1.62,1.9); moon.rotation.set(0,Math.PI/2,.4); g.add(moon);
-        for(let i=0;i<6;i++) glow(ball(.09,0xfff2a8,(i%2?.35:-.35),.75-i*.05,.9-i*.45,g,{emissive:0xffe066,emissiveIntensity:1.6}));
-        for(let i=0;i<4;i++){ const t=ball(.48-i*.09,col,0,-.1+i*.08,-1.5-i*.55,g); t.scale.set(1,.85,1.2); }
-        const tm=new T.Mesh(new T.TorusGeometry(.25,.07,8,18,Math.PI*1.2),moonM); tm.position.set(0,.3,-3.7); tm.rotation.y=Math.PI/2; g.add(tm);
-        const wingM=new T.MeshStandardMaterial({color:0x2f3f9e,roughness:.5,side:T.DoubleSide});
-        const wing=sx=>{ const p=pivot(g,sx*.75,.45,0); const sh=new T.Shape(); sh.moveTo(0,0); sh.quadraticCurveTo(sx*2.3,1.8,sx*4,.4); sh.quadraticCurveTo(sx*3.2,-.2,sx*2.6,-.5); sh.quadraticCurveTo(sx*1.6,-.2,0,-.5); const w=new T.Mesh(new T.ShapeGeometry(sh),wingM); w.rotation.x=-Math.PI/2; p.add(w);
-          for(let i=0;i<4;i++){ const st=glow(ball(.08,0xfff2a8,sx*(1+i*.8),.02,-.1-((i*37)%5)*.08,p,{emissive:0xffe066,emissiveIntensity:2})); } return p; };
-        v.wL=wing(-1); v.wR=wing(1); g.scale.set(1.35,1.35,1.35);
-        return {g,v,hp:5,speed:7,dmg:2,name:"Mond-Drache",fly:true,boss:true,ang:Math.random()*6,swoopT:7,fireT:3}; }
+      /* Kicher-Geist: runder, heller Freund mit grossen Augen – schnappt sich manchmal einen Buchstaben und kichert (keine Zähne, keine Krallen) */
+      geist(){ const g=new T.Group(); const v={}; const col=[0xdff4ff,0xffe3f6,0xe8ffe0][Math.floor(Math.random()*3)];
+        v.body=new T.Group(); g.add(v.body); const bm={roughness:.35,emissive:col,emissiveIntensity:.3};
+        const b=ball(.62,col,0,1.25,0,v.body,bm); b.scale.set(1,1.12,.95); b.userData.keepE=true;
+        for(let i=0;i<8;i++){ const a=i/8*Math.PI*2; const q=ball(.2,col,Math.cos(a)*.46,.62,Math.sin(a)*.4,v.body,bm); q.userData.keepE=true; }
+        for(const x of [-.2,.2]){ ball(.17,0xffffff,x,1.38,.48,v.body); ball(.1,0x2a2160,x,1.36,.61,v.body); ball(.035,0xffffff,x+.04,1.41,.69,v.body); }
+        for(const x of [-.36,.36]) ball(.09,0xff9ab0,x,1.16,.5,v.body).scale.set(1,.6,.4);
+        const mo=new T.Mesh(new T.SphereGeometry(.085,14,10),new T.MeshStandardMaterial({color:0xff6f91})); mo.scale.set(1.3,.8,.5); mo.position.set(0,1.08,.57); v.body.add(mo); v.mouth=mo;
+        v.aL=pivot(v.body,-.6,1.2); ball(.13,col,0,-.12,0,v.aL,bm); v.aR=pivot(v.body,.6,1.2); ball(.13,col,0,-.12,0,v.aR,bm);
+        cyl(.015,.015,.22,0xffd36e,0,1.93,0,v.body); const st=new T.Mesh(new T.OctahedronGeometry(.1),new T.MeshStandardMaterial({color:0xffe066,emissive:0xffcc33,emissiveIntensity:.8})); st.userData.keepE=true; st.position.set(0,2.08,0); v.body.add(st);
+        return {g,v,speed:2.4,name:"Kicher-Geist",thief:true}; },
+      /* Mond-Drachi: kleiner, runder Baby-Drache in Pastell, fliegt tief und kichert */
+      drachi(){ const g=new T.Group(); const v={}; const col=0x9fe8c8, bel=0xfff4d6;
+        v.body=new T.Group(); g.add(v.body);
+        const b=ball(.55,col,0,0,0,v.body,{roughness:.35}); b.scale.set(1,.95,1.15); ball(.4,bel,0,-.1,.25,v.body).scale.set(1,.85,.9);
+        ball(.45,col,0,.55,.45,v.body); for(const x of [-.17,.17]){ ball(.13,0xffffff,x,.65,.8,v.body); ball(.075,0x2a2160,x,.64,.9,v.body); ball(.025,0xffffff,x+.03,.68,.95,v.body); }
+        for(const x of [-.28,.28]) ball(.07,0xff9ab0,x,.48,.78,v.body).scale.set(1,.6,.4);
+        const sm=new T.Mesh(new T.TorusGeometry(.09,.025,8,14,Math.PI),new T.MeshStandardMaterial({color:0x5a3a6a})); sm.rotation.z=Math.PI; sm.position.set(0,.45,.86); v.body.add(sm);
+        for(const x of [-.15,.15]) ball(.07,0xffd36e,x,.95,.35,v.body).scale.set(.8,1.3,.8);
+        const wm=new T.MeshStandardMaterial({color:0xffb8e0,roughness:.5,side:T.DoubleSide});
+        const wing=sx=>{ const q=pivot(v.body,sx*.45,.25,-.05); const sh=new T.Shape(); sh.moveTo(0,0); sh.quadraticCurveTo(sx*.7,.7,sx*1.1,.25); sh.quadraticCurveTo(sx*.8,-.1,0,-.15); const w=new T.Mesh(new T.ShapeGeometry(sh),wm); w.rotation.y=sx*.3; q.add(w); return q; };
+        v.wL=wing(-1); v.wR=wing(1); for(let i=0;i<3;i++) ball(.18-i*.04,col,0,-.1+i*.08,-.6-i*.25,v.body);
+        g.scale.setScalar(1.1); return {g,v,speed:2.8,name:"Mond-Drachi",thief:true,fly:true}; }
     };
+    /* Buchstaben-Dieb bewegen (Wippen, Winken, Flügel, getragener Buchstabe) – auf beiden Geräten */
+    function animThief(m,dt){ m.ph=(m.ph||0)+dt; const v=m.v; if(v.body) v.body.rotation.z=Math.sin(m.ph*3)*.06;
+      const wave=m.st==="wave"; if(v.aL){ v.aL.rotation.z=wave?-2.4+Math.sin(m.ph*12)*.4:.2+Math.sin(m.ph*4)*.2; v.aR.rotation.z=wave?2.4-Math.sin(m.ph*12)*.4:-.2-Math.sin(m.ph*4)*.2; }
+      if(v.wL){ const f=Math.sin(m.ph*(m.carry?14:8))*.6; v.wL.rotation.z=f; v.wR.rotation.z=-f; }
+      if(v.mouth){ const k=m.carry||wave?1+Math.abs(Math.sin(m.ph*16))*.8:1; v.mouth.scale.set(1.3,.8*k,.5); }
+      const ch=m.carry||""; if(ch!==(m.carryShown||"")){ if(m.carryMesh){ m.g.remove(m.carryMesh); m.carryMesh=null; } if(ch){ const lm=new T.Mesh(letterGeo,letterMat(ch)); lm.scale.setScalar(.7); lm.position.set(0,m.fly?1.4:2.5,0); m.g.add(lm); m.carryMesh=lm; } m.carryShown=ch; }
+      if(m.carryMesh) m.carryMesh.rotation.y+=dt*3; }
     function spawnMob(type){ const a=Math.random()*Math.PI*2, r=22+Math.random()*4; const m=mk[type](); m.type=type; const c=(otherNear()&&Math.random()<.5)?other.position:player.position; let x=c.x+Math.cos(a)*r, z=c.z+Math.sin(a)*r; if(!inWorld(x,z,2)){ x=Math.cos(a)*r; z=Math.sin(a)*r; } m.g.position.set(x,m.fly?14:0,z); m.g.traverse(o=>{ if(o.isMesh) o.castShadow=true; }); scene.add(m.g); m.hit=0; m.atk=0; m.ph=Math.random()*6; m.maxhp=m.hp; m.id=(S.mid=(S.mid||0)+1); S.monsters.push(m); return m; }
     // Stein-Freund (Helfer): runder, freundlicher Fels mit Moos und Lächeln
     function spawnGolem(){ const g=new T.Group(); const v={}; const rock=0xb7ad9c, moss=0x6cc75a;
@@ -2452,15 +2448,11 @@ Antworte NUR mit JSON in genau dieser Form:
       for(const x of [-.55,.55]) ball(.12,0xff9ab0,x,1.8,.78,g).scale.set(1,.6,.5);
       v.aL=pivot(g,-1.05,2.1); ball(.36,rock,0,-.55,0,v.aL); ball(.3,rock,0,-1.1,0,v.aL); v.aR=pivot(g,1.05,2.1); ball(.36,rock,0,-.55,0,v.aR); ball(.3,rock,0,-1.1,0,v.aR);
       g.position.set(5.5,0,0); g.traverse(o=>{ if(o.isMesh) o.castShadow=true; }); scene.add(g); S.golem={g,v,atk:0}; }
-    function killMob(m){ if(m.boss) poof(m.g.position,24); dropObj(m.g); m.dead=1; S.kills++; sfx("good"); }
-    function explode(m){ const p=m.g.position; let holes=0; for(const b of [...S.blocks.values()]){ if(Math.hypot(b.x-p.x,b.z-p.z)<2.1 && b.y<=2){ removeBlock(b); holes++; } }
-      const d=Math.hypot(player.position.x-p.x,player.position.z-p.z); if(d<3.2) hurt(2); if(isHost()&&other&&other.visible&&Math.hypot(other.position.x-p.x,other.position.z-p.z)<3.2) netSend({t:"hurt",n:2});
-      const fl=new T.Mesh(flashGeo,new T.MeshBasicMaterial({color:0xffb347,transparent:true,opacity:.9})); fl.position.set(p.x,1,p.z); scene.add(fl); S.fx=(S.fx||[]).concat([{m:fl,t:0}]);
-      dropObj(m.g); m.dead=1; sfx("bad"); if(holes){ banner("💥 BUMM! Der Zisch-Blob hat ein Loch gesprengt! Repariere es mit 🧱",2.8); } }
-    function swingSword(){ if(S.swing>0||S.ko) return; S.swing=.32; const lv=Math.min(S.swordLvl,6), range=2.2+lv*.35, dmg=1+lv*.7; let hit=false;
-      for(const m of S.monsters){ if(m.dead) continue; const p=m.g.position, dx=p.x-player.position.x, dz=p.z-player.position.z, dy=p.y-player.position.y, d=Math.hypot(dx,dz);
-        if(d<range+(m.fly?2:0) && Math.abs(dy)<(m.fly?4:2.5)){ if(m.boss){ bossHint(); hit=true; if(!isClient()){ m.hit=.2; if(!m.fly){ p.x+=dx/d*1.2; p.z+=dz/d*1.2; } } continue; } if(isClient()){ netSend({t:"hit",i:m.id,d:dmg}); m.hit=.3; hit=true; continue; } m.hp-=dmg; m.hit=.3; hit=true; if(!m.fly){ p.x+=dx/d*1.4; p.z+=dz/d*1.4; } if(m.boom) m.fuse=-1; if(m.hp<=0) killMob(m); } }
-      S.monsters=S.monsters.filter(m=>!m.dead); sfx(hit?"good":"tick"); }
+    function killMob(m){ dropObj(m.g); m.dead=1; }
+    /* Fangen statt Schlagen: Winken; ist ein Dieb mit Buchstabe nah, lässt er ihn fallen */
+    function swingSword(){ if(S.swing>0||S.ko) return; S.swing=.6; let got=false;
+      for(const m of S.monsters){ if(m.dead||!m.carry) continue; const p=m.g.position; if(Math.hypot(p.x-player.position.x,p.z-player.position.z)<4.2){ got=true; if(isClient()) netSend({t:"zap",i:m.id}); else thiefDrop(m,player.position); break; } }
+      sfx(got?"good":"tick"); }
     function jump(){ if(!S.onGround || S.phase==="end" || S.ko || S.climb) return; const pp=player.position;
       // Unter einer Baumkrone: Ryan klettert am Stamm hoch und steht dann oben auf dem Baum
       const t=trees.find(t=>Math.hypot(t.x-pp.x,t.z-pp.z)<2.4); if(t && pp.y<4 && [...Array(4)].some((_,i)=>FOOT.some(([ox,oz])=>treeSolid.has(key(cell(pp.x+ox),Math.floor(pp.y+1.85)+i,cell(pp.z+oz)))))){ S.climb={t,ph:0}; S.vy=0; S.onGround=false; sfx("tick"); return; }
@@ -2744,7 +2736,7 @@ Antworte NUR mit JSON in genau dieser Form:
       v.head.rotation.x=v.nod>0?Math.sin(v.nod*14)*.45:talking?Math.sin(t*14)*.18:Math.sin(t*1.3)*.08; v.head.rotation.y=talking?0:Math.sin(t*.7)*.5;
       const f=v.flap>0?Math.sin(v.flap*40)*.9:0; v.wl.rotation.z=f; v.wr.rotation.z=-f; v.g.position.y=1.58+(v.flap>0?Math.abs(Math.sin(v.flap*12))*.12:0); }
     function tickTreats(dt){ if(!isClient()) tickSuch(dt); tickMyna(pv.myna,dt,app.classList.contains("talking")); if(other&&other.userData.pv&&other.userData.pv.myna) tickMyna(other.userData.pv.myna,dt,false);
-      Figur.tick(pv.fig,dt,{air:!S.onGround&&!S.drive,talk:!!(S.talk&&$("#rg-talk")&&$("#rg-talk").classList.contains("listen"))}); if(other&&other.userData.pv&&other.userData.pv.fig) Figur.tick(other.userData.pv.fig,dt,{}); if(S.dealer){ S.dealer.spin.rotation.y+=dt*.5; const ft=performance.now()/400; (S.dealer.g.userData.flags||[]).forEach((f,i)=>f.rotation.y=Math.sin(ft+i)*.35); } if(S.glowT>0){ S.glowT-=dt; aura.visible=true; const k=1+Math.sin(performance.now()/180)*.08; aura.scale.set(k,k,k); if(Math.random()<dt*6) spark(player.position.x+(Math.random()-.5),player.position.y+1+Math.random(),player.position.z+(Math.random()-.5),0,1,0,.6); } else aura.visible=false; if(S.jumpT>0) S.jumpT-=dt; }
+      S.stumbleT=Math.max(0,(S.stumbleT||0)-dt); Figur.tick(pv.fig,dt,{sit:S.sleepT>0||S.ko,stumble:S.stumbleT,air:!S.onGround&&!S.drive,talk:!!(S.talk&&$("#rg-talk")&&$("#rg-talk").classList.contains("listen"))}); if(other&&other.userData.pv&&other.userData.pv.fig) Figur.tick(other.userData.pv.fig,dt,{}); if(S.dealer){ S.dealer.spin.rotation.y+=dt*.5; const ft=performance.now()/400; (S.dealer.g.userData.flags||[]).forEach((f,i)=>f.rotation.y=Math.sin(ft+i)*.35); } if(S.glowT>0){ S.glowT-=dt; aura.visible=true; const k=1+Math.sin(performance.now()/180)*.08; aura.scale.set(k,k,k); if(Math.random()<dt*6) spark(player.position.x+(Math.random()-.5),player.position.y+1+Math.random(),player.position.z+(Math.random()-.5),0,1,0,.6); } else aura.visible=false; if(S.jumpT>0) S.jumpT-=dt; }
     function shopUI(kind){ closeShop(); const d=document.createElement("div"); d.className="rg-shop"; root.append(d); const draw=()=>{
         let items="";
         const food=(it,i)=>`<div class="it${it.good?" good":""}"><div class="em">${it.e}</div><b>${it.n}</b><small>${it.t}</small>${it.heal?'<span class="hb">+1 ⭐ Mond-Stern</span>':""}<button data-i="${i}" ${S.taler<it.p?"disabled":""}>🪙 ${it.p}</button></div>`;
@@ -2783,10 +2775,11 @@ Antworte NUR mit JSON in genau dieser Form:
       if(cloud){ cloud.ph+=dt; const pp=player.position; cloud.g.position.set(pp.x+Math.cos(cloud.ph*.8)*2.2,pp.y+3.2+Math.sin(cloud.ph*2)*.2,pp.z+Math.sin(cloud.ph*.8)*2.2); cloud.g.lookAt(camera.position); }
       if(low<=0&&!(S.sleepT>0)) fallAsleep();
       if(S.sleepT>0){ S.sleepT=(S.sleepEnd-performance.now())/1000; if(S.sleepT<=0) wakeUp(); } }
-    function fallAsleep(){ S.sleepT=3; S.sleepEnd=performance.now()+3000; exitCar(true); S.talk=null; showTalk(null); closeShop(); const d=document.createElement("div"); d.className="rg-sleep"; d.innerHTML='<div class="z">😴</div>Du bist müde und schläfst ein … Zzz'; root.append(d); requestAnimationFrame(()=>d.style.opacity=1);
-      stopSpeaking(); sayChunk("Oh, ich bin so müde. Ich schlafe ein. Zzz."); }
-    function wakeUp(){ const d=root.querySelector(".rg-sleep"); placeSafe(0,7); S.yaw=Math.PI; S.food=60; S.drink=60; S.warned=false; barsHUD(); if(d){ d.innerHTML='<div class="z">🏠</div>Aufgewacht – zu Hause! Ein Mond-Stern ist weg.'; setTimeout(()=>{ d.style.opacity=0; setTimeout(()=>d.remove(),900); },1600); }
-      stopSpeaking(); sayChunk("Ich bin zu Hause aufgewacht. Ein Mond-Stern ist weg. Denk ans Essen und Trinken!"); setTimeout(()=>hurt(1),400); }
+    /* Leerer Ess- oder Trinkbalken: Figur wird müde, setzt sich hin – kurze Snack-Pause, keine Bedrohung, kein Verlust */
+    function fallAsleep(){ S.sleepT=4; S.sleepEnd=performance.now()+4000; exitCar(true); S.talk=null; showTalk(null); closeShop(); const d=document.createElement("div"); d.className="rg-sleep snack"; d.innerHTML='<div class="z">🍎🥤</div>Zeit für einen Snack!'; root.append(d); requestAnimationFrame(()=>d.style.opacity=1);
+      stopSpeaking(); sayChunk("Puh, ich bin müde. Zeit für einen Snack!"); }
+    function wakeUp(){ const d=root.querySelector(".rg-sleep"); S.food=60; S.drink=60; S.warned=false; barsHUD(); if(d){ d.innerHTML='<div class="z">😋</div>Mmh, lecker! Weiter geht\'s!'; setTimeout(()=>{ d.style.opacity=0; setTimeout(()=>d.remove(),900); },1400); }
+      stopSpeaking(); sayChunk("Mmh, lecker! Jetzt habe ich wieder Kraft. Weiter geht's!"); }
     // ---------- Kristall-Schloss: Schritt für Schritt mit Mond-Talern bauen (grosses Ziel) ----------
     const CASTLE_KEY="rg.castle"+PK(), CASTLE_COST=60, CSTEPS=["Kristall-Boden","Mauer (unten)","Mauer (Mitte)","Mauer mit Tor","Turm 1","Turm 2","Turm 3","Turm 4","Grosser Turm","Leuchtende Krone"]; S.castle=Math.min(10,store.get(CASTLE_KEY,0)); let castleG=null;
     function drawCastle(){ if(castleG) dropObj(castleG); const g=new T.Group(); g.position.set(24,0,-10); castleG=g; const n=S.castle;
@@ -2863,8 +2856,8 @@ Antworte NUR mit JSON in genau dieser Form:
       r.onerror=e=>{ if(e.error==="not-allowed"||e.error==="service-not-allowed") setMic("bad"); if((e.error==="service-not-allowed"||e.error==="network")&&(cfg.okey||mode==="proxy")){ done=true; S.useAI=true; return viaAI(); } fin({alts,err:e.error}); }; r.onend=()=>fin({alts});
       try{ r.start(); }catch{ fin({err:"start"}); } setTimeout(()=>fin({alts}),ms); }); }
     function micIntro(){ return new Promise(res=>{
-      const d=document.createElement("div"); d.className="rg-micask"; d.innerHTML=`<div class="box"><div class="big">🎤</div><b>Darf ich dich hören?</b><p>Sag die Wörter laut – dann rennst du schneller, springst höher und besiegst die Bosse!</p><p class="sm">Gleich fragt das Gerät einmal nach dem Mikrofon. Tippe dann auf «Erlauben».</p><button class="yes">✅ Ja, los!</button><button class="no">Später</button></div>`;
-      root.append(d); stopSpeaking(); sayChunk("Darf ich dich hören? Dann kannst du mit deiner Stimme schneller rennen und die Bosse besiegen. Tippe auf Ja!");
+      const d=document.createElement("div"); d.className="rg-micask"; d.innerHTML=`<div class="box"><div class="big">🎤</div><b>Darf ich dich hören?</b><p>Sag die Wörter laut – dann rennst du schneller und springst höher!</p><p class="sm">Gleich fragt das Gerät einmal nach dem Mikrofon. Tippe dann auf «Erlauben».</p><button class="yes">✅ Ja, los!</button><button class="no">Später</button></div>`;
+      root.append(d); stopSpeaking(); sayChunk("Darf ich dich hören? Dann kannst du mit deiner Stimme schneller rennen und höher springen. Tippe auf Ja!");
       d.querySelector(".yes").onpointerdown=e=>{ e.stopPropagation(); d.remove(); stopSpeaking(); res(true); };
       d.querySelector(".no").onpointerdown=e=>{ e.stopPropagation(); d.remove(); res(false); }; }); }
     const hasRec=()=>!!(window.MediaRecorder&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
@@ -2934,17 +2927,16 @@ Antworte NUR mit JSON in genau dieser Form:
       if(t.sign&&S.sign){ poof(S.sign.g.position,16); dropSign(); S.boost=Math.min(3,S.boost+1); boostHUD(); setTimeout(()=>bannerLocal("📜 Wort-Baum geschafft! Extra-Tempo! ⚡",2.5),2300); if(typeof earnTaler==="function") earnTaler(TAL.wortBaum,"Wort-Baum"); }
       if(S.phase==="build"){ const nb=t.sentence?20:10; if(isClient()) netSend({t:"blocks",n:nb}); else { S.budget+=nb; info(); } setTimeout(()=>bannerLocal("🧱 +"+nb+" Blöcke! Weiterbauen!",2.2),400); }
       if(S.phase==="day"){ const sec=t.sentence?20:10; if(isClient()) netSend({t:"bonus",s:sec}); else addBonus(sec,RG_PLAYER); }
-      const boss=S.phase==="night"?nearBoss():null; if(boss){ beam(boss); if(isClient()) netSend({t:"zap",i:boss.id}); else bossDamage(boss); }
-      bannerLocal((boss?"✨ TREFFER mit dem Wort-Zauber!<br>":"")+"⚡ "+BOOST[S.boost].n,2.2); stopSpeaking(); sayChunk(boss?"Treffer! Dein Wort-Zauber wirkt!":["Super!","Toll gesagt!","Klasse!","Richtig!"][Math.floor(Math.random()*4)]); }
-    function bossDamage(m){ m.hp-=1; m.hit=.4; poof(m.g.position,8); if(m.hp<=0){ banner("🌟 Du hast "+(m.fly?"den Mond-Drachen":"den Schattenwächter")+" besiegt!",3.5); rgSay("Hurra! "+(m.fly?"Der Mond-Drache":"Der Schattenwächter")+" ist besiegt!"); killMob(m); S.monsters=S.monsters.filter(q=>!q.dead); } }
-    function bossHint(){ if((S.bossHintT||0)>performance.now()) return; S.bossHintT=performance.now()+6000; bannerLocal("🎤 Bosse besiegst du mit Wörtern!<br>Drück auf das Mikrofon!",2.5); }
+      const boss=S.monsters.find(m=>m.carry&&!m.dead)||null; if(boss){ beam(boss); if(isClient()) netSend({t:"zap",i:boss.id}); else thiefDrop(boss,player.position); }
+      bannerLocal((boss?"✨ Dein Wort holt den Buchstaben zurück!<br>":"")+"⚡ "+BOOST[S.boost].n,2.2); stopSpeaking(); sayChunk(boss?"Super! Dein Wort holt den Buchstaben zurück!":["Super!","Toll gesagt!","Klasse!","Richtig!"][Math.floor(Math.random()*4)]); }
+    function bossHint(){}
     // Sternchen-Effekte (geteilte Formen, kein Speicherzuwachs)
     const sparkGeo=new T.SphereGeometry(.14,8,6), sparkMat=new T.MeshBasicMaterial({color:0xffe066}); sparkGeo.userData.keep=true; sparkMat.userData.keep=true; S.sparks=[];
     function spark(x,y,z,vx,vy,vz,life){ if(S.sparks.length>120) return; const m=new T.Mesh(sparkGeo,sparkMat); m.position.set(x,y,z); scene.add(m); S.sparks.push({m,vx,vy,vz,t:0,life:life||.8}); }
     function poof(p,n){ for(let i=0;i<n;i++){ const a=Math.random()*Math.PI*2, u=Math.random()*2-1; spark(p.x,p.y+1.5,p.z,Math.cos(a)*5,u*4+3,Math.sin(a)*5,.8); } }
     function beam(m){ const a=player.position, b=m.g.position; for(let i=0;i<12;i++){ const k=i/12; spark(a.x+(b.x-a.x)*k,a.y+1.5+(b.y+1.5-a.y-1.5)*k,a.z+(b.z-a.z)*k,0,1,0,.35+k*.3); } }
     function tickSparks(dt){ if(!S.sparks.length) return; for(const s of S.sparks){ s.t+=dt; s.m.position.x+=s.vx*dt; s.m.position.y+=s.vy*dt; s.m.position.z+=s.vz*dt; s.vy-=6*dt; const k=Math.max(.1,1-s.t/s.life); s.m.scale.set(k,k,k); if(s.t>s.life) scene.remove(s.m); } S.sparks=S.sparks.filter(s=>s.t<=s.life); }
-    function bossHUD(dt){ S.bossT=(S.bossT||0)-dt; if(S.bossT>0) return; S.bossT=.25; const bs=S.monsters.filter(m=>m.boss&&!m.dead);
+    function bossHUD(dt){ return;  S.bossT=(S.bossT||0)-dt; if(S.bossT>0) return; S.bossT=.25; const bs=S.monsters.filter(m=>m.boss&&!m.dead);
       const txt=bs.map(m=>(m.fly?"🌙 Mond-Drache ":"👻 Schattenwächter ")+"💜".repeat(Math.max(0,Math.ceil(m.hp)))+"🤍".repeat(Math.max(0,(m.maxhp||0)-Math.ceil(m.hp)))).join("<br>"); const el=$("#rg-boss"); if(el.dataset.t!==txt){ el.dataset.t=txt; el.innerHTML=txt; el.hidden=!txt; } }
     // Tablet zu langsam? Dann automatisch Auflösung und Schatten reduzieren
     function adaptQuality(rdt){ const P=S.perf||(S.perf={acc:0,n:0,lvl:0}); P.acc+=rdt; P.n++; if(P.acc<2) return; const avg=P.acc/P.n; P.acc=0; P.n=0;
@@ -3007,9 +2999,9 @@ Antworte NUR mit JSON in genau dieser Form:
     function stop(){ S.on=false; S.talk=null; stopSpeaking(); zoomOff(); cancelAnimationFrame(S.raf); try{ NET.conn&&NET.conn.close(); NET.peer&&NET.peer.destroy(); }catch{} removeEventListener("keydown",kd); removeEventListener("keyup",ku); removeEventListener("resize",onResize); rgStop(); renderer.dispose(); root.remove(); }
     $("#rg-close").onclick=stop;
     function endScreen(win){ if(S.phase==="end") return; S.phase="end"; if(isHost()) netSend({t:"end",win}); const stars=win?(S.hearts>=9?3:S.hearts>=5?2:1):0; if(win) bank.add(S.words.length*10,1);
-      const d=document.createElement("div"); d.className="rg-end"; d.innerHTML=`<div class="st">${win?"🏆 "+"⭐".repeat(stars)+"☆".repeat(3-stars):"💔"}</div><p>${win?(cfg.name||"Du")+" hat alle 4 Nächte überlebt! 🌙 Sogar die Bosse!":"Oh nein, die Monster haben dich erwischt! (Tag "+(S.day+1)+" von 4)"}<br>📝 ${S.words.length} Wörter: ${S.words.map(cap).join(", ")||"–"}<br>⚔️ ${S.kills} Monster besiegt</p><div><button id="rg-again">Nochmal</button><button id="rg-quit">Zurück zu Myna</button></div>`;
+      const d=document.createElement("div"); d.className="rg-end"; d.innerHTML=`<div class="st">${win?"🏆 "+"⭐".repeat(stars)+"☆".repeat(3-stars):"🌟"}</div><p>${win?(cfg.name||"Du")+" hat alle 4 Tage und Sternen-Nächte geschafft! 🌙":"Schön gespielt! (Tag "+(S.day+1)+" von 4)"}<br>📝 ${S.words.length} Wörter: ${S.words.map(cap).join(", ")||"–"}<br>⚔️ ${S.kills} Monster besiegt</p><div><button id="rg-again">Nochmal</button><button id="rg-quit">Zurück zu Myna</button></div>`;
       root.append(d); $("#rg-again").onclick=()=>{ stop(); startRyan(); }; $("#rg-quit").onclick=stop;
-      rgStop(); rgSay(win?"Juhu! Du hast alle vier Nächte überlebt! Du bist ein echter Block-Held!":"Oh nein! Die Monster haben dich erwischt. Probier es nochmal!");
+      rgStop(); rgSay(win?"Juhu! Du hast alle vier Tage geschafft! Du bist ein echter Block-Held!":"Schön gespielt! Probier es gleich nochmal!");
       if(win){ for(let i=0;i<stars;i++) setTimeout(()=>celebrate(),i*300); for(const w of S.words){ const f="kann "+cap(w)+" buchstabieren"; if(!facts.includes(f)) facts.push(f); } if(facts.length>30) facts=facts.slice(-30); store.set("facts",facts); } }
     // ---------- Rundenzeit wählen (3/5/7 Min) – Spieler 1 wählt, Spieler 2 bestätigt ----------
     function pickUI(html){ let d=root.querySelector(".rg-pick"); if(!d){ d=document.createElement("div"); d.className="rg-pick"; root.append(d); } d.innerHTML=html; return d; }
@@ -3041,16 +3033,15 @@ Antworte NUR mit JSON in genau dieser Form:
       if(p==="build"){ clearLetters(); S.word=""; wordHUD(); buildUI(true); S.pitch=.6; S.yaw=0; S.tool="build"; S.plan=true; tools(); planShow(); exitCar(true); placeSafe(0,7); dog.position.set(2,0,8);
         banner("🏗️ Bauzeit: 2 Minuten!<br>Tippe auf die durchsichtigen Blöcke vom 📐 Bauplan – oder baue frei!",5);
         rgStop(); rgSay("Bauzeit! Du hast zwei Minuten. Wähle unten deinen Block und tippe auf den Boden, um zu bauen. Mit dem Bauplan baust du ein schönes Haus. Wenn du fertig bist, drück auf Fertig."); }
-      if(p==="night"){ buildUI(true); $("#rg-done").hidden=true; const d=S.day; const waves=[{skeleton:2,blob:1},{skeleton:3,blob:2,warden:1},{skeleton:3,blob:2,dragon:1},{skeleton:3,blob:2,warden:1,dragon:1}][d]; S.waveTypes=Object.keys(waves);
-        for(const [t,n] of Object.entries(waves)) for(let i=0;i<n;i++) spawnMob(t); spawnGolem(); setTimeout(()=>micHint(waves.warden||waves.dragon?"🎤 Sag Wörter – so besiegst du die Bosse!":"🎤 Sag das Wort und du wirst schneller!"),5200);
-        const names={skeleton:"Knochen-Grinser",blob:"Zisch-Blobs",warden:"BOSS Schattenwächter",dragon:"BOSS Mond-Drache"};
-        banner("🌙 Nacht "+(d+1)+": "+Object.keys(waves).map(k=>names[k]).join(", ")+"!<br>🪨 Der Stein-Freund hilft dir!"+(waves.warden||waves.dragon?"<br>🎤 Bosse besiegst du mit Wörtern!":""),5);
-        rgStop(); rgSay("Achtung, die Nacht beginnt! Geh in dein Haus! "+(waves.dragon&&waves.warden?"Der Mond-Drache und der Schattenwächter kommen! ":waves.dragon?"Der Mond-Drache kommt! Bleib unter einem Dach! ":waves.warden?"Der Schattenwächter kommt! ":"")+(waves.warden||waves.dragon?"Bosse besiegst du nur mit Wörtern: Drück auf das Mikrofon und sag das Wort laut! ":"")+"Pass auf die Zisch-Blobs auf, nur sie können dein Haus sprengen. Der Stein-Freund hilft dir."); }
+      if(p==="night"){ buildUI(false); $("#rg-done").hidden=true; const d=S.day; const waves=[{geist:1},{geist:1,drachi:1},{geist:2,drachi:1},{geist:2,drachi:2}][d]; S.waveTypes=Object.keys(waves);
+        for(const [t,n] of Object.entries(waves)) for(let i=0;i<n;i++) spawnMob(t); spawnGolem(); setTimeout(()=>{ if(S.on&&S.phase==="night") newWord(); },2500);
+        banner("🌙 Sternen-Nacht "+(d+1)+"!<br>✨ Sammle leuchtende Buchstaben.<br><small>👻 Kicher-Geist"+(waves.drachi?" und 🐲 Mond-Drachi schnappen":" schnappt")+" sich manchmal einen Buchstaben – hol ihn zurück: einholen oder ein Wort sagen!</small>",6);
+        rgStop(); rgSay("Gute Nacht, Sternen-Nacht! Die Buchstaben leuchten jetzt. Der Kicher-Geist"+(waves.drachi?" und das Mond-Drachi":"")+" spielen mit dir. Wenn sie einen Buchstaben schnappen, lauf hinterher oder sag ein Wort, dann geben sie ihn zurück. Der Stein-Freund ist auch da."); }
       if(p==="morning"){ S.day++; if(S.day>=4){ endScreen(true); return; } setPhase("shop"); return; }
       if(p==="shop"){ clearNight(); exitCar(true); placeSafe(0,9); banner("🛍️ Einkaufspause! (höchstens 10 Minuten)<br>🍎 Mond-Markt · 🚘 Autohaus · 🏰 Schloss",4.5); rgStop(); rgSay("Einkaufspause! Fahr zu den Läden und kauf dir etwas mit deinen Mond-Talern. Wenn du fertig bist, drück auf nächste Runde."); }
       $("#rg-next").hidden=!(p==="shop"&&!isClient()); }
     function clearNight(){ for(const m of S.monsters) dropObj(m.g); S.monsters=[]; for(const a of S.arrows) scene.remove(a.m); S.arrows=[]; if(S.golem){ dropObj(S.golem.g); S.golem=null; } clearLetters(); S.word=""; wordHUD(); buildUI(false); }
-    rgStop(); rgSay("Willkommen in deiner Block-Welt"+(cfg.name?", "+cfg.name:"")+"! Das Spiel dauert vier Tage. Am Tag sammelst du Wörter und bekommst Blöcke. Dann baust du selbst dein Haus. In der Nacht kommen Monster. Lauf mit dem Kreis links, spring mit dem Känguru und kämpfe mit dem Schwert! Drück auf das Mikrofon und sag das Wort laut, dann wirst du super schnell!"); buildUI(false);
+    rgStop(); rgSay("Willkommen in deiner Block-Welt"+(cfg.name?", "+cfg.name:"")+"! Das Spiel dauert vier Tage. Am Tag sammelst du Wörter und bekommst Blöcke. Dann baust du selbst dein Haus. In der Sternen-Nacht leuchten die Buchstaben, und lustige Buchstaben-Diebe spielen mit dir. Lauf mit dem Kreis links und spring mit dem Känguru! Drück auf das Mikrofon und sag das Wort laut, dann wirst du super schnell!"); buildUI(false);
     banner("🧱 Deine Block-Welt",3);
     Promise.race([speechDone(), new Promise(r=>setTimeout(r,18000))]).then(()=>{ if(S.on && S.phase==="intro" && NET.role!=="client") askRound(); });
     netStart();
@@ -3073,8 +3064,8 @@ Antworte NUR mit JSON in genau dieser Form:
       else if(S.phase==="shop"){ const r=Math.max(0,600-S.t); showTime(tl,"🛍️",r,600,dl); if(r<=0) askRound(); }
       else if(S.phase==="intro"||S.phase==="pick") showTime(tl,"⏱️",(S.picked||S.roundMin)*60,(S.picked||S.roundMin)*60,dl);
       // Himmel
-      let night=0, dusk=0; if(S.phase==="build"){ const f=S.t/S.buildLen; dusk=Math.min(1,f*1.4); night=Math.max(0,f-.6)*1.2; } if(S.phase==="night") night=.75+Math.min(.25,S.t/4*.25);
-      scene.background.copy(DAY).lerp(DUSK,dusk*.6).lerp(NIGHT,night); scene.fog.color.copy(scene.background); sun.intensity=1.1*(1-night*.6); hemi.intensity=.7*(1-night*.3); torch.intensity=night*1.6; torch.position.set(player.position.x,player.position.y+2.5,player.position.z); moon.visible=night>.5; sunBall.visible=night<.5; stars.material.opacity=Math.max(0,night-.4)*1.6;
+      let night=0, dusk=0; if(S.phase==="build"){ const f=S.t/S.buildLen; dusk=Math.min(1,f*1.4); night=Math.max(0,f-.6)*1.2; } if(S.phase==="night") night=.62+Math.min(.1,S.t/4*.1); /* sanfte Sternen-Nacht, nicht stockdunkel */
+      scene.background.copy(DAY).lerp(DUSK,dusk*.6).lerp(NIGHT,night); scene.fog.color.copy(scene.background); sun.intensity=1.1*(1-night*.6); hemi.intensity=.7*(1-night*.3); torch.intensity=night*1.6; torch.position.set(player.position.x,player.position.y+2.5,player.position.z); moon.visible=night>.5; sunBall.visible=night<.5; stars.material.opacity=Math.min(1,Math.max(0,night-.3)*2.2); { const lg=.25+night*1.1; if(S.lglow!==lg){ S.lglow=lg; for(const k in LMAT){ const mm=LMAT[k]; mm.emissiveIntensity=lg; } } } torch.intensity=night*(1.4+Math.min(S.swordLvl,6)*.15);
       // Bewegung & Springen
       const pp=player.position;
       S.chT=(S.chT||0)-dt; if(S.chT<=0){ S.chT=.25; updateChunks(pp.x,pp.z); } // Welt vor der Kollision laden, damit nie ein Baum im Spieler erscheint
@@ -3102,61 +3093,31 @@ Antworte NUR mit JSON in genau dieser Form:
         if(unstuck()) S.unstuckN=(S.unstuckN||0)+1; } S.bumpT=(S.bumpT||0)-dt;
       if(otherNear()){ const op=other.position, dx=pp.x-op.x, dz=pp.z-op.z, dn=Math.hypot(dx,dz); if(dn<P_R-.02 && Math.abs(pp.y-op.y)<1.8){ const ux=dn>.01?dx/dn:Math.sin(S.faceYaw+1.6), uz=dn>.01?dz/dn:Math.cos(S.faceYaw+1.6), s=Math.min(P_R-dn,4*dt); if(freeAt(pp.x+ux*s,pp.y,pp.z+uz*s)){ pp.x+=ux*s; pp.z+=uz*s; } } }
       if(S.bounce>0){ S.bounce-=dt; player.scale.set(1+S.bounce*.4,1-S.bounce*.4,1+S.bounce*.4); } else player.scale.set(1,1,1);
-      if(S.swing>0){ S.swing-=dt; pv.armR.rotation.x=-2.4+(.32-S.swing)*7; }
+      if(S.swing>0){ S.swing-=dt; pv.armR.rotation.x=-2.7+Math.sin(S.swing*22)*.35; } /* winken / fangen */
       // Autos: andere bewegen, Fahren-Knopf
       S.dbT=(S.dbT||0)-dt; if(S.dbT<=0){ S.dbT=.15; driveBtn(); siteBtn(); noBlocks(); }
       tickTreats(dt); tickBars(rdt); if(castleG&&castleG.userData.crown) castleG.userData.crown.rotation.y+=dt;
       // Buchstaben, die weit weg sind (Spieler ist weggefahren), wandern zu den Spielern
-      S.lfT=(S.lfT||0)-dt; if(S.lfT<=0 && S.phase==="day" && !isClient() && S.word){ S.lfT=2; const far=S.letters.filter(l=>Math.hypot(l.m.position.x-pp.x,l.m.position.z-pp.z)>42 && !(otherNear()&&Math.hypot(l.m.position.x-other.position.x,l.m.position.z-other.position.z)<=42));
+      S.lfT=(S.lfT||0)-dt; if(S.lfT<=0 && (S.phase==="day"||S.phase==="night") && !isClient() && S.word){ S.lfT=2; const far=S.letters.filter(l=>Math.hypot(l.m.position.x-pp.x,l.m.position.z-pp.z)>42 && !(otherNear()&&Math.hypot(l.m.position.x-other.position.x,l.m.position.z-other.position.z)<=42));
         if(far.length){ for(const l of far){ scene.remove(l.m); scene.remove(l.ring); } S.letters=S.letters.filter(l=>!far.includes(l)); ensureLetters(); } }
       // Hund (optional: folgt nur, wenn eingeschaltet; sonst wartet er zu Hause)
       if(!S.dogOn){ const hx=2, hz=5.5, dx=hx-dog.position.x, dz=hz-dog.position.z, d=Math.hypot(dx,dz); if(d>20){ dog.position.set(hx,0,hz); } else if(d>.3){ const s=Math.min(d,4*dt); dog.position.x+=dx/d*s; dog.position.z+=dz/d*s; dog.rotation.y=Math.atan2(dx,dz); } else { dog.rotation.y=0; dv.legs.forEach(l=>l.rotation.x*=.8); } dv.tail.rotation.y=Math.sin(now/300)*.5; }
       else { const dx=pp.x-dog.position.x, dz=pp.z-dog.position.z, d=Math.hypot(dx,dz); if(d>2.2){ const s=Math.min(d-2,7*dt); const nx=dog.position.x+dx/d*s, nz=dog.position.z+dz/d*s; if(mFree(nx,nz)||d>8){ dog.position.x=nx; dog.position.z=nz; } dog.rotation.y=Math.atan2(dx,dz); dv.legs.forEach((l,i)=>l.rotation.x=Math.sin(now/70+(i%2)*3)*.6); } else dv.legs.forEach(l=>l.rotation.x*=.8); dv.tail.rotation.y=Math.sin(now/90)*.8; }
       // Buchstaben
       for(const l of S.letters){ l.ph+=dt; l.m.position.y=l.by+Math.sin(l.ph*2)*.15; l.m.rotation.y+=dt*1.2; }
-      if(S.phase==="day"){ const hit=S.letters.find(l=>!l.sent && (!S.drive||l.ch===S.word[S.idx]) && Math.hypot(l.m.position.x-pp.x,l.m.position.z-pp.z)<(S.drive?1.8:l.by>2?1.3:1) && Math.abs(l.by-(pp.y+.9))<1.5); if(hit){ if(isClient()){ hit.sent=1; netSend({t:"grab",i:hit.id}); } else collect(hit); } }
+      if(S.phase==="day"||S.phase==="night"){ const hit=S.letters.find(l=>!l.sent && (!S.drive||l.ch===S.word[S.idx]) && Math.hypot(l.m.position.x-pp.x,l.m.position.z-pp.z)<(S.drive?1.8:l.by>2?1.3:1) && Math.abs(l.by-(pp.y+.9))<1.5); if(hit){ if(isClient()){ hit.sent=1; netSend({t:"grab",i:hit.id}); } else collect(hit); } }
       // Blöcke wachsen (Bau-Animation)
       for(const b of S.blocks.values()){ if(b.grow<1){ if(b.delay>0){ b.delay-=dt; continue; } b.grow=Math.min(1,b.grow+dt*6); const s=b.grow; b.m.scale.set(s,s,s); } }
       // Dach durchsichtig, wenn Ryan drinnen ist
       S.fadeT=(S.fadeT||0)-dt; let inside=S.inside; if(S.fadeT<=0){ S.fadeT=.2; inside=S.inside=coveredAbove(); const cp=camera.position, hx=pp.x, hy=pp.y+1.4, hz=pp.z, sx=cp.x-hx, sy=cp.y-hy, sz=cp.z-hz, sl=sx*sx+sy*sy+sz*sz||1;
           for(const b of S.blocks.values()){ const bx=b.x-hx, by=b.y+.5-hy, bz=b.z-hz, t=Math.max(0,Math.min(1,(bx*sx+by*sy+bz*sz)/sl)), dd=Math.hypot(bx-sx*t,by-sy*t,bz-sz*t);
             const f=(inside && b.y>=pp.y+2.2) || (t>.08 && dd<.95); const want=f?fadeMat[b.k]:blockMat[b.k]; if(b.m.material!==want) b.m.material=want; } }
-      // Monster
-      if(S.phase==="night" && !isClient()){ S.spawnT-=dt; const alive=S.monsters.length; if(S.spawnT<=0 && alive<5+S.day*2){ S.spawnT=8; const ty=(S.waveTypes||["skeleton"]).filter(t=>t!=="dragon"&&t!=="warden"); spawnMob(ty[Math.floor(Math.random()*ty.length)]); } }
-      if(!isClient()) for(const m of S.monsters){ if(m.dead) continue; m.ph+=dt; const p=m.g.position; const tg=mTarget(p); let dx=tg.x-p.x, dz=tg.z-p.z, d=Math.hypot(dx,dz)||.01; m.hit=Math.max(0,m.hit-dt);
-        m.g.traverse(o=>{ if(o.isMesh && o.material.emissive && !o.userData.keepE){ o.material.emissive.setHex(m.hit>0?0x662222:0); } });
-        if(m.fly){ // Drache kreist und stößt herab, wenn Ryan nicht unter einem Dach ist
-          m.v.wL.rotation.z=Math.sin(m.ph*4)*.6; m.v.wR.rotation.z=-Math.sin(m.ph*4)*.6; m.swoopT-=dt;
-          const tCov=tg.remote?coveredAt(tg.x,tg.z,tg.y):coveredAbove();
-          m.fireT-=dt; if(m.fireT<=0 && !tCov && Math.hypot(tg.x-p.x,tg.z-p.z)<26){ m.fireT=3.2; fire(m,tg); }
-          if(m.swoop){ const tx=tg.x, ty=tg.y+1.2, tz=tg.z, ddx=tx-p.x, ddy=ty-p.y, ddz=tz-p.z, dd=Math.hypot(ddx,ddy,ddz)||.01; const s=m.speed*1.6*dt; p.x+=ddx/dd*s; p.y+=ddy/dd*s; p.z+=ddz/dd*s; m.g.lookAt(tx,ty,tz);
-            if(dd<2.2){ if(tg.remote) netSend({t:"hurt",n:m.dmg}); else hurt(m.dmg); m.swoop=false; m.swoopT=6; } if(tCov||p.y<1.5){ m.swoop=false; m.swoopT=4; } }
-          else { m.ang+=dt*.35; const tx=tg.x+Math.cos(m.ang)*16, tz=tg.z+Math.sin(m.ang)*16; p.x+=(tx-p.x)*dt*.8; p.z+=(tz-p.z)*dt*.8; p.y+=(14-p.y)*dt; m.g.lookAt(p.x-Math.sin(m.ang)*5,p.y,p.z+Math.cos(m.ang)*5); if(m.swoopT<=0 && !tCov) m.swoop=true; }
-          continue; }
-        m.g.rotation.y=Math.atan2(dx,dz); const wv=Math.sin(m.ph*7)*.6; if(m.v.lL){ m.v.lL.rotation.x=wv*(m.heavy?.5:1); m.v.lR.rotation.x=-wv*(m.heavy?.5:1); } if(m.v.heart){ const pu=1+Math.sin(m.ph*5)*.25; m.v.heart.scale.set(pu,pu,pu); } if(m.boom && m.fuse<0){ m.g.position.y=Math.abs(Math.sin(m.ph*5))*.25; }
-        if(m.heavy && d<9){ S.shake=Math.max(S.shake||0,.05); } if(m.boss && !m.fly) m.g.position.y=.25+Math.sin(m.ph*2.2)*.2;
-        if(m.boom){ // Knallpilz: zündet an Wand oder bei Ryan
-          if(m.fuse>=0){ m.fuse+=dt; const s=1+m.fuse*.35; m.g.scale.set(s,1+m.fuse*.2,s); m.v.cap.material.emissive.setHex(Math.floor(m.fuse*8)%2?0xffffff:0); m.v.cap.userData.keepE=true; if(m.fuse>1.6){ explode(m); } continue; }
-          let nearWall=false; for(const b of S.blocks.values()){ if(b.y<=1 && Math.hypot(b.x-p.x,b.z-p.z)<1.4){ nearWall=true; break; } }
-          if(nearWall || d<1.6){ m.fuse=0; continue; } }
-        if(m.ranged){ m.shootT-=dt; const want=d>9; if(m.shootT<=0 && d<16){ m.shootT=2.6; shoot(m,tg); } if(!want){ continue; } }
-        if(d<1.0 && Math.abs(tg.y-p.y)<1.5 && !m.boom){ m.atk-=dt; if(m.atk<=0){ m.atk=1.1; if(tg.remote) netSend({t:"hurt",n:m.dmg}); else hurt(m.dmg); } continue; }
-        // Weg suchen: direkt, sonst seitlich ausweichen (Monster laufen ums Haus herum)
-        const st=m.speed*dt, base=Math.atan2(dx,dz); let moved=false;
-        for(const off of [0,.6,-.6,1.2,-1.2,1.8,-1.8,2.5,-2.5]){ const a=base+off*(m.side||1), nx=p.x+Math.sin(a)*st, nz=p.z+Math.cos(a)*st; if(mFree(nx,nz)){ p.x=nx; p.z=nz; moved=true; if(Math.abs(off)>1) m.side=Math.sign(off)*(m.side||1)>0?1:-1; break; } }
-        if(!moved) m.side=-(m.side||1); }
-      S.monsters=S.monsters.filter(m=>!m.dead);
-      // Pfeile
-      if(!isClient()) for(const a of S.arrows){ a.t+=dt; const s=a.v*dt; a.m.position.x+=a.dx*s; a.m.position.y+=a.dy*s; a.m.position.z+=a.dz*s; const ax=cell(a.m.position.x), ay=Math.floor(a.m.position.y), az=cell(a.m.position.z);
-        if(S.blocks.has(key(ax,ay,az))||a.m.position.y<0||a.t>4){ a.dead=1; scene.remove(a.m); continue; }
-        if(Math.hypot(a.m.position.x-pp.x,a.m.position.z-pp.z)<(a.fire?.9:.5) && a.m.position.y>pp.y-.3 && a.m.position.y<pp.y+2.2){ hurt(a.dmg||1); a.dead=1; scene.remove(a.m); continue; }
-        if(isHost()&&other&&other.visible){ const op=other.position; if(Math.hypot(a.m.position.x-op.x,a.m.position.z-op.z)<(a.fire?.9:.5) && a.m.position.y>op.y-.3 && a.m.position.y<op.y+2.2){ netSend({t:"hurt",n:a.dmg||1}); a.dead=1; scene.remove(a.m); } } }
-      S.arrows=S.arrows.filter(a=>!a.dead);
+      // Buchstaben-Diebe (freundlich)
+      if(!isClient()) for(const m of S.monsters){ if(!m.dead) tickThief(m,dt); }
       // Eisen-Riese (Helfer)
-      if(S.golem && !isClient()){ const G=S.golem, gp=G.g.position; let tgt=null, td=99; for(const m of S.monsters){ if(m.fly) continue; const dd=Math.hypot(m.g.position.x-gp.x,m.g.position.z-gp.z); if(dd<td){ td=dd; tgt=m; } }
-        if(tgt){ const dx=tgt.g.position.x-gp.x, dz=tgt.g.position.z-gp.z; G.g.rotation.y=Math.atan2(dx,dz);
-          if(td>1.8){ const st=2.2*dt, nx=gp.x+dx/td*st, nz=gp.z+dz/td*st; if(mFree(nx,nz)){ gp.x=nx; gp.z=nz; } else { const a=Math.atan2(dx,dz)+1.2, ax=gp.x+Math.sin(a)*st, az=gp.z+Math.cos(a)*st; if(mFree(ax,az)){ gp.x=ax; gp.z=az; } } const w=Math.sin(now/120)*.5; G.v.lL.rotation.x=w; G.v.lR.rotation.x=-w; }
-          else { G.atk-=dt; G.v.aR.rotation.x=G.atk>.7?-1.8:0; if(G.atk<=0){ G.atk=1.1; tgt.hp-=2; tgt.hit=.3; if(tgt.boom) tgt.fuse=-1; if(tgt.hp<=0) killMob(tgt); } } } }
+      if(S.golem && !isClient()){ const G=S.golem, gp=G.g.position, tp=player.position; const dx=tp.x+2.5-gp.x, dz=tp.z+2.5-gp.z, td=Math.hypot(dx,dz); /* Stein-Freund läuft gemütlich mit und winkt */
+        if(td>2.5){ const st=Math.min(td,(td>12?6:2.6)*dt); gp.x+=dx/td*st; gp.z+=dz/td*st; G.g.rotation.y=Math.atan2(dx,dz); const w=Math.sin(now/160)*.45; G.v.lL.rotation.x=w; G.v.lR.rotation.x=-w; G.v.aR.rotation.x=0; }
+        else { G.v.lL.rotation.x*=.9; G.v.lR.rotation.x*=.9; G.v.aR.rotation.x=-2.6+Math.sin(now/150)*.4; } }
       for(const f of (S.fx||[])){ f.t+=dt; const s=1+f.t*6; f.m.scale.set(s,s,s); f.m.material.opacity=Math.max(0,.9-f.t*2); if(f.t>.5){ scene.remove(f.m); f.m.material.dispose(); } } S.fx=(S.fx||[]).filter(f=>f.t<=.5);
       netTick(dt,now);
       // Kamera
@@ -3171,6 +3132,26 @@ Antworte NUR mit JSON in genau dieser Form:
       renderer.render(scene,camera); S.raf=requestAnimationFrame(loop); }
     const arrowGeo=new T.BoxGeometry(.05,.05,.6), arrowMat=new T.MeshLambertMaterial({color:0xe9e6dc});
     const fireGeo=new T.SphereGeometry(.35,12,10), fireMat=new T.MeshBasicMaterial({color:0xc9dcff});
+    { const rc=new T.Raycaster(), v2=new T.Vector2(); renderer.domElement.addEventListener("pointerdown",e=>{ if(!S.monsters.some(m=>m.carry)) return; const r=renderer.domElement.getBoundingClientRect(); v2.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1); rc.setFromCamera(v2,camera);
+      for(const m of S.monsters){ if(!m.carry||m.dead) continue; if(rc.intersectObject(m.g,true).length&&Math.hypot(m.g.position.x-player.position.x,m.g.position.z-player.position.z)<9){ if(isClient()) netSend({t:"zap",i:m.id}); else thiefDrop(m,player.position); sfx("good"); break; } } }); } /* Dieb antippen = Buchstabe zurück (wenn nah genug) */
+    function thiefTargets(){ const a=[{x:player.position.x,y:player.position.y,z:player.position.z,me:true}]; if(isHost()&&other&&other.visible) a.push({x:other.position.x,y:other.position.y,z:other.position.z,me:false}); return a; }
+    function tickThief(m,dt){ const p=m.g.position; m.cool=Math.max(0,(m.cool||0)-dt); m.st=m.st||"play";
+      let tg=null, td=1e9; for(const t of thiefTargets()){ const d=Math.hypot(t.x-p.x,t.z-p.z); if(d<td){ td=d; tg=t; } } let goal=null, spd=1.8;
+      if(m.st==="wave"){ m.waveT-=dt; if(m.waveT<=0) m.st="play"; }
+      else if(m.carry){ const dx=p.x-tg.x, dz=p.z-tg.z, d=Math.hypot(dx,dz)||.01; if(d<12) goal={x:p.x+dx/d*3,z:p.z+dz/d*3}; spd=d<5?3.4:2.2; /* langsamer als das Kind: einholbar */
+        m.grace=Math.max(0,(m.grace||0)-dt); if(m.grace<=0&&td<1.8&&Math.abs(tg.y-p.y)<3) thiefDrop(m,tg); }
+      else { const can=m.cool<=0&&S.phase==="night"&&S.word&&S.idx>0&&!S.ko&&!S.monsters.some(o=>o.carry);
+        if(can){ goal={x:tg.x,z:tg.z}; spd=m.speed; if(td<1.2&&Math.abs(tg.y-p.y)<2.5) thiefSnatch(m); }
+        else { m.ang=(m.ang==null?Math.random()*6:m.ang)+dt*.35; goal={x:tg.x+Math.cos(m.ang)*7,z:tg.z+Math.sin(m.ang)*7}; } }
+      if(goal){ const dx=goal.x-p.x, dz=goal.z-p.z, d=Math.hypot(dx,dz); if(d>.2){ const st=Math.min(d,spd*dt); p.x+=dx/d*st; p.z+=dz/d*st; m.g.rotation.y=Math.atan2(dx,dz); } }
+      if(!inWorld(p.x,p.z,3)){ p.x*=.99; p.z*=.99; }
+      const fy=m.fly?(m.carry?1.4:2.4)+Math.sin(m.ph*2)*.25:.1+Math.sin(m.ph*2.5)*.12; p.y+=(fy-p.y)*Math.min(1,dt*3); animThief(m,dt); }
+    function thiefSnatch(m){ if(S.idx<=0) return; S.idx--; m.carry=S.word[S.idx]; m.st="run"; m.grace=1.6; S.findT=0; S.remN=0; wordHUD(true); sfx("giggle"); if(isHost()) netSend({t:"sfx",k:"giggle"});
+      banner("🙈 Hihi! "+(m.fly?"🐲 ":"👻 ")+m.name+": «"+m.carry+"» geschnappt!<br><small>Einholen und antippen – oder ein Wort sagen 🎤</small>",4);
+      rgStop(); rgSay("Hihi! "+(m.fly?"Das Mond-Drachi":"Der Kicher-Geist")+" hat einen Buchstaben geschnappt! Lauf hinterher oder sag ein Wort!"); }
+    function thiefDrop(m,at){ if(!m.carry) return; const ch=m.carry; m.carry=null; m.st="wave"; m.waveT=2.4; m.cool=20; sfx("giggle"); poof(m.g.position,12);
+      const a=at||player.position, yaw=Math.atan2(m.g.position.x-a.x,m.g.position.z-a.z); spawnLetterAt(ch,a.x+Math.sin(yaw)*1.4,a.z+Math.cos(yaw)*1.4,1,(S.lid=(S.lid||0)+1));
+      banner("🎉 "+m.name+" gibt dir das «"+ch+"» zurück und winkt! 👋",3); rgStop(); rgSay("Juhu! Hier ist dein Buchstabe wieder. Tschüss, winke winke!"); }
     function fire(m,tg){ const p=m.g.position, pp=tg||player.position; const dx=pp.x-p.x, dy=pp.y+1-p.y, dz=pp.z-p.z, d=Math.hypot(dx,dy,dz); const f=new T.Mesh(fireGeo,fireMat); f.position.copy(p); scene.add(f); S.arrows.push({m:f,dx:dx/d,dy:dy/d,dz:dz/d,v:13,t:0,dmg:2,fire:1}); }
     function shoot(m,tg){ const p=m.g.position, pp=tg||player.position; const sx=p.x, sy=p.y+1.4, sz=p.z, tx=pp.x, ty=pp.y+1.2, tz=pp.z; const dx=tx-sx, dy=ty-sy, dz=tz-sz, d=Math.hypot(dx,dy,dz);
       const a=new T.Mesh(arrowGeo,arrowMat); a.position.set(sx,sy,sz); a.lookAt(tx,ty,tz); scene.add(a); S.arrows.push({m:a,dx:dx/d,dy:dy/d,dz:dz/d,v:16,t:0}); }
@@ -3187,7 +3168,7 @@ Antworte NUR mit JSON in genau dieser Form:
     function stateOf(){ const tl=S.phase==="shop"?600-S.t:S.phase==="day"?S.dayLen+S.bonus-S.t:S.phase==="build"?S.buildLen-S.t:S.phase==="night"?S.nightLen-S.t:0;
       return {t:"s",ph:S.phase,tl:+tl.toFixed(1),dl:S.dayLen+S.bonus,day:S.day,word:S.word,em:S.emoji||"",idx:S.idx,bu:S.budget,sw:S.swordLvl,wn:S.words.length,
         L:S.letters.map(l=>[l.id,l.ch,+l.m.position.x.toFixed(2),+l.m.position.z.toFixed(2),l.by]),
-        M:S.monsters.filter(m=>!m.dead).map(m=>[m.id,m.type,+m.g.position.x.toFixed(2),+m.g.position.y.toFixed(2),+m.g.position.z.toFixed(2),+m.g.rotation.y.toFixed(2),m.fuse>=0?+m.fuse.toFixed(2):-1,m.hit>0?1:0,Math.max(0,Math.ceil(m.hp)),m.maxhp||0]),
+        M:S.monsters.filter(m=>!m.dead).map(m=>[m.id,m.type,+m.g.position.x.toFixed(2),+m.g.position.y.toFixed(2),+m.g.position.z.toFixed(2),+m.g.rotation.y.toFixed(2),m.st||"play",0,m.carry||"",0]),
         G:S.golem?[+S.golem.g.position.x.toFixed(2),+S.golem.g.position.z.toFixed(2),+S.golem.g.rotation.y.toFixed(2)]:null,
         A:S.arrows.map(a=>[+a.m.position.x.toFixed(2),+a.m.position.y.toFixed(2),+a.m.position.z.toFixed(2),a.fire?1:0])}; }
     function fullOf(){ return {t:"full",B:[...S.blocks.values()].map(b=>[b.x,b.y,b.z,b.k])}; }
@@ -3207,8 +3188,8 @@ Antworte NUR mit JSON in genau dieser Form:
       for(const [id,l] of cLetters) if(!seenL.has(id)){ scene.remove(l.m); scene.remove(l.ring); S.letters=S.letters.filter(o2=>o2!==l); cLetters.delete(id); }
       // Monster
       const seenM=new Set(); for(const [id,ty,x,y,z,r,fu,hit,hp,mh] of o.M){ seenM.add(id); let m=cMobs.get(id); if(!m){ m=mk[ty](); m.type=ty; m.id=id; m.g.position.set(x,y,z); m.g.traverse(q=>{ if(q.isMesh) q.castShadow=true; }); scene.add(m.g); m.ph=0; m.hit=0; cMobs.set(id,m); S.monsters.push(m); }
-        m.tgt=[x,y,z,r]; m.fuse=fu; if(hit) m.hit=.3; if(hp!==undefined){ m.hp=hp; m.maxhp=mh; } }
-      for(const [id,m] of cMobs) if(!seenM.has(id)){ if(m.boss) poof(m.g.position,24); dropObj(m.g); m.dead=1; cMobs.delete(id); }
+        m.tgt=[x,y,z,r]; m.st=fu; m.carry=hp||null; }
+      for(const [id,m] of cMobs) if(!seenM.has(id)){ dropObj(m.g); m.dead=1; cMobs.delete(id); }
       S.monsters=S.monsters.filter(m=>!m.dead);
       // Eisen-Riese
       if(o.G){ if(!cGolem){ spawnGolem(); cGolem=S.golem; } cGolem.tgt=o.G; } else if(cGolem){ dropObj(cGolem.g); cGolem=null; S.golem=null; }
@@ -3227,7 +3208,7 @@ Antworte NUR mit JSON in genau dieser Form:
       else if(o.t==="rm" && NET.role==="client"){ const b=S.blocks.get(key(o.x,o.y,o.z)); if(b) removeBlock(b); }
       else if(o.t==="ui") bannerLocal(o.b,o.s);
       else if(o.t==="say") sayChunk(o.x,o.r); else if(o.t==="sayL") sayLetters(o.x); else if(o.t==="stop") stopSpeaking();
-      else if(o.t==="hurt") hurt(o.n);
+      else if(o.t==="hurt") hurt(o.n); else if(o.t==="sfx") sfx(o.k);
       else if(o.t==="rent"){ earnTaler(o.n|0,"Miete"); const V=VEH[o.ty]||{e:"🚗",n:"Auto"}; bannerLocal("🔑 "+pName(RG_PLAYER===1?2:1)+" mietet deinen "+V.e+" "+V.n+" für 1 Minute.<br><small>Du bekommst "+(o.n|0)+" 🪙 – danach kommt er zurück zu dir!</small>",4); }
       else if(o.t==="carback"){ setTimeout(()=>returnCar(o.id,player.position.x,player.position.z),700); bannerLocal("🚗 Dein Auto ist wieder da!",2.5); }
       else if(o.t==="pick" && NET.role==="client") clientPick(o.m);
@@ -3238,11 +3219,11 @@ Antworte NUR mit JSON in genau dieser Form:
       else if(NET.role==="host"){
         if(o.t==="place") tryPlace(o.x,o.y,o.z,o.k,true);
         else if(o.t==="dig"){ const b=S.blocks.get(key(o.x,o.y,o.z)); if(b){ removeBlock(b); S.budget++; info(); } }
-        else if(o.t==="grab"){ const l=S.letters.find(q=>q.id===o.i); if(l && S.phase==="day"){ S.grabRemote=true; collect(l); S.grabRemote=false; } }
+        else if(o.t==="grab"){ const l=S.letters.find(q=>q.id===o.i); if(l && (S.phase==="day"||S.phase==="night")){ S.grabRemote=true; collect(l); S.grabRemote=false; } }
         else if(o.t==="ok"){ if(S.phase==="pick"&&S.picked) startRound(S.picked); }
         else if(o.t==="bonus"){ addBonus(o.s||10,2); }
-        else if(o.t==="zap"){ const m=S.monsters.find(q=>q.id===o.i); if(m&&m.boss&&!m.dead) bossDamage(m); }
-        else if(o.t==="hit"){ const m=S.monsters.find(q=>q.id===o.i); if(m&&m.boss){ m.hit=.2; } else if(m&&!m.dead){ m.hp-=o.d; m.hit=.3; if(m.boom) m.fuse=-1; if(m.hp<=0){ killMob(m); S.monsters=S.monsters.filter(q=>!q.dead); } } }
+        else if(o.t==="zap"){ const m=S.monsters.find(q=>q.id===o.i); if(m&&m.carry&&!m.dead) thiefDrop(m,other?other.position:null); }
+        
         else if(o.t==="done" && S.phase==="build") setPhase("night");
         else if(o.t==="blocks" && S.phase==="build"){ S.budget+=Math.min(20,o.n|0); info(); } } }
     function hookConn(c){ const prev=NET.conn; NET.conn=c; if(prev&&prev!==c){ try{ prev.close(); }catch{} } /* neueste Verbindung gewinnt */
@@ -3279,15 +3260,11 @@ Antworte NUR mit JSON in genau dieser Form:
       // anderen Spieler weich bewegen
       if(other&&other.userData.target){ const o=other.userData.target, k=Math.min(1,dt*12); other.position.x+=(o.x-other.position.x)*k; other.position.y+=(o.y-other.position.y)*k; other.position.z+=(o.z-other.position.z)*k; other.rotation.y=o.r;
         const opv=other.userData.pv, w=o.w?Math.sin(now/70)*.8:0; opv.legL.rotation.x=w; opv.legR.rotation.x=-w; opv.armL.rotation.x=-w*.8; opv.armR.rotation.x=o.s?-2.2:w*.8;
-        if(opv.lvl!==o.l){ opv.lvl=o.l; const lv=Math.min(o.l,RG_SWORDS.length-1); opv.blade.color.setHex(RG_SWORDS[lv].c); const sc=1+lv*.22; opv.sword.scale.set(1+lv*.12,sc,1+lv*.12); }
+        if(opv.lvl!==o.l){ opv.lvl=o.l; const lv=Math.min(o.l,RG_SWORDS.length-1); opv.blade.emissive.setHex(RG_SWORDS[lv].c); opv.blade.emissiveIntensity=.5+lv*.25; const sc=1+lv*.08; opv.sword.scale.set(sc,sc,sc); }
         other.rotation.z=o.ko?1.4:0;
         const oc=other.userData.car; if(oc){ oc.x=other.position.x; oc.z=other.position.z; oc.y=Math.max(0,other.position.y); let d=(oc.oh||0)-oc.h; d=Math.atan2(Math.sin(d),Math.cos(d)); oc.h+=d*Math.min(1,dt*12); oc.spd=oc.ospd||0; carMesh(oc,dt); } }
       if(NET.role==="client"){ // Monster/Riese weich bewegen
-        for(const m of S.monsters){ if(!m.tgt) continue; const p=m.g.position, k=Math.min(1,dt*10); const mv=Math.hypot(m.tgt[0]-p.x,m.tgt[2]-p.z); p.x+=(m.tgt[0]-p.x)*k; p.y+=(m.tgt[1]-p.y)*k; p.z+=(m.tgt[2]-p.z)*k;
-          if(m.fly){ m.g.lookAt(m.tgt[0]+Math.sin(m.tgt[3])*5,m.tgt[1],m.tgt[2]+Math.cos(m.tgt[3])*5); m.ph+=dt; m.v.wL.rotation.z=Math.sin(m.ph*4)*.6; m.v.wR.rotation.z=-Math.sin(m.ph*4)*.6; }
-          else { m.g.rotation.y=m.tgt[3]; m.ph+=dt; const wv=mv>.01?Math.sin(m.ph*7)*.6:0; if(m.v.lL){ m.v.lL.rotation.x=wv; m.v.lR.rotation.x=-wv; } if(m.v.heart){ const pu=1+Math.sin(m.ph*5)*.25; m.v.heart.scale.set(pu,pu,pu); } }
-          if(m.boom){ const f=m.fuse; if(f>=0){ const sc=1+f*.35; m.g.scale.set(sc,1+f*.2,sc); m.v.cap.material.emissive.setHex(Math.floor(f*8)%2?0xffffff:0); } }
-          m.hit=Math.max(0,(m.hit||0)-dt); m.g.traverse(q=>{ if(q.isMesh&&q.material.emissive&&!q.userData.keepE) q.material.emissive.setHex(m.hit>0?0x662222:0); }); }
+        for(const m of S.monsters){ if(!m.tgt) continue; const p=m.g.position, k=Math.min(1,dt*10); p.x+=(m.tgt[0]-p.x)*k; p.y+=(m.tgt[1]-p.y)*k; p.z+=(m.tgt[2]-p.z)*k; m.g.rotation.y=m.tgt[3]; animThief(m,dt); }
         if(cGolem&&cGolem.tgt){ const g=cGolem.g.position; g.x+=(cGolem.tgt[0]-g.x)*Math.min(1,dt*10); g.z+=(cGolem.tgt[1]-g.z)*Math.min(1,dt*10); cGolem.g.rotation.y=cGolem.tgt[2]; } } }
     S.net=NET; S.player=player; S.dbg={trees,treeSolid,siteSolid,carBlock,unstuck,freeAt,camera,scene,renderer,other:()=>other,spawnLetter}; S.setPhase=setPhase; S.hurt=hurt; S.revive=revive; S.enterCar=enterCar; S.addCarDbg=(k,id,x,z,h)=>{ const c=addCar(k,id,x,z,h); carMesh(c,0); return c; }; S.updateChunks=updateChunks; S.sentOk=sentOk; S.levelUp=levelUp; S.castleUI=castleUI; S.shopUI=shopUI; S.eat=eat; S.SWEETS=SWEETS; S.buyCar=buyCar; S.feed=feed; S.earnTaler=earnTaler; S.spendTaler=spendTaler; S.spawnSign=spawnSign; S.onRoad=onRoad; S.isRoadCell=isRoadCell; S.SITES=SITES; S.spawnLetter=spawnLetter; S.chunks=chunks; S.exitCar=exitCar; S.nearCar=nearCar; S.addCar=addCar; S.carFree=carFree; S.askRound=askRound; S.addBonus=addBonus; S.help=help; S.talkOk=talkOk; S.micHelp=micHelp; S.setMic=setMic; S.talk=null; S.tapWorld=tapWorld; S.tryPlace=tryPlace; S.PLAN=PLAN; window.__rg=S;
     try{ const tmp=Object.keys(mk).map(k=>{ const m=mk[k](); m.g.position.set(0,-40,0); scene.add(m.g); return m.g; }); const vis=[]; for(const gh of ghosts.values()) if(!gh.visible){ gh.visible=true; vis.push(gh); }
@@ -3441,7 +3418,7 @@ Antworte NUR mit JSON in genau dieser Form:
   function showTTS(){ const v=$("#p-tts").value; $("#tts-browser").hidden=v!=="browser"; $("#tts-gemini").hidden=v!=="gemini"&&v!=="chirp"; $("#tts-openai").hidden=v!=="openai"; $("#tts-eleven").hidden=v!=="eleven"; }
   function renderFacts(){ const ul=$("#p-facts"); ul.replaceChildren(); for(const f of facts){ const li=document.createElement("li"); li.textContent=f; ul.append(li); } }
   $("#p-forget").onclick=()=>{ facts=[]; store.set("facts",facts); renderFacts(); };
-  function fillForm(){ renderFacts(); { const pn=$("#p-namen"); if(pn){ pn.checked=!!(window.Laut&&Laut.namen()); pn.onchange=()=>Laut.setNamen(pn.checked); } } $("#p-tech").open = !(cfg.akey || mode==="proxy"); $("#p-name").value=cfg.name; $("#p-age").value=String(cfg.age); $("#p-auto").checked=!!cfg.auto; $("#p-akey").value=cfg.akey; $("#p-model").value=cfg.model;
+  function fillForm(){ renderFacts(); for(const [id,k,d] of [["#p-volfx","luno.vol.fx",.8],["#p-volvoice","luno.vol.voice",1]]){ const el=$(id); if(el){ let v=d; try{ const x=localStorage.getItem(k); if(x!=null) v=+x; }catch(e){} el.value=Math.round(v*100); el.oninput=()=>{ try{ localStorage.setItem(k,String(el.value/100)); }catch(e){} if(id==="#p-volfx") sfx("good"); }; } } { const pn=$("#p-namen"); if(pn){ pn.checked=!!(window.Laut&&Laut.namen()); pn.onchange=()=>Laut.setNamen(pn.checked); } } $("#p-tech").open = !(cfg.akey || mode==="proxy"); $("#p-name").value=cfg.name; $("#p-age").value=String(cfg.age); $("#p-auto").checked=!!cfg.auto; $("#p-akey").value=cfg.akey; $("#p-model").value=cfg.model;
     $("#p-tts").value=cfg.tts; $("#p-okey").value=cfg.okey; $("#p-ovoice").value=cfg.ovoice; $("#p-ekey").value=cfg.ekey; $("#p-evoice").value=cfg.evoice; $("#p-gkey").value=cfg.gkey||""; $("#p-ckey").value=cfg.ckey||""; $("#p-pkey").value=cfg.pkey||""; $("#p-aiimg").checked=cfg.aiimg===true; $("#p-ukey").value=cfg.ukey||""; $("#p-xkey").value=cfg.xkey||""; $("#p-young").value=String(cfg.young||0); $("#p-young-v").textContent=cfg.young||0; loadVoices(); showTTS(); }
   $("#p-young").oninput=()=>{ $("#p-young-v").textContent=$("#p-young").value; };
   function readForm(){ cfg={name:$("#p-name").value.trim(), age:+$("#p-age").value, auto:$("#p-auto").checked, akey:$("#p-akey").value.trim(), model:$("#p-model").value,
