@@ -10,8 +10,8 @@ on:
         options: [stimmproben, audio]
         default: stimmproben
       stimme:
-        description: "Gewählte Stimme für «audio» (z. B. Leda, Aoede, Puck)"
-        default: Leda
+        description: "Gewählte Stimme für «audio» (gewählt: Aoede = Stimme B)"
+        default: Aoede
 permissions:
   contents: write
 concurrency: { group: audio, cancel-in-progress: false }

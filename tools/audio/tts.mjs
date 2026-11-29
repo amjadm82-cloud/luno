@@ -34,7 +34,7 @@ export async function getKey(provider, { ask = true } = {}) {
 /* Stimmen und Stil: warm, fröhlich, langsam, deutlich, kindgerecht */
 export const STYLE = "Warm, cheerful and friendly, like a kind kindergarten teacher talking to a 4-year-old child. Speak slowly and very clearly, with gentle enthusiasm. Pronounce every sound precisely.";
 export const VOICES = {
-  google: { de: { languageCode: "de-DE", name: process.env.GOOGLE_VOICE_DE || "de-DE-Chirp3-HD-Leda" }, en: { languageCode: "en-GB", name: process.env.GOOGLE_VOICE_EN || "en-GB-Chirp3-HD-Leda" } },
+  google: { de: { languageCode: "de-DE", name: process.env.GOOGLE_VOICE_DE || "de-DE-Chirp3-HD-Aoede" }, en: { languageCode: "en-GB", name: process.env.GOOGLE_VOICE_EN || "en-GB-Chirp3-HD-Aoede" } },
   eleven: { de: process.env.ELEVEN_VOICE || "XrExE9yKIg1WjnnlVkGX", en: process.env.ELEVEN_VOICE || "XrExE9yKIg1WjnnlVkGX" }, // «Matilda» (warm, freundlich), mehrsprachig
   openai: { de: process.env.OPENAI_VOICE || "coral", en: process.env.OPENAI_VOICE || "coral" },
 };

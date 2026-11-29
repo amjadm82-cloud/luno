@@ -10,7 +10,7 @@ import { getKey, synth, normalize } from "./tts.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const ONLY_LIST = process.argv.includes("--nur-liste");
-const STIMME = process.env.STIMME || "Leda";
+const STIMME = process.env.STIMME || "Aoede";
 const LANGS = (process.env.SPRACHEN || "de,en").split(",");
 const rd = f => fs.readFileSync(path.join(root, f), "utf8");
 const anorm = t => String(t).toLowerCase().replace(/[^\p{L}\p{N} ]/gu, "").replace(/\s+/g, " ").trim();
