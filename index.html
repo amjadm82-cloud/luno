@@ -361,7 +361,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
 <script src="js/native.js"></script>
 <script src="i18n/i18n.js"></script>
 <script src="js/lernplan.js"></script><script src="js/laute.js"></script><script src="js/pruef.js"></script><script src="js/figur.js"></script><script src="js/rennen.js"></script><script src="js/laeufer.js"></script>
-<script src="js/mundbild.js"></script><script src="js/wunsch.js"></script><script src="js/gespraech.js"></script><script src="js/welt2.js"></script>
+<script src="js/mundbild.js"></script><script src="js/wunsch.js"></script><script src="js/gespraech.js"></script><script src="js/welt2.js"></script><script src="js/pokale.js"></script>
 <script>
 (async () => { await I18N.ready; const WL=window.WL, T=I18N.t, LANG=I18N.lang, GC=window.MYNA_GAME||{}, TAL=Object.assign({wortGesprochen:5,satzGesprochen:15,alphabetFertig:15,wortBaum:20},GC.taler||{});
   const $ = s => document.querySelector(s);
@@ -2378,7 +2378,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
     talerHUD();
     // ---------- Läden: Mond-Markt und Auto-Laden (feste Gebäude an der Strasse) ----------
     const siteSolid=new Set(); S.food=100; S.drink=100; S.glowT=0; S.jumpT=0;
-    const DOORS={sweets:[-12,15.8],carshop:[24,15.8],castle:[19.2,-10],race:[-9,-4.6],bank:[44,15.2]};
+    const DOORS={sweets:[-12,15.8],carshop:[24,15.8],castle:[19.2,-10],race:[-9,-4.6],bank:[44,15.2],fussball:[-30,-9]};
     function solidDisc(cx,cz,r,h){ for(let x=Math.floor(cx-r);x<=Math.ceil(cx+r);x++) for(let z=Math.floor(cz-r);z<=Math.ceil(cz+r);z++) if(Math.hypot(x-cx,z-cz)<=r) for(let y=0;y<h;y++) siteSolid.add(x+","+y+","+z); }
     function signBoard(w,e,x,y,z,ry,sc){ const m=new T.Mesh(new T.PlaneGeometry(3.2*(sc||1),1.6*(sc||1)),new T.MeshBasicMaterial({map:signTex(w,e),transparent:true,side:T.DoubleSide})); m.position.set(x,y,z); m.rotation.y=ry||0; scene.add(m); return m; }
     function buildShops(){ // Mond-Markt: runder rosa Laden mit Minz-Kuppel und Riesen-Lolli
@@ -2548,7 +2548,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
       Rennen.start({T,car:pick,track:trk,makeCar:mkCar,carInfo:k=>VEH[k],fig:Figur.load(),config:GR,nextWord:()=>window.Lern&&Lern.next("collect"),
         say:x=>{ stopSpeaking(); sayChunk(x); },sfx,speak:raceSpeak,net:NET.role!=="solo"?{get connected(){ return NET.connected; },send:netSend}:null,mp:invite?"joiner":"inviter",remoteCar:invite&&invite.car,remoteId:(invite&&invite._p)||1,otherName:pName((invite&&invite._p)||1),playerName:myName()||pName(NET.me||RG_PLAYER),
         aiTypes:Object.keys(VEH).filter(k=>!VEH[k].fly&&k!==pick&&k!=="ufo").sort(()=>Math.random()-.5).slice(0,3),
-        onEnd:r=>{ S.paused=false; S.last=performance.now(); root.style.visibility=""; const tot=(r.prize||0)+(r.coins||0); if(tot>0) earnTaler(tot,"Rennen"); if(r.place) setTimeout(()=>bannerLocal("🏁 Platz "+r.place+"! +"+tot+" 🪙",3),400); if(r.again) setTimeout(()=>startRace(),400); } }); }
+        onEnd:r=>{ S.paused=false; S.last=performance.now(); root.style.visibility=""; const tot=(r.prize||0)+(r.coins||0); if(tot>0) earnTaler(tot,"Rennen"); if(r.place) setTimeout(()=>bannerLocal("🏁 Platz "+r.place+"! +"+tot+" 🪙",3),400); if(r.place&&r.place<=3&&window.Pokale) setTimeout(()=>Pokale.add(r.mode==="rechnen"?"rechnen":"rennen",["gold","silber","bronze"][r.place-1]),1200); if(r.again) setTimeout(()=>startRace(),400); } }); }
     function raceInvite(o){ if(!window.Rennen||Rennen.active()) return; const d=document.createElement("div"); d.className="rg-shop"; d.innerHTML='<div class="box" style="max-width:460px;text-align:center"><button class="rg-xbtn" aria-label="Schliessen">✕</button><h2>🏁 '+pName(o._p||1)+' startet ein Rennen!</h2><p>Willst du mitfahren?</p><button class="close" data-ja style="background:#5ee6c4">🚗 Ja, mitfahren!</button></div>'; root.append(d);
       stopSpeaking(); sayChunk("Rennen! Willst du mitfahren?"); d.querySelector("[data-ja]").onpointerdown=e=>{ e.stopPropagation(); d.remove(); startRace(o); }; setTimeout(()=>{ if(d.isConnected) d.remove(); },30000); }
     S.startRace=startRace;
@@ -2740,7 +2740,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
     addEventListener("pointerup",up,true); addEventListener("pointercancel",up,true); addEventListener("blur",()=>S.releaseInput&&S.releaseInput());
     S.releaseInput=()=>{ joyId=null; camId=null; camStart=null; S.joy={x:0,y:0}; knob.style.transform=""; for(const k in keys) keys[k]=false; S.gas=S.brake=S.up=S.down=false; };
     /* Nach JEDEM Fenster (Wunsch, Laden, Mikrofon, Prüf-Aufgabe, Figur, Eltern, Rennen-Auswahl …): Steuerung wieder frei */
-    const OVSEL=".ws-ov,.pf-ov,.mf-ov,.myna-ov,.rg-shop,.rg-micask,.rg-mhelp,.rg-yum,.rg-pick,.rn-ov,.mg-ov,.bk-ov,.sk-ov,.fb-ov,dialog[open]";
+    const OVSEL=".pk-ov,.ws-ov,.pf-ov,.mf-ov,.myna-ov,.rg-shop,.rg-micask,.rg-mhelp,.rg-yum,.rg-pick,.rn-ov,.mg-ov,.bk-ov,.sk-ov,.fb-ov,dialog[open]";
     const ovOpen=()=>!!document.querySelector(OVSEL);
     let ovT=0; S.ovObs=new MutationObserver(ms=>{ if(!S.on) return; let gone=false; for(const m of ms) for(const n of m.removedNodes) if(n.nodeType===1&&(n.matches(OVSEL)||n.querySelector&&n.querySelector(OVSEL))) gone=true;
       if(!gone) return; clearTimeout(ovT); ovT=setTimeout(()=>{ if(!S.on||ovOpen()) return; S.releaseInput(); resetMove("Fenster geschlossen"); S.popupResets=(S.popupResets||0)+1; },60); });
@@ -2778,7 +2778,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
       fetch("config/wuensche.json").then(r=>r.json()).then(c=>{ const all=[...(c.klein||[]),...(c.gross||[])]; window.__wsName=k=>{ const w=all.find(x=>x.id===k); return w?(LANG==="en"?w.en:w.de):""; }; }).catch(()=>{}); }
     if(window.Welt2) try{ Welt2.init({T,scene,S,player,store,root,ENV,Figur:window.Figur,lang:()=>LANG,name:()=>myName(),sfx,say:t=>{ stopSpeaking(); sayChunk(t); },banner:bannerLocal,earnTaler,spendTaler,celebrate,
       exitCar:()=>exitCar(true),releaseInput:()=>S.releaseInput&&S.releaseInput(),resetMove,solidBox,task:()=>pickTalk(),speakTask:t=>raceSpeak(t),pruef:o=>window.Pruef?Pruef.ask(o):Promise.resolve(false),
-      VEH,mkCar,buyCar,shopUI,startRace,netSend,owned:()=>S.owned,FOODS:()=>FOODS,eat,trophy:(k,lvl)=>window.Pokale&&Pokale.add(k,lvl)}); }catch(e){ console.error("Welt2",e); }
+      VEH,mkCar,buyCar,shopUI,startRace,netSend,owned:()=>S.owned,FOODS:()=>FOODS,eat,camera,lsay:k=>Lsay(k),cap,sayWord:t=>{ stopSpeaking(); sayChunk(t); },speechDone:()=>speechDone(),pv,netConnected:()=>NET.connected,otherName:()=>pName((NET.me===1?2:1)),trophy:(k,lvl)=>window.Pokale&&Pokale.add(k,lvl),cheer:()=>{ try{ Figur.cheer(pv.fig); }catch(e){} }}); }catch(e){ console.error("Welt2",e); }
     document.addEventListener("visibilitychange",()=>{ if(!S.on) return; if(document.hidden){ S.joy={x:0,y:0}; S.gas=false; } else { S.last=performance.now(); resetMove(); } });
     { const zielIv=setInterval(()=>{ if(!S.on){ clearInterval(zielIv); return; } if(window.__rgZiel&&S.phase==="day"&&!S.paused&&!S.talk){ const z=window.__rgZiel; window.__rgZiel=null; clearInterval(zielIv); if(!goTo(z)) bannerLocal("🐦 "+(LANG==="en"?"That's coming soon!":"Das kommt bald!"),2.5); } },500); }
     $("#rg-myna").onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); mynaChat(); };
@@ -2859,7 +2859,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
       if(S.phase==="day"||S.phase==="build"||S.phase==="night"){ const w=S.phase+S.day; if(rs===30&&S.warn!==w+"30"){ S.warn=w+"30"; rgSay(S.phase==="night"?"Noch dreißig Sekunden, dann geht die Sonne auf!":"Noch dreißig Sekunden!"); }
         if(rs===10&&S.warn!==w+"10"){ S.warn=w+"10"; rgSay("Noch zehn Sekunden!"); } } }
     function loop(now){ if(!S.on) return; try{ loopBody(now); }catch(e){ console.error("[Block-Welt] Fehler im Spiel-Loop:",e); S.loopErr=(S.loopErr||0)+1; try{ resetMove("Fehler im Loop"); }catch(_){} S.last=performance.now(); if(S.on) S.raf=requestAnimationFrame(loop); } }
-    function loopBody(now){ if(S.paused){ const pd=Math.min(.25,(now-S.last)/1000); S.last=now; try{ netTick(pd,now); }catch(e){} S.raf=requestAnimationFrame(loop); return; } /* Rennen läuft */ const rdt=Math.min(.25,Math.max(0,(now-S.last)/1000)), dt=Math.min(.05,rdt), pdt=rdt; /* Physik nutzt die echte Zeit, in Teilschritten von max. 0,1 m */ S.last=now; if(S.phase!=="end") S.t+=rdt; // Uhr = echte Zeit, auch wenn das Tablet ruckelt
+    function loopBody(now){ if(S.paused){ const pd=Math.min(.25,(now-S.last)/1000); S.last=now; try{ netTick(pd,now); }catch(e){} S.raf=requestAnimationFrame(loop); return; } /* Rennen läuft */ const rdt=Math.min(.25,Math.max(0,(now-S.last)/1000)), dt=Math.min(.05,rdt), pdt=rdt; /* Physik nutzt die echte Zeit, in Teilschritten von max. 0,1 m */ S.last=now; if(S.phase!=="end"&&!S.mini) S.t+=rdt; /* Mini-Spiele (Fussball, Duell, Skate): die Tag-Uhr steht still */ // Uhr = echte Zeit, auch wenn das Tablet ruckelt
       S.zwT=(S.zwT||0)-rdt; if(S.zwT<=0){ S.zwT=.4; zoomWatch(); }
       tickKo(rdt); adaptQuality(rdt); tickBoost(rdt); bossHUD(dt); tickSparks(dt); tickSign(dt);
       const tl=$("#rg-time"), dl="<small>Tag "+(S.day+1)+"/4"+(NET.connected?" · 👥 2 Spieler":(NET.role==="client"?" · ⏳ warte auf Spieler 1":""))+"</small>";
@@ -2877,7 +2877,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
       const pp=player.position;
       S.chT=(S.chT||0)-dt; if(S.chT<=0){ S.chT=.25; updateChunks(pp.x,pp.z); } // Welt vor der Kollision laden, damit nie ein Baum im Spieler erscheint
       S.hvx=0; S.hvz=0;
-      if(S.phase!=="end" && S.phase!=="intro" && !S.ko && !S.climb && !(S.sleepT>0)){ let mx=S.joy.x, mz=S.joy.y; if(keys["a"]||keys["arrowleft"]) mx=-1; if(keys["d"]||keys["arrowright"]) mx=1; if(keys["w"]||keys["arrowup"]) mz=-1; if(keys["s"]||keys["arrowdown"]) mz=1;
+      if(S.phase!=="end" && S.phase!=="intro" && !S.ko && !S.climb && !(S.sleepT>0) && !S.mini){ let mx=S.joy.x, mz=S.joy.y; if(keys["a"]||keys["arrowleft"]) mx=-1; if(keys["d"]||keys["arrowright"]) mx=1; if(keys["w"]||keys["arrowup"]) mz=-1; if(keys["s"]||keys["arrowdown"]) mz=1;
         if(keys["q"]) S.yaw+=dt*2; if(keys["e"]) S.yaw-=dt*2;
         if(S.drive) S.carIn=[mx,mz]; const len=S.drive?0:Math.hypot(mx,mz); if(len>.12){ const sp=8*BOOST[S.boost].sp*Math.min(1,len), sx=Math.sin(S.yaw), cz=Math.cos(S.yaw); const vx=(-mz)*(-sx)+mx*cz, vz=(-mz)*(-cz)-mx*sx, vl=Math.hypot(vx,vz)||1;
           S.hvx=vx/vl*sp; S.hvz=vz/vl*sp;
@@ -2934,7 +2934,8 @@ dialog p{margin:0 0 12px;color:#5a5296}
       // Kamera
       { let dist=S.room?S.room.cam:S.inside?11:8; if(S.room) S.pitch=Math.min(S.pitch,.5); if(!S.inside){ const hx=pp.x, hy=pp.y+1.6, hz=pp.z, cs=Math.cos(S.pitch), sn=Math.sin(S.pitch); for(let d=.8;d<=dist;d+=.25){ const qx=hx+Math.sin(S.yaw)*cs*d, qy=hy+sn*d, qz=hz+Math.cos(S.yaw)*cs*d; const qk=key(cell(qx),Math.floor(qy),cell(qz)); if(treeSolid.has(qk)||siteSolid.has(qk)){ dist=Math.max(1.6,d-.5); break; } } }
         const airY=S.drive?(S.drive.y||0):0, pit=airY>1?Math.max(S.pitch,Math.min(.75,.25+airY*.04)):S.pitch; if(airY>1) dist+=Math.min(5,airY*.4); /* beim Fliegen von schräg oben schauen */
-        const h=Math.sin(pit)*dist, r=Math.cos(pit)*dist; tmpV.set(pp.x+Math.sin(S.yaw)*r, pp.y+1.6+h, pp.z+Math.cos(S.yaw)*r); if(S.room){ const R=S.room; tmpV.x=Math.max(R.x-R.W/2+.35,Math.min(R.x+R.W/2-.35,tmpV.x)); tmpV.z=Math.max(R.z-R.D/2+.35,Math.min(R.z+R.D/2-.35,tmpV.z)); tmpV.y=Math.min(R.H-.35,tmpV.y); } if(S.camSnap){ camera.position.copy(tmpV); S.camSnap=false; } else camera.position.lerp(tmpV,Math.min(1,dt*8)); if(S.shake>0){ camera.position.x+=(Math.random()-.5)*S.shake; camera.position.y+=(Math.random()-.5)*S.shake; S.shake=Math.max(0,S.shake-dt*.2); } camera.lookAt(pp.x,pp.y+1.4,pp.z); }
+        const h=Math.sin(pit)*dist, r=Math.cos(pit)*dist; tmpV.set(pp.x+Math.sin(S.yaw)*r, pp.y+1.6+h, pp.z+Math.cos(S.yaw)*r); if(S.room){ const R=S.room; tmpV.x=Math.max(R.x-R.W/2+.35,Math.min(R.x+R.W/2-.35,tmpV.x)); tmpV.z=Math.max(R.z-R.D/2+.35,Math.min(R.z+R.D/2-.35,tmpV.z)); tmpV.y=Math.min(R.H-.35,tmpV.y); } if(S.mini&&S.mini.cam){ const mc=S.mini.cam; camera.position.lerp(mc.pos,S.camSnap?1:Math.min(1,dt*4)); S.camSnap=false; }
+        else if(S.camSnap){ camera.position.copy(tmpV); S.camSnap=false; } else camera.position.lerp(tmpV,Math.min(1,dt*8)); if(S.shake>0){ camera.position.x+=(Math.random()-.5)*S.shake; camera.position.y+=(Math.random()-.5)*S.shake; S.shake=Math.max(0,S.shake-dt*.2); } if(S.mini&&S.mini.cam) camera.lookAt(S.mini.cam.look); else camera.lookAt(pp.x,pp.y+1.4,pp.z); }
       sun.position.set(pp.x+18,32,pp.z+12); sun.target.position.set(pp.x,0,pp.z);
       ground.position.x=Math.round(pp.x/2.5)*2.5; ground.position.z=Math.round(pp.z/2.5)*2.5; stars.position.set(pp.x,0,pp.z); sunBall.position.set(pp.x+40,45,pp.z-55); moon.position.set(pp.x-40,42,pp.z-55);
       for(const c of clouds){ c.position.x+=dt*.8; if(c.position.x-pp.x>45) c.position.x-=90; if(c.position.x-pp.x<-45) c.position.x+=90; if(c.position.z-pp.z>45) c.position.z-=90; if(c.position.z-pp.z<-45) c.position.z+=90; }

@@ -70,7 +70,7 @@
     /* Optionen */
     const ownedN=()=>Object.keys(c.owned||{}).length;
     const render=()=>{ const tal=Figur.taler(), cur=Figur.full(c);
-      opts.innerHTML=`<h2>👕 ${T("Meine Figur")}</h2><p class="mf-hint">${T("Wähle deine Figur und mach sie zu deiner eigenen! Myna sitzt immer auf deiner Schulter.")}</p>
+      opts.innerHTML=`<h2>👕 ${T("Meine Figur")} <button class="mf-pk" data-pokale style="float:right;border:0;border-radius:14px;background:#ffd36e;font:900 1rem Nunito,sans-serif;padding:6px 12px;cursor:pointer">🏆 ${T("Pokale")}</button></h2><p class="mf-hint">${T("Wähle deine Figur und mach sie zu deiner eigenen! Myna sitzt immer auf deiner Schulter.")}</p>
       <div class="mf-gender">${["b","m"].map(gg=>`<button class="mf-g${cur.g===gg?" on":""}" data-g="${gg}" aria-label="${gg==="b"?esc(T("Junge")):esc(T("Mädchen"))}"><img alt="" src="${Figur.snapshot({fig:Figur.LIST(gg)[0]},220,300,{myna:false,ry:-.25,pose:"wave"})||""}"><span>${gg==="b"?"👦":"👧"}</span></button>`).join("")}</div>
       <div class="mf-figs">${Figur.LIST(cur.g).map(k=>`<button class="mf-fig${c.fig===k?" on":""}" data-fig="${k}"><img alt="" src="${Figur.snapshot({fig:k},160,190,{head:false,myna:false,ry:-.3})||""}">${F[k].e} ${esc(T(F[k].n))}</button>`).join("")}</div>
       <h3>🙂 ${T("Hautfarbe")}</h3><div class="mf-row">${Figur.SKINS.map((h,i)=>`<button class="mf-sw${cur.skin===i?" on":""}" data-skin="${i}" style="background:${hex(h)}" aria-label="${i+1}"></button>`).join("")}</div>
@@ -96,6 +96,7 @@
       opts.querySelectorAll("[data-shoes]").forEach(b=>b.onclick=()=>set("shoes",+b.dataset.shoes));
       opts.querySelectorAll("[data-cap]").forEach(b=>b.onclick=()=>set("cap",b.dataset.cap==="1"));
       opts.querySelectorAll("[data-nr]").forEach(b=>b.onclick=()=>set("nr",((c.nr==null?10:c.nr)+ +b.dataset.nr+100)%100));
+      { const pk=opts.querySelector("[data-pokale]"); if(pk) pk.onclick=e=>{ e.stopPropagation(); window.Pokale&&Pokale.show(); }; }
       const ni=opts.querySelector("[data-name]"); ni.oninput=()=>{ c.name=ni.value.replace(/[^\p{L}\p{N} -]/gu,"").slice(0,10); Figur.save(c); clearTimeout(ni._t); ni._t=setTimeout(rebuild,350); };
       opts.querySelectorAll("[data-buy]").forEach(b=>b.onclick=()=>{ const k=b.dataset.buy, e=Figur.EXTRAS[k]; if(!Figur.spend(e.preis)) return; c.owned=Object.assign({},c.owned,{[k]:1}); c.on=Object.assign({},c.on,{[k]:1}); Figur.save(c); rebuild(); render(); });
       opts.querySelectorAll("[data-tog]").forEach(b=>b.onclick=()=>{ const k=b.dataset.tog; c.on=Object.assign({},c.on,{[k]:c.on&&c.on[k]?0:1}); Figur.save(c); rebuild(); render(); });
