@@ -438,6 +438,189 @@
         "pickup",
         "pick up"
       ]
+    },
+    "banane": {
+      "de": [
+        "banane",
+        "bananen flitzer",
+        "bananenauto"
+      ],
+      "en": [
+        "banana",
+        "banana car"
+      ]
+    },
+    "hotdog": {
+      "de": [
+        "hotdog",
+        "hot dog",
+        "wurst auto"
+      ],
+      "en": [
+        "hot dog",
+        "hotdog",
+        "sausage car"
+      ]
+    },
+    "pudding": {
+      "de": [
+        "wackelpudding",
+        "pudding",
+        "wackel auto"
+      ],
+      "en": [
+        "jelly",
+        "jelly car",
+        "pudding"
+      ]
+    },
+    "pinguin": {
+      "de": [
+        "pinguin",
+        "kuehlwagen",
+        "kühlwagen"
+      ],
+      "en": [
+        "penguin",
+        "fridge truck"
+      ]
+    },
+    "dino": {
+      "de": [
+        "dino",
+        "dinosaurier",
+        "dino jeep"
+      ],
+      "en": [
+        "dino",
+        "dinosaur",
+        "dino jeep"
+      ]
+    },
+    "wanne": {
+      "de": [
+        "badewanne",
+        "badewannen auto",
+        "wanne"
+      ],
+      "en": [
+        "bathtub",
+        "bath tub",
+        "bath car"
+      ]
+    },
+    "pizza": {
+      "de": [
+        "pizza",
+        "pizza auto",
+        "lieferwagen"
+      ],
+      "en": [
+        "pizza",
+        "pizza van",
+        "delivery van"
+      ]
+    },
+    "schnecke": {
+      "de": [
+        "schnecke",
+        "schnecken mobil"
+      ],
+      "en": [
+        "snail",
+        "snail car"
+      ]
+    },
+    "hai": {
+      "de": [
+        "hai",
+        "haifisch",
+        "hai auto"
+      ],
+      "en": [
+        "shark",
+        "shark car"
+      ]
+    },
+    "giraffe": {
+      "de": [
+        "giraffe",
+        "giraffen truck"
+      ],
+      "en": [
+        "giraffe",
+        "giraffe truck"
+      ]
+    },
+    "sofa": {
+      "de": [
+        "sofa",
+        "sofa rakete",
+        "couch"
+      ],
+      "en": [
+        "sofa",
+        "couch",
+        "sofa rocket"
+      ]
+    },
+    "einhorn": {
+      "de": [
+        "einhorn",
+        "regenbogen einhorn",
+        "einhorn wagen"
+      ],
+      "en": [
+        "unicorn",
+        "rainbow unicorn"
+      ]
+    },
+    "diamant": {
+      "de": [
+        "diamant",
+        "diamanten auto",
+        "sportwagen"
+      ],
+      "en": [
+        "diamond",
+        "diamond car",
+        "sports car"
+      ]
+    },
+    "megamonster": {
+      "de": [
+        "mega monster",
+        "mega monster truck",
+        "riesen monster"
+      ],
+      "en": [
+        "mega monster",
+        "mega monster truck"
+      ]
+    },
+    "wolke": {
+      "de": [
+        "wolke",
+        "wolken cabrio",
+        "wolken auto"
+      ],
+      "en": [
+        "cloud",
+        "cloud car"
+      ]
+    },
+    "jet": {
+      "de": [
+        "jet",
+        "jet auto",
+        "myna jet",
+        "vip jet"
+      ],
+      "en": [
+        "jet",
+        "jet car",
+        "myna jet"
+      ]
     }
   },
   "alles": {
