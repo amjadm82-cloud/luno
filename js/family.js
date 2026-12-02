@@ -5,6 +5,8 @@
 (async function(){
   await (window.I18N&&I18N.ready); const T=s=>window.I18N?I18N.t(s):s, LANG=(window.I18N&&I18N.lang)||"de";
   if(!window.MYNA_CONFIG){ try{ const r=await fetch("myna-config.json",{cache:"no-cache"}); if(r.ok) window.MYNA_CONFIG=await r.json(); }catch(e){} }
+  /* Firebase-Projekt «MynaLingua» (mynalingua-eeba3) als Standard; apiKey/appId kommen aus den Secrets */
+  if(window.MYNA_CONFIG&&window.MYNA_CONFIG.firebase) window.MYNA_CONFIG.firebase=Object.assign({projectId:"mynalingua-eeba3",authDomain:"mynalingua-eeba3.firebaseapp.com",storageBucket:"mynalingua-eeba3.firebasestorage.app",messagingSenderId:"466179707588"},window.MYNA_CONFIG.firebase);
   const STORE=!!window.MYNA_STORE, CFG=window.MYNA_CONFIG||{}, WEB=(CFG.web||"https://mynalingua.com").replace(/\/$/,"");
   const CAP=window.Capacitor, NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform()), PLATFORM=NATIVE?CAP.getPlatform():"web";
   const plug=n=>NATIVE&&CAP.Plugins?CAP.Plugins[n]:null;

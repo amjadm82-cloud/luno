@@ -209,7 +209,7 @@ for f in ["figur.png","figur-maedchen.png"]: _sh.copy(os.path.join(os.path.dirna
 for f in ["myna-web.js","konto.js"]: _sh.copy(os.path.join(os.path.dirname(__file__),f),os.path.join(OUT,f))
 open(os.path.join(OUT,"konto-config.js"),"w").write("""/* MynaLingua Webseite – öffentliche Kennungen (keine Geheimnisse). Werte aus Firebase und RevenueCat hier eintragen. */
 window.MYNA_WEB={
-  firebase:{ apiKey:"HIER_FIREBASE_API_KEY", authDomain:"HIER_PROJEKT.firebaseapp.com", projectId:"HIER_PROJEKT", appId:"HIER_APP_ID" },
+  firebase:{ apiKey:"HIER_FIREBASE_API_KEY", authDomain:"mynalingua-eeba3.firebaseapp.com", projectId:"mynalingua-eeba3", appId:"HIER_APP_ID" },
   revenuecatWeb:"HIER_RCB_KEY",   /* RevenueCat → Apps & providers → Web Billing → Public API key (beginnt mit rcb_) */
   entitlement:"premium",
   /* Abo-Stufen (gleiche Produkt-Kennungen wie in RevenueCat Web Billing anlegen) */
