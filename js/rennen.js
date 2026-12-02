@@ -11,7 +11,7 @@
   .rc canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
   .rc .hud{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;padding:max(8px,env(safe-area-inset-top)) 10px 0;pointer-events:none}
   .rc .pill{background:#0009;border-radius:16px;padding:6px 12px;font:900 1.05rem Nunito,sans-serif;margin:2px}
-  .rc .word{display:flex;gap:4px;align-items:center;background:#0009;border-radius:16px;padding:6px 10px}.rc .word b{font-size:1.8rem}
+  .rc .word{display:flex;gap:4px;align-items:center;background:#0009;border-radius:16px;padding:6px 10px}.word .mdots{display:flex;align-items:center;gap:6px;font-size:1rem;color:#ffd36e;margin-left:6px}.word .mdots span.dots{background:none!important;padding:0!important;border:0!important;opacity:1!important;color:#ffd36e;letter-spacing:2px;font-size:1.1rem}.rc .word b{font-size:1.8rem}
   .rc .word span{min-width:30px;height:40px;border-radius:9px;border:3px solid #ffffff40;color:#ffffff70;font:900 1.5rem/34px Nunito,sans-serif;text-align:center}
   .rc .word span.got{background:#ffd36e;border-color:#ffd36e;color:#2a2160}.rc .word span.next{background:#5ee6c4;border-color:#5ee6c4;color:#2a2160}
   .rc .ctl{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:flex-end;padding:0 14px max(14px,env(safe-area-inset-bottom));pointer-events:none}
@@ -131,12 +131,24 @@
     const GATES=[.12,.29,.45,.62,.78,.92].map(f=>({s:f*L,letters:null,meshes:[],passed:-1}));
     let word=null, idx=0; const wordEl=$("[data-word]",d);
     const units=w=>window.Laut?Laut.units(w):[...w].map((c,i)=>({s:i,e:i,k:c}));
-    const newWord=()=>{ const le=o.nextWord&&o.nextWord(); word=le?{w:le.w.toUpperCase(),e:le.bild||"⭐",id:le.id}:{w:"AUTO",e:"🚗"}; idx=0; drawWord(); setTimeout(()=>{ if(A) say(cap(word.w)+" … "+lsay(word.w,0)+"."); },600); };
+    /* ---------- Rechen-Rennen (7.1): Rechnung über der Strecke, Zahlen-Tore ---------- */
+    const MATH=o.mode==="rechnen"; let mlvl=Math.max(1,Math.min(4,o.mathLevel||1)), task=null, taskT=0, mOk=0, mN=0; const rng=(()=>{ let a=(o.seed||Math.floor(Math.random()*1e9))>>>0; return ()=>{ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; })();
+    const NW=o.lang==="en"?["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen","twenty"]:["null","eins","zwei","drei","vier","fünf","sechs","sieben","acht","neun","zehn","elf","zwölf","dreizehn","vierzehn","fünfzehn","sechzehn","siebzehn","achtzehn","neunzehn","zwanzig"];
+    const newTask=()=>{ const ri=(a,b)=>a+Math.floor(rng()*(b-a+1)); let a,b,op="+";
+      if(mlvl===1){ a=ri(0,4); b=ri(1,5-a); } else if(mlvl===2){ a=ri(1,9); b=ri(1,10-a); } else if(mlvl===3){ a=ri(3,15); b=ri(2,20-a); } else { op="−"; a=ri(3,10); b=ri(1,a); }
+      const r=op==="+"?a+b:a-b; task={a,b,op,r}; taskT=0; idx=0; drawTask(); setTimeout(()=>{ if(A) say(NW[a]+" "+(op==="+"?(o.lang==="en"?"plus":"plus"):(o.lang==="en"?"minus":"minus"))+" "+NW[b]+"?"); },500); };
+    const dots=n=>'<span class="dots">'+"●".repeat(Math.min(n,20))+'</span>';
+    const drawTask=()=>{ if(!task) return; wordEl.innerHTML=`<b>🔢</b><span class="next" style="opacity:1">${task.a} ${task.op} ${task.b} = ?</span><small class="mdots">${dots(task.a)} ${task.op} ${dots(task.b)}</small>`; };
+    const numTex=n=>letterTex(T,String(n));
+    const newWord=()=>{ if(MATH) return newTask(); const le=o.nextWord&&o.nextWord(); word=le?{w:le.w.toUpperCase(),e:le.bild||"⭐",id:le.id}:{w:"AUTO",e:"🚗"}; idx=0; drawWord(); setTimeout(()=>{ if(A) say(cap(word.w)+" … "+lsay(word.w,0)+"."); },600); };
     const cap=w=>w.charAt(0)+w.slice(1).toLowerCase(); const lsay=(w,i)=>{ const u=window.Laut?Laut.unitAt(w,i):{k:w[i]}; return window.Laut?Laut.say(u.k):u.k; };
     const drawWord=()=>{ const u=window.Laut?Laut.unitAt(word.w,idx):{s:idx,e:idx}; wordEl.innerHTML="<b>"+word.e+"</b>"+[...word.w].map((c,i)=>`<span class="${i<idx?"got":i>=u.s&&i<=u.e&&idx<word.w.length?"next":""}">${i===0?c:c.toLowerCase()}</span>`).join(""); };
     const say=t=>{ try{ o.say&&o.say(t); }catch(e){} }, sfx=t=>{ try{ o.sfx&&o.sfx(t); }catch(e){} };
     const ALPHA="ABDEFGHIKLMNOPRSTUW";
-    const setGate=(G)=>{ for(const m of G.meshes) sc.remove(m); G.meshes=[]; const need=word.w[idx]; const others=[...ALPHA].filter(c=>c!==need).sort(()=>Math.random()-.5).slice(0,2); const L3=[need,...others].sort(()=>Math.random()-.5); G.letters=L3;
+    const setGate=(G)=>{ for(const m of G.meshes) sc.remove(m); G.meshes=[]; if(MATH){ const r=task.r, w=new Set([r]); const opts=[r]; for(const d2 of [1,-1,2,-2,3]){ const v=r+d2; if(v>=0&&!w.has(v)&&opts.length<3){ w.add(v); opts.push(v); } } const L3=opts.sort(()=>rng()-.5); G.letters=L3.map(String);
+        const sp=sample(TR,G.s); const yaw=Math.atan2(sp.t.x,sp.t.z); L3.forEach((n,k)=>{ const off=(k-1)*3; const m=new T.Mesh(new T.BoxGeometry(1.6,1.6,.3),new T.MeshStandardMaterial({map:numTex(n),emissive:0x333355,emissiveIntensity:.3})); m.position.copy(sp.p).addScaledVector(sp.n,off); m.position.y+=1.6; m.rotation.y=yaw; sc.add(m); G.meshes.push(m);
+          const ring=new T.Mesh(new T.TorusGeometry(1.25,.12,8,24),new T.MeshStandardMaterial({color:[0xffd36e,0x5ee6c4,0x9fd8ff][k],roughness:.4})); ring.position.copy(m.position); ring.rotation.y=yaw; sc.add(ring); G.meshes.push(ring); }); return; }
+      const need=word.w[idx]; const others=[...ALPHA].filter(c=>c!==need).sort(()=>Math.random()-.5).slice(0,2); const L3=[need,...others].sort(()=>Math.random()-.5); G.letters=L3;
       const sp=sample(TR,G.s); const yaw=Math.atan2(sp.t.x,sp.t.z); L3.forEach((ch,k)=>{ const off=(k-1)*3; const m=new T.Mesh(new T.BoxGeometry(1.6,1.6,.3),new T.MeshStandardMaterial({map:letterTex(T,ch),emissive:0x333355,emissiveIntensity:.3})); m.position.copy(sp.p).addScaledVector(sp.n,off); m.position.y+=1.6; m.rotation.y=yaw; sc.add(m); G.meshes.push(m);
         const ring=new T.Mesh(new T.TorusGeometry(1.25,.12,8,24),new T.MeshStandardMaterial({color:[0x5ee6c4,0xff9ad5,0x9fd8ff][k],roughness:.4})); ring.position.copy(m.position); ring.rotation.y=yaw; sc.add(ring); G.meshes.push(ring); }); };
     /* Taler auf der Strecke */
@@ -151,7 +163,7 @@
     let tilt=0; const tiltOn=(()=>{ try{ return localStorage.getItem("luno.race.tilt")==="1"; }catch(e){ return false; } })(); const ori=e=>{ const landscape=Math.abs(window.orientation||0)===90||innerWidth>innerHeight; const v=landscape?(e.beta||0)*(window.orientation===-90?-1:1):(e.gamma||0); tilt=Math.max(-1,Math.min(1,v/22)); }; if(tiltOn) addEventListener("deviceorientation",ori);
     /* Turbo nur bei richtig gesprochenem Wort */
     let turbo=0, speaking=false; const turboEl=$("[data-turbo]",d);
-    $("[data-mic]",d).onclick=async()=>{ if(speaking||phase!=="race") return; speaking=true; const w=word; const ok=o.speak?await o.speak({text:cap(w.w),emoji:w.e,id:w.id}):false; speaking=false; if(!A) return;
+    $("[data-mic]",d).onclick=async()=>{ if(speaking||phase!=="race") return; if(MATH){ speaking=true; const ok=o.speakNumber?await o.speakNumber(task.r):false; speaking=false; if(!A) return; mN++; if(ok){ mOk++; const fast=taskT<4; turbo=fast?4.5:3; tal+=fast?3:2; sfx("good"); msg("⚡ "+task.a+" "+task.op+" "+task.b+" = "+task.r+"!"); say(T_("Richtig!")+" "+NW[task.r]+"!"); newTask(); GATES.forEach(g2=>{ if(Math.floor(me.s/L)*L+g2.s>me.s+25) setGate(g2); }); } else if(ok===false){ msg("🙂 "+task.a+" "+task.op+" "+task.b+" = "+task.r,2); } return; } speaking=true; const w=word; const ok=o.speak?await o.speak({text:cap(w.w),emoji:w.e,id:w.id}):false; speaking=false; if(!A) return;
       if(ok){ turbo=4.5; sfx("good"); msg("⚡ "+T_("Turbo! Super gesagt!")); say(T_("Turbo! Super gesagt!")); } else if(ok===false){ msg("👍 "+T_("Gut probiert!")); } };
     /* Ton: Motor und fröhliche Musik */
     let ac=null, eng=null, engG=null, mus=null; try{ ac=new (window.AudioContext||window.webkitAudioContext)(); const osc=ac.createOscillator(), f=ac.createBiquadFilter(); engG=ac.createGain(); osc.type="sawtooth"; osc.frequency.value=55; f.type="lowpass"; f.frequency.value=380; engG.gain.value=0; osc.connect(f).connect(engG).connect(ac.destination); osc.start(); eng=osc;
@@ -161,7 +173,7 @@
     const lapEl=$("[data-lap]",d), posEl=$("[data-pos]",d);
     A={net:msg=>{ if(msg.t==="rcPos"&&o.net){ const r=addRemote(msg._p||1,msg.car,msg.nm); remote=remote||r; r.ns=msg.s; r.nx=msg.x; r.vel=msg.v; } if(msg.t==="rcGo"&&waiting){ waiting=false; } }};
     let waiting=!!(o.net&&o.net.connected&&o.mp==="inviter"); let waitT=10;
-    A.dbg={me,ai,TR,END,GATES,L,get word(){ return word; },get idx(){ return idx; },get phase(){ return phase; },get tal(){ return tal; },get remote(){ return remote; },get remotes(){ return [...remotes.values()]; },get waiting(){ return waiting; },get cT(){ return cT; }};
+    A.dbg={me,ai,TR,END,GATES,L,get word(){ return word; },get task(){ return task; },get mlvl(){ return mlvl; },get mOk(){ return mOk; },get mN(){ return mN; },get idx(){ return idx; },get phase(){ return phase; },get tal(){ return tal; },get remote(){ return remote; },get remotes(){ return [...remotes.values()]; },get waiting(){ return waiting; },get cT(){ return cT; }};
     newWord(); GATES.forEach(setGate);
     say(T_("Achtung, fertig …"));
     const place=c=>{ const sorted=all().slice().sort((a,b)=>(b.done?1e9-b.doneAt:b.s)-(a.done?1e9-a.doneAt:a.s)); return sorted.indexOf(c)+1; };
@@ -173,7 +185,7 @@
         else { const prev=Math.ceil(cT); cT-=rdt; const n=Math.ceil(cT); if(n!==prev&&n>=1&&n<=3){ say(String(n)); sfx("tick"); } big.textContent=cT>3?"":n>=1?String(n):T_("Los!"); if(cT<=0){ phase="race"; say(T_("Los!")); sfx("win"); setTimeout(()=>{ if(A&&phase==="race") big.textContent=""; },700); } } }
       /* Spieler */
       const steer=(btnL||keys.ArrowLeft||keys.a?-1:0)+(btnR||keys.ArrowRight||keys.d?1:0)+(tiltOn?tilt:0);
-      if(phase==="race"&&!me.done){ turbo=Math.max(0,turbo-dt); turboEl.hidden=!(turbo>0); const off=Math.abs(me.x)>TR.HW-.4; const target=cfg.tempo*(turbo>0?1.45:1)*(off?.6:1); me.vel+=(target-me.vel)*Math.min(1,dt*(me.vel<target?1.2:2.5));
+      if(phase==="race"&&!me.done){ taskT+=dt; turbo=Math.max(0,turbo-dt); turboEl.hidden=!(turbo>0); const off=Math.abs(me.x)>TR.HW-.4; const target=cfg.tempo*(turbo>0?1.45:1)*(off?.6:1); me.vel+=(target-me.vel)*Math.min(1,dt*(me.vel<target?1.2:2.5));
         me.steer+=(Math.max(-1,Math.min(1,steer))-me.steer)*Math.min(1,dt*8); me.x-=me.steer*6.5*dt; const lim=TR.HW+1.1; if(Math.abs(me.x)>lim){ me.x=Math.sign(me.x)*lim; me.vel*=.9; if(!me.bump){ me.bump=.6; sfx("tick"); msg("🙂 "+T_("Hoppla – sanft zurück auf die Strasse!"),1.5); } } me.bump=Math.max(0,(me.bump||0)-dt);
         me.s+=me.vel*dt; }
       else if(phase!=="race") me.vel*=.96;
@@ -183,7 +195,11 @@
       /* weiches Abprallen zwischen Autos (kein Schaden) */
       const cs=all(); for(let i=0;i<cs.length;i++) for(let j=i+1;j<cs.length;j++){ const a=cs[i], b=cs[j]; const ds=a.s-b.s, dx=a.x-b.x; if(Math.abs(ds)<3.6&&Math.abs(dx)<1.9){ const push=(1.9-Math.abs(dx))*.5*(dx>=0?1:-1); if(!a.remote) a.x+=push; if(!b.remote) b.x-=push; if(a===me||b===me){ if(!me.soft){ me.soft=.8; sfx("tick"); } } } } me.soft=Math.max(0,(me.soft||0)-dt);
       /* Tore und Taler */
-      if(phase==="race"&&!me.done){ for(const G of GATES){ const lapS=Math.floor(me.s/L)*L+G.s; if(me.s>=lapS&&me.s-me.vel*dt<lapS&&G.passed!==Math.floor(me.s/L)){ G.passed=Math.floor(me.s/L); const lane=Math.max(0,Math.min(2,Math.round(me.x/3+1))); const ch=G.letters[lane]; const need=word.w[idx];
+      if(phase==="race"&&!me.done){ for(const G of GATES){ const lapS=Math.floor(me.s/L)*L+G.s; if(me.s>=lapS&&me.s-me.vel*dt<lapS&&G.passed!==Math.floor(me.s/L)){ G.passed=Math.floor(me.s/L); const lane=Math.max(0,Math.min(2,Math.round(me.x/3+1))); const ch=G.letters[lane];
+            if(MATH){ mN++; const fast=taskT<4; if(+ch===task.r){ mOk++; turbo=fast?4.5:3; sfx("good"); tal+=fast?3:2; msg((fast?"⚡⚡ ":"⚡ ")+task.a+" "+task.op+" "+task.b+" = "+task.r+"!",1.6); say((fast?T_("Blitzschnell!"):T_("Richtig!"))+" "+NW[task.r]+"!"); }
+              else { me.vel*=.85; sfx("bad"); msg("🙂 "+task.a+" "+task.op+" "+task.b+" = "+task.r,2.2); say(NW[task.a]+" "+(task.op==="+"?"plus":"minus")+" "+NW[task.b]+" "+(o.lang==="en"?"is":"ist")+" "+NW[task.r]+"."); }
+              newTask(); GATES.forEach(g2=>{ if(Math.floor(me.s/L)*L+g2.s>me.s+25||g2===G) setTimeout(()=>{ if(A) setGate(g2); },g2===G?900:0); }); continue; }
+            const need=word.w[idx];
             if(ch===need){ idx++; sfx("good"); drawWord(); tal+=2; if(idx>=word.w.length){ msg("🎉 "+cap(word.w)+"! +5 🪙"); tal+=5; say(T_("Super!")+" "+cap(word.w)+"!"); o.wordDone&&o.wordDone(word.id,true); setTimeout(()=>{ if(A){ newWord(); GATES.forEach(g2=>{ if(Math.floor(me.s/L)*L+g2.s>me.s+30) setGate(g2); }); } },1200); } else { say(lsay(word.w,idx)); msg("✅ "+T_("Richtiges Tor!")+" "+T_("Jetzt")+": «"+lsay(word.w,idx)+"»",1.6); } }
             else { sfx("bad"); msg("🙂 "+T_("Das war")+" «"+ch+"» – "+T_("wir brauchen")+" «"+lsay(word.w,idx)+"»",1.8); me.vel*=.85; }
             setTimeout(()=>{ if(A&&word) setGate(G); },900); } }
@@ -205,7 +221,7 @@
       if(eng&&engG&&ac){ eng.frequency.setTargetAtTime(48+me.vel*5.5+(turbo>0?25:0),ac.currentTime,.08); engG.gain.setTargetAtTime(phase==="end"?0:.03*VOL.fx(),ac.currentTime,.1); }
       R.render(sc,cam); raf=requestAnimationFrame(loop); };
     /* Ziel und Podest */
-    const finish=()=>{ phase="end"; const pl=finishOrder.indexOf(me)+1||place(me); const prize=cfg.taler[Math.min(cfg.taler.length-1,pl-1)]; me.result={place:pl,prize,coins:tal};
+    const finish=()=>{ phase="end"; const pl=finishOrder.indexOf(me)+1||place(me); const prize=cfg.taler[Math.min(cfg.taler.length-1,pl-1)]; me.result={place:pl,prize,coins:tal,mode:MATH?"rechnen":"buchstaben"}; if(MATH){ me.result.mathOk=mOk; me.result.mathN=mN; if(mN>=5&&mOk/mN>=.8&&mlvl<4){ me.result.mathLevel=mlvl+1; o.onMathLevel&&o.onMathLevel(mlvl+1); } }
       say(pl===1?T_("Juhu! Du hast gewonnen!"):T_("Ziel! Super gefahren!")); sfx("win"); big.textContent=pl===1?"🏆":"🏁"; setTimeout(()=>{ if(A) podium(pl,prize); },1800); };
     const podium=(pl,prize)=>{ /* Podest-Szene */ const pg=new T.Group(); const p0=TR.P[0].clone().addScaledVector(TR.NL[0],-(TR.HW+12)); pg.position.copy(p0); sc.add(pg);
       const steps=[[0,2.2,0x7b3fe4],[-2.6,1.5,0x1f7ae0],[2.6,1,0xe63946]]; steps.forEach(([x,h,col],i)=>{ const b=new T.Mesh(new T.BoxGeometry(2.5,h,2.5),new T.MeshStandardMaterial({color:col,roughness:.6})); b.position.set(x,h/2,0); pg.add(b);
@@ -229,9 +245,9 @@
     return true; }
   /* Auto-Auswahl (eigene Autos aus dem Spiel, inkl. Mond-Truck) */
   function choose(o){ return new Promise(res=>{ const d=document.createElement("div"); d.className="rc"; d.style.background="radial-gradient(circle at 50% 30%,#4a3fb8,#1d1d4a)";
-    d.innerHTML=`<div class="panel" style="background:transparent"><div class="box"><h2 style="margin:4px 0">🏁 ${T_("Autorennen")}</h2><p class="sub">${T_("Wähle dein Auto")} · ${T_("2 Runden gegen 3 Autos")}</p><div class="cars">${o.cars.map((c,i)=>`<button data-c="${c.type}" class="${i===0?"on":""}"><span class="e">${c.e}</span>${c.n}</button>`).join("")}</div><p class="sub">${T_("Strecke")}</p><div class="cars">${Object.entries(TRACKS).map(([k,t],i)=>`<button data-t="${k}" class="${i===0?"on":""}"><span class="e">${t.e}</span>${T_(t.n)}</button>`).join("")}</div><button class="go" data-go>🚦 ${T_("Los geht's!")}</button><button class="go" data-no style="background:#efeaff;box-shadow:none">✕ ${T_("Zurück")}</button></div></div>`;
-    document.body.append(d); let pick=o.cars[0].type, trk="stadt"; d.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{ pick=b.dataset.c; d.querySelectorAll("[data-c]").forEach(x=>x.classList.toggle("on",x===b)); });
+    d.innerHTML=`<div class="panel" style="background:transparent"><div class="box"><h2 style="margin:4px 0">🏁 ${T_("Autorennen")}</h2><p class="sub">${T_("Wähle dein Auto")} · ${T_("2 Runden gegen 3 Autos")}</p><div class="cars">${o.cars.map((c,i)=>`<button data-c="${c.type}" class="${i===0?"on":""}"><span class="e">${c.e}</span>${c.n}</button>`).join("")}</div><p class="sub">${T_("Modus")}</p><div class="cars"><button data-m="buchstaben" class="on"><span class="e">🔤</span>${T_("Buchstaben")}</button><button data-m="rechnen"><span class="e">🔢</span>${T_("Rechnen")}</button></div><p class="sub">${T_("Strecke")}</p><div class="cars">${Object.entries(TRACKS).map(([k,t],i)=>`<button data-t="${k}" class="${i===0?"on":""}"><span class="e">${t.e}</span>${T_(t.n)}</button>`).join("")}</div><button class="go" data-go>🚦 ${T_("Los geht's!")}</button><button class="go" data-no style="background:#efeaff;box-shadow:none">✕ ${T_("Zurück")}</button></div></div>`;
+    document.body.append(d); let pick=o.cars[0].type, trk="stadt", mode="buchstaben"; d.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{ mode=b.dataset.m; d.querySelectorAll("[data-m]").forEach(x=>x.classList.toggle("on",x===b)); }); d.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{ pick=b.dataset.c; d.querySelectorAll("[data-c]").forEach(x=>x.classList.toggle("on",x===b)); });
     d.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{ trk=b.dataset.t; d.querySelectorAll("[data-t]").forEach(x=>x.classList.toggle("on",x===b)); });
-    d.querySelector("[data-go]").onclick=()=>{ d.remove(); res({car:pick,track:trk}); }; d.querySelector("[data-no]").onclick=()=>{ d.remove(); res(null); }; }); }
+    d.querySelector("[data-go]").onclick=()=>{ d.remove(); res({car:pick,track:trk,mode}); }; d.querySelector("[data-no]").onclick=()=>{ d.remove(); res(null); }; }); }
   window.Rennen={start,choose,TRACKS,onNet:m=>{ if(A&&A.net) A.net(m); },active:()=>!!A,dbg:()=>A&&A.dbg};
 })();

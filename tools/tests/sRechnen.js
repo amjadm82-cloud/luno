@@ -1,0 +1,10 @@
+module.exports=async H=>{ const {p1}=H; const p=p1; const R={}; const tap=s=>p.evaluate(s=>{ const e=document.querySelector(s); if(!e) return false; e.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})); return true; },s);
+ await p.waitForSelector('.rg-pick button[data-m="7"]',{timeout:40000}); await tap('.rg-pick button[data-m="7"]'); await p.waitForFunction(()=>window.__rg.phase==='day',null,{timeout:20000});
+ await p.evaluate(()=>{ setInterval(()=>document.querySelectorAll('.mf-ov').forEach(e=>e.remove()),300); window.__rg.startRace(); }); await p.waitForSelector('.rc [data-m="rechnen"]',{timeout:15000}); R.modi=await p.$$eval('.rc [data-m]',x=>x.map(e=>e.innerText.replace(/\s+/g,' ')));
+ await p.click('.rc [data-m="rechnen"]'); await p.click('.rc [data-go]'); await p.waitForFunction(()=>window.Rennen.dbg()&&window.Rennen.dbg().phase==='race',null,{timeout:20000});
+ R.aufgabe=await p.$eval('.rc [data-word]',e=>e.innerText.replace(/\s+/g,' ')); await p.waitForTimeout(1500); await p.screenshot({path:'/tmp/rr_1.png'});
+ // automatisch auf die richtige Spur lenken
+ await p.evaluate(()=>{ window.__rrIv=setInterval(()=>{ const D=window.Rennen.dbg(); if(!D) return; const me=D.me; const t=D.task; const G=D.GATES.find(g=>{ const lapS=Math.floor(me.s/D.L)*D.L+g.s; return lapS>me.s&&lapS-me.s<20; }); if(G&&t){ const lane=G.letters.indexOf(String(t.r)); if(lane>=0) me.x=(lane-1)*3; } },50); });
+ let shot=false; for(let i=0;i<200;i++){ await p.waitForTimeout(500); const D=await p.evaluate(()=>{ const D=window.Rennen.dbg(); return D?{ph:D.phase,ok:D.mOk,n:D.mN}:null; }); if(!shot&&D&&D.n>=2){ shot=true; await p.screenshot({path:'/tmp/rr_2.png'}); } if(!D||D.ph==='end'){ R.ende=D; break; } R.zw=D; if(D.n>=6) await p.evaluate(()=>{ const D=window.Rennen.dbg(); D.me.s=Math.max(D.me.s,D.END-3); D.ai.forEach(a=>a.s=Math.min(a.s,D.END-60)); }); }
+ await p.waitForTimeout(6000); R.stufe=await p.evaluate(()=>localStorage.getItem('luno.rechnen.stufe')||Object.keys(localStorage).filter(k=>/rechnen/.test(k)).map(k=>k+'='+localStorage.getItem(k)).join(','));
+ R.pokale=await p.evaluate(()=>window.Pokale.list().map(x=>x.s+':'+x.p)); H.log(R); };

@@ -2539,13 +2539,17 @@ dialog p{margin:0 0 12px;color:#5a5296}
       stopSpeaking(); sayChunk("Sag:"); sayChunk(t.text+"!"); await Promise.race([speechDone(),new Promise(r=>setTimeout(r,3000))]);
       for(let i=0;i<2;i++){ const r=await hearOnce(tt,6000); if(talkOk(tt,r.alts)){ lernResult(tt,true); return true; } if(r.err==="not-allowed"||r.err==="service-not-allowed") return pr(); if(i===0){ stopSpeaking(); sayChunk("Nochmal: "+t.text+"!"); await Promise.race([speechDone(),new Promise(r=>setTimeout(r,2500))]); } }
       return false; }
+    /* Rechen-Rennen: Zahl sagen (Ziffer oder Zahlwort) – ohne Mikrofon: Zahl antippen (Tore) */
+    const NUMW={de:["null","eins","zwei","drei","vier","fünf","sechs","sieben","acht","neun","zehn","elf","zwölf","dreizehn","vierzehn","fünfzehn","sechzehn","siebzehn","achtzehn","neunzehn","zwanzig"],en:["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen","twenty"]};
+    async function mathSpeak(n){ if(S.noMic||!canHear()||S.mic!=="ok") return null; const words=[String(n),NUMW.de[n],NUMW.en[n],n===1?"ein":"",n===1?"one":""].filter(Boolean).map(x=>x.toLowerCase());
+      const r=await hearOnce({text:String(n),letter:false},5000); return !!(r.alts&&r.alts.some(a=>String(a).toLowerCase().replace(/[^a-z0-9äöüß ]/g," ").split(/\s+/).some(w=>words.includes(w)))); }
     async function startRace(invite){ if(!window.Rennen||Rennen.active()||S.paused) return; closeShop(); if(S.drive) exitCar(true);
       const cars=["buggy",...S.owned,"truck"].filter((k,i,a)=>VEH[k]&&!VEH[k].fly&&a.indexOf(k)===i&&(k==="buggy"||S.owned.includes(k))).map(k=>({type:k,n:VEH[k].n,e:VEH[k].e}));
-      S.paused=true; const ch=invite?{car:cars[0].type,track:invite.track||"stadt"}:await Rennen.choose({cars}); if(!ch){ S.paused=false; S.last=performance.now(); return; } const pick=ch.car, trk=ch.track;
+      S.paused=true; const ch=invite?{car:cars[0].type,track:invite.track||"stadt",mode:invite.mode||"buchstaben",seed:invite.seed}:await Rennen.choose({cars}); if(!ch){ S.paused=false; S.last=performance.now(); return; } const pick=ch.car, trk=ch.track;
       root.style.visibility="hidden"; stopSpeaking(); const conn=NET.connected;
-      if(conn&&!invite) netSend({t:"rcInvite",car:pick,track:trk}); if(conn&&invite) netSend({t:"rcGo",car:pick});
+      const seed=ch.seed||Math.floor(Math.random()*1e9); if(conn&&!invite) netSend({t:"rcInvite",car:pick,track:trk,mode:ch.mode,seed}); if(conn&&invite) netSend({t:"rcGo",car:pick});
       const GR=Object.assign({taler:[30,20,10,5],runden:2,gegnerTempo:.8,tempo:10},GC.rennen||{});
-      Rennen.start({T,car:pick,track:trk,makeCar:mkCar,carInfo:k=>VEH[k],fig:Figur.load(),config:GR,nextWord:()=>window.Lern&&Lern.next("collect"),
+      Rennen.start({T,car:pick,track:trk,mode:ch.mode,seed,lang:LANG,mathLevel:+store.get("rechnen.stufe",1)||1,onMathLevel:n=>{ store.set("rechnen.stufe",n); setTimeout(()=>bannerLocal("🔢 "+(LANG==="en"?"Maths level "+n+" unlocked!":"Rechen-Stufe "+n+" ist offen!"),3),2500); },speakNumber:n=>mathSpeak(n),makeCar:mkCar,carInfo:k=>VEH[k],fig:Figur.load(),config:GR,nextWord:()=>window.Lern&&Lern.next("collect"),
         say:x=>{ stopSpeaking(); sayChunk(x); },sfx,speak:raceSpeak,net:NET.role!=="solo"?{get connected(){ return NET.connected; },send:netSend}:null,mp:invite?"joiner":"inviter",remoteCar:invite&&invite.car,remoteId:(invite&&invite._p)||1,otherName:pName((invite&&invite._p)||1),playerName:myName()||pName(NET.me||RG_PLAYER),
         aiTypes:Object.keys(VEH).filter(k=>!VEH[k].fly&&k!==pick&&k!=="ufo").sort(()=>Math.random()-.5).slice(0,3),
         onEnd:r=>{ S.paused=false; S.last=performance.now(); root.style.visibility=""; const tot=(r.prize||0)+(r.coins||0); if(tot>0) earnTaler(tot,"Rennen"); if(r.place) setTimeout(()=>bannerLocal("🏁 Platz "+r.place+"! +"+tot+" 🪙",3),400); if(r.place&&r.place<=3&&window.Pokale) setTimeout(()=>Pokale.add(r.mode==="rechnen"?"rechnen":"rennen",["gold","silber","bronze"][r.place-1]),1200); if(r.again) setTimeout(()=>startRace(),400); } }); }
