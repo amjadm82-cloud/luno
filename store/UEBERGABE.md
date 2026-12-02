@@ -1,13 +1,17 @@
 # MynaLingua – Übergabe Store-Version
 
-Stand: 29.11.2026 · Repository: amjadm82-cloud/luno · Bundle ID: `com.medisonia.mynalingua` · Anbieter: Medisonia GmbH, Basel
+Stand: 02.12.2026 · Repository: amjadm82-cloud/luno · Bundle ID: `com.medisonia.mynalingua` · Anbieter: Medisonia GmbH, Basel
 
 ## 1. Was fertig ist
 
 | Bereich | Stand |
 |---|---|
 | **Stimme in Studio-Qualität (neu)** | Google Chirp 3 HD, Stimme «Aoede» (von euch gewählt, Stimme B), DE und EN. Alle Wörter, Sätze, Laute (per Lautschrift), Buchstabennamen, 195 Länder mit Hauptstädten und alle festen Myna-Sätze liegen als Dateien in der App (`audio/`, ca. 27 MB, gleich laut, ohne Stille am Rand). Das Spiel spielt immer zuerst die Datei; die Gerätestimme nur als Notfall (z. B. für den Vornamen des Kindes), das wird im Log gemeldet. Neue Texte: GitHub → Actions → «Audio» → auftrag «audio» – es wird nur Fehlendes erzeugt. Der Schlüssel liegt nur als GitHub-Secret `GOOGLE_TTS_KEY`. |
-| **Abo-Stufen (neu)** | 1 Abo = 2 Kinder. «Familie» 2 Kinderprofile/2 Geräte gleichzeitig (CHF 10/60), «Familie Plus» 4/4 (CHF 16/96), «Familie Max» 6/6 (CHF 22/132), alle 7 Tage gratis. Grenzen technisch durchgesetzt (Profile, gleichzeitige Geräte, Familien-Code zählt mit), Hinweis hinter der Elternsperre, Geräteliste mit «Entfernen». Kaufseite mit 3 Stufen nebeneinander, Wechseln über Apple/Google. Familienfreigabe-Texte entfernt. Webseite (Preise, Konto, Bedingungen) mit den 3 Stufen. |
+| **Bugfix «Figur bleibt stecken» (neu)** | Ursache gefunden: Wunsch-Effekte und Wort-Ringe teilten eine Liste, dadurch stürzte der Spiel-Loop ab und die Figur hing in der Luft. Behoben; zusätzlich: Spiel-Loop fängt jeden Fehler ab, Super-Sprung läuft nach 1 Min. ab, Reset nach Wunsch-Dialog, Laden, Auto/UFO, Hintergrund. Sicherheitsnetz: > 2 s in der Luft oder kann am Boden nicht springen → automatischer Reset. Knopf «🆘 Ich stecke fest». Gilt für alle Spieler. |
+| **Ein Abo (neu)** | Nur noch «MynaLingua Familie»: CHF 10/Monat oder CHF 60/Jahr, 7 Tage gratis, 2 Kinderprofile und 2 Geräte gleichzeitig. 3. Profil/Gerät: «Euer Konto gilt für 2 Kinder. Für ein weiteres Kind bitte ein weiteres Konto anlegen und mit eurem Konto verbinden.» Plus/Max überall entfernt (App, Webseite, Texte). Kaufseite: eine Karte, Monat/Jahr umschaltbar. |
+| **Neues Logo (neu)** | Aus `logo/mynalingua-icon.svg` / `-logo.svg`: iOS-Symbol 1024 ohne Transparenz + alle Grössen, Android adaptive (Vordergrund/Hintergrund), Splash hell/dunkel, Play-Symbol 512, Feature-Grafik 1024×500 DE/EN, Favicon, Logo oben links im Spiel, Webseite. Myna im Spiel in Logo-Farben. Neu erzeugen: `node tools/logo/make.mjs`, dann `cd app && npx capacitor-assets generate`. |
+| **1-Knopf-Release (neu)** | GitHub → Actions → «Release» → Run workflow (Versionsnummer oder leer = +0.0.1). Baut iPhone → TestFlight, Android → Google Play «Interner Test», Webseite (falls geändert), Tag + GitHub-Release, Zusammenfassung. Fehlende Secrets = Test-Build mit Warnung. Anleitung: `store/RELEASE.md`. Firebase-Projekt `mynalingua-eeba3` ist Standard; Zugangsdaten nur aus Secrets. |
+| **Store-Bilder (neu)** | Screenshots aus der echten App, DE und EN, für iPhone 6.9″/6.5″, iPad 13″, Android Telefon/7″/10″ (`store/screenshots/`), Kaufseite separat (`store/screens/`). Texte in `store/store-texte.md` (1 Abo, Kids «5 und jünger», Google «Familien» bis 5 und 6–8, Datenschutz Firebase/RevenueCat/PeerJS). |
 | **Spiele aufgeräumt (neu)** | Warum-Fragen, Mitmach-Geschichte, freier KI-Chat, Bildersuche und alle Schlüssel-Einstellungen sind aus App und Web gelöscht (gespeicherte Schlüssel werden vom Gerät entfernt). Tier-Rätsel, Farben, Zählen, Reim-Rakete ausgeblendet – Vorschlag ohne KI: `store/spiele-ohne-ki-vorschlag.md`. Länder-Spiel neu: alle 195 Länder mit Flaggen, eigene Offline-Weltkarte, 8 Stufen (Schweiz und Nachbarn → bekannte Länder → Kontinente). Reihenfolge: Block-Welt, Länder, Buchstaben-Spiele. |
 | **Mehrspieler bis 6 (neu)** | Bis 6 Spieler pro Raum (`config/spiel.json` → `mehrspieler.maxSpieler`). Spieler 1 ist Gastgeber und verteilt alles. Jeder sieht alle Figuren; Rennen mit bis zu 5 echten Mitspieler-Autos. **Freundes-Familien:** Einladungs-Code im Elternbereich (24 h, einmalig), die andere Familie gibt ihn ein, du bestätigst – erst dann sehen sich die Kinder (nur Vorname/Spitzname + Figur) und können sich einladen oder mitspielen. Verbindung jederzeit entfernen (wirkt sofort, neuer Raum). Kein Chat, keine Texteingabe, keine Lobby. |
 | **Wunsch-Stern (neu, Ryans Idee)** | Nach jedem fertigen, richtig gesprochenen Wort: «Du hast einen Wunsch frei!» – Wunsch sagen (z. B. «Ich will den Helm»), Myna fragt nach, Ja → gratis. Erkennung nur gegen feste Liste, nichts wird gespeichert. Ohne Mikrofon 3 Wunsch-Karten. Laden-Sachen bis 250 Taler; nach 10 Wörtern oder neuer Stufe ein grosser Wunsch (auch UFO, Mond-Truck, Haus-Upgrade, Mond-Hase für immer). «Später» und «Meine Wünsche» (max. 10). Eltern-Schalter. Alles in `config/wuensche.json`. |
@@ -21,16 +25,21 @@ Stand: 29.11.2026 · Repository: amjadm82-cloud/luno · Bundle ID: `com.medisoni
 | **Laute** | «mmm», «sss» statt Buchstabennamen. Laut-Gruppen Sch, Ch, Ei, Au, Eu, Äu, Ie, Pf, Qu, Sp/St (EN: sh, ch, th …). Eltern-Schalter «Buchstabennamen zusätzlich zeigen». |
 | **Lernplan** | Stufe 0 Laute, Stufe 1 mit 10 Themen à 10 Wörtern + 10 Sätzen (DE/EN). Ziehen wie Karten. «Sitzt» nach 3× richtig an 2 Tagen. Nächste Stufe ab 80 %. Stufen 2–4 als Vorschlag. |
 | **Taler, UFO, Fliegen** | 5 Taler pro Wort, 15 pro Satz, 15 pro fertigem Wort. UFO kostet 600. Alles, was fliegt, hebt wirklich ab. Beträge in `config/spiel.json`. |
-| **Gratis / Abo** | Gratis: Block-Welt mit Läden und Autos, 10 Wörter pro Sprache, bis 2 Kinderprofile. Abo in 3 Stufen (siehe oben). Kauf in der App oder auf mynalingua.com/konto.html. Ein Elternkonto gilt für alles. |
-| **Familie** | Elternsperre, Kinderprofile je nach Abo-Stufe, Elternkonto (E-Mail/Apple/Google), Familienraum, Freundes-Familien, Konto löschen. |
+| **Gratis / Abo** | Gratis: Block-Welt mit Läden und Autos, 10 Wörter pro Sprache, bis 2 Kinderprofile. Abo «MynaLingua Familie» (siehe oben). Kauf in der App oder auf mynalingua.com/konto.html. Ein Elternkonto gilt für alles. |
+| **Familie** | Elternsperre, 2 Kinderprofile pro Konto, Elternkonto (E-Mail/Apple/Google), Familienraum, Freundes-Familien, Konto löschen. |
 | **Mundbild** | Vorbereitet, ausgeblendet, bis die Clips erreichbar sind. |
-| **Webseite** | Dateien zum Hochladen in `site-upload/`: Preise, Konto, Datenschutz (inkl. PeerJS/STUN und Stripe), Bedingungen, Konto löschen, Bild. |
+| **Webseite** | `site-upload/` (Preise, Konto, Datenschutz inkl. PeerJS/STUN und Stripe, Bedingungen, Konto löschen, Bilder) – wird beim Release automatisch auf mynalingua.com gestellt (Secret `MYNA_SITE_TOKEN`). |
 
 ## 2. Was getestet wurde (Chromium ohne Bildschirm, simuliert)
 
+**Store-Release (02.12.2026):**
+- **Steckenbleiben (`sStuck.js`):** 59 Durchläufe ohne Fehler – Super-Sprung 3×, jeder Wunsch, Sprung + Boost, Essen, grosse Wünsche, Laden-Sachen, Wunsch-Dialog, Auto/UFO ein/aus, App im Hintergrund; Knopf «Ich stecke fest» da; nach dem neuen Logo erneut grün.
+- **Ein Abo (`sAbo.js`):** eine Karte, Hinweis bei 3. Profil, 3. Gerät abgewiesen, aktueller Plan markiert, Kauf Monat/Jahr, nirgends «Plus»/«Max» (App, Webseite, Texte).
+- **Secrets:** mit Test-Werten zusammengeführt; fehlt etwas → Test-Build mit Warnung. Release-Workflow mit actionlint geprüft.
+- **Logo:** Symbole ohne Transparenz geprüft, Spiel startet ohne Fehler mit Logo.
+
 **Nächster Bau 4 (29.11.2026):**
 - **Stimme:** rund 2000 Audiodateien erzeugt (DE 1045, EN 998 inkl. 77 Laute, 27 MB), gleich laut (Hörproben −18 bis −19 LUFS). Block-Welt mit Wunsch-Stern: Gerätestimme nur noch für den Vornamen «Ryan»; Länder-Spiel DE und EN: Gerätestimme gar nicht (Log `window.MYNA_TTS_MISSING` leer). Neue Texte werden auf GitHub automatisch nachproduziert.
-- **Abo-Stufen (`sAbo.js`):** Familie → 3. Kinderprofil gesperrt mit «Euer Abo gilt für 2 Kinder. Für mehr Kinder auf Familie Plus wechseln.»; 3. Gerät mit Familien-Code abgewiesen; 3. gleichzeitig spielendes Gerät gesperrt mit Hinweis hinter der Elternsperre; Gerät entfernen; Wechsel auf Familie Plus → 4 Profile/4 Geräte frei; kein Familienfreigabe-Text. Webseite: Preise- und Konto-Seite mit 3 Stufen.
 - **Spiele (`sLaender.js`):** im Flugmodus (alle Internet-Anfragen blockiert) keine einzige externe Anfrage; Länder-Spiel mit Flaggen und eigener Karte, Stufe 2 öffnet sich; entfernte Spiele, Chat-Feld und Schlüssel-Felder sind weg; alte Schlüssel werden vom Gerät gelöscht.
 - **Mehrspieler (`sMulti.js`, `sVoll.js`, `sFreunde.js`):** 4 Spieler: jeder sieht 3 Figuren; Rennen zu viert mit 3 echten Mitspieler-Autos; bei voller Gruppe wird der nächste freundlich abgewiesen; Freundes-Familie erst nach Bestätigung sichtbar, fremder (schon benutzter) Code abgewiesen, Einladung kommt an, Entfernen wirkt sofort.
 - **Wunsch-Stern (`sWunsch.js`):** Wort richtig gesprochen → Wunsch; «Helm» → Ja → Helm gehört dir, Taler unverändert; «UFO» beim kleinen Wunsch → «Dafür brauchst du einen grossen Wunsch!»; «alles» → «Such dir eine Sache aus!»; 10. Wort → grosser Wunsch → UFO; ohne Mikrofon 3 Karten; «Später» und «Meine Wünsche»; Eltern-Schalter aus → kein Wunsch.
@@ -68,41 +77,21 @@ Stand: 29.11.2026 · Repository: amjadm82-cloud/luno · Bundle ID: `com.medisoni
 
 ## 3. Deine Schritte (der Reihe nach)
 
-1. **Webseite:** Inhalt von `mynalingua-webseite-upload.zip` hochladen.
-   - HTTPS einschalten.
-   - `konto-config.js` ausfüllen.
-2. **Firebase:**
-   - Projekt anlegen, Analytics aus
-   - Firestore in europe-west6, Regeln aus `firebase/firestore.rules`
-   - Anmeldung: E-Mail, Apple, Google, Anonym
-   - mynalingua.com als erlaubte Domain eintragen
-3. **Konten:** Apple Developer Program und Google Play Console für Medisonia GmbH.
-4. **Abos (3 Stufen, siehe `store/store-texte.md`):**
-   - In App Store Connect eine Abo-Gruppe «MynaLingua Familie» mit 6 Produkten: `mynalingua_family_monthly`/`_yearly` (CHF 10/60, schon da), **neu** `mynalingua_familyplus_monthly`/`_yearly` (CHF 16/96) und `mynalingua_familymax_monthly`/`_yearly` (CHF 22/132), alle mit 7 Tagen gratis. Rangfolge: Max, Plus, Familie.
-   - **Familienfreigabe bei allen 6 Abos AUSSCHALTEN.**
-   - Google Play: dieselben 6 Produkte.
-   - RevenueCat: alle 6 Produkte an die Berechtigung `premium` hängen, Offering `default` mit allen 6 Paketen; Web Billing (Stripe) mit denselben 6 Produkten.
-5. **GitHub-Secrets:**
-   - `MYNA_CONFIG_JSON`
-   - Android-Signatur
-   - Firebase-Dateien
-   - App-Store-Connect-API-Schlüssel
-6. **Audio:** erledigt (GitHub-Secret `GOOGLE_TTS_KEY` = Google-Schlüssel «Luno Stimme»). Bitte die Laute anhören: `store/laute-alle-de.mp3` und `store/laute-alle-en.mp3`, Liste in `store/laute-pruefen.md`. Falsche Laute melden – ich passe die Lautschrift an und erzeuge sie neu.
-7. **Prüfen:** Stufen 2–4 durchsehen (`store/Wortliste-Vorschlag-Stufen-2-4.md`) und die Mundbild-Clip-Namen in `config/mundbild.json` bestätigen.
-8. **Hochladen:**
-   - iOS über Xcode auf dem Mac (oder GitHub Actions → TestFlight)
-   - Android: AAB in Google Play «Interner Test»
-9. **Einreichen:**
-   - Test-Checkliste unten auf echten Geräten durchgehen
-   - Datenschutz-Angaben und Texte aus `store/store-texte.md` eintragen
-   - Kids-Kategorie wählen (Empfehlung «5 und jünger»)
+1. **GitHub-Secrets eintragen** (Liste mit Herkunft: `store/RELEASE.md`): `MYNA_FIREBASE_JSON`, `MYNA_REVENUECAT_JSON`, `GOOGLE_SERVICE_INFO_PLIST`, `GOOGLE_SERVICES_JSON`, `ASC_API_KEY_P8`/`ASC_KEY_ID`/`ASC_ISSUER_ID`, `ANDROID_KEYSTORE_BASE64`/`_PASSWORD`/`ANDROID_KEY_ALIAS`/`ANDROID_KEY_PASSWORD`, `PLAY_SERVICE_ACCOUNT_JSON`, `MYNA_SITE_TOKEN`.
+2. **RevenueCat:** 2 Produkte (`mynalingua_family_monthly`, `_yearly`) an Berechtigung `premium`, Offering `default` mit Monat und Jahr; Web Billing gleich.
+3. **Google Play:** dieselben 2 Abos anlegen; erstes AAB einmal von Hand in «Interner Test» hochladen (Google-Regel).
+4. **Release:** Actions → «Release» → Run workflow (Play-Status `draft`).
+5. **Store-Einträge:** Texte, Datenschutz-Angaben, Kategorie und Bilder aus `store/store-texte.md`, `store/screenshots/`, `store/icons/`, `store/feature-graphic-*.png`; Kaufseiten-Bild `store/screens/paywall-*` für die Abo-Prüfung. Test-Elternkonto in die Review Notes.
+6. **Einreichen:** Test-Checkliste unten auf echten Geräten, dann zur Prüfung senden (Klicks: `store/RELEASE.md`).
+7. **Audio:** Laute anhören (`store/laute-alle-de.mp3`, `-en.mp3`), falsche melden.
 
 **Mehrspieler-Server (Vorschlag):** Heute vermittelt der öffentliche PeerJS-Server die Verbindung; die Spieldaten laufen direkt zwischen den Geräten (Spieler 1 als Gastgeber, bis 6 Geräte). Für zuverlässigere Verbindungen, besonders in Schul- oder Firmen-WLANs, empfehle ich einen eigenen kleinen Vermittlungs-Server: PeerJS-Server plus TURN-Relais (coturn) auf einem kleinen Server in der Schweiz (z. B. Infomaniak VPS Lite, ca. CHF 5–10 pro Monat) oder auf dem bestehenden Medisonia-Server. Die App unterstützt das schon (`peer: {host, port, path, secure}` in `MYNA_CONFIG_JSON`), es ist keine Code-Änderung nötig.
 
 ## 4. Test-Checkliste für echte Geräte
 
 - [ ] **Stimme:** Wörter, Laute und Myna-Sätze klingen in Studio-Qualität (Stimme B); keine Roboterstimme ausser beim Vornamen.
-- [ ] **Abo (Sandbox):** «Familie» → 3. Kinderprofil und 3. Gerät gesperrt mit Hinweis; Wechsel auf «Familie Plus» → 4 frei; Familienfreigabe aus.
+- [ ] **Abo (Sandbox):** «MynaLingua Familie» Monat und Jahr kaufen; 3. Kinderprofil und 3. Gerät gesperrt mit Hinweis; Familienfreigabe aus.
+- [ ] **Steckenbleiben:** Super-Sprung, Wünsche, Auto/UFO, App kurz in den Hintergrund – Figur läuft und springt immer; «Ich stecke fest» hilft.
 - [ ] **Mehrspieler:** 3–6 Geräte gleichzeitig in der Block-Welt und im Rennen; eine Freundes-Familie (z. B. Cousins) verbinden, einladen, wieder entfernen.
 - [ ] **Länder-Spiel im Flugmodus:** Flaggen und Karte erscheinen.
 - [ ] **Wunsch-Stern:** Wort sagen → «Ich will den Helm» → Ja → Helm da, Taler gleich.
