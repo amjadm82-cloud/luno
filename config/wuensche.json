@@ -1,8 +1,6 @@
 {
-  "_info": "Wunsch-Stern (Ryans Idee): nach jedem fertigen, richtig gesprochenen Wort ein kleiner Wunsch, nach einem Themenpaket (paketWoerter) oder einer neuen Stufe ein grosser Wunsch. Erkennung NUR gegen diese Listen, nichts wird gespeichert oder verschickt. Nie echtes Geld.",
-  "wunschWert": 250,
+  "_info": "Wunsch-Stern (Abmachung mit Ryan): kleiner Wunsch nach jedem richtig gesprochenen Wort (bis kleinMax Taler Wert), grosser Wunsch nach grossNachWoertern richtigen Wörtern oder neuer Stufe. Zu grosse Wünsche werden ehrlich gemerkt und nach den Wörtern automatisch erfüllt. Taler: genau die gesagte Zahl, Grenze kleinMax/grossMax. Erkennung NUR gegen diese Listen (tolerant), nichts wird gespeichert oder verschickt. Nie echtes Geld.",
   "maxOffen": 10,
-  "paketWoerter": 10,
   "karten": 3,
   "klein": [
     {
@@ -169,25 +167,6 @@
         "en": [
           "sunglasses",
           "glasses"
-        ]
-      }
-    },
-    {
-      "id": "taler10",
-      "de": "10 Mond-Taler",
-      "en": "10 moon coins",
-      "e": "🪙",
-      "stichwoerter": {
-        "de": [
-          "taler",
-          "münzen",
-          "geld",
-          "mond taler"
-        ],
-        "en": [
-          "coins",
-          "money",
-          "coin"
         ]
       }
     },
@@ -490,8 +469,8 @@
       "en": "Press the microphone and say your wish!"
     },
     "frage": {
-      "de": "Du wünschst dir:",
-      "en": "Your wish:"
+      "de": "Du wünschst dir: {x}?",
+      "en": "Your wish: {x}?"
     },
     "eine_sache": {
       "de": "Such dir eine Sache aus!",
@@ -524,6 +503,145 @@
     "schon": {
       "de": "Das hast du schon! Such dir etwas anderes aus.",
       "en": "You already have that! Pick something else."
+    },
+    "bekommst": {
+      "de": "{x} gehört dir!",
+      "en": "{x} is yours!"
+    },
+    "gross_merken": {
+      "de": "Wow, das ist ein grosser Wunsch! Sag noch {n} Wörter, dann gehört er dir.",
+      "en": "Wow, that's a big wish! Say {n} more words and it's yours."
+    },
+    "noch_klein": {
+      "de": "Und jetzt such dir noch einen kleinen Wunsch aus!",
+      "en": "And now pick a small wish too!"
+    },
+    "schon_gemerkt": {
+      "de": "Ich merke mir schon deinen grossen Wunsch: {x}. Such dir jetzt etwas Kleines aus!",
+      "en": "I'm already keeping your big wish: {x}. Pick something small now!"
+    },
+    "gemerkt_da": {
+      "de": "Du hast es geschafft! Dein grosser Wunsch ist da: {x}!",
+      "en": "You did it! Your big wish is here: {x}!"
+    },
+    "schon_ersatz": {
+      "de": "{x} hast du schon. Darum bekommst du {n} Taler.",
+      "en": "You already have {x}. So you get {n} coins."
+    },
+    "taler_wieviel": {
+      "de": "Möchtest du {max} Taler?",
+      "en": "Would you like {max} coins?"
+    },
+    "taler_grenze_klein": {
+      "de": "{n} Taler ist ein grosser Wunsch! Bei einem kleinen Wunsch gibt es höchstens {max} Taler. Möchtest du jetzt {max} Taler? Wenn nicht, merke ich mir {n} Taler – sag noch {left} Wörter.",
+      "en": "{n} coins is a big wish! A small wish is at most {max} coins. Would you like {max} coins now? If not, I'll keep {n} coins for you – say {left} more words."
+    },
+    "taler_grenze": {
+      "de": "{n} Taler sind zu viel. Ein grosser Wunsch hat höchstens {max} Taler. Möchtest du {max} Taler?",
+      "en": "{n} coins is too many. A big wish is at most {max} coins. Would you like {max} coins?"
+    },
+    "welches_auto": {
+      "de": "Welches Auto? Tipp es an oder sag den Namen!",
+      "en": "Which car? Tap it or say its name!"
+    },
+    "alle_autos": {
+      "de": "Du hast schon alle Autos! Such dir etwas anderes aus.",
+      "en": "You already have all the cars! Pick something else."
+    },
+    "nicht_gehoert": {
+      "de": "Ich hab dich nicht gehört, nochmal?",
+      "en": "I didn't hear you – try again?"
+    },
+    "keine_gespart": {
+      "de": "Noch keine Wünsche gespart.",
+      "en": "No saved wishes yet."
+    },
+    "panel": {
+      "de": "Noch {n} Wörter bis zum grossen Wunsch!",
+      "en": "{n} more words to the big wish!"
     }
+  },
+  "kleinMax": 250,
+  "grossMax": 1000,
+  "grossNachWoertern": 5,
+  "autoKarten": 6,
+  "taler": {
+    "klein": 100,
+    "gross": 500
+  },
+  "talerWoerter": {
+    "de": [
+      "taler",
+      "mond taler",
+      "mondtaler",
+      "muenzen",
+      "münzen",
+      "geld",
+      "goldmuenzen"
+    ],
+    "en": [
+      "coins",
+      "coin",
+      "money",
+      "moon coins",
+      "gold coins"
+    ]
+  },
+  "autoWoerter": {
+    "de": [
+      "auto",
+      "autos",
+      "wagen",
+      "fahrzeug",
+      "gratis auto",
+      "rennauto",
+      "flitzer"
+    ],
+    "en": [
+      "car",
+      "cars",
+      "vehicle",
+      "free car",
+      "a car",
+      "racing car"
+    ]
+  },
+  "fuellwoerter": {
+    "de": [
+      "ich will",
+      "ich moechte",
+      "ich möchte",
+      "ich hätte gern",
+      "ich haette gern",
+      "ich wünsche mir",
+      "ich wuensche mir",
+      "bitte",
+      "gratis",
+      "umsonst",
+      "einen",
+      "eine",
+      "ein",
+      "den",
+      "die",
+      "das",
+      "mir",
+      "mal",
+      "so",
+      "noch"
+    ],
+    "en": [
+      "i want",
+      "i would like",
+      "i'd like",
+      "i wish for",
+      "please",
+      "free",
+      "for free",
+      "a",
+      "an",
+      "the",
+      "some",
+      "me"
+    ]
   }
 }
