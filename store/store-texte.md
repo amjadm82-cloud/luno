@@ -1,7 +1,7 @@
 # MynaLingua – Store-Texte und Datenschutz-Angaben
 
 Anbieter: Medisonia GmbH, Im langen Loh 147A, 4054 Basel, UID CHE-492.098.227
-Bundle ID / Package: `com.medisonia.mynalingua` · Kategorie: Bildung (Apple: Kids, 5 und jünger – Alternative 6–8) · Support: support@mynalingua.com
+Bundle ID / Package: `com.medisonia.mynalingua` · Kategorie: Bildung · Apple: Kids, Altersgruppe **«5 und jünger»** · Google: **Familien**, Zielgruppen **«bis 5»** und **«6–8»** · Support: support@mynalingua.com
 Datenschutz-URL: https://mynalingua.com/datenschutz.html (EN: en-datenschutz.html) · Elternkonto/Abo auf der Webseite: https://mynalingua.com/konto.html · Nutzungsbedingungen: https://mynalingua.com/nutzungsbedingungen.html (EN: en-nutzungsbedingungen.html) · Konto löschen: https://mynalingua.com/konto-loeschen.html
 
 ---
@@ -49,7 +49,7 @@ Gratis: die ganze Block-Welt mit Läden und Autos zum Ausprobieren und 10 Wörte
 Datenschutz: https://mynalingua.com/datenschutz.html
 Nutzungsbedingungen: https://mynalingua.com/nutzungsbedingungen.html
 
-**Bildunterschriften der Screenshots:** 1 Myna spricht alles nach · 2 Buchstaben finden · 3 Wörter sprechen · 4 Bauen, fahren, gesund essen · 5 Zusammen spielen
+**Bildunterschriften der Screenshots:** 1 Wörter sprechen in der Block-Welt · 2 Länder und Flaggen entdecken · 3 Buchstaben finden · 4 Richtig gesagt – ein Wunsch ist frei! · 5 Elternbereich: 2 Kinder, ohne Werbung
 
 ---
 
@@ -96,7 +96,7 @@ Free: the whole Block World with shops and cars to try, plus 10 words per langua
 Privacy: https://mynalingua.com/en-datenschutz.html
 Terms: https://mynalingua.com/en-nutzungsbedingungen.html
 
-**Screenshot captions:** 1 Myna repeats everything · 2 Find letters · 3 Speak words · 4 Build, drive, eat healthy · 5 Play together
+**Screenshot captions:** 1 Speak words in the Block World · 2 Discover countries and flags · 3 Find the letters · 4 Say it right – make a wish! · 5 Parent area: 2 kids, no ads
 
 ---
 
@@ -118,6 +118,25 @@ Terms: https://mynalingua.com/en-nutzungsbedingungen.html
 
 ---
 
+## Datenschutz kurz (für beide Stores)
+- **Firebase (Google):** nur Elternkonto (E-Mail, Konto-ID) und Spielstand-Sync, Rechenzentrum Zürich (europe-west6). Ohne Konto: keine Daten.
+- **RevenueCat:** Abo-Verwaltung (anonyme Kauf-ID bzw. Konto-ID, Kaufverlauf).
+- **PeerJS:** nur beim Zusammenspielen – Vermittlung der direkten Verbindung (IP-Adresse, zufällige Raum-Kennung), keine Inhalte, kein Chat.
+- **Keine Werbung, kein Tracking, keine Analyse-Tools**, keine Werbe-ID. Spracherkennung über das Gerät, keine Aufnahmen.
+
+## Screenshots (aus der echten App, `tools/tests/storeShots.js` + `storeCompose.js`)
+| Store | Gerät | Ordner | Grösse |
+|---|---|---|---|
+| Apple | iPhone 6.9″ | `store/screenshots/ios-6.9in/de|en` | 2868 × 1320 |
+| Apple | iPhone 6.5″ | `store/screenshots/ios-6.5in/de|en` | 2778 × 1284 |
+| Apple | iPad 13″ | `store/screenshots/ipad-13in/de|en` | 2752 × 2064 |
+| Google | Telefon | `store/screenshots/android-phone/de|en` | 1920 × 1080 |
+| Google | Tablet 7″ | `store/screenshots/android-tablet-7in/de|en` | 1920 × 1200 |
+| Google | Tablet 10″ | `store/screenshots/android-tablet-10in/de|en` | 2560 × 1600 |
+
+Szenen: 1 Block-Welt · 2 Länder-Spiel · 3 Buchstaben · 4 Wunsch-Stern · 5 Elternbereich. Kaufseite separat: `store/screens/paywall-<gerät>-<de|en>.png` (für die Abo-Prüfung bei Apple: «Screenshot für die Prüfung»).
+Grafiken: App-Symbol `store/icons/app-store-icon-1024.png`, Play-Symbol `store/icons/play-icon-512.png`, Feature-Grafik `store/feature-graphic-de.png` / `-en.png` (1024 × 500).
+
 ## Apple „App Privacy“ (Datenschutz-Angaben)
 
 Tracking: **Nein** (keine Daten werden zum Tracking genutzt).
@@ -133,7 +152,7 @@ Tracking: **Nein** (keine Daten werden zum Tracking genutzt).
 
 Freundes-Familien: Spitzname, Tierbild und Spielfigur sind nur für Familien sichtbar, die BEIDE Eltern im Elternbereich bestätigt haben (Code 24 h, einmalig) – kein Chat, keine Texteingabe, keine Fremden, keine öffentliche Lobby.
 
-Kids-Kategorie: Altersgruppe 5 und jünger (Alternative 6–8; die App ist ab 4 Jahren gemacht). Keine Drittanbieter-Werbung oder -Analyse. Externe Links, Käufe und Konto nur hinter der Elternsperre.
+Kids-Kategorie: Altersgruppe **«5 und jünger»** (die App ist ab 4 Jahren gemacht). Keine Drittanbieter-Werbung oder -Analyse. Externe Links, Käufe und Konto nur hinter der Elternsperre.
 
 ## Google Play „Datensicherheit“
 
@@ -145,7 +164,7 @@ Kids-Kategorie: Altersgruppe 5 und jünger (Alternative 6–8; die App ist ab 4 
   - Finanzdaten → Kaufverlauf (App-Funktionalität)
   - App-Aktivitäten → Sonstige nutzergenerierte Inhalte: Spitzname, Tierbild, Spielfigur, Spielstand (App-Funktionalität; Spitzname/Figur nur für von beiden Eltern bestätigte Freundes-Familien sichtbar)
 - Nicht erhoben: Standort, Audio (wird nicht gespeichert oder übertragen), Fotos, Kontakte, Geräte-IDs für Werbung, Absturz- und Nutzungsanalyse
-- Zielgruppe: Kinder ab 4 (Altersgruppen «bis 5» und «6–8», Familienrichtlinie), Teilnahme an „Lehrerempfehlung“ optional beantragen
+- Kategorie **Familien**; Zielgruppen **«bis 5»** und **«6–8»** (Familienrichtlinie), Teilnahme an „Lehrerempfehlung“ optional beantragen
 
 ## Altersfreigabe (Fragebogen)
 
