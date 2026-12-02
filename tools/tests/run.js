@@ -15,7 +15,7 @@ const mkCtx=async(perm=true)=>{ const ctx=await b.newContext(Object.assign({perm
  await ctx.route('https://cdnjs.cloudflare.com/ajax/libs/peerjs/**', r=>r.fulfill({status:200,contentType:'application/javascript',body:fs.readFileSync(__dirname+'/peer/node_modules/peerjs/dist/peerjs.min.js','utf8')}));
  await ctx.addInitScript(()=>{ localStorage.setItem('luno.cfg',JSON.stringify({akey:"a",ckey:"c",tts:"chirp",auto:false,name:"Ryan",age:7})); localStorage.setItem('luno.rg.figur2',JSON.stringify({fig:'astronaut'})); window.LUNO_PEER={host:'127.0.0.1',port:9000,path:'/',secure:false};
   window.__mode="right"; window.__srN=0; window.__srErr=null;
-  class FakeSR{ start(){ window.__srN++; setTimeout(()=>{ if(window.__srErr){ this.onerror&&this.onerror({error:window.__srErr}); this.onend&&this.onend(); return; } const S=window.__rg, t=S&&S.talk; let w="blabla";
+  class FakeSR{ start(){ window.__srN++; setTimeout(()=>{ if(window.__srErr){ this.onerror&&this.onerror({error:window.__srErr}); this.onend&&this.onend(); return; } const S=window.__rg, t=S&&S.talk; let w=(window.__srHint&&window.__mode==="right")?window.__srHint:"blabla";
       if(t){ if(window.__mode==="right") w=t.letter?({A:"a",B:"beh",C:"zeh",D:"de",E:"e",F:"eff",G:"geh",H:"ha",I:"i",J:"jot",K:"ka",L:"el",M:"em",N:"en",O:"o",P:"pe",Q:"ku",R:"er",S:"es",T:"te",U:"u",V:"vau",W:"we",X:"ix",Y:"ypsilon",Z:"zett"})[t.text.toUpperCase()]:"das ist "+t.text.toLowerCase();
         else if(window.__mode==="kid") w=t.letter?t.text.toLowerCase()+".":t.text.toLowerCase().slice(0,-1); }
       const r=[[{transcript:w}]]; r[0].isFinal=true; this.onstart&&this.onstart(); this.onresult&&this.onresult({results:r}); this.onend&&this.onend(); },400); }

@@ -361,7 +361,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
 <script src="js/native.js"></script>
 <script src="i18n/i18n.js"></script>
 <script src="js/lernplan.js"></script><script src="js/laute.js"></script><script src="js/pruef.js"></script><script src="js/figur.js"></script><script src="js/rennen.js"></script><script src="js/laeufer.js"></script>
-<script src="js/mundbild.js"></script><script src="js/wunsch.js"></script><script src="js/gespraech.js"></script>
+<script src="js/mundbild.js"></script><script src="js/wunsch.js"></script><script src="js/gespraech.js"></script><script src="js/welt2.js"></script>
 <script>
 (async () => { await I18N.ready; const WL=window.WL, T=I18N.t, LANG=I18N.lang, GC=window.MYNA_GAME||{}, TAL=Object.assign({wortGesprochen:5,satzGesprochen:15,alphabetFertig:15,wortBaum:20},GC.taler||{});
   const $ = s => document.querySelector(s);
@@ -1737,8 +1737,8 @@ dialog p{margin:0 0 12px;color:#5a5296}
     // ---------- Strassen (Mondstein mit Leuchtlinien) ----------
     const md=(v,m)=>((v%m)+m)%m;
     // Läden und Kristall-Schloss (Bauplätze bleiben frei von Bäumen)
-    const SITES=[{id:"sweets",x:-12,z:20,r:7},{id:"carshop",x:24,z:21,r:9},{id:"castle",x:24,z:-10,r:9},{id:"race",x:-9,z:-7,r:4}];
-    const ROAD_RECTS=[[-1,1,4,10],[-13,-11,14,16],[23,25,14,16],[10,19,-11,-9]]; // Einfahrt Haus, Zufahrten Läden und Schloss
+    const SITES=[{id:"sweets",x:-12,z:20,r:7},{id:"carshop",x:24,z:21,r:9},{id:"castle",x:24,z:-10,r:9},{id:"race",x:-9,z:-7,r:4},{id:"bank",x:44,z:21,r:9},{id:"skate",x:-30,z:21,r:9},{id:"fussball",x:-30,z:-16,r:11},{id:"duell",x:12,z:-26,r:4}];
+    const ROAD_RECTS=[[-1,1,4,10],[-13,-11,14,16],[23,25,14,16],[10,19,-11,-9],[43,45,14,16],[-31,-29,14,16]]; // Einfahrt Haus, Zufahrten Läden und Schloss
     const isRoadCell=(x,z)=>{ const a=md(x-8,48), b=md(z-12,48); if(a<=1||a>=47||b<=1||b>=47) return true; for(const [x0,x1,z0,z1] of ROAD_RECTS) if(x>=x0&&x<=x1&&z>=z0&&z<=z1) return true; return false; };
     const nearRoad=(x,z,d)=>{ for(let dx=-d;dx<=d;dx++) for(let dz=-d;dz<=d;dz++) if(isRoadCell(x+dx,z+dz)) return true; return false; };
     const roadMat=new T.MeshLambertMaterial({map:tex.road,emissive:0x1a2350}), slabGeo=new T.BoxGeometry(1,.04,1), lineGeo=new T.BoxGeometry(.16,.02,.62), lineGeoX=new T.BoxGeometry(.62,.02,.16), edgeGeo=new T.BoxGeometry(.08,.02,1), edgeGeoX=new T.BoxGeometry(1,.02,.08);
@@ -1876,7 +1876,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
     const pSolid=(x,y,z)=>{ const kk=key(x,y,z); if(treeSolid.has(kk)||siteSolid.has(kk)) return true; const b=S.blocks.get(key(x,y,z)); return b && !b.door; };
     // Kollisionsbox schmaler als ein Block (0,52 m), Fussabdruck minimal kleiner
     const BOX=[[.26,.26],[-.26,.26],[.26,-.26],[-.26,-.26]], FOOT=[[.25,.25],[-.25,.25],[.25,-.25],[-.25,-.25]];
-    const floorAt=(x,y,z)=>{ let f=0; for(const [ox,oz] of FOOT){ const cx=cell(x+ox), cz=cell(z+oz); for(let yy=Math.floor(y+.01)-1;yy>=0;yy--){ if(pSolid(cx,yy,cz)){ f=Math.max(f,yy+1); break; } } } return f; };
+    const floorAt=(x,y,z)=>{ if(S.room) return 0; let f=0; for(const [ox,oz] of FOOT){ const cx=cell(x+ox), cz=cell(z+oz); for(let yy=Math.floor(y+.01)-1;yy>=0;yy--){ if(pSolid(cx,yy,cz)){ f=Math.max(f,yy+1); break; } } } return f; };
     const coveredAt=(x,z,y=0)=>{ const cx=cell(x), cz=cell(z); for(let yy=Math.ceil(y+2);yy<12;yy++) if(S.blocks.has(key(cx,yy,cz))) return true; return false; };
     // Sicherer freier Platz (für Start, Bauzeit und Hilfe-Knopf)
     function safeSpot(px,pz,preferCover){ let fallback=null;
@@ -1887,7 +1887,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
       return fallback||[0,7]; }
     function placeSafe(px,pz,preferCover){ if(typeof updateChunks==='function') updateChunks(px,pz,true); const [x,z]=safeSpot(px,pz,preferCover); player.position.set(x,0,z); S.vy=0; S.climb=null; S.onGround=true; }
     const onRoad=(x,z)=>isRoadCell(cell(x),cell(z));
-    const freeAt=(px,py,pz)=>{ if(py<-.01||!inWorld(px,pz)) return false; if(carBlock(px,py,pz)) return false; for(const [ox,oz] of BOX){ const cx=cell(px+ox), cz=cell(pz+oz);
+    const freeAt=(px,py,pz)=>{ if(S.room) return S.room.free(px,py,pz); if(py<-.01||!inWorld(px,pz)) return false; if(carBlock(px,py,pz)) return false; for(const [ox,oz] of BOX){ const cx=cell(px+ox), cz=cell(pz+oz);
         for(let y=Math.floor(py+.05);y<=Math.floor(py+1.75);y++) if(pSolid(cx,y,cz)) return false; } return true; };
     // Spieler gegen Spieler: feste Körper (Radius je .38)
     const P_R=.76; const otherNear=()=>other&&other.visible&&NET.connected;
@@ -2378,7 +2378,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
     talerHUD();
     // ---------- Läden: Mond-Markt und Auto-Laden (feste Gebäude an der Strasse) ----------
     const siteSolid=new Set(); S.food=100; S.drink=100; S.glowT=0; S.jumpT=0;
-    const DOORS={sweets:[-12,15.8],carshop:[24,15.8],castle:[19.2,-10],race:[-9,-4.6]};
+    const DOORS={sweets:[-12,15.8],carshop:[24,15.8],castle:[19.2,-10],race:[-9,-4.6],bank:[44,15.2]};
     function solidDisc(cx,cz,r,h){ for(let x=Math.floor(cx-r);x<=Math.ceil(cx+r);x++) for(let z=Math.floor(cz-r);z<=Math.ceil(cz+r);z++) if(Math.hypot(x-cx,z-cz)<=r) for(let y=0;y<h;y++) siteSolid.add(x+","+y+","+z); }
     function signBoard(w,e,x,y,z,ry,sc){ const m=new T.Mesh(new T.PlaneGeometry(3.2*(sc||1),1.6*(sc||1)),new T.MeshBasicMaterial({map:signTex(w,e),transparent:true,side:T.DoubleSide})); m.position.set(x,y,z); m.rotation.y=ry||0; scene.add(m); return m; }
     function buildShops(){ // Mond-Markt: runder rosa Laden mit Minz-Kuppel und Riesen-Lolli
@@ -2412,6 +2412,8 @@ dialog p{margin:0 0 12px;color:#5a5296}
         for(let y=0;y<5;y++) siteSolid.add("31,"+y+",15");
         for(let x=18;x<=30;x++) for(let z=17;z<=25;z++) for(let y=0;y<5;y++) siteSolid.add(x+","+y+","+z); } }
     buildShops();
+    /* Begehbare Gebäude und neue Spiele (js/welt2.js) */
+    const solidBox=(x0,x1,z0,z1,h)=>{ for(let x=Math.floor(x0);x<=Math.ceil(x1);x++) for(let z=Math.floor(z0);z<=Math.ceil(z1);z++) for(let y=0;y<(h||5);y++) siteSolid.add(x+","+y+","+z); };
     const HEALTHY=[{e:"🥦",n:"Brokkoli",p:3,food:30,heal:1,boost:1,t:"Macht stark und schnell!"},{e:"🍎",n:"Apfel",p:2,food:20,drink:5,heal:1,t:"Knackig und gesund"},
       {e:"🥕",n:"Karotte",p:2,food:20,heal:1,glow:10,t:"Gut für die Augen – du leuchtest!"},{e:"🍌",n:"Banane",p:3,food:30,heal:1,jump:15,t:"Energie: höher springen!"},
       {e:"🍓",n:"Erdbeeren",p:3,food:15,drink:10,heal:1,t:"Süss und gesund"},{e:"🍉",n:"Wassermelone",p:3,food:10,drink:40,heal:1,t:"Viel Wasser drin"},
@@ -2551,7 +2553,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
       stopSpeaking(); sayChunk("Rennen! Willst du mitfahren?"); d.querySelector("[data-ja]").onpointerdown=e=>{ e.stopPropagation(); d.remove(); startRace(o); }; setTimeout(()=>{ if(d.isConnected) d.remove(); },30000); }
     S.startRace=startRace;
     function nearSite(){ const pp=S.drive?{x:S.drive.x,y:0,z:S.drive.z}:player.position; if(pp.y>2) return null; for(const [id,[x,z]] of Object.entries(DOORS)){ if(id==="castle"&&typeof castleUI!=="function") continue; if(Math.hypot(pp.x-x,pp.z-z)<3.2) return id; } return null; }
-    function siteBtn(){ const b=$("#rg-site"), id=(S.ko||S.phase==="end"||S.phase==="intro")?null:nearSite(); const txt=id==="sweets"?"🍎 Mond-Markt":id==="carshop"?"🚘 Autohaus":id==="castle"?"🏰 Kristall-Schloss":id==="race"?"🏁 Rennen":""; if(b.dataset.t===txt) return; b.dataset.t=txt; b.hidden=!txt; b.textContent=txt; b.dataset.id=id||""; }
+    function siteBtn(){ const b=$("#rg-site"), id=(S.ko||S.phase==="end"||S.phase==="intro")?null:nearSite(); const txt=id==="sweets"?"🍎 Mond-Markt":id==="carshop"?"🚘 Autohaus":id==="castle"?"🏰 Kristall-Schloss":id==="race"?"🏁 Rennen":(id&&window.Welt2&&Welt2.has(id))?Welt2.label(id):""; if(b.dataset.t===txt) return; b.dataset.t=txt; b.hidden=!txt; b.textContent=txt; b.dataset.id=id||""; }
     // ---------- Essen & Trinken: zwei Balken, die langsam sinken ----------
     function barsHUD(){ const f=Math.max(0,Math.round(S.food)), d=Math.max(0,Math.round(S.drink)), k=f+"|"+d; if(S.barK===k) return; S.barK=k;
       $("#rg-food").style.width=f+"%"; $("#rg-drink").style.width=d+"%"; document.querySelector("#rg-bars .food").classList.toggle("low",f<25); document.querySelector("#rg-bars .drink").classList.toggle("low",d<25); }
@@ -2595,7 +2597,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
         const b=d.querySelector(".buy"); if(b) b.onpointerdown=e=>{ e.stopPropagation(); if(!spendTaler(CASTLE_COST)) return; S.castle++; store.set(CASTLE_KEY,S.castle); drawCastle(); poof({x:24,y:4,z:-10},24); celebrate(); stopSpeaking(); sayChunk(S.castle>=10?"Hurra! Dein Kristall-Schloss ist fertig!":"Toll! Das Schloss wächst!"); draw(); };
         d.querySelector(".close").onpointerdown=e=>{ e.stopPropagation(); closeShop(); }; }; draw(); }
     // Hilfe-Knopf: sofort an einen sicheren, freien Platz (nachts möglichst unter ein Dach)
-    function help(){ if(S.phase==="end"||S.phase==="intro"||(S.helpT||0)>performance.now()) return; S.helpT=performance.now()+1500;
+    function help(){ if(S.phase==="end"||S.phase==="intro"||(S.helpT||0)>performance.now()) return; S.helpT=performance.now()+1500; if(S.room){ const R=S.room; player.position.set(R.x+R.entry[0],0,R.z+R.entry[1]); resetMove("Hilfe im Raum"); sfx("good"); bannerLocal("🛟 Hier bist du sicher!",2); return; }
       const night=S.phase==="night"; if(S.drive){ carSafe(S.drive,0,10); S.drive.h=0; carMesh(S.drive,0); player.position.set(S.drive.x,0,S.drive.z); sfx("good"); bannerLocal("🛟 Hier bist du sicher!",2); return; } placeSafe(night?0:0,night?0:7,night); S.yaw=Math.PI; sfx("good"); bannerLocal("🛟 Hier bist du sicher!",2); stopSpeaking(); sayChunk("Hier bist du sicher!"); }
     // ---------- Sprech-Boost & Wort-Zauber gegen Bosse ----------
     const BOOST=[{n:"",sp:1,j:1},{n:"Schnell!",sp:1.3,j:1.15},{n:"Sehr schnell!",sp:1.65,j:1.3},{n:"SUPER SCHNELL!",sp:2,j:1.5}], BOOST_T=12; S.boost=0; S.boostT=0;
@@ -2623,7 +2625,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
       const [w,e]=RG_WORDS[Math.floor(Math.random()*RG_WORDS.length)]; return {text:w,letter:false,emoji:e}; }
     /* kleiner Spass-Effekt zum Wort: Tiere machen ihr Geräusch, Fahrzeuge fahren los */
     function wordFx(t){ const d=document.createElement("div"); d.className="rg-fx "+(t.anim||"bounce"); d.textContent=t.emoji||"⭐"; root.append(d); setTimeout(()=>d.remove(),2200); if(t.fx){ setTimeout(()=>sayChunk(t.fx),700); } }
-    function lernResult(t,ok){ if(!window.Lern||!t.id) return; const r=Lern.result(t.id,ok); talerHUD();
+    function lernResult(t,ok){ if(ok&&window.Welt2) try{ Welt2.lernOk(); }catch(e){} if(!window.Lern||!t.id) return; const r=Lern.result(t.id,ok); talerHUD();
       if(STORE&&!r.gratisWar&&Lern.gratisFertig()&&window.MynaFamily&&!S.askedPay){ S.askedPay=true; setTimeout(()=>{ bannerLocal("🌟 Super! Du kannst deine ersten 10 Wörter!<br><small>Für alle Wörter: frag deine Eltern.</small>",4); setTimeout(()=>MynaFamily.askParents(),2500); },1500); } /* Gratis-Wörter geschafft */
       if(r.neueStufe!=null){ S.bigWish=true; setTimeout(()=>{ celebrate(); poof(player.position,30); bannerLocal("🎉 Stufe "+r.neueStufe+" ist offen!<br>Super gelernt!",4.5); stopSpeaking(); sayChunk("Super! Stufe "+r.neueStufe+" ist offen!"); },1800); } }
     const talkSay=t=>t.letter?Lsay(t.text):t.sentence?t.text:cap(t.text);
@@ -2766,7 +2768,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
     function flyUI(){ const f=!!(S.drive&&VEH[S.drive.type].fly); if(S.flyUI===f) return; S.flyUI=f; $("#rg-up").hidden=$("#rg-down").hidden=!f; if(!f) S.up=S.down=false; }
     $("#rg-up").onpointerdown=e=>{ e.stopPropagation(); S.up=true; }; $("#rg-down").onpointerdown=e=>{ e.stopPropagation(); S.down=true; };
     for(const [id,k] of [["#rg-jump","gas"],["#rg-sword","brake"],["#rg-up","up"],["#rg-down","down"]]) for(const ev of ["pointerup","pointercancel","pointerleave"]) $(id).addEventListener(ev,()=>{ S[k]=false; });
-    $("#rg-site").onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); const id=e.currentTarget.dataset.id; if(id==="castle") castleUI(); else if(id==="race") startRace(); else if(id) shopUI(id); };
+    $("#rg-site").onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); const id=e.currentTarget.dataset.id; if(window.Welt2&&Welt2.rooms&&Welt2.rooms[id]) Welt2.open(id); else if(id==="castle") castleUI(); else if(id==="race") startRace(); else if(id&&window.Welt2&&Welt2.has(id)) Welt2.open(id); else if(id) shopUI(id); };
     $("#rg-next").onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); if(S.phase==="shop"&&!isClient()) askRound(); };
     $("#rg-drive").onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); if(S.drive) exitCar(); else { const c=nearCar(); if(foreign(c)&&!rented(c)) rentCar(c); else enterCar(c); } };
     $("#rg-mic").onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); talk(true); };
@@ -2774,10 +2776,13 @@ dialog p{margin:0 0 12px;color:#5a5296}
         pause:on=>{ if(on){ if(!NET.connected){ S.paused=true; S.wishPaused=true; } } else { if(S.wishPaused||S.paused&&!(window.Rennen&&Rennen.active())){ S.paused=false; S.last=performance.now(); } S.wishPaused=false; resetMove(); } }, noMic:()=>!!S.noMic||!canHear()||S.mic==="bad"||S.mic==="none", onOffen:wishHUD});
       setTimeout(wishHUD,400); $("#rg-wish").onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); S.releaseInput&&S.releaseInput(); Wunsch.panel(); }; if(store.get("rg.hase",false)) makeBunny();
       fetch("config/wuensche.json").then(r=>r.json()).then(c=>{ const all=[...(c.klein||[]),...(c.gross||[])]; window.__wsName=k=>{ const w=all.find(x=>x.id===k); return w?(LANG==="en"?w.en:w.de):""; }; }).catch(()=>{}); }
+    if(window.Welt2) try{ Welt2.init({T,scene,S,player,store,root,ENV,Figur:window.Figur,lang:()=>LANG,name:()=>myName(),sfx,say:t=>{ stopSpeaking(); sayChunk(t); },banner:bannerLocal,earnTaler,spendTaler,celebrate,
+      exitCar:()=>exitCar(true),releaseInput:()=>S.releaseInput&&S.releaseInput(),resetMove,solidBox,task:()=>pickTalk(),speakTask:t=>raceSpeak(t),pruef:o=>window.Pruef?Pruef.ask(o):Promise.resolve(false),
+      VEH,mkCar,buyCar,shopUI,startRace,netSend,trophy:(k,lvl)=>window.Pokale&&Pokale.add(k,lvl)}); }catch(e){ console.error("Welt2",e); }
     document.addEventListener("visibilitychange",()=>{ if(!S.on) return; if(document.hidden){ S.joy={x:0,y:0}; S.gas=false; } else { S.last=performance.now(); resetMove(); } });
     { const zielIv=setInterval(()=>{ if(!S.on){ clearInterval(zielIv); return; } if(window.__rgZiel&&S.phase==="day"&&!S.paused&&!S.talk){ const z=window.__rgZiel; window.__rgZiel=null; clearInterval(zielIv); if(!goTo(z)) bannerLocal("🐦 "+(LANG==="en"?"That's coming soon!":"Das kommt bald!"),2.5); } },500); }
     $("#rg-myna").onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); mynaChat(); };
-    $("#rg-unstuck").onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); if(S.drive) exitCar(true); resetMove("Knopf «Ich stecke fest»"); const pp=player.position; if(!freeAt(pp.x,pp.y,pp.z)||coveredAbove()) placeSafe(pp.x,pp.z); bannerLocal("👍 Alles wieder gut – du kannst laufen und springen!",2.2); sfx("tick"); };
+    $("#rg-unstuck").onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); if(S.drive) exitCar(true); resetMove("Knopf «Ich stecke fest»"); const pp=player.position; if(S.room){ const R=S.room; if(!freeAt(pp.x,pp.y,pp.z)) pp.set(R.x+R.entry[0],0,R.z+R.entry[1]); } else if(!freeAt(pp.x,pp.y,pp.z)||coveredAbove()) placeSafe(pp.x,pp.z); bannerLocal("👍 Alles wieder gut – du kannst laufen und springen!",2.2); sfx("tick"); };
     S.dogOn=!!store.get("rg.dog",false); const dogBtn=()=>{ $("#rg-dog").textContent=S.dogOn?"🐶 folgt":"🐶 zu Hause"; }; dogBtn();
     $("#rg-dog").onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); S.dogOn=!S.dogOn; store.set("rg.dog",S.dogOn); dogBtn(); bannerLocal(S.dogOn?"🐶 Der Hund kommt mit!":"🐶 Der Hund wartet zu Hause.",1.8); };
     $("#rg-help").onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); help(); };
@@ -2927,9 +2932,9 @@ dialog p{margin:0 0 12px;color:#5a5296}
       for(const f of (S.fx||[])){ f.t+=dt; const s=1+f.t*6; f.m.scale.set(s,s,s); f.m.material.opacity=Math.max(0,.9-f.t*2); if(f.t>.5){ scene.remove(f.m); f.m.material.dispose(); } } S.fx=(S.fx||[]).filter(f=>f.t<=.5);
       netTick(dt,now);
       // Kamera
-      { let dist=S.inside?11:8; if(!S.inside){ const hx=pp.x, hy=pp.y+1.6, hz=pp.z, cs=Math.cos(S.pitch), sn=Math.sin(S.pitch); for(let d=.8;d<=dist;d+=.25){ const qx=hx+Math.sin(S.yaw)*cs*d, qy=hy+sn*d, qz=hz+Math.cos(S.yaw)*cs*d; const qk=key(cell(qx),Math.floor(qy),cell(qz)); if(treeSolid.has(qk)||siteSolid.has(qk)){ dist=Math.max(1.6,d-.5); break; } } }
+      { let dist=S.room?S.room.cam:S.inside?11:8; if(S.room) S.pitch=Math.min(S.pitch,.5); if(!S.inside){ const hx=pp.x, hy=pp.y+1.6, hz=pp.z, cs=Math.cos(S.pitch), sn=Math.sin(S.pitch); for(let d=.8;d<=dist;d+=.25){ const qx=hx+Math.sin(S.yaw)*cs*d, qy=hy+sn*d, qz=hz+Math.cos(S.yaw)*cs*d; const qk=key(cell(qx),Math.floor(qy),cell(qz)); if(treeSolid.has(qk)||siteSolid.has(qk)){ dist=Math.max(1.6,d-.5); break; } } }
         const airY=S.drive?(S.drive.y||0):0, pit=airY>1?Math.max(S.pitch,Math.min(.75,.25+airY*.04)):S.pitch; if(airY>1) dist+=Math.min(5,airY*.4); /* beim Fliegen von schräg oben schauen */
-        const h=Math.sin(pit)*dist, r=Math.cos(pit)*dist; tmpV.set(pp.x+Math.sin(S.yaw)*r, pp.y+1.6+h, pp.z+Math.cos(S.yaw)*r); camera.position.lerp(tmpV,Math.min(1,dt*8)); if(S.shake>0){ camera.position.x+=(Math.random()-.5)*S.shake; camera.position.y+=(Math.random()-.5)*S.shake; S.shake=Math.max(0,S.shake-dt*.2); } camera.lookAt(pp.x,pp.y+1.4,pp.z); }
+        const h=Math.sin(pit)*dist, r=Math.cos(pit)*dist; tmpV.set(pp.x+Math.sin(S.yaw)*r, pp.y+1.6+h, pp.z+Math.cos(S.yaw)*r); if(S.room){ const R=S.room; tmpV.x=Math.max(R.x-R.W/2+.35,Math.min(R.x+R.W/2-.35,tmpV.x)); tmpV.z=Math.max(R.z-R.D/2+.35,Math.min(R.z+R.D/2-.35,tmpV.z)); tmpV.y=Math.min(R.H-.35,tmpV.y); } if(S.camSnap){ camera.position.copy(tmpV); S.camSnap=false; } else camera.position.lerp(tmpV,Math.min(1,dt*8)); if(S.shake>0){ camera.position.x+=(Math.random()-.5)*S.shake; camera.position.y+=(Math.random()-.5)*S.shake; S.shake=Math.max(0,S.shake-dt*.2); } camera.lookAt(pp.x,pp.y+1.4,pp.z); }
       sun.position.set(pp.x+18,32,pp.z+12); sun.target.position.set(pp.x,0,pp.z);
       ground.position.x=Math.round(pp.x/2.5)*2.5; ground.position.z=Math.round(pp.z/2.5)*2.5; stars.position.set(pp.x,0,pp.z); sunBall.position.set(pp.x+40,45,pp.z-55); moon.position.set(pp.x-40,42,pp.z-55);
       for(const c of clouds){ c.position.x+=dt*.8; if(c.position.x-pp.x>45) c.position.x-=90; if(c.position.x-pp.x<-45) c.position.x+=90; if(c.position.z-pp.z>45) c.position.z-=90; if(c.position.z-pp.z<-45) c.position.z+=90; }

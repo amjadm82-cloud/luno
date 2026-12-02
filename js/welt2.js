@@ -1,0 +1,182 @@
+/* MynaLingua – Block-Welt Teil 2: begehbare Gebäude und neue Spiele (Gesamtauftrag Teil 7)
+   • Raum-System: jedes Gebäude hat einen echten 3D-Innenraum. Die Figur läuft durch die Tür hinein, bewegt sich frei im Raum,
+     geht zu den Sachen hin (Knopf «Anschauen/Kaufen»), und steht beim Verlassen wieder vor der Tür.
+   • Myna-Bank (Ryans Idee): Geld holen (Lernaufgaben), Sparen («aus 1 werden 2»), Sparbuch, Kontostand – nur Spielgeld.
+   Alles ab 4: sanft, nichts Gruseliges, Fehler kosten nie Taler. Keine echten Marken.
+   Welt2.init(api) wird aus der Block-Welt aufgerufen; api enthält three.js, Szene, Spieler und Spiel-Funktionen. */
+(function(){
+  let A=null, T=null; const ROOMS={}, EXT={}; let roomN=0, busy=false, actBtn=null, fadeEl=null;
+  const EN=()=>A&&A.lang()==="en", L=(de,en)=>EN()?en:de;
+  const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  let BANK={holen:{aufgaben:5,talerProAufgabe:5},sparen:{knoepfe:[1,5,15,50,100,200,400],max:1000,faktor:2,aufgabenBisAuszahlung:10,maxEinlagen:1}};
+  fetch("config/bank.json").then(r=>r.json()).then(c=>{ BANK=Object.assign(BANK,c); }).catch(()=>{});
+
+  /* ---------- Texturen (alles selbst gezeichnet, keine Bilder von aussen) ---------- */
+  function canvasTex(w,h,draw,rep){ const c=document.createElement("canvas"); c.width=w; c.height=h; const x=c.getContext("2d"); draw(x,w,h); const t=new T.CanvasTexture(c); if(rep){ t.wrapS=t.wrapT=T.RepeatWrapping; t.repeat.set(rep[0],rep[1]); } t.anisotropy=4; return t; }
+  const rnd=(a,b)=>a+Math.random()*(b-a);
+  function marble(base,vein,rep){ return canvasTex(512,512,(x,w,h)=>{ x.fillStyle=base; x.fillRect(0,0,w,h); x.globalAlpha=.35; x.strokeStyle=vein;
+      for(let i=0;i<18;i++){ x.lineWidth=rnd(.6,2.4); x.beginPath(); let px=rnd(0,w), py=rnd(0,h); x.moveTo(px,py); for(let k=0;k<8;k++){ px+=rnd(-70,70); py+=rnd(20,80); x.lineTo(px,py); } x.stroke(); }
+      x.globalAlpha=.12; x.strokeStyle="#000"; x.lineWidth=2; for(let i=0;i<=4;i++){ x.beginPath(); x.moveTo(i*w/4,0); x.lineTo(i*w/4,h); x.stroke(); x.beginPath(); x.moveTo(0,i*h/4); x.lineTo(w,i*h/4); x.stroke(); } },rep); }
+  function wood(base,line,rep){ return canvasTex(256,256,(x,w,h)=>{ x.fillStyle=base; x.fillRect(0,0,w,h); for(let i=0;i<8;i++){ x.fillStyle=i%2?"rgba(0,0,0,.06)":"rgba(255,255,255,.05)"; x.fillRect(0,i*h/8,w,h/8); x.strokeStyle=line; x.globalAlpha=.25; x.beginPath(); x.moveTo(0,i*h/8); x.lineTo(w,i*h/8); x.stroke(); x.globalAlpha=1; } for(let i=0;i<40;i++){ x.strokeStyle="rgba(80,40,10,.12)"; x.beginPath(); const y=rnd(0,h); x.moveTo(0,y); x.bezierCurveTo(w*.3,y+rnd(-6,6),w*.6,y+rnd(-6,6),w,y); x.stroke(); } },rep); }
+  function tiles(a,b,rep){ return canvasTex(256,256,(x,w,h)=>{ for(let i=0;i<4;i++) for(let j=0;j<4;j++){ x.fillStyle=(i+j)%2?a:b; x.fillRect(i*64,j*64,64,64); } x.strokeStyle="rgba(0,0,0,.15)"; for(let i=0;i<=4;i++){ x.beginPath(); x.moveTo(i*64,0); x.lineTo(i*64,h); x.moveTo(0,i*64); x.lineTo(w,i*64); x.stroke(); } },rep); }
+  function label(text,emoji,bg,fg,w,h){ return canvasTex(w||512,h||128,(x,W,H)=>{ x.fillStyle=bg||"#1f2340"; const r=H*.22; x.beginPath(); x.moveTo(r,0); x.arcTo(W,0,W,H,r); x.arcTo(W,H,0,H,r); x.arcTo(0,H,0,0,r); x.arcTo(0,0,W,0,r); x.fill();
+      x.fillStyle=fg||"#fff"; x.textAlign="center"; x.textBaseline="middle"; x.font=`900 ${Math.round(H*.52)}px Nunito, Arial, sans-serif`; x.fillText((emoji?emoji+" ":"")+text,W/2,H*.54); }); }
+  const std=(col,o)=>new T.MeshStandardMaterial(Object.assign({color:col,roughness:.5},o||{}));
+  function box(par,w,h,d,mat,x,y,z,o){ const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat); m.position.set(x,y,z); m.castShadow=!(o&&o.noShadow); m.receiveShadow=true; par.add(m); return m; }
+  function cylm(par,r1,r2,h,mat,x,y,z,seg){ const m=new T.Mesh(new T.CylinderGeometry(r1,r2,h,seg||24),mat); m.position.set(x,y,z); m.castShadow=true; m.receiveShadow=true; par.add(m); return m; }
+  function sph(par,r,mat,x,y,z){ const m=new T.Mesh(new T.SphereGeometry(r,20,14),mat); m.position.set(x,y,z); m.castShadow=true; par.add(m); return m; }
+  function plant(par,x,z,s){ s=s||1; const pot=cylm(par,.32*s,.24*s,.5*s,std(0xb5643c,{roughness:.8}),x,.25*s,z); const lm=std(0x2f9e57,{roughness:.7});
+    for(let i=0;i<7;i++){ const l=sph(par,(.28+Math.random()*.12)*s,lm,x+rnd(-.25,.25)*s,(.75+Math.random()*.6)*s,z+rnd(-.25,.25)*s); l.scale.y=1.3; } return pot; }
+  function npc(par,x,z,ry,cfg){ try{ const f=A.Figur.build(T,Object.assign({fig:"b_forscher"},cfg||{})); f.g.position.set(x,0,z); f.g.rotation.y=ry||0; f.g.traverse(o=>{ if(o.isMesh) o.castShadow=true; }); par.add(f.g); return f; }catch(e){ return null; } }
+  function textPlane(par,tex,w,h,x,y,z,ry){ const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tex,transparent:true})); m.position.set(x,y,z); m.rotation.y=ry||0; par.add(m); return m; }
+
+  /* ---------- Raum-System ---------- */
+  function makeRoom(id,spec){ const R={id,W:spec.W,D:spec.D,H:spec.H||4.8,x:1400+(roomN++)*120,z:0,solids:[],spots:[],npcs:[],ticks:[],cam:spec.cam||6.2,title:spec.title};
+    const g=new T.Group(); g.position.set(R.x,0,R.z); g.visible=false; A.scene.add(g); R.g=g; const {W,D,H}=R;
+    const fl=new T.Mesh(new T.PlaneGeometry(W,D),spec.floor||std(0xdddddd)); fl.rotation.x=-Math.PI/2; fl.receiveShadow=true; g.add(fl);
+    const wm=spec.wall||std(0xf2efe8,{roughness:.9}); const wall=(w,x,z,ry)=>{ const m=new T.Mesh(new T.PlaneGeometry(w,H),wm); m.position.set(x,H/2,z); m.rotation.y=ry; m.receiveShadow=true; m.castShadow=true; g.add(m); return m; };
+    wall(W,0,-D/2,0); wall(D,-W/2,0,Math.PI/2); wall(D,W/2,0,-Math.PI/2); const dw=2.6; wall((W-dw)/2,-(W+dw)/4,D/2,Math.PI); wall((W-dw)/2,(W+dw)/4,D/2,Math.PI);
+    const lintel=new T.Mesh(new T.PlaneGeometry(dw,H-3),wm); lintel.position.set(0,3+(H-3)/2,D/2); lintel.rotation.y=Math.PI; g.add(lintel);
+    /* Ausgangstür mit Glas, Licht draussen */ const glass=new T.MeshStandardMaterial({color:0xbfe6ff,transparent:true,opacity:.45,roughness:.05,metalness:.4}); box(g,dw,3,.08,glass,0,1.5,D/2+.05,{noShadow:true});
+    const out=new T.Mesh(new T.PlaneGeometry(dw,3),new T.MeshBasicMaterial({color:0xcfeeff})); out.position.set(0,1.5,D/2+.12); out.rotation.y=Math.PI; g.add(out);
+    const ce=new T.Mesh(new T.PlaneGeometry(W,D),spec.ceil||std(0xffffff,{roughness:1})); ce.rotation.x=Math.PI/2; ce.position.y=H; ce.castShadow=true; g.add(ce);
+    const base=std(spec.trim||0xcfc6b8); for(const [w,x,z,ry] of [[W,0,-D/2+.03,0],[D,-W/2+.03,0,Math.PI/2],[D,W/2-.03,0,-Math.PI/2]]){ const b=new T.Mesh(new T.BoxGeometry(w,.18,.05),base); b.position.set(x,.09,z); b.rotation.y=ry; g.add(b); }
+    /* Licht: warme Deckenlampen + Grundhelligkeit */ const amb=new T.HemisphereLight(0xfffaf0,0x6a5a4a,.35); g.add(amb);
+    const nl=spec.lights||[[-W/4,-D/4],[W/4,-D/4],[0,D/4]]; for(const [lx,lz] of nl){ const p=new T.PointLight(0xfff1dc,.6,Math.max(W,D)*1.2,1.6); p.position.set(lx,H-.4,lz); g.add(p);
+      const lamp=new T.Mesh(new T.CylinderGeometry(.45,.45,.06,24),new T.MeshBasicMaterial({color:0xfff7e0})); lamp.position.set(lx,H-.03,lz); g.add(lamp); }
+    R.solid=(cx,cz,w,d)=>R.solids.push([cx-w/2,cx+w/2,cz-d/2,cz+d/2]);
+    R.spot=(id,cx,cz,lab,fn,r)=>R.spots.push({id,x:cx,z:cz,label:lab,fn,r:r||1.8});
+    R.free=(px,py,pz)=>{ const lx=px-R.x, lz=pz-R.z; if(py<-.01||py>H-2.1) return false; if(Math.abs(lx)>W/2-.45||lz<-D/2+.45||lz>D/2-.45) return false; for(const [x0,x1,z0,z1] of R.solids) if(lx>x0-.35&&lx<x1+.35&&lz>z0-.35&&lz<z1+.35) return false; return true; };
+    R.entry=[0,D/2-4.2]; R.spot("exit",0,D/2-.9,()=>L("🚪 Raus","🚪 Out"),()=>leave(),1.6);
+    ROOMS[id]=R; return R; }
+  const local=(R,lx,lz)=>[R.x+lx,R.z+lz];
+
+  function fade(fn){ if(!fadeEl){ fadeEl=document.createElement("div"); fadeEl.style.cssText="position:fixed;inset:0;background:#0b1024;opacity:0;pointer-events:none;transition:opacity .28s;z-index:60"; document.body.append(fadeEl); }
+    fadeEl.style.opacity="1"; setTimeout(()=>{ try{ fn(); }catch(e){ console.error(e); } setTimeout(()=>{ fadeEl.style.opacity="0"; },120); },300); }
+  /* Rein: Tür geht auf, Figur läuft hinein, dann steht sie im Raum */
+  function enter(id){ const R=ROOMS[id], E=EXT[id]; if(!R||A.S.room||busy) return; busy=true; const S=A.S, pp=A.player.position; if(S.drive) A.exitCar();
+    A.releaseInput(); if(E&&E.door) E.door.open=1; A.sfx("tick");
+    const tx=E?E.doorX:pp.x, tz=E?E.doorZ:pp.z; let t=0; const walk=dt=>{ t+=dt; const dx=tx-pp.x, dz=tz-pp.z, d=Math.hypot(dx,dz); if(d>.15){ pp.x+=dx/d*Math.min(d,dt*4); pp.z+=dz/d*Math.min(d,dt*4); S.faceYaw=Math.atan2(dx,dz); } if(t>.75) return false; };
+    S.wfx.push(walk);
+    setTimeout(()=>fade(()=>{ S.roomBack=E?{x:E.outX,z:E.outZ,yaw:E.outYaw}:{x:pp.x,z:pp.z,yaw:S.yaw}; S.room=R; R.g.visible=true; const [ex,ez]=local(R,R.entry[0],R.entry[1]); pp.set(ex,0,ez); S.vy=0; S.onGround=true; S.yaw=0; S.pitch=.32; S.faceYaw=Math.PI; S.camSnap=true;
+      A.resetMove("Raum betreten"); busy=false; if(E&&E.door) E.door.open=0; if(R.onEnter) R.onEnter(); }),650); }
+  function leave(){ const S=A.S, R=S.room; if(!R||busy) return; busy=true; A.releaseInput(); closeUI();
+    fade(()=>{ R.g.visible=false; S.room=null; const b=S.roomBack||{x:0,z:7,yaw:Math.PI}; A.player.position.set(b.x,0,b.z); S.yaw=b.yaw; S.faceYaw=b.yaw+Math.PI; S.camSnap=true; S.vy=0; S.onGround=true; A.resetMove("Raum verlassen"); busy=false; if(R.onLeave) R.onLeave(); if(actBtn) actBtn.hidden=true; }); }
+
+  /* Knopf unten: nächstgelegene Sache im Raum */
+  function actTick(){ const S=A.S, R=S.room; if(!actBtn){ actBtn=document.createElement("button"); actBtn.className="rg-site"; actBtn.id="w2-act"; actBtn.hidden=true; A.root.append(actBtn); actBtn.onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); const sp=actBtn._sp; if(sp) sp.fn(); }; }
+    if(!R||document.querySelector(".rg-shop,.ws-ov,.pf-ov")){ if(!actBtn.hidden) actBtn.hidden=true; return; } const pp=A.player.position; let best=null, bd=1e9;
+    for(const sp of R.spots){ const d=Math.hypot(pp.x-(R.x+sp.x),pp.z-(R.z+sp.z)); if(d<sp.r&&d<bd){ best=sp; bd=d; } }
+    if(!best){ actBtn.hidden=true; actBtn._sp=null; return; } const lab=typeof best.label==="function"?best.label():best.label; if(actBtn._sp!==best||actBtn.textContent!==lab){ actBtn.textContent=lab; actBtn._sp=best; } actBtn.hidden=false; }
+
+  /* Fenster im Laden-Stil */
+  function ui(cls,html){ closeUI(); const d=document.createElement("div"); d.className="rg-shop "+cls; d.innerHTML=`<div class="box"><button class="rg-xbtn" aria-label="${L("Schliessen","Close")}">✕</button>${html}</div>`; A.root.append(d); return d; }
+  function closeUI(){ A.root.querySelectorAll(".rg-shop.w2").forEach(e=>e.remove()); }
+  const on=(d,sel,fn)=>d.querySelectorAll(sel).forEach(b=>b.onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); fn(b,e); });
+
+  /* ================= MYNA-BANK ================= */
+  const today=()=>new Date().toISOString().slice(0,10);
+  const spar=()=>A.store.get("bank.spar",null), setSpar=v=>A.store.set("bank.spar",v);
+  const lernZ=()=>+A.store.get("bank.lernZaehler",0)||0;
+  function sparReady(s){ s=s||spar(); if(!s) return false; return today()>s.day||lernZ()-(s.z0||0)>=BANK.sparen.aufgabenBisAuszahlung; }
+  function sparLeft(s){ return Math.max(0,BANK.sparen.aufgabenBisAuszahlung-(lernZ()-(s.z0||0))); }
+  function buildBankExterior(){ const x=44, z=21, g=new T.Group(); g.position.set(x,0,z); A.scene.add(g);
+    const stone=std(0xf3efe6,{roughness:.55}), stone2=std(0xe2dccf,{roughness:.6}), gold=std(0xf2c14e,{metalness:.9,roughness:.25,envMap:A.ENV}), glass=new T.MeshStandardMaterial({color:0x9fd4f0,transparent:true,opacity:.5,metalness:.6,roughness:.05,envMap:A.ENV});
+    box(g,13,.4,10,stone2,0,.2,0); for(let i=0;i<3;i++) box(g,8-i*.4,.22,1.2-i*.25,stone2,0,.11+i*.22,-5.5+i*.25); // Sockel und Treppe
+    box(g,12,6,8.4,stone,0,3.4,.4); box(g,13,.6,9.4,stone2,0,6.7,.4); // Haus und Gesims
+    const ped=new T.Shape(); ped.moveTo(-6.6,0); ped.lineTo(6.6,0); ped.lineTo(0,2.2); ped.lineTo(-6.6,0); const pg=new T.Mesh(new T.ExtrudeGeometry(ped,{depth:.6,bevelEnabled:false}),stone2); pg.position.set(0,7,-4.6); g.add(pg); // Giebel
+    for(let i=0;i<6;i++){ const cx=-5+i*2; cylm(g,.38,.42,5.6,stone,cx,3.4,-4.6,20); box(g,1,.3,1,stone2,cx,.65,-4.6); box(g,1,.3,1,stone2,cx,6.25,-4.6); } // Säulen
+    const door=new T.Group(); door.position.set(0,0,-4.25); g.add(door); const dl=new T.Group(), dr=new T.Group(); dl.position.x=-1.2; dr.position.x=1.2; door.add(dl,dr);
+    box(dl,1.18,3.2,.1,glass,.59,2.0,0,{noShadow:true}); box(dr,1.18,3.2,.1,glass,-.59,2.0,0,{noShadow:true}); box(dl,.06,3.2,.14,gold,1.15,2.0,0); box(dr,.06,3.2,.14,gold,-1.15,2.0,0);
+    box(g,2.8,.2,.25,gold,0,3.7,-4.3); for(const s of [-1,1]) box(g,.15,3.4,.25,gold,s*1.3,2.0,-4.3);
+    const sign=textPlane(g,label("MYNA-BANK","🏦","#1f2340","#ffd36e",768,160),5.6,1.15,0,7.6,-4.95,Math.PI); sign.rotation.y=Math.PI;
+    for(const s of [-1,1]){ plant(g,s*3.4,-5.7,.9); } for(const s of [-1,1]) { const lamp=new T.PointLight(0xfff1c8,.6,8,2); lamp.position.set(s*2.2,4.2,-5.2); g.add(lamp); }
+    g.traverse(o=>{ if(o.isMesh){ o.castShadow=true; o.receiveShadow=true; } }); A.solidBox(x-6.6,x+6.6,z-4.0,z+4.7,7);
+    EXT.bank={door:{dl,dr,open:0},doorX:x,doorZ:z-4.6,outX:x,outZ:z-7.2,outYaw:Math.PI};
+    A.S.wfx.push(dt=>{ const d=EXT.bank.door, k=d.open?1:0; d.cur=(d.cur||0)+(k-(d.cur||0))*Math.min(1,dt*6); dl.rotation.y=-d.cur*1.4; dr.rotation.y=d.cur*1.4; }); }
+  function buildBankRoom(){ const fl=new T.MeshStandardMaterial({map:marble("#f4efe6","#8a7b66",[4,3]),roughness:.12,metalness:.05,envMap:A.ENV,envMapIntensity:.6});
+    const R=makeRoom("bank",{W:20,D:16,H:5.4,floor:fl,wall:std(0xf6f1e7,{roughness:.85}),trim:0xc9a96a,lights:[[-6,-4],[0,-4],[6,-4],[-5,3],[5,3]],cam:6.5}); const g=R.g, {W,D}=R;
+    const wood1=new T.MeshStandardMaterial({map:wood("#8a5a34","#5a3a1a",[2,1]),roughness:.45}), gold=std(0xf2c14e,{metalness:.9,roughness:.22,envMap:A.ENV}), dark=std(0x2b3140,{roughness:.4,metalness:.3}),
+      glass=new T.MeshStandardMaterial({color:0xcfeeff,transparent:true,opacity:.28,roughness:.04,metalness:.5,envMap:A.ENV,depthWrite:false}), steel=std(0xd9dde3,{metalness:.95,roughness:.18,envMap:A.ENV});
+    /* Säulen */ for(const [x,z] of [[-6,-1],[6,-1],[-6,4],[6,4]]){ cylm(g,.42,.42,5.4,std(0xf3efe6,{roughness:.4}),x,2.7,z,24); box(g,1.05,.3,1.05,std(0xe2dccf),x,.15,z); box(g,1.05,.3,1.05,std(0xe2dccf),x,5.2,z); R.solid(x,z,.9,.9); }
+    /* Schalter mit Glas und Bankangestellter */ box(g,9,1.15,1.1,wood1,0,.575,-3.2); box(g,9.2,.08,1.3,std(0x2b2d42,{roughness:.2,metalness:.2}),0,1.19,-3.2); for(let i=0;i<4;i++) box(g,.06,1.3,.06,gold,-4.5+i*3,1.85,-2.75);
+    box(g,9,1.3,.04,glass,0,1.85,-2.75,{noShadow:true}); box(g,9.1,.08,.12,gold,0,2.52,-2.75); R.solid(0,-3.2,9,1.1);
+    const clerk=npc(g,0,-4.3,0,{fig:"m_forscher",shirt:0x2f6fd6,pants:0x1f2340,acc:0xffd36e}); if(clerk) R.npcs.push(clerk);
+    textPlane(g,label(L("Schalter","Counter"),"💬","#2f6fd6","#fff",512,128),1.6,.4,0,2.85,-2.7,0);
+    /* Tresor hinter Glas */ const vg=new T.Group(); vg.position.set(0,0,-D/2+.35); g.add(vg); box(vg,5,4.2,.4,dark,0,2.1,0); const vd=new T.Group(); vd.position.set(0,2.1,.25); vg.add(vd);
+    const disk=cylm(vd,1.5,1.5,.3,steel,0,0,0,40); disk.rotation.x=Math.PI/2; const hub=cylm(vd,.35,.35,.5,gold,0,0,.15,24); hub.rotation.x=Math.PI/2; for(let i=0;i<4;i++){ const s=box(vd,.12,1.4,.12,gold,0,0,.35); s.rotation.z=i*Math.PI/4; } for(let i=0;i<12;i++){ const a=i/12*Math.PI*2; const b=cylm(vd,.08,.08,.12,steel,Math.cos(a)*1.25,Math.sin(a)*1.25,.2,10); b.rotation.x=Math.PI/2; }
+    R.vault=vd; box(g,7,3.6,.05,glass,0,1.8,-D/2+1.9,{noShadow:true}); box(g,7.1,.1,.12,gold,0,3.6,-D/2+1.9); R.solid(0,-D/2+1.2,7.2,1.8);
+    /* Geldautomat */ box(g,1.2,2.2,.7,std(0x3b4a6b,{roughness:.35,metalness:.4}),-W/2+.8,1.1,-.5); const scr=textPlane(g,label("123","🪙","#0b1b3a","#6ef0ff",256,192),.7,.5,-W/2+1.16,1.55,-.5,Math.PI/2); R.atmScreen=scr; box(g,.05,.25,.5,steel,-W/2+1.18,1.05,-.5); R.solid(-W/2+.8,-.5,1.2,.8);
+    textPlane(g,label(L("Geldautomat","Cash machine"),"🏧","#3b4a6b","#fff",512,128),1.4,.35,-W/2+1.16,2.4,-.5,Math.PI/2);
+    /* Wartebereich, Pflanzen, Uhr, Kunden */ for(let i=0;i<3;i++){ const cx=W/2-1.2, cz=1.2+i*1.1; box(g,.8,.45,.8,std(0xc0392b,{roughness:.8}),cx,.45,cz); box(g,.12,.6,.8,std(0xc0392b,{roughness:.8}),cx+.38,.85,cz); for(const [ox,oz] of [[-.32,-.32],[.32,-.32],[-.32,.32],[.32,.32]]) cylm(g,.03,.03,.45,steel,cx+ox,.22,cz+oz,8); R.solid(cx,cz,.9,.9); }
+    for(const [x,z] of [[-W/2+.7,-D/2+.7],[W/2-.7,-D/2+.7],[-W/2+.7,D/2-.9],[W/2-.7,D/2-.9],[-3.2,D/2-.9],[3.2,D/2-.9]]){ plant(g,x,z,1.2); R.solid(x,z,.8,.8); }
+    const clockTex=document.createElement("canvas"); clockTex.width=clockTex.height=256; const ct=new T.CanvasTexture(clockTex); const clock=new T.Mesh(new T.CircleGeometry(.7,40),new T.MeshBasicMaterial({map:ct})); clock.position.set(-4.2,4.0,-D/2+.02); g.add(clock); const rim=new T.Mesh(new T.TorusGeometry(.72,.06,10,40),gold); rim.position.copy(clock.position); g.add(rim);
+    const drawClock=()=>{ const x=clockTex.getContext("2d"), n=new Date(); x.fillStyle="#fffdf5"; x.fillRect(0,0,256,256); x.translate(128,128); x.strokeStyle="#1f2340"; for(let i=0;i<12;i++){ x.save(); x.rotate(i/12*Math.PI*2); x.lineWidth=i%3?3:7; x.beginPath(); x.moveTo(0,-104); x.lineTo(0,-88); x.stroke(); x.restore(); }
+      const hand=(a,l,w)=>{ x.save(); x.rotate(a); x.lineWidth=w; x.lineCap="round"; x.beginPath(); x.moveTo(0,10); x.lineTo(0,-l); x.stroke(); x.restore(); }; hand((n.getHours()%12+n.getMinutes()/60)/12*Math.PI*2,55,9); hand(n.getMinutes()/60*Math.PI*2,85,6); x.strokeStyle="#d7263d"; hand(n.getSeconds()/60*Math.PI*2,92,2); x.setTransform(1,0,0,1,0,0); ct.needsUpdate=true; };
+    drawClock(); let ck=0; R.ticks.push(dt=>{ ck+=dt; if(ck>1){ ck=0; drawClock(); } if(R.vault) R.vault.rotation.z+=dt*.05; });
+    const kunden=[["b_renn",-2.5,2.0,2.6],["m_ninja",3.5,-1.4,-.4],["b_astro",W/2-1.2,2.3,-Math.PI/2],["m_fussball",-6.5,2.8,1.2]]; for(const [f,x,z,ry] of kunden){ const n=npc(g,x,z,ry,{fig:f}); if(n){ R.npcs.push(n); R.solid(x,z,.7,.7); } }
+    textPlane(g,label("MYNA-BANK","🏦","#1f2340","#ffd36e",768,160),4.2,.9,0,4.6,-D/2+.03,0);
+    R.spot("schalter",0,-2.0,()=>L("💬 Zum Schalter","💬 Counter"),()=>bankUI(),2.2); R.spot("atm",-W/2+1.8,-.5,()=>L("🏧 Kontostand","🏧 Balance"),()=>bankUI("konto"),1.7); R.spot("tresor",0,-D/2+2.7,()=>L("🔒 Tresor anschauen","🔒 Look at the vault"),()=>{ const s=spar(); A.say(s?L(`Im Tresor liegen ${s.b} Taler von dir. Die Bank passt gut darauf auf!`,`There are ${s.b} of your coins in the vault. The bank keeps them safe!`):L("Die Bank passt auf dein Geld auf und gibt dir mehr zurück.","The bank looks after your money and gives you more back.")); },1.8);
+    R.onEnter=()=>{ A.say(L(`Willkommen in der Myna-Bank, ${A.name()||""}! Geh zum Schalter.`,`Welcome to the Myna Bank, ${A.name()||""}! Go to the counter.`)); updAtm(); };
+    function updAtm(){ const s=spar(); R.atmScreen.material.map=label(String(A.S.taler+(s?s.b:0)),"🪙","#0b1b3a","#6ef0ff",256,192); R.atmScreen.material.needsUpdate=true; } R.updAtm=updAtm; }
+  /* Bank-Fenster: Geld holen · Sparen · Sparbuch · Kontostand */
+  function bankUI(tab){ const S=A.S; tab=tab||"start"; const s=spar();
+    const head=`<h2>🏦 Myna-Bank<span class="tl">🪙 ${S.taler}</span></h2><div class="note">${L("Nur Spielgeld – Mond-Taler bekommst du mit Wörtern.","Play money only – you earn moon coins with words.")}</div>`;
+    const tabs=`<div class="bk-tabs">${[["start","💬",L("Schalter","Counter")],["holen","🪙",L("Geld holen","Get money")],["sparen","🐷",L("Sparen","Save")],["buch","📒",L("Sparbuch","Savings book")],["konto","🧾",L("Kontostand","Balance")]].map(([k,e,n])=>`<button data-tab="${k}" class="${tab===k?"on":""}">${e} ${n}</button>`).join("")}</div>`;
+    let body="";
+    if(tab==="start") body=`<p class="bk-say">🐦 ${esc(L(`Hallo ${A.name()||""}! Was möchtest du tun?`,`Hi ${A.name()||""}! What would you like to do?`))}</p><div class="bk-big"><button data-tab="holen">🪙<b>${L("Geld holen","Get money")}</b><small>${L("5 Aufgaben = Taler","5 tasks = coins")}</small></button><button data-tab="sparen">🐷<b>${L("Sparen","Save")}</b><small>${L("aus 1 werden 2","1 becomes 2")}</small></button><button data-tab="buch">📒<b>${L("Sparbuch","Savings book")}</b><small>${s?(sparReady(s)?L("Abholen!","Collect!"):L("wächst …","growing …")):L("leer","empty")}</small></button><button data-tab="konto">🧾<b>${L("Kontostand","Balance")}</b><small>🪙 ${S.taler+(s?s.b:0)}</small></button></div>`;
+    else if(tab==="holen") body=`<p class="bk-say">🐦 ${esc(L(`${BANK.holen.aufgaben} Aufgaben: Wort sagen oder Buchstaben antippen. Jede richtige Antwort = ${BANK.holen.talerProAufgabe} Taler über die Theke!`,`${BANK.holen.aufgaben} tasks: say a word or tap a letter. Every right answer = ${BANK.holen.talerProAufgabe} coins over the counter!`))}</p><button class="close bk-go" data-holen style="background:#5ee6c4">▶️ ${L("Los geht's!","Let's go!")}</button>`;
+    else if(tab==="sparen"){ if(s) body=`<p class="bk-say">🐦 ${esc(L(`Du hast schon ${s.b} Taler im Tresor. Hol sie zuerst ab – dann kannst du wieder sparen.`,`You already have ${s.b} coins in the vault. Collect them first – then you can save again.`))}</p><button class="close" data-tab="buch">📒 ${L("Zum Sparbuch","To the savings book")}</button>`;
+      else { const max=Math.min(BANK.sparen.max,S.taler); body=`<p class="bk-say">🐦 ${esc(L(`Regel: Aus 1 werden 2! Du gibst der Bank Taler, und morgen – oder nach ${BANK.sparen.aufgabenBisAuszahlung} gelösten Aufgaben – bekommst du das Doppelte zurück. Höchstens ${BANK.sparen.max} Taler.`,`Rule: 1 becomes 2! Give the bank coins, and tomorrow – or after ${BANK.sparen.aufgabenBisAuszahlung} solved tasks – you get double back. At most ${BANK.sparen.max} coins.`))}</p>
+        <div class="bk-nums">${BANK.sparen.knoepfe.map(n=>`<button data-spar="${n}" ${n>max?"disabled":""}>${n}</button>`).join("")}</div><div class="bk-own"><input type="number" inputmode="numeric" min="1" max="${max}" placeholder="${L("eigene Zahl","own number")}" data-own><button data-sparown>🐷 ${L("Sparen","Save")}</button></div>${max<1?`<p class="bk-say">${L("Du hast gerade keine Taler. Hol zuerst Geld!","You have no coins right now. Get money first!")}</p>`:""}`; } }
+    else if(tab==="buch"){ if(!s) body=`<p class="bk-say">🐦 ${esc(L("Dein Sparbuch ist noch leer. Spar etwas – aus 1 werden 2!","Your savings book is empty. Save something – 1 becomes 2!"))}</p><button class="close" data-tab="sparen">🐷 ${L("Sparen","Save")}</button>`;
+      else { const f=BANK.sparen.faktor, ready=sparReady(s), left=sparLeft(s), coins=Math.min(40,Math.ceil(Math.log2(s.b*f+1)*3+(ready?6:0)));
+        body=`<div class="bk-book"><div><span>${L("Eingezahlt","Saved")}</span><b>🪙 ${s.b}</b></div><div><span>${L("Zinsen","Interest")}</span><b>+ 🪙 ${s.b*(f-1)}</b></div><div class="sum"><span>${L("Bekommst du","You get")}</span><b>🪙 ${s.b*f}</b></div></div>
+        <div class="bk-mount">${"🪙".repeat(coins)}</div><p class="bk-say">🐦 ${esc(ready?L("Dein Geld ist gewachsen! Hol es ab!","Your money has grown! Collect it!"):L(`Die Bank passt auf dein Geld auf und gibt dir mehr zurück. Noch bis morgen – oder ${left} Aufgaben lösen.`,`The bank looks after your money and gives you more back. Wait until tomorrow – or solve ${left} more tasks.`))}</p>
+        <button class="close bk-go" data-abholen ${ready?"":"disabled"} style="background:${ready?"#ffd36e":"#ddd"}">🎉 ${L("Abholen","Collect")}</button>`; } }
+    else if(tab==="konto"){ const t=s?s.b:0; body=`<div class="bk-book"><div><span>${L("In der Tasche","In your pocket")}</span><b>🪙 ${S.taler}</b></div><div><span>${L("Im Tresor","In the vault")}</span><b>🪙 ${t}</b></div><div class="sum"><span>${L("Gesamt","Total")}</span><b>🪙 ${S.taler+t}</b></div></div>`; }
+    const d=ui("w2 bk-ov",head+tabs+body);
+    on(d,"[data-tab]",b=>bankUI(b.dataset.tab));
+    on(d,"[data-holen]",()=>holen());
+    on(d,"[data-spar]",b=>deposit(+b.dataset.spar)); on(d,"[data-sparown]",()=>{ const v=Math.floor(+d.querySelector("[data-own]").value||0); deposit(v); });
+    on(d,"[data-abholen]",()=>collect());
+    if(tab==="start") A.say(L(`Hallo ${A.name()||""}! Geld holen, sparen oder Kontostand?`,`Hi ${A.name()||""}! Get money, save or balance?`)); }
+  function deposit(n){ const S=A.S; if(spar()){ bankUI("buch"); return; } if(!(n>0)) { A.sfx("bad"); return; }
+    if(n>BANK.sparen.max){ A.say(L(`Höchstens ${BANK.sparen.max} Taler – das ist die Regel der Bank.`,`At most ${BANK.sparen.max} coins – that's the bank's rule.`)); A.sfx("bad"); return; }
+    if(n>S.taler){ A.say(L(`Du hast nur ${S.taler} Taler.`,`You only have ${S.taler} coins.`)); A.sfx("bad"); return; }
+    if(!A.spendTaler(n)) return; setSpar({b:n,day:today(),z0:lernZ()}); A.sfx("good"); const R=ROOMS.bank; R&&R.updAtm&&R.updAtm();
+    A.say(L(`Super! ${n} Taler sind jetzt im Tresor. Morgen bekommst du ${n*BANK.sparen.faktor} zurück!`,`Great! ${n} coins are now in the vault. Tomorrow you get ${n*BANK.sparen.faktor} back!`)); bankUI("buch"); }
+  function collect(){ const s=spar(); if(!s||!sparReady(s)) return; const n=s.b*BANK.sparen.faktor; setSpar(null); A.earnTaler(n,"Bank"); A.celebrate(); coinRain(); A.sfx("win");
+    A.say(L(`Juhu! ${n} Taler für dich, ${A.name()||""}!`,`Hooray! ${n} coins for you, ${A.name()||""}!`)); A.trophy&&A.trophy("bank",n>=200?"gold":n>=50?"silber":"bronze"); bankUI("konto"); }
+  function coinRain(){ const R=A.S.room; if(!R) return; const pp=A.player.position, cm=std(0xffd23f,{metalness:.8,roughness:.25,envMap:A.ENV}); for(let i=0;i<40;i++){ const c=new T.Mesh(new T.CylinderGeometry(.16,.16,.04,16),cm); c.position.set(pp.x+rnd(-2,2),rnd(3.5,5.5),pp.z+rnd(-2,2)); c.rotation.x=rnd(0,3); A.scene.add(c); let v=0, t=0;
+      A.S.wfx.push(dt=>{ t+=dt; v-=dt*9; c.position.y=Math.max(.03,c.position.y+v*dt); c.rotation.x+=dt*6; if(c.position.y<=.03) v=0; if(t>4){ A.scene.remove(c); return false; } }); } }
+  /* Geld holen: 5 gemischte Aufgaben, richtig = +5 Taler über die Theke; falsch = kein Abzug, Myna sagt vor */
+  async function holen(){ closeUI(); const N=BANK.holen.aufgaben, P=BANK.holen.talerProAufgabe; let ok=0;
+    for(let i=0;i<N;i++){ if(!A.S.room) return; const letter=i%2===1; let t;
+      if(letter){ const w=(A.task()||{text:"Mama"}).text||"Mama"; const ch=String(w).replace(/[^A-Za-zÄÖÜäöü]/g,"").charAt(0).toUpperCase()||"M"; t={text:ch,id:"L-"+ch,letter:true,emoji:"🔤"}; }
+      else { t=A.task(); if(!t||t.letter||t.sentence) t={text:L("Mama","Mum"),id:"",letter:false,emoji:"👩"}; }
+      A.banner(`🏦 ${L("Aufgabe","Task")} ${i+1}/${N}`,1.6);
+      const r=letter?await A.pruef({root:document.body,t,say:x=>A.say(x)}):await A.speakTask(t);
+      if(r===true){ ok++; lernOk(); A.earnTaler(P,"Bank"); A.sfx("good"); slideCoins(P); A.say(L(`Super, ${A.name()||""}! ${P} Taler für dich!`,`Great, ${A.name()||""}! ${P} coins for you!`)); }
+      else { A.say(letter?L(`Das war ${t.text}. Kein Problem – weiter!`,`That was ${t.text}. No problem – next one!`):L(`Das Wort ist ${t.text}. Kein Problem – weiter!`,`The word is ${t.text}. No problem – next one!`)); }
+      await new Promise(r=>setTimeout(r,900)); }
+    const d=ui("w2 bk-ov",`<h2>🏦 ${L("Geschafft!","Done!")}<span class="tl">🪙 ${A.S.taler}</span></h2><p class="bk-say">🐦 ${esc(L(`${ok} von ${N} richtig – ${ok*P} Taler für dich!`,`${ok} of ${N} right – ${ok*P} coins for you!`))}</p><button class="close bk-go" data-weiter style="background:#5ee6c4">🔁 ${L("Weiter (5 neue)","Next (5 more)")}</button><button class="close" data-tab="start">💬 ${L("Zum Schalter","Counter")}</button>`);
+    on(d,"[data-weiter]",()=>holen()); on(d,"[data-tab]",()=>bankUI()); const R=ROOMS.bank; R&&R.updAtm&&R.updAtm(); }
+  function slideCoins(n){ const R=ROOMS.bank; if(!A.S.room||A.S.room!==R) return; const cm=std(0xffd23f,{metalness:.8,roughness:.25}); for(let i=0;i<n;i++){ const c=new T.Mesh(new T.CylinderGeometry(.12,.12,.03,14),cm); const sx=R.x+rnd(-.4,.4), sz=R.z-3.5; c.position.set(sx,1.25,sz); A.scene.add(c); let t=-i*.08;
+      A.S.wfx.push(dt=>{ t+=dt; if(t<0) return; c.position.z=sz+Math.min(1,t*1.6)*1.0; c.rotation.y+=dt*8; if(t>1.6){ A.scene.remove(c); return false; } }); } }
+  function lernOk(){ A.store.set("bank.lernZaehler",lernZ()+1); }
+
+  /* ---------- Start ---------- */
+  function css(){ if(document.getElementById("w2-css")) return; const s=document.createElement("style"); s.id="w2-css"; s.textContent=`
+  .bk-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}.bk-tabs button{border:0;border-radius:14px;padding:9px 12px;font:900 .95rem Nunito,sans-serif;background:#efeaff;color:#2a2160}.bk-tabs button.on{background:#2f6fd6;color:#fff}
+  .bk-say{font:800 1.08rem Nunito,sans-serif;background:#f3f7ff;border-radius:16px;padding:10px 14px;margin:8px 0;color:#2a2160}
+  .bk-big{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.bk-big button{border:0;border-radius:22px;background:#fffdf5;box-shadow:0 5px 0 #0002;border:3px solid #ffd36e;padding:14px 8px;font:900 2.6rem Nunito,sans-serif;display:flex;flex-direction:column;align-items:center;gap:2px;color:#2a2160}.bk-big b{font-size:1.15rem}.bk-big small{font:700 .85rem Nunito,sans-serif;opacity:.75}
+  .bk-nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:10px;margin:8px 0}.bk-nums button{border:0;border-radius:20px;background:#ffd36e;box-shadow:0 5px 0 #c99a2e;font:900 1.8rem Nunito,sans-serif;padding:14px 0;color:#2a2160}.bk-nums button:disabled{opacity:.35}
+  .bk-own{display:flex;gap:8px;justify-content:center;margin:6px 0}.bk-own input{width:150px;font:900 1.3rem Nunito,sans-serif;border-radius:14px;border:3px solid #ddd;padding:8px;text-align:center}.bk-own button{border:0;border-radius:14px;background:#5ee6c4;font:900 1.1rem Nunito,sans-serif;padding:8px 14px}
+  .bk-book{display:grid;gap:6px;margin:8px 0}.bk-book div{display:flex;justify-content:space-between;background:#fffdf5;border-radius:14px;padding:10px 14px;font:800 1.15rem Nunito,sans-serif;color:#2a2160;border:2px solid #f0e6c8}.bk-book .sum{background:#fff4c8;border-color:#ffd36e;font-size:1.35rem}
+  .bk-mount{font-size:1.6rem;line-height:1;letter-spacing:-6px;text-align:center;padding:8px;word-break:break-all;max-height:120px;overflow:hidden}
+  .bk-go:disabled{opacity:.5}`; document.head.append(s); }
+  function init(api){ A=api; T=api.T; css(); buildBankExterior(); buildBankRoom(); A.S.wfx.push(dt=>{ actTick(); const R=A.S.room; if(R){ for(const f of R.npcs) try{ A.Figur.tick(f,dt,{}); }catch(e){} for(const fn of R.ticks) fn(dt); } }); }
+  const LABELS={bank:()=>L("🏦 Rein","🏦 In")};
+  window.Welt2={init,enter,leave,has:id=>!!ROOMS[id]||!!LABELS[id],label:id=>LABELS[id]?LABELS[id]():"",open:id=>{ if(ROOMS[id]) enter(id); },lernOk,bankUI,get rooms(){ return ROOMS; },spar:()=>spar(),addRoomLabel:(id,fn)=>{ LABELS[id]=fn; },_:{makeRoom,ui,closeUI,on,box,cylm,sph,plant,npc,textPlane,label,marble,wood,tiles,std,canvasTex,local,EXT,rnd,esc,L}};
+})();

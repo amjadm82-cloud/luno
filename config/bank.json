@@ -1,0 +1,5 @@
+{
+  "_info": "Myna-Bank (Ryans Idee): nur Spielgeld (Mond-Taler). «Geld holen» = Lernaufgaben, «Sparen» = aus 1 werden 2. Alle Beträge hier änderbar.",
+  "holen": { "aufgaben": 5, "talerProAufgabe": 5 },
+  "sparen": { "knoepfe": [1, 5, 15, 50, 100, 200, 400], "max": 1000, "faktor": 2, "aufgabenBisAuszahlung": 10, "maxEinlagen": 1 }
+}
