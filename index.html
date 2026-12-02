@@ -1681,7 +1681,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
     let root=$("#rg"); if(root) root.remove(); root=document.createElement("div"); root.id="rg"; document.body.append(root);
     root.innerHTML='<div class="rg-loading">🧱 Die Block-Welt lädt …</div>';
     const ok=await rgLoadThree(); if(!ok||!window.THREE){ root.innerHTML='<div class="rg-loading">Die 3D-Welt konnte nicht laden. Bitte Internet prüfen.<br><br><button class="rg-close" onclick="document.getElementById(\'rg\').remove()">✕</button></div>'; return; }
-    root.innerHTML=`<div class="rg-top"><div class="rg-word" id="rg-word"></div><div class="rg-mid"><div class="rg-time" id="rg-time"></div><div class="rg-hearts" id="rg-hearts"></div><div class="rg-boss" id="rg-boss" hidden></div></div><div class="rg-right"><button class="rg-dogbtn" id="rg-dog"></button><button class="rg-dogbtn" id="rg-wish" hidden>⭐ 0</button><button class="rg-help" id="rg-help">🛟<small>Hilfe</small></button><button class="rg-close" id="rg-close">✕</button></div></div>
+    root.innerHTML=`<div class="rg-top"><div class="rg-word" id="rg-word"></div><div class="rg-mid"><div class="rg-time" id="rg-time"></div><div class="rg-hearts" id="rg-hearts"></div><div class="rg-boss" id="rg-boss" hidden></div></div><div class="rg-right"><button class="rg-dogbtn" id="rg-dog"></button><button class="rg-dogbtn" id="rg-unstuck" title="Ich stecke fest">🆘 Ich stecke fest</button><button class="rg-dogbtn" id="rg-wish" hidden>⭐ 0</button><button class="rg-help" id="rg-help">🛟<small>Hilfe</small></button><button class="rg-close" id="rg-close">✕</button></div></div>
       <div class="rg-taler" id="rg-taler"></div><div class="rg-bars" id="rg-bars"><div class="b food"><span>🍎</span><i><b id="rg-food"></b></i></div><div class="b drink"><span>💧</span><i><b id="rg-drink"></b></i></div></div><div class="rg-talk" id="rg-talk" hidden></div><div class="rg-michint" id="rg-michint" hidden></div><div class="rg-boost" id="rg-boost" hidden></div>
       <div class="rg-banner" id="rg-banner" style="opacity:0"></div>
       <button class="rg-drive" id="rg-drive" hidden></button><button class="rg-drive rg-site" id="rg-site" hidden></button><button class="rg-next" id="rg-next" hidden>▶️ Nächste Runde</button>
@@ -2010,7 +2010,15 @@ dialog p{margin:0 0 12px;color:#5a5296}
     function swingSword(){ if(S.swing>0||S.ko) return; S.swing=.6; let got=false;
       for(const m of S.monsters){ if(m.dead||!m.carry) continue; const p=m.g.position; if(Math.hypot(p.x-player.position.x,p.z-player.position.z)<4.2){ got=true; if(isClient()) netSend({t:"zap",i:m.id}); else thiefDrop(m,player.position); break; } }
       sfx(got?"good":"tick"); }
-    function jump(){ if(!S.onGround || S.phase==="end" || S.ko || S.climb) return; const pp=player.position;
+    /* Alle Bewegungs-Zustände sauber zurücksetzen – Figur steht dann sicher am Boden und kann springen/laufen */
+    function resetMove(why){ const pp=player.position; S.vy=0; S.climb=null; S.climbT=0; S.hvx=0; S.hvz=0; S.bounce=0; player.scale.set(1,1,1); S.joy={x:0,y:0}; S.gas=S.brake=S.up=S.down=false; S.airT=0; S.hangY=null;
+      if(!S.drive){ if(!freeAt(pp.x,pp.y,pp.z)) unstuck(); const fy=floorAt(pp.x,Math.max(pp.y,0),pp.z); if(pp.y-fy<.5) pp.y=fy; S.onGround=pp.y-fy<.05; if(!S.onGround) S.vy=-1; }
+      if(!(window.Wunsch&&Wunsch.busy)&&!(window.Rennen&&Rennen.active())&&S.paused){ S.paused=false; S.last=performance.now(); }
+      if(why) console.info("[Block-Welt] Bewegung zurückgesetzt:",why); }
+    function jump(){ if(S.phase==="end" || S.ko) return; const pp=player.position;
+      if(S.climb&&(S.climbT||0)>3) S.climb=null; if(S.climb) return;
+      /* Sicherheitsnetz: steht sichtbar am Boden, aber «springt noch» → Boden setzen */
+      if(!S.onGround){ const fy=floorAt(pp.x,pp.y,pp.z); if(Math.abs(pp.y-fy)<.08&&Math.abs(S.vy)<2){ pp.y=fy; S.vy=0; S.onGround=true; } else return; }
       // Unter einer Baumkrone: Ryan klettert am Stamm hoch und steht dann oben auf dem Baum
       const t=trees.find(t=>Math.hypot(t.x-pp.x,t.z-pp.z)<2.4); if(t && pp.y<4 && [...Array(4)].some((_,i)=>FOOT.some(([ox,oz])=>treeSolid.has(key(cell(pp.x+ox),Math.floor(pp.y+1.85)+i,cell(pp.z+oz)))))){ S.climb={t,ph:0}; S.vy=0; S.onGround=false; sfx("tick"); return; }
       S.vy=23*BOOST[S.boost].j*(S.jumpT>0?1.3:1); S.onGround=false; sfx("tick"); }
@@ -2202,9 +2210,9 @@ dialog p{margin:0 0 12px;color:#5a5296}
         g.gain.setValueAtTime(.0001,n); g.gain.exponentialRampToValueAtTime(type==="truck"?.35:.2,n+.08); g.gain.exponentialRampToValueAtTime(.0001,n+(type==="truck"?1.4:.8)); o.connect(f); f.connect(g); g.connect(actx.destination); o.start(n); o.stop(n+1.5);
         if(type==="truck"){ const o2=actx.createOscillator(), g2=actx.createGain(); o2.type="triangle"; o2.frequency.setValueAtTime(660,n+.5); o2.frequency.setValueAtTime(880,n+.65); o2.frequency.setValueAtTime(1100,n+.8); g2.gain.setValueAtTime(.0001,n); g2.gain.setValueAtTime(.12,n+.5); g2.gain.exponentialRampToValueAtTime(.0001,n+1.1); o2.connect(g2); g2.connect(actx.destination); o2.start(n+.5); o2.stop(n+1.2); } }catch{} }
     function nearCar(){ const pp=player.position; let best=null, bd=3.4; for(const c of S.cars){ if(c.driver) continue; const d=Math.hypot(c.x-pp.x,c.z-pp.z)-carCirc[c.type].r; if(d<bd&&pp.y<2){ bd=d; best=c; } } return best; }
-    function enterCar(c){ if(!c||S.drive||c.driver||S.ko||S.phase==="end"||S.phase==="intro") return; S.drive=c; c.driver="me"; c.spd=0; player.visible=false; carHead(c,RG_PLAYER===2?0x2f6fd6:0xd7263d); S.climb=null; S.vy=0;
+    function enterCar(c){ if(!c||S.drive||c.driver||S.ko||S.phase==="end"||S.phase==="intro") return; S.vy=0; S.bounce=0; player.scale.set(1,1,1); S.drive=c; c.driver="me"; c.spd=0; player.visible=false; carHead(c,RG_PLAYER===2?0x2f6fd6:0xd7263d); S.climb=null; S.vy=0;
       vroom(c.type); bannerLocal(VEH[c.type].e+" "+VEH[c.type].n+" – los geht's!<br><small>"+(VEH[c.type].fly?"⬆️ Hoch · ⬇️ Runter · Joystick lenken, ⏩ Gas":"Joystick lenken, ⏩ Gas, 🛑 Bremse")+"</small>",2.5); carUI(); }
-    function exitCar(quiet){ const c=S.drive; if(!c) return; S.drive=null; c.driver=null; c.spd=0; carHead(c,0); S.gas=S.brake=S.up=S.down=false; player.visible=true;
+    function exitCar(quiet){ const c=S.drive; if(!c) return; S.drive=null; c.driver=null; c.spd=0; carHead(c,0); S.gas=S.brake=S.up=S.down=false; player.visible=true; S.vy=0; S.climb=null; S.airT=0; S.hangY=null;
       if((c.y||0)>.05){ c.y=0; c.vy=0; carSafe(c,c.x,c.z); carMesh(c,0); } /* in der Luft ausgestiegen: Flieger landet sicher am Boden */
       const sx=Math.cos(c.h), sz=-Math.sin(c.h), r=carCirc[c.type].r+.8; placeSafe(c.x+sx*r,c.z+sz*r); carUI(); if(!quiet) sfx("tick"); }
     function carUI(){ const d=S.drive; if(typeof flyUI==="function") flyUI(); $("#rg-jump").className="rg-btn "+(d?"gas":"jump"); $("#rg-jump").innerHTML=d?"⏩<small>Gas</small>":"🦘<small>Springen</small>"; $("#rg-sword").className="rg-btn "+(d?"brake":"sword"); $("#rg-sword").innerHTML=d?"🛑<small>Bremse</small>":"⚔️<small>Schlagen</small>"; S.driveBtn=""; driveBtn(); }
@@ -2304,7 +2312,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
       else { yum(it.e,["Mmmh!","Lecker!","Hmm, fein!"][Math.floor(Math.random()*3)]); stopSpeaking(); sayChunk(["Mmmh, lecker!","Hmm, das schmeckt!","Lecker!"][Math.floor(Math.random()*3)]); } return true; }
     const aura=new T.Mesh(new T.SphereGeometry(1.1,16,12),new T.MeshBasicMaterial({color:0xfff07a,transparent:true,opacity:.28,depthWrite:false})); aura.position.y=1.1; aura.visible=false; player.add(aura);
     /* ---------- Wunsch-Stern (js/wunsch.js) ---------- */
-    S.fx=[]; /* kurze Effekte: fn(dt) → false = fertig */
+    S.wfx=[]; /* kurze Wunsch-Effekte: fn(dt) → false = fertig (eigene Liste – S.fx gehört den Wort-Ringen) */
     function wishEarn(){ if(!window.Wunsch||!Wunsch.on()||!S.on) return; if(Wunsch.busy||S.talk||S.paused||S.phase==="end"){ setTimeout(wishEarn,2500); return; }
       const n=(+store.get("wunsch.woerter",0)||0)+1; store.set("wunsch.woerter",n); const pak=(window.__wsPak||10); const gross=S.bigWish||n%pak===0; S.bigWish=false; Wunsch.earn(gross?"gross":"klein"); }
     const WS_CAR_PRICE=k=>VEH[k].free?500:VEH[k].price;
@@ -2315,11 +2323,11 @@ dialog p{margin:0 0 12px;color:#5a5296}
     const PAL=[0xff4d6d,0x2f6fd6,0xffd23f,0x2fb84a,0x9b5de5,0xff8a1c,0x5ee6c4];
     function wishFx(k,who){ const p=(who||player).position;
       if(k==="feuerwerk"){ for(let i=0;i<4;i++) setTimeout(()=>{ poof({x:p.x+(Math.random()*6-3),y:p.y+4+Math.random()*3,z:p.z+(Math.random()*6-3)},26); sfx("win"); },i*450); }
-      else if(k==="trick"){ if(!who){ mynaFlap(); let t=0; S.fx.push(dt=>{ t+=dt; if(pv.myna&&pv.myna.g) pv.myna.g.rotation.y=t*9; if(t>1.4){ if(pv.myna&&pv.myna.g) pv.myna.g.rotation.y=0; return false; } }); } sfx("giggle"); }
+      else if(k==="trick"){ if(!who){ mynaFlap(); let t=0; S.wfx.push(dt=>{ t+=dt; if(pv.myna&&pv.myna.g) pv.myna.g.rotation.y=t*9; if(t>1.4){ if(pv.myna&&pv.myna.g) pv.myna.g.rotation.y=0; return false; } }); } sfx("giggle"); }
       else if(k==="jubel"){ if(!who) Figur.cheer(pv.fig); sfx("win"); }
-      else if(k==="regenbogen"){ const g=new T.Group(); PAL.slice(0,6).forEach((c,i)=>{ const m=new T.Mesh(new T.TorusGeometry(14-i*.7,.32,6,40,Math.PI),new T.MeshBasicMaterial({color:c,transparent:true,opacity:.75})); g.add(m); }); g.position.set(p.x,0,p.z-18); scene.add(g); let t=0; S.fx.push(dt=>{ t+=dt; if(t>60){ scene.remove(g); return false; } }); }
+      else if(k==="regenbogen"){ const g=new T.Group(); PAL.slice(0,6).forEach((c,i)=>{ const m=new T.Mesh(new T.TorusGeometry(14-i*.7,.32,6,40,Math.PI),new T.MeshBasicMaterial({color:c,transparent:true,opacity:.75})); g.add(m); }); g.position.set(p.x,0,p.z-18); scene.add(g); let t=0; S.wfx.push(dt=>{ t+=dt; if(t>60){ scene.remove(g); return false; } }); }
       else if(k==="schnee"){ const n=500, geo=new T.BufferGeometry(), a=new Float32Array(n*3); for(let i=0;i<n;i++){ a[i*3]=p.x+Math.random()*40-20; a[i*3+1]=Math.random()*18; a[i*3+2]=p.z+Math.random()*40-20; } geo.setAttribute("position",new T.BufferAttribute(a,3));
-        const pts=new T.Points(geo,new T.PointsMaterial({color:0xffffff,size:.22})); scene.add(pts); let t=0; S.fx.push(dt=>{ t+=dt; const q=geo.attributes.position.array, c=player.position; for(let i=0;i<n;i++){ q[i*3+1]-=dt*2.2; if(q[i*3+1]<0){ q[i*3+1]=18; q[i*3]=c.x+Math.random()*40-20; q[i*3+2]=c.z+Math.random()*40-20; } } geo.attributes.position.needsUpdate=true; if(t>60){ scene.remove(pts); return false; } }); } }
+        const pts=new T.Points(geo,new T.PointsMaterial({color:0xffffff,size:.22})); scene.add(pts); let t=0; S.wfx.push(dt=>{ t+=dt; const q=geo.attributes.position.array, c=player.position; for(let i=0;i<n;i++){ q[i*3+1]-=dt*2.2; if(q[i*3+1]<0){ q[i*3+1]=18; q[i*3]=c.x+Math.random()*40-20; q[i*3+2]=c.z+Math.random()*40-20; } } geo.attributes.position.needsUpdate=true; if(t>60){ scene.remove(pts); return false; } }); } }
     function wishGrant(g){ const who=myName()||"";
       if(g.type==="laden"){ const it=wishShop().find(x=>x.id===g.id); if(!it) return;
         if(it.type==="extra"){ const c=Figur.load(); c.owned=Object.assign({},c.owned,{[g.id]:true}); c.on=Object.assign({},c.on,{[g.id]:true}); Figur.save(c); refig(); }
@@ -2328,7 +2336,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
       const k=g.id;
       if(k==="taler10") earnTaler(10,"Wunsch");
       else if(k==="sprung"){ S.jumpT=Math.max(S.jumpT||0,60); bannerLocal("🦘 Super-Sprung für 1 Minute!",2.5); }
-      else if(k==="haustier"){ const was=S.dogOn; S.dogOn=true; S.petT=120; let t=0; S.fx.push(dt=>{ t+=dt; if(t>120){ S.dogOn=was||!!store.get("rg.dog",false); return false; } }); }
+      else if(k==="haustier"){ const was=S.dogOn; S.dogOn=true; S.petT=120; let t=0; S.wfx.push(dt=>{ t+=dt; if(t>120){ S.dogOn=was||!!store.get("rg.dog",false); return false; } }); }
       else if(k==="farbe"){ const c=Figur.load(); const cur=c.shirt; let n; do{ n=PAL[Math.floor(Math.random()*PAL.length)]; }while(n===cur); c.shirt=n; Figur.save(c); refig(); }
       else if(k==="muetze"){ const c=Figur.load(); c.cap=true; Figur.save(c); refig(); }
       else if(k==="brille"){ const c=Figur.load(); c.owned=Object.assign({},c.owned,{brille:true}); c.on=Object.assign({},c.on,{brille:true}); Figur.save(c); refig(); }
@@ -2337,7 +2345,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
       wishFx(k); netSend({t:"wishfx",k,nm:who}); }
     let bunny=null; function makeBunny(){ if(bunny) return; bunny=new T.Group(); const W=0xf4f0ff, P=0xffb3c7; part(.36,.3,.5,W,0,.3,0,bunny); part(.3,.28,.3,W,0,.52,.26,bunny); part(.07,.3,.05,W,-.08,.8,.24,bunny); part(.07,.3,.05,W,.08,.8,.24,bunny); part(.05,.05,.02,0x222222,-.07,.56,.42,bunny); part(.05,.05,.02,0x222222,.07,.56,.42,bunny); part(.05,.04,.03,P,0,.5,.42,bunny); part(.12,.12,.12,0xffffff,0,.36,-.28,bunny);
       const pp=player.position; bunny.position.set(pp.x-1.5,0,pp.z+1); scene.add(bunny); }
-    function wishTick(dt){ S.fx=S.fx.filter(f=>{ try{ return f(dt)!==false; }catch(e){ return false; } });
+    function wishTick(dt){ S.wfx=S.wfx.filter(f=>{ try{ return f(dt)!==false; }catch(e){ return false; } });
       if(bunny){ const pp=player.position, tx=pp.x-Math.sin(S.faceYaw||0)*1.6-1, tz=pp.z-Math.cos(S.faceYaw||0)*1.6, dx=tx-bunny.position.x, dz=tz-bunny.position.z, d=Math.hypot(dx,dz);
         if(d>25) bunny.position.set(tx,0,tz); else if(d>.4){ const sp=Math.min(d,dt*Math.max(4,d*2)); bunny.position.x+=dx/d*sp; bunny.position.z+=dz/d*sp; bunny.rotation.y=Math.atan2(dx,dz); bunny.position.y=Math.abs(Math.sin(performance.now()/120))*.25; } else bunny.position.y=0; } }
     function wishHUD(n){ const b=$("#rg-wish"); if(!b) return; n=n==null?(window.Wunsch?Wunsch.offen():0):n; b.hidden=!(n>0); b.textContent="⭐ "+n; }
@@ -2346,7 +2354,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
       v.head.rotation.x=v.nod>0?Math.sin(v.nod*14)*.45:talking?Math.sin(t*14)*.18:Math.sin(t*1.3)*.08; v.head.rotation.y=talking?0:Math.sin(t*.7)*.5;
       const f=v.flap>0?Math.sin(v.flap*40)*.9:0; v.wl.rotation.z=f; v.wr.rotation.z=-f; v.g.position.y=1.58+(v.flap>0?Math.abs(Math.sin(v.flap*12))*.12:0); }
     function tickTreats(dt){ if(!isClient()) tickSuch(dt); tickMyna(pv.myna,dt,app.classList.contains("talking")); if(other&&other.userData.pv&&other.userData.pv.myna) tickMyna(other.userData.pv.myna,dt,false);
-      S.stumbleT=Math.max(0,(S.stumbleT||0)-dt); Figur.tick(pv.fig,dt,{sit:S.sleepT>0||S.ko,stumble:S.stumbleT,air:!S.onGround&&!S.drive,talk:!!(S.talk&&$("#rg-talk")&&$("#rg-talk").classList.contains("listen"))}); if(other&&other.userData.pv&&other.userData.pv.fig) Figur.tick(other.userData.pv.fig,dt,{}); if(S.dealer){ S.dealer.spin.rotation.y+=dt*.5; const ft=performance.now()/400; (S.dealer.g.userData.flags||[]).forEach((f,i)=>f.rotation.y=Math.sin(ft+i)*.35); } if(S.glowT>0){ S.glowT-=dt; aura.visible=true; const k=1+Math.sin(performance.now()/180)*.08; aura.scale.set(k,k,k); if(Math.random()<dt*6) spark(player.position.x+(Math.random()-.5),player.position.y+1+Math.random(),player.position.z+(Math.random()-.5),0,1,0,.6); } else aura.visible=false; if(S.jumpT>0) S.jumpT-=dt; }
+      S.stumbleT=Math.max(0,(S.stumbleT||0)-dt); if(S.jumpT>0) S.jumpT=Math.max(0,S.jumpT-dt); Figur.tick(pv.fig,dt,{sit:S.sleepT>0||S.ko,stumble:S.stumbleT,air:!S.onGround&&!S.drive,talk:!!(S.talk&&$("#rg-talk")&&$("#rg-talk").classList.contains("listen"))}); if(other&&other.userData.pv&&other.userData.pv.fig) Figur.tick(other.userData.pv.fig,dt,{}); if(S.dealer){ S.dealer.spin.rotation.y+=dt*.5; const ft=performance.now()/400; (S.dealer.g.userData.flags||[]).forEach((f,i)=>f.rotation.y=Math.sin(ft+i)*.35); } if(S.glowT>0){ S.glowT-=dt; aura.visible=true; const k=1+Math.sin(performance.now()/180)*.08; aura.scale.set(k,k,k); if(Math.random()<dt*6) spark(player.position.x+(Math.random()-.5),player.position.y+1+Math.random(),player.position.z+(Math.random()-.5),0,1,0,.6); } else aura.visible=false; if(S.jumpT>0) S.jumpT-=dt; }
     function shopUI(kind){ closeShop(); const d=document.createElement("div"); d.className="rg-shop"; root.append(d); const draw=()=>{
         let items="";
         const food=(it,i)=>`<div class="it${it.good?" good":""}"><div class="em">${it.e}</div><b>${it.n}</b><small>${it.t}</small>${it.heal?'<span class="hb">+1 ⭐ Mond-Stern</span>':""}<button data-i="${i}" ${S.taler<it.p?"disabled":""}>🪙 ${it.p}</button></div>`;
@@ -2610,9 +2618,11 @@ dialog p{margin:0 0 12px;color:#5a5296}
     $("#rg-drive").onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); if(S.drive) exitCar(); else { const c=nearCar(); if(foreign(c)&&!rented(c)) rentCar(c); else enterCar(c); } };
     $("#rg-mic").onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); talk(true); };
     if(window.Wunsch){ Wunsch.init({store:{get:(k,d)=>store.get(k,d),set:(k,v)=>store.set(k,v)}, say:t=>{ stopSpeaking(); sayChunk(t); }, stopSay:stopSpeaking, sfx, banner:bannerLocal, shop:wishShop, grant:wishGrant,
-        pause:on=>{ if(!NET.connected){ S.paused=on; if(!on) S.last=performance.now(); } }, noMic:()=>!!S.noMic||!canHear()||S.mic==="bad"||S.mic==="none", onOffen:wishHUD});
+        pause:on=>{ if(on){ if(!NET.connected){ S.paused=true; S.wishPaused=true; } } else { if(S.wishPaused||S.paused&&!(window.Rennen&&Rennen.active())){ S.paused=false; S.last=performance.now(); } S.wishPaused=false; resetMove(); } }, noMic:()=>!!S.noMic||!canHear()||S.mic==="bad"||S.mic==="none", onOffen:wishHUD});
       wishHUD(); $("#rg-wish").onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); Wunsch.list(); }; if(store.get("rg.hase",false)) makeBunny();
       fetch("config/wuensche.json").then(r=>r.json()).then(c=>{ window.__wsPak=c.paketWoerter||10; const all=[...(c.klein||[]),...(c.gross||[])]; window.__wsName=k=>{ const w=all.find(x=>x.id===k); return w?(LANG==="en"?w.en:w.de):""; }; }).catch(()=>{}); }
+    document.addEventListener("visibilitychange",()=>{ if(!S.on) return; if(document.hidden){ S.joy={x:0,y:0}; S.gas=false; } else { S.last=performance.now(); resetMove(); } });
+    $("#rg-unstuck").onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); if(S.drive) exitCar(true); resetMove("Knopf «Ich stecke fest»"); const pp=player.position; if(!freeAt(pp.x,pp.y,pp.z)||coveredAbove()) placeSafe(pp.x,pp.z); bannerLocal("👍 Alles wieder gut – du kannst laufen und springen!",2.2); sfx("tick"); };
     S.dogOn=!!store.get("rg.dog",false); const dogBtn=()=>{ $("#rg-dog").textContent=S.dogOn?"🐶 folgt":"🐶 zu Hause"; }; dogBtn();
     $("#rg-dog").onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); S.dogOn=!S.dogOn; store.set("rg.dog",S.dogOn); dogBtn(); bannerLocal(S.dogOn?"🐶 Der Hund kommt mit!":"🐶 Der Hund wartet zu Hause.",1.8); };
     $("#rg-help").onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); help(); };
@@ -2688,7 +2698,8 @@ dialog p{margin:0 0 12px;color:#5a5296}
       tl.innerHTML=`<div class="rg-tbig">${icon} ${Math.floor(rs/60)}:${String(rs%60).padStart(2,"0")}</div><div class="rg-bar"><i style="width:${(f*100).toFixed(1)}%"></i></div>`+dl;
       if(S.phase==="day"||S.phase==="build"||S.phase==="night"){ const w=S.phase+S.day; if(rs===30&&S.warn!==w+"30"){ S.warn=w+"30"; rgSay(S.phase==="night"?"Noch dreißig Sekunden, dann geht die Sonne auf!":"Noch dreißig Sekunden!"); }
         if(rs===10&&S.warn!==w+"10"){ S.warn=w+"10"; rgSay("Noch zehn Sekunden!"); } } }
-    function loop(now){ if(!S.on) return; if(S.paused){ const pd=Math.min(.25,(now-S.last)/1000); S.last=now; try{ netTick(pd,now); }catch(e){} S.raf=requestAnimationFrame(loop); return; } /* Rennen läuft */ const rdt=Math.min(.25,Math.max(0,(now-S.last)/1000)), dt=Math.min(.05,rdt), pdt=rdt; /* Physik nutzt die echte Zeit, in Teilschritten von max. 0,1 m */ S.last=now; if(S.phase!=="end") S.t+=rdt; // Uhr = echte Zeit, auch wenn das Tablet ruckelt
+    function loop(now){ if(!S.on) return; try{ loopBody(now); }catch(e){ console.error("[Block-Welt] Fehler im Spiel-Loop:",e); S.loopErr=(S.loopErr||0)+1; try{ resetMove("Fehler im Loop"); }catch(_){} S.last=performance.now(); if(S.on) S.raf=requestAnimationFrame(loop); } }
+    function loopBody(now){ if(S.paused){ const pd=Math.min(.25,(now-S.last)/1000); S.last=now; try{ netTick(pd,now); }catch(e){} S.raf=requestAnimationFrame(loop); return; } /* Rennen läuft */ const rdt=Math.min(.25,Math.max(0,(now-S.last)/1000)), dt=Math.min(.05,rdt), pdt=rdt; /* Physik nutzt die echte Zeit, in Teilschritten von max. 0,1 m */ S.last=now; if(S.phase!=="end") S.t+=rdt; // Uhr = echte Zeit, auch wenn das Tablet ruckelt
       S.zwT=(S.zwT||0)-rdt; if(S.zwT<=0){ S.zwT=.4; zoomWatch(); }
       tickKo(rdt); adaptQuality(rdt); tickBoost(rdt); bossHUD(dt); tickSparks(dt); tickSign(dt);
       const tl=$("#rg-time"), dl="<small>Tag "+(S.day+1)+"/4"+(NET.connected?" · 👥 2 Spieler":(NET.role==="client"?" · ⏳ warte auf Spieler 1":""))+"</small>";
@@ -2726,7 +2737,10 @@ dialog p{margin:0 0 12px;color:#5a5296}
           pp.y=ny; }
         if(bump && (S.bumpT||0)<=0){ S.bumpT=.7; sfx("tick"); S.bounce=.25; }
         if(!S.onGround){ pv.legL.rotation.x=.5; pv.legR.rotation.x=-.3; }
-        if(unstuck()) S.unstuckN=(S.unstuckN||0)+1; } S.bumpT=(S.bumpT||0)-dt;
+        if(unstuck()) S.unstuckN=(S.unstuckN||0)+1;
+        if(!S.onGround){ S.airT=(S.airT||0)+rdt; if(S.hangY==null||Math.abs(pp.y-S.hangY)>.05){ S.hangY=pp.y; S.hangT=0; } else S.hangT=(S.hangT||0)+rdt; if(S.hangT>2) resetMove("hängt in der Luft"); }
+        else { S.airT=0; S.hangY=null; S.hangT=0; } } S.bumpT=(S.bumpT||0)-dt;
+      if(S.climb){ S.climbT=(S.climbT||0)+rdt; if(S.climbT>4) resetMove("Klettern hängt"); } else S.climbT=0;
       if(otherNear()){ const op=other.position, dx=pp.x-op.x, dz=pp.z-op.z, dn=Math.hypot(dx,dz); if(dn<P_R-.02 && Math.abs(pp.y-op.y)<1.8){ const ux=dn>.01?dx/dn:Math.sin(S.faceYaw+1.6), uz=dn>.01?dz/dn:Math.cos(S.faceYaw+1.6), s=Math.min(P_R-dn,4*dt); if(freeAt(pp.x+ux*s,pp.y,pp.z+uz*s)){ pp.x+=ux*s; pp.z+=uz*s; } } }
       if(S.bounce>0){ S.bounce-=dt; player.scale.set(1+S.bounce*.4,1-S.bounce*.4,1+S.bounce*.4); } else player.scale.set(1,1,1);
       if(S.swing>0){ S.swing-=dt; pv.armR.rotation.x=-2.7+Math.sin(S.swing*22)*.35; } /* winken / fangen */
@@ -2929,7 +2943,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
       if(NET.role==="client"){ // Monster/Riese weich bewegen
         for(const m of S.monsters){ if(!m.tgt) continue; const p=m.g.position, k=Math.min(1,dt*10); p.x+=(m.tgt[0]-p.x)*k; p.y+=(m.tgt[1]-p.y)*k; p.z+=(m.tgt[2]-p.z)*k; m.g.rotation.y=m.tgt[3]; animThief(m,dt); }
         if(cGolem&&cGolem.tgt){ const g=cGolem.g.position; g.x+=(cGolem.tgt[0]-g.x)*Math.min(1,dt*10); g.z+=(cGolem.tgt[1]-g.z)*Math.min(1,dt*10); cGolem.g.rotation.y=cGolem.tgt[2]; } } }
-    S.net=NET; S.player=player; S.dbg={trees,treeSolid,siteSolid,carBlock,unstuck,freeAt,camera,scene,renderer,other:()=>other,spawnLetter}; S.setPhase=setPhase; S.wishEarn=wishEarn; S.wishGrant=wishGrant; S.wishShop=wishShop; S.hurt=hurt; S.revive=revive; S.enterCar=enterCar; S.addCarDbg=(k,id,x,z,h)=>{ const c=addCar(k,id,x,z,h); carMesh(c,0); return c; }; S.updateChunks=updateChunks; S.sentOk=sentOk; S.levelUp=levelUp; S.castleUI=castleUI; S.shopUI=shopUI; S.eat=eat; S.SWEETS=SWEETS; S.buyCar=buyCar; S.feed=feed; S.earnTaler=earnTaler; S.spendTaler=spendTaler; S.spawnSign=spawnSign; S.onRoad=onRoad; S.isRoadCell=isRoadCell; S.SITES=SITES; S.spawnLetter=spawnLetter; S.chunks=chunks; S.exitCar=exitCar; S.nearCar=nearCar; S.addCar=addCar; S.carFree=carFree; S.askRound=askRound; S.addBonus=addBonus; S.help=help; S.talkOk=talkOk; S.micHelp=micHelp; S.setMic=setMic; S.talk=null; S.tapWorld=tapWorld; S.tryPlace=tryPlace; S.PLAN=PLAN; window.__rg=S;
+    S.net=NET; S.player=player; S.dbg={trees,treeSolid,siteSolid,carBlock,unstuck,freeAt,camera,scene,renderer,other:()=>other,spawnLetter}; S.setPhase=setPhase; S.resetMove=resetMove; S.exitCarDbg=()=>exitCar(true); S.wishEarn=wishEarn; S.wishGrant=wishGrant; S.wishShop=wishShop; S.hurt=hurt; S.revive=revive; S.enterCar=enterCar; S.addCarDbg=(k,id,x,z,h)=>{ const c=addCar(k,id,x,z,h); carMesh(c,0); return c; }; S.updateChunks=updateChunks; S.sentOk=sentOk; S.levelUp=levelUp; S.castleUI=castleUI; S.shopUI=shopUI; S.eat=eat; S.SWEETS=SWEETS; S.buyCar=buyCar; S.feed=feed; S.earnTaler=earnTaler; S.spendTaler=spendTaler; S.spawnSign=spawnSign; S.onRoad=onRoad; S.isRoadCell=isRoadCell; S.SITES=SITES; S.spawnLetter=spawnLetter; S.chunks=chunks; S.exitCar=exitCar; S.nearCar=nearCar; S.addCar=addCar; S.carFree=carFree; S.askRound=askRound; S.addBonus=addBonus; S.help=help; S.talkOk=talkOk; S.micHelp=micHelp; S.setMic=setMic; S.talk=null; S.tapWorld=tapWorld; S.tryPlace=tryPlace; S.PLAN=PLAN; window.__rg=S;
     try{ const tmp=Object.keys(mk).map(k=>{ const m=mk[k](); m.g.position.set(0,-40,0); scene.add(m.g); return m.g; }); const vis=[]; for(const gh of ghosts.values()) if(!gh.visible){ gh.visible=true; vis.push(gh); }
       renderer.compile(scene,camera); tmp.forEach(dropObj); vis.forEach(gh=>gh.visible=false); }catch(e){}
     S.owned.filter(t=>VEH[t]).forEach((t,i)=>{ const c=addCar(t,"own"+MYK+"-"+t,12+Math.floor(i/4)*5,6-(i%4)*5,0); carSafe(c,c.x,c.z); carMesh(c,0); });
