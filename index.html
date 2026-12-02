@@ -2778,7 +2778,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
       fetch("config/wuensche.json").then(r=>r.json()).then(c=>{ const all=[...(c.klein||[]),...(c.gross||[])]; window.__wsName=k=>{ const w=all.find(x=>x.id===k); return w?(LANG==="en"?w.en:w.de):""; }; }).catch(()=>{}); }
     if(window.Welt2) try{ Welt2.init({T,scene,S,player,store,root,ENV,Figur:window.Figur,lang:()=>LANG,name:()=>myName(),sfx,say:t=>{ stopSpeaking(); sayChunk(t); },banner:bannerLocal,earnTaler,spendTaler,celebrate,
       exitCar:()=>exitCar(true),releaseInput:()=>S.releaseInput&&S.releaseInput(),resetMove,solidBox,task:()=>pickTalk(),speakTask:t=>raceSpeak(t),pruef:o=>window.Pruef?Pruef.ask(o):Promise.resolve(false),
-      VEH,mkCar,buyCar,shopUI,startRace,netSend,trophy:(k,lvl)=>window.Pokale&&Pokale.add(k,lvl)}); }catch(e){ console.error("Welt2",e); }
+      VEH,mkCar,buyCar,shopUI,startRace,netSend,owned:()=>S.owned,FOODS:()=>FOODS,eat,trophy:(k,lvl)=>window.Pokale&&Pokale.add(k,lvl)}); }catch(e){ console.error("Welt2",e); }
     document.addEventListener("visibilitychange",()=>{ if(!S.on) return; if(document.hidden){ S.joy={x:0,y:0}; S.gas=false; } else { S.last=performance.now(); resetMove(); } });
     { const zielIv=setInterval(()=>{ if(!S.on){ clearInterval(zielIv); return; } if(window.__rgZiel&&S.phase==="day"&&!S.paused&&!S.talk){ const z=window.__rgZiel; window.__rgZiel=null; clearInterval(zielIv); if(!goTo(z)) bannerLocal("🐦 "+(LANG==="en"?"That's coming soon!":"Das kommt bald!"),2.5); } },500); }
     $("#rg-myna").onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); mynaChat(); };

@@ -33,7 +33,7 @@
   /* ---------- Raum-System ---------- */
   function makeRoom(id,spec){ const R={id,W:spec.W,D:spec.D,H:spec.H||4.8,x:1400+(roomN++)*120,z:0,solids:[],spots:[],npcs:[],ticks:[],cam:spec.cam||6.2,title:spec.title};
     const g=new T.Group(); g.position.set(R.x,0,R.z); g.visible=false; A.scene.add(g); R.g=g; const {W,D,H}=R;
-    const fl=new T.Mesh(new T.PlaneGeometry(W,D),spec.floor||std(0xdddddd)); fl.rotation.x=-Math.PI/2; fl.receiveShadow=true; g.add(fl);
+    const fl=new T.Mesh(new T.PlaneGeometry(W,D),spec.floor||std(0xdddddd)); fl.rotation.x=-Math.PI/2; fl.position.y=.025; fl.receiveShadow=true; g.add(fl);
     const wm=spec.wall||std(0xf2efe8,{roughness:.9}); const wall=(w,x,z,ry)=>{ const m=new T.Mesh(new T.PlaneGeometry(w,H),wm); m.position.set(x,H/2,z); m.rotation.y=ry; m.receiveShadow=true; m.castShadow=true; g.add(m); return m; };
     wall(W,0,-D/2,0); wall(D,-W/2,0,Math.PI/2); wall(D,W/2,0,-Math.PI/2); const dw=2.6; wall((W-dw)/2,-(W+dw)/4,D/2,Math.PI); wall((W-dw)/2,(W+dw)/4,D/2,Math.PI);
     const lintel=new T.Mesh(new T.PlaneGeometry(dw,H-3),wm); lintel.position.set(0,3+(H-3)/2,D/2); lintel.rotation.y=Math.PI; g.add(lintel);
@@ -58,10 +58,10 @@
     A.releaseInput(); if(E&&E.door) E.door.open=1; A.sfx("tick");
     const tx=E?E.doorX:pp.x, tz=E?E.doorZ:pp.z; let t=0; const walk=dt=>{ t+=dt; const dx=tx-pp.x, dz=tz-pp.z, d=Math.hypot(dx,dz); if(d>.15){ pp.x+=dx/d*Math.min(d,dt*4); pp.z+=dz/d*Math.min(d,dt*4); S.faceYaw=Math.atan2(dx,dz); } if(t>.75) return false; };
     S.wfx.push(walk);
-    setTimeout(()=>fade(()=>{ S.roomBack=E?{x:E.outX,z:E.outZ,yaw:E.outYaw}:{x:pp.x,z:pp.z,yaw:S.yaw}; S.room=R; R.g.visible=true; const [ex,ez]=local(R,R.entry[0],R.entry[1]); pp.set(ex,0,ez); S.vy=0; S.onGround=true; S.yaw=0; S.pitch=.32; S.faceYaw=Math.PI; S.camSnap=true;
+    setTimeout(()=>fade(()=>{ S.roomBack=E?{x:E.outX,z:E.outZ,yaw:E.outYaw}:{x:pp.x,z:pp.z,yaw:S.yaw}; S.room=R; if(A.scene.fog){ R.fogFar=A.scene.fog.far; R.fogNear=A.scene.fog.near; A.scene.fog.far=1e4; A.scene.fog.near=9e3; } R.g.visible=true; const [ex,ez]=local(R,R.entry[0],R.entry[1]); pp.set(ex,0,ez); S.vy=0; S.onGround=true; S.yaw=0; S.pitch=.32; S.faceYaw=Math.PI; S.camSnap=true;
       A.resetMove("Raum betreten"); busy=false; if(E&&E.door) E.door.open=0; if(R.onEnter) R.onEnter(); }),650); }
   function leave(){ const S=A.S, R=S.room; if(!R||busy) return; busy=true; A.releaseInput(); closeUI();
-    fade(()=>{ R.g.visible=false; S.room=null; const b=S.roomBack||{x:0,z:7,yaw:Math.PI}; A.player.position.set(b.x,0,b.z); S.yaw=b.yaw; S.faceYaw=b.yaw+Math.PI; S.camSnap=true; S.vy=0; S.onGround=true; A.resetMove("Raum verlassen"); busy=false; if(R.onLeave) R.onLeave(); if(actBtn) actBtn.hidden=true; }); }
+    fade(()=>{ R.g.visible=false; S.room=null; if(A.scene.fog&&R.fogFar){ A.scene.fog.far=R.fogFar; A.scene.fog.near=R.fogNear; } const b=S.roomBack||{x:0,z:7,yaw:Math.PI}; A.player.position.set(b.x,0,b.z); S.yaw=b.yaw; S.faceYaw=b.yaw+Math.PI; S.camSnap=true; S.vy=0; S.onGround=true; A.resetMove("Raum verlassen"); busy=false; if(R.onLeave) R.onLeave(); if(actBtn) actBtn.hidden=true; }); }
 
   /* Knopf unten: nächstgelegene Sache im Raum */
   function actTick(){ const S=A.S, R=S.room; if(!actBtn){ actBtn=document.createElement("button"); actBtn.className="rg-site"; actBtn.id="w2-act"; actBtn.hidden=true; A.root.append(actBtn); actBtn.onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); const sp=actBtn._sp; if(sp) sp.fn(); }; }
@@ -166,6 +166,54 @@
       A.S.wfx.push(dt=>{ t+=dt; if(t<0) return; c.position.z=sz+Math.min(1,t*1.6)*1.0; c.rotation.y+=dt*8; if(t>1.6){ A.scene.remove(c); return false; } }); } }
   function lernOk(){ A.store.set("bank.lernZaehler",lernZ()+1); }
 
+
+  /* ================= AUTOHAUS (begehbar, mit VIP-Bereich) ================= */
+  function emojiTex(e,bg){ return canvasTex(128,128,(x,w,h)=>{ if(bg){ x.fillStyle=bg; x.beginPath(); x.arc(64,64,62,0,Math.PI*2); x.fill(); } x.font="92px serif"; x.textAlign="center"; x.textBaseline="middle"; x.fillText(e,64,70); }); }
+  function buildCarshopRoom(){ const fl=new T.MeshStandardMaterial({map:tiles("#596070","#4b5262",[8,7]),roughness:.1,metalness:.3,envMap:A.ENV,envMapIntensity:.8});
+    const R=makeRoom("carshop",{W:34,D:28,H:6.2,floor:fl,wall:std(0xf4f6fa,{roughness:.7}),trim:0x9aa3b8,lights:[[-12,-8],[-4,-8],[4,-8],[12,-8],[-12,2],[-4,2],[8,2],[-8,9],[8,9]],cam:7.5}); const g=R.g, {W,D}=R;
+    const red=std(0xc8102e,{roughness:.85}), gold=std(0xf2c14e,{metalness:.9,roughness:.25,envMap:A.ENV}), alu=std(0xc9ced6,{metalness:.9,roughness:.25,envMap:A.ENV}), dark=std(0x2b3140,{roughness:.4});
+    /* VIP-Bereich rechts: roter Teppich, Absperrkordel, Scheinwerfer, Schild */ const vx0=W/2-10.5; box(g,10,.03,D-6,red,vx0+5,.04,-1.5,{noShadow:true});
+    for(let i=0;i<8;i++){ const z=-D/2+2+i*3; cylm(g,.08,.1,1,gold,vx0,.5,z,12); sph(g,.12,gold,vx0,1.05,z); if(i<7){ const rope=new T.Mesh(new T.TorusGeometry(1.5,.04,6,20,Math.PI),red); rope.position.set(vx0,1.0,z+1.5); rope.rotation.set(Math.PI,Math.PI/2,0); rope.scale.set(1,.25,1); g.add(rope); } }
+    textPlane(g,label("VIP","👑","#c8102e","#ffd36e",512,160),4.2,1.3,vx0+5,4.6,-D/2+.04,0);
+    for(let i=0;i<4;i++){ const sp=new T.SpotLight(0xfff0d0,1.1,16,.45,.5,1.4); sp.position.set(vx0+1.5+i*2.4,6,-D/2+5+i*1.5); sp.target.position.set(vx0+1.5+i*2.4,0,-D/2+5+i*1.5); g.add(sp,sp.target); const cone=cylm(g,.2,.35,.5,dark,vx0+1.5+i*2.4,5.9,-D/2+5+i*1.5,14); }
+    /* Verkaufstheke mit Verkäufer, Katalog */ box(g,4,1.1,1.2,std(0x2f6fd6,{roughness:.35,metalness:.2}),-W/2+4,.55,D/2-6); box(g,4.2,.08,1.4,alu,-W/2+4,1.14,D/2-6); R.solid(-W/2+4,D/2-6,4,1.2);
+    const seller=npc(g,-W/2+4,D/2-7.2,0,{fig:"b_renn",shirt:0x1f2340,pants:0x1f2340}); if(seller) R.npcs.push(seller); textPlane(g,label(L("Autohaus","Car shop"),"🚘","#2f6fd6","#fff",512,128),3,.75,-W/2+4,3.2,D/2-6.7,0);
+    for(const [x,z] of [[-W/2+.8,-D/2+.8],[W/2-.8,D/2-.9],[-W/2+.8,D/2-.9]]){ plant(g,x,z,1.3); R.solid(x,z,.9,.9); }
+    R.spot("katalog",-W/2+4,D/2-4.6,()=>L("📋 Lack, Felgen & Rennen","📋 Paint, rims & race"),()=>{ A.shopUI("carshop"); },2.0);
+    /* Autos: beim Betreten aufgestellt (spart Leistung), Podeste drehen sich, wenn man davor steht */
+    const slots=[]; { const cols=6, sx=(vx0-1+W/2)/cols; for(let r=0;r<5;r++) for(let c=0;c<cols;c++) slots.push([-W/2+sx*(c+.5),-D/2+3+r*4.6,false]); for(let r=0;r<5;r++) for(let c=0;c<2;c++) slots.push([vx0+2.6+c*4.8,-D/2+3+r*4.6,true]); }
+    R.cars=[]; R.onEnter=()=>{ const V=A.VEH, ks=Object.keys(V).filter(k=>k!=="buggy"&&!V[k].premium); const norm=ks.filter(k=>!V[k].vip).sort((a,b)=>V[a].price-V[b].price), vip=ks.filter(k=>V[k].vip).sort((a,b)=>V[a].price-V[b].price);
+      let ni=0, vi=0; for(const [x,z,isV] of slots){ const k=isV?vip[vi++]:norm[ni++]; if(!k) continue; const pod=new T.Group(); pod.position.set(x,0,z); g.add(pod); cylm(pod,1.9,2.0,.22,isV?gold:alu,0,.11,0,40);
+        let car=null; try{ const c=A.mkCar(k); car=c.g; A.scene.remove(car); const sc=Math.min(.82,3.6/(V[k].len||4),3.2/(V[k].wid||2)); car.scale.setScalar(sc); car.position.y=.22; car.traverse(o=>{ if(o.isMesh) o.castShadow=false; }); pod.add(car); }catch(e){}
+        const own=A.owned().includes(k); const tag=textPlane(pod,label((own?"✅ ":"🪙 ")+(own?L("Deins","Yours"):V[k].price),isV?"👑":"",isV?"#c8102e":"#1f2340","#fff",512,128),1.8,.45,0,.6,2.05,0);
+        R.cars.push({k,pod,tag}); R.solid(x,z,3.4,3.6); R.spot("car-"+k,x,z+2.6,()=>(V[k].vip?"👑 ":"👀 ")+V[k].n,()=>carCard(k),1.9); }
+      A.say(L(`Willkommen im Autohaus, ${A.name()||""}! Geh zu einem Auto und schau es dir an. Hinten rechts ist der VIP-Bereich!`,`Welcome to the car shop, ${A.name()||""}! Walk up to a car and take a look. The VIP area is at the back on the right!`)); };
+    R.onLeave=()=>{ for(const c of R.cars){ g.remove(c.pod); c.pod.traverse(o=>{ if(o.geometry) o.geometry.dispose(); }); } R.cars=[]; R.solids.splice(0); R.spots=R.spots.filter(s=>!/^car-/.test(s.id)); R.solid(-W/2+4,D/2-6,4,1.2); for(const [x,z] of [[-W/2+.8,-D/2+.8],[W/2-.8,D/2-.9],[-W/2+.8,D/2-.9]]) R.solid(x,z,.9,.9); };
+    R.ticks.push(dt=>{ const pp=A.player.position; for(const c of R.cars){ const near=Math.hypot(pp.x-(R.x+c.pod.position.x),pp.z-(R.z+c.pod.position.z))<4.6; if(near) c.pod.rotation.y+=dt*.6; } });
+    function carCard(k){ const V=A.VEH[k], own=A.owned().includes(k), can=A.S.taler>=V.price; const st=n=>"⭐".repeat(Math.max(1,Math.min(5,n)));
+      const d=ui("w2 car-ov",`<h2>${V.e} ${esc(V.n)}${V.vip?' <span class="vipb">👑 VIP</span>':""}<span class="tl">🪙 ${A.S.taler}</span></h2><p class="bk-say">${esc(V.d||"")}</p>
+        <div class="bk-book"><div><span>${L("Tempo","Speed")}</span><b>${st(Math.round(V.max/6))}</b></div><div><span>${L("Beschleunigung","Acceleration")}</span><b>${st(Math.round(V.acc/5))}</b></div><div><span>${L("Spezial","Special")}</span><b>${[V.fly?"✈️ "+L("fliegt","flies"):"",V.swim?"🌊 "+L("schwimmt","swims"):"",V.float?"☁️ "+L("schwebt","floats"):"",V.off?"⛰️ "+L("Gelände","off-road"):"",V.fx?"✨ "+L("Effekte","effects"):"",V.horn?"🎵 "+L("Melodie-Hupe","melody horn"):""].filter(Boolean).join(" · ")||"–"}</b></div></div>
+        ${own?`<button class="close" disabled>✅ ${L("Gehört dir – steht vor dem Autohaus","Yours – parked outside")}</button>`:`<button class="close bk-go" data-buy ${can?"":"disabled"} style="background:${can?"#5ee6c4":"#ddd"}">🛒 ${L("Kaufen","Buy")} 🪙 ${V.price}</button>${can?"":`<p class="bk-say">🐦 ${esc(L(`Dir fehlen noch ${V.price-A.S.taler} Taler. Sag Wörter oder hol Geld in der Bank!`,`You need ${V.price-A.S.taler} more coins. Say words or get money at the bank!`))}</p>`}`}`);
+      on(d,"[data-buy]",()=>{ A.buyCar(k); closeUI(); const c=R.cars.find(c=>c.k===k); if(c){ c.tag.material.map=label("✅ "+L("Deins","Yours"),V.vip?"👑":"",V.vip?"#c8102e":"#1f2340","#fff",512,128); c.tag.material.needsUpdate=true; } A.trophy&&A.trophy("auto",V.vip?"gold":"bronze"); });
+      A.say(V.n+". "+(V.d||"")); } }
+
+  /* ================= MOND-MARKT (begehbar) ================= */
+  function buildMarktRoom(){ const fl=new T.MeshStandardMaterial({map:tiles("#fde7f1","#fff7fb",[6,5]),roughness:.3});
+    const R=makeRoom("sweets",{W:18,D:15,H:4.6,floor:fl,wall:std(0xfff0f6,{roughness:.9}),trim:0xff9ad5,lights:[[-5,-3],[0,-3],[5,-3],[0,3]],cam:6}); const g=R.g, {W,D}=R;
+    const shelfM=new T.MeshStandardMaterial({map:wood("#d9a066","#9a6a3a",[2,1]),roughness:.6}), F=A.FOODS();
+    const shelf=(x,z,items,title,col)=>{ box(g,6.4,.12,1.1,shelfM,x,.9,z); box(g,6.4,.12,1.1,shelfM,x,1.7,z); box(g,6.4,2.2,.1,shelfM,x,1.1,z-.5); for(const s of [-1,1]) box(g,.12,2.2,1.1,shelfM,x+s*3.2,1.1,z);
+      textPlane(g,label(title,"",col,"#fff",512,110),3,.62,x,2.55,z-.44,0); R.solid(x,z,6.5,1.2);
+      items.forEach((it,i)=>{ const ix=x-2.6+(i%4)*1.75, iy=i<4?.96:1.76; const crate=box(g,1.2,.3,.8,std(it.good?0x8fcf6a:0xff9ad5,{roughness:.7}),ix,iy+.15,z); const sp=new T.Sprite(new T.SpriteMaterial({map:emojiTex(it.e)})); sp.position.set(ix,iy+.48,z+.3); sp.scale.set(.56,.56,.56); g.add(sp);
+        const k=F.indexOf(it); R.spot("food-"+k,ix,z+1.4,()=>`${it.e} ${it.n} · 🪙 ${it.p}`,()=>foodCard(it),.95); }); };
+    const healthy=F.filter(f=>f.good), sweets=F.filter(f=>!f.good); shelf(-4.4,-D/2+1.4,healthy.slice(0,8),L("Gesund & stark","Healthy & strong"),"#2fb84a"); shelf(4.4,-D/2+1.4,sweets.slice(0,8),L("Süsses","Sweets"),"#ff5fa2");
+    if(healthy.length>8||sweets.length>8) shelf(0,-.6,healthy.slice(8).concat(sweets.slice(8)).slice(0,8),L("Mehr","More"),"#9b5de5");
+    box(g,3,1.05,1,std(0xff9ad5,{roughness:.4}),W/2-3,.52,D/2-4); box(g,3.1,.06,1.1,std(0xffffff,{roughness:.2}),W/2-3,1.07,D/2-4); R.solid(W/2-3,D/2-4,3,1);
+    const cash=npc(g,W/2-3,D/2-5.2,0,{fig:"m_fussball",shirt:0xff5fa2}); if(cash) R.npcs.push(cash); textPlane(g,label("Mond-Markt","🍎","#ff5fa2","#fff",512,128),2.6,.65,W/2-3,2.8,D/2-4.6,0);
+    for(const [x,z] of [[-W/2+.8,D/2-.9],[W/2-.8,-D/2+.9]]){ plant(g,x,z,1.1); R.solid(x,z,.8,.8); }
+    const kunde=npc(g,-2,2,2.4,{fig:"b_astro"}); if(kunde){ R.npcs.push(kunde); R.solid(-2,2,.7,.7); }
+    R.onEnter=()=>A.say(L("Willkommen im Mond-Markt! Obst und Gemüse machen stark! Geh zu einem Regal.","Welcome to the moon market! Fruit and veg make you strong! Walk up to a shelf."));
+    function foodCard(it){ const can=A.S.taler>=it.p; const d=ui("w2 food-ov",`<h2>${it.e} ${esc(it.n)}<span class="tl">🪙 ${A.S.taler}</span></h2><p class="bk-say">${esc(it.t||"")}${it.heal?" · +1 ⭐":""}</p><button class="close bk-go" data-eat ${can?"":"disabled"} style="background:${can?"#5ee6c4":"#ddd"}">😋 ${L("Kaufen & essen","Buy & eat")} 🪙 ${it.p}</button>`);
+      on(d,"[data-eat]",()=>{ if(A.eat(it)){ closeUI(); } }); A.say(it.n+". "+(it.t||"")); } }
   /* ---------- Start ---------- */
   function css(){ if(document.getElementById("w2-css")) return; const s=document.createElement("style"); s.id="w2-css"; s.textContent=`
   .bk-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}.bk-tabs button{border:0;border-radius:14px;padding:9px 12px;font:900 .95rem Nunito,sans-serif;background:#efeaff;color:#2a2160}.bk-tabs button.on{background:#2f6fd6;color:#fff}
@@ -175,8 +223,8 @@
   .bk-own{display:flex;gap:8px;justify-content:center;margin:6px 0}.bk-own input{width:150px;font:900 1.3rem Nunito,sans-serif;border-radius:14px;border:3px solid #ddd;padding:8px;text-align:center}.bk-own button{border:0;border-radius:14px;background:#5ee6c4;font:900 1.1rem Nunito,sans-serif;padding:8px 14px}
   .bk-book{display:grid;gap:6px;margin:8px 0}.bk-book div{display:flex;justify-content:space-between;background:#fffdf5;border-radius:14px;padding:10px 14px;font:800 1.15rem Nunito,sans-serif;color:#2a2160;border:2px solid #f0e6c8}.bk-book .sum{background:#fff4c8;border-color:#ffd36e;font-size:1.35rem}
   .bk-mount{font-size:1.6rem;line-height:1;letter-spacing:-6px;text-align:center;padding:8px;word-break:break-all;max-height:120px;overflow:hidden}
-  .bk-go:disabled{opacity:.5}`; document.head.append(s); }
-  function init(api){ A=api; T=api.T; css(); buildBankExterior(); buildBankRoom(); A.S.wfx.push(dt=>{ actTick(); const R=A.S.room; if(R){ for(const f of R.npcs) try{ A.Figur.tick(f,dt,{}); }catch(e){} for(const fn of R.ticks) fn(dt); } }); }
+  .bk-go:disabled{opacity:.5}.vipb{background:#c8102e;color:#ffd36e;border-radius:10px;padding:2px 8px;font-size:.9rem}`; document.head.append(s); }
+  function init(api){ A=api; T=api.T; css(); buildBankExterior(); buildBankRoom(); buildCarshopRoom(); buildMarktRoom(); EXT.carshop={doorX:24,doorZ:17.3,outX:24,outZ:14.2,outYaw:Math.PI}; EXT.sweets={doorX:-12,doorZ:17.2,outX:-12,outZ:14.2,outYaw:Math.PI}; A.S.wfx.push(dt=>{ actTick(); const R=A.S.room; if(R){ for(const f of R.npcs) try{ A.Figur.tick(f,dt,{}); }catch(e){} for(const fn of R.ticks) fn(dt); } }); }
   const LABELS={bank:()=>L("🏦 Rein","🏦 In")};
   window.Welt2={init,enter,leave,has:id=>!!ROOMS[id]||!!LABELS[id],label:id=>LABELS[id]?LABELS[id]():"",open:id=>{ if(ROOMS[id]) enter(id); },lernOk,bankUI,get rooms(){ return ROOMS; },spar:()=>spar(),addRoomLabel:(id,fn)=>{ LABELS[id]=fn; },_:{makeRoom,ui,closeUI,on,box,cylm,sph,plant,npc,textPlane,label,marble,wood,tiles,std,canvasTex,local,EXT,rnd,esc,L}};
 })();
