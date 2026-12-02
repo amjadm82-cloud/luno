@@ -44,7 +44,8 @@ export async function synth(provider, key, lang, text, opts = {}) {
   const rate = opts.rate || (opts.satz ? 0.92 : 0.85);
   if (provider === "google") {
     const ipa = opts.ipa; const voice = ipa ? { languageCode: VOICES.google[lang].languageCode, name: lang === "de" ? (process.env.LAUT_VOICE || "de-DE-Neural2-G") : (process.env.LAUT_VOICE || "en-GB-Neural2-A") } : VOICES.google[lang];
-    const input = ipa ? { ssml: `<speak><prosody rate="slow"><phoneme alphabet="ipa" ph="${ipa}">${text}</phoneme></prosody></speak>` } : { text };
+    /* Laut genau EINMAL, kurz und klar: IPA ohne Dehnung, keine «slow»-Prosodie (die dehnt zu «sss»), kleine Pause davor/danach */
+    const input = ipa ? { ssml: `<speak><break time="120ms"/><phoneme alphabet="ipa" ph="${ipa}">${text}</phoneme><break time="120ms"/></speak>` } : { text };
     const voice2 = opts.voice ? { languageCode: VOICES.google[lang].languageCode, name: opts.voice } : null;
     const r = await fetch("https://texttospeech.googleapis.com/v1/text:synthesize?key=" + key, { method: "POST", headers: { "Content-Type": "application/json", Referer: REFERER },
       body: JSON.stringify({ input, voice: ipa ? voice : (voice2 || voice), audioConfig: { audioEncoding: "MP3", speakingRate: rate, sampleRateHertz: 24000 } }) });

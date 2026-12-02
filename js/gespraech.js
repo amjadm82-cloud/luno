@@ -10,7 +10,7 @@
   let C=null;
   const ready=async()=>{ if(C) return C; try{ C=await fetch("config/myna-gespraech.json",{cache:"no-cache"}).then(r=>r.json()); }catch(e){ C={ziele:[],fragen:[],orte:{},ortWoerter:{}}; } return C; };
   const on=()=>{ try{ return localStorage.getItem("luno.gespraech.aus")!=="1"; }catch(e){ return true; } };
-  const fill=(s,o)=>String(s||"").replace(/\{(\w+)\}/g,(m,k)=>o&&o[k]!=null&&o[k]!==""?o[k]:"").replace(/\s+([!?.,])/g,"$1").replace(/\s{2,}/g," ").trim();
+  const fill=(s,o)=>String(s||"").replace(/\{(\w+)\}/g,(m,k)=>o&&o[k]!=null&&o[k]!==""?o[k]:"").replace(/\s+([!?.,])/g,"$1").replace(/\s{2,}/g," ").replace(/\b1 Wörter\b/g,"1 Wort").replace(/\b1 more words\b/g,"1 more word").trim();
   const norm=t=>" "+String(t||"").toLowerCase().replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim()+" ";
   function lev(a,b){ if(a===b) return 0; const m=a.length,n=b.length; if(Math.abs(m-n)>2) return 9; let p=Array.from({length:n+1},(_,j)=>j); for(let i=1;i<=m;i++){ const c=[i]; for(let j=1;j<=n;j++) c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1)); p=c; } return p[n]; }
   const near=(w,k)=>w===k||(k.length>=5&&w.length>=4&&lev(w,k)<=(k.length>=8?2:1));

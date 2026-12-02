@@ -14,7 +14,7 @@
   let C=null, A=null, busy=false;
   const DEF={klein:[],gross:[],saetze:{},kleinMax:250,grossMax:1000,grossNachWoertern:5,maxOffen:10,karten:3,autoKarten:6,taler:{klein:100,gross:500}};
   const cfg=async()=>{ if(C) return C; try{ C=Object.assign({},DEF,await fetch("config/wuensche.json",{cache:"no-cache"}).then(r=>r.json())); }catch(e){ C=Object.assign({},DEF); } return C; };
-  const fill=(s,o)=>String(s||"").replace(/\{(\w+)\}/g,(m,k)=>o&&o[k]!=null?o[k]:m);
+  const fill=(s,o)=>String(s||"").replace(/\{(\w+)\}/g,(m,k)=>o&&o[k]!=null?o[k]:m).replace(/\b1 Wörter\b/g,"1 Wort").replace(/\b1 more words\b/g,"1 more word");
   const S=(k,o)=>{ const s=(C.saetze||{})[k]; return s?fill(EN()?s.en:s.de,o):""; };
   const on=()=>{ try{ return localStorage.getItem("luno.wunsch.aus")!=="1"; }catch(e){ return true; } };
   const st=()=>A&&A.store, get=(k,d)=>{ const v=st()&&st().get(k,d); return v==null?d:v; }, set=(k,v)=>st()&&st().set(k,v);

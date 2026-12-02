@@ -1,19 +1,19 @@
 /* MynaLingua – Laute statt Buchstabennamen (Lautieren)
-   - Jeder Buchstabe wird als Laut gesprochen: «mmm» statt «Emm», «sss» statt «Ess».
+   - Jeder Buchstabe wird als Laut gesprochen – genau EINMAL, kurz und klar («m» statt «Emm», «s» statt «Ess»), über Lautschrift (IPA), nie gedehnt.
    - Laut-Gruppen zählen als EIN Laut: DE Sch, Ch, Ei, Au, Eu, Äu, Ie, Pf, Qu, Sp/St am Wortanfang; EN sh, ch, th, ck, ng, ee, oo, ai, oa, qu.
    - Für jeden Laut eine eigene Audiodatei (audio/<sprache>/laut-<name>.mp3, erzeugt mit tools/audio/make-audio.mjs über IPA);
-     ohne Datei spricht die Gerätestimme den Ersatztext («mmm», «bö» …).
+     ohne Datei spricht die Gerätestimme den Ersatztext («m», «bö» …).
    - Elternbereich: Schalter «Buchstabennamen zusätzlich zeigen» (Standard: aus) → localStorage luno.namen
    Laut.say(c) · Laut.unitAt(word,i) · Laut.units(word) · Laut.hear(c) · Laut.namen() · Laut.LIST */
 (function(){
   const lang=()=>(window.I18N&&window.I18N.lang)||"de";
   /* [Taste, Ersatztext für die Gerätestimme, IPA für die Audiodatei, Dateiname] */
-  const DE={A:["a","aː"],B:["bö","bə"],C:["k","kə"],D:["dö","də"],E:["e","eː"],F:["fff","fː"],G:["gö","ɡə"],H:["hhh","h"],I:["i","iː"],J:["jö","jə"],K:["kö","kə"],L:["lll","lː"],M:["mmm","mː"],N:["nnn","nː"],O:["o","oː"],
-    P:["pö","pə"],Q:["kw","kv"],R:["rrr","ʁː"],S:["sss","sː"],T:["tö","tə"],U:["u","uː"],V:["fff","fː"],W:["www","vː"],X:["ks","ks"],Y:["ü","yː"],Z:["ts","ts"],"Ä":["ä","ɛː"],"Ö":["ö","øː"],"Ü":["ü","yː"],"ß":["sss","sː"],
-    SCH:["sch","ʃː"],CH:["ch","çː"],EI:["ei","aɪ"],AU:["au","aʊ"],EU:["eu","ɔʏ"],"ÄU":["eu","ɔʏ"],IE:["ie","iː"],PF:["pf","pf"],QU:["kw","kv"],SP:["schp","ʃp"],ST:["scht","ʃt"]};
-  const EN={A:["a","æ"],B:["buh","bə"],C:["k","k"],D:["duh","də"],E:["eh","ɛ"],F:["fff","fː"],G:["guh","ɡə"],H:["hhh","h"],I:["ih","ɪ"],J:["juh","dʒə"],K:["k","k"],L:["lll","lː"],M:["mmm","mː"],N:["nnn","nː"],O:["o","ɒ"],
-    P:["puh","pə"],Q:["kw","kw"],R:["rrr","ɹː"],S:["sss","sː"],T:["tuh","tə"],U:["uh","ʌ"],V:["vvv","vː"],W:["wuh","wə"],X:["ks","ks"],Y:["yuh","jə"],Z:["zzz","zː"],
-    SH:["sh","ʃː"],CH:["ch","tʃ"],TH:["th","θ"],CK:["k","k"],NG:["ng","ŋ"],EE:["ee","iː"],OO:["oo","uː"],AI:["ai","eɪ"],OA:["oa","oʊ"],QU:["kw","kw"]};
+  const DE={A:["a","aː"],B:["bö","bə"],C:["k","kə"],D:["dö","də"],E:["e","eː"],F:["f","f"],G:["gö","ɡə"],H:["h","h"],I:["i","iː"],J:["jö","jə"],K:["kö","kə"],L:["l","l"],M:["m","m"],N:["n","n"],O:["o","oː"],
+    P:["pö","pə"],Q:["kw","kv"],R:["r","ʁ"],S:["s","s"],T:["tö","tə"],U:["u","uː"],V:["f","f"],W:["w","v"],X:["ks","ks"],Y:["ü","yː"],Z:["ts","ts"],"Ä":["ä","ɛː"],"Ö":["ö","øː"],"Ü":["ü","yː"],"ß":["s","s"],
+    SCH:["sch","ʃ"],CH:["ch","ç"],EI:["ei","aɪ"],AU:["au","aʊ"],EU:["eu","ɔʏ"],"ÄU":["eu","ɔʏ"],IE:["ie","iː"],PF:["pf","pf"],QU:["kw","kv"],SP:["schp","ʃp"],ST:["scht","ʃt"]};
+  const EN={A:["a","æ"],B:["buh","bə"],C:["k","k"],D:["duh","də"],E:["eh","ɛ"],F:["f","f"],G:["guh","ɡə"],H:["h","h"],I:["ih","ɪ"],J:["juh","dʒə"],K:["k","k"],L:["l","l"],M:["m","m"],N:["n","n"],O:["o","ɒ"],
+    P:["puh","pə"],Q:["kw","kw"],R:["r","ɹ"],S:["s","s"],T:["tuh","tə"],U:["uh","ʌ"],V:["v","v"],W:["wuh","wə"],X:["ks","ks"],Y:["yuh","jə"],Z:["z","z"],
+    SH:["sh","ʃ"],CH:["ch","tʃ"],TH:["th","θ"],CK:["k","k"],NG:["ng","ŋ"],EE:["ee","iː"],OO:["oo","uː"],AI:["ai","eɪ"],OA:["oa","oʊ"],QU:["kw","kw"]};
   const GROUPS={de:["SCH","ÄU","CH","EI","AU","EU","IE","PF","QU"],en:["SH","CH","TH","CK","NG","EE","OO","AI","OA","QU"]};
   const START={de:["SP","ST"],en:[]};
   const T=()=>lang()==="en"?EN:DE;
