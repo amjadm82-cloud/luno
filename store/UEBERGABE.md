@@ -1,8 +1,47 @@
 # MynaLingua – Übergabe Store-Version
 
-Stand: 02.12.2026 · Repository: amjadm82-cloud/luno · Bundle ID: `com.medisonia.mynalingua` · Anbieter: Medisonia GmbH, Basel
+Stand: 03.12.2026 (Gesamt-Bauauftrag vom 02.12.) · Repository: amjadm82-cloud/luno · Bundle ID: `com.medisonia.mynalingua` · Anbieter: Medisonia GmbH, Basel
 
-## 1. Was fertig ist
+## 0. Gesamt-Bauauftrag 02.12.2026 – Übersicht
+
+### Gebaut
+| Teil | Was |
+|---|---|
+| **0 Fehler (Ryan)** | Ursache des «Figur hängt fest»: Lag der Finger beim Aufgehen eines Fensters (Wunsch, Laden, Mikrofon …) auf dem Steuerkreuz, kam das Loslassen nie im Spiel an – danach reagierte die Figur auf keine neue Berührung. Behoben (Loslassen wird überall abgefangen) + nach JEDEM Fenster wird die Steuerung freigegeben. Wunsch-Stern-Knopf oben öffnet immer «Meine Wünsche». Mikrofon: nichts gehört → «Ich hab dich nicht gehört, nochmal?», nie hängen (max. 8 s). Knopf «Ich stecke fest» und Sicherheitsnetz bleiben. |
+| **1 Wunsch-Stern neu** | Grosser Wunsch nach 5 Wörtern (`config/wuensche.json` → `grossNachWoertern`). Myna sagt ehrlich «… gehört dir!». Zu gross → «Wow, das ist ein grosser Wunsch! Sag noch X Wörter, dann gehört er dir.», gemerkt, Fortschritt oben (🌟 3/5), automatisch erfüllt. Taler: genau die gesagte Zahl (Ziffern + Zahlwörter DE/EN), Grenze klein 250 / gross 1000 mit ehrlichem Angebot (Ja/Nein). «Ich will ein Auto» / «free car» → «Welches Auto?» mit Karten. Füllwörter und ähnliche Wörter werden toleriert. «Alles» → «Such dir eine Sache aus!». |
+| **2 Myna redet wieder** | Start: «Hallo Ryan! Was willst du heute spielen?» → «Rennen», «Länder», «Fussball», «Bank», «Skaten» … bringt das Kind hin (in der Block-Welt direkt vor die Tür). Im Spiel Knopf «🐦 Myna»: feste Fragen (Taler, Was kann ich kaufen, Wo ist … mit Pfeil, Hilf mir, Wort nochmal, Wie geht das Spiel, Wunsch, Witz, Hallo …). Nur feste Sätze (`config/myna-gespraech.json`), kein Internet. Unbekannt: «Das weiss ich noch nicht. Frag Mama oder Papa!» (nur Zähler, im Elternbereich sichtbar). Eltern-Schalter «Myna spricht mit dem Kind». |
+| **3 Laute nur einmal** | Lautschrift ohne Dehnung, keine «langsam»-Betonung mehr, Ersatztexte «m», «s» statt «mmm», «sss». Alle Laut-Dateien DE/EN neu erzeugt, Hörproben neu: `store/laute-alle-de.mp3`, `store/laute-alle-en.mp3` (vor jedem Laut «Buchstabe M.»), Liste `store/laute-pruefen.md`. Alle neuen Myna-Sätze (Wunsch, Gespräch, neue Spiele) werden vom Workflow «Audio» automatisch erzeugt. |
+| **4 Ein Abo** | Geprüft: nur «MynaLingua Familie» (CHF 10/60, 7 Tage gratis), 2 Kinder / 2 Geräte; keine Plus/Max-Reste mehr (auch `firestore.rules`). Weitere Kinder: weiteres Konto + Familien-Code/Beitrittsanfrage. |
+| **5 Logo** | Neues Logo und App-Symbol in allen Grössen, Startbild, Favicon, Feature-Grafik (siehe unten). |
+| **6 Store-Release** | Firebase `mynalingua-eeba3`, Secrets, `release.yml` (1 Knopf), `store/RELEASE.md`, Screenshots, Store-Texte. Nebenbei: Android-Testbuild war seit dem Release-Teil kaputt (Versionszeile) – behoben. |
+| **7.1 Rechen-Rennen** | Im Autorennen Modus «Rechnen»: Rechnung mit Punkten, Myna liest vor, 3 Zahlen-Tore, Turbo (unter 4 s stärker), falsches Tor = kurz langsamer + Lösung; Stufen bis 5 / bis 10 / bis 20 / Minus bis 10, nächste ab 80 %; zu zweit gleiche Rechnungen. |
+| **7.2 Tier-Duell** | Schild «Tier-Duell» → 3D-Fernsehstudio mit Riesen-Bildschirm und 2 Bahnen à 10 Feldern; Pakete Tiere, Flaggen, Früchte & Gemüse, Fahrzeuge (je 30, `config/duell.json`, Französisch vorbereitet); gegen Myna (antwortet nach 3–6 s), max. 8 s pro Bild; zu zweit auf einem Gerät als Tipp-Duell; Sieger Pokal + 20, Zweiter 10 Taler. |
+| **7.3 Skate** | Begehbarer Skateshop (Board-Wand, Helme/Schuhe/Schoner, Spiegel, Verkäufer, Pokalregal, Test-Rampe), Board-Vorschau dreht sich mit Sternen, 6 Boards bis Myna-Board 900 (Kickflip), Farbe/Sticker gestalten. Skate-Strasse: Häuser, Rampen, Tag/Abend, wischen/springen/ducken, Buchstaben über den Spuren, 10 Wörter pro Lauf, Pokal alle 5. |
+| **7.4 Fussball** | Fussballplatz → 3D-Stadion mit Tor, Netz, freundlichem Torwart, winkendem Publikum, Flutlicht, Anzeigetafel; Buchstaben im Tor antippen (Stufe 2: 4), richtig = Tor + Jubel + 5 Taler, falsch = lustige Parade (kein Abzug), nach 2 Fehlschüssen leuchtet der richtige; Wort sagen = +15; Runde 5 Wörter. |
+| **7.5 Pokale** | Bronze, Silber, Gold, Myna-Pokal (Gold in 3 Spielen). Pokalregal im Profil («Meine Figur» → 🏆) und im Skateshop (3D). Alle Taler in einem Konto. |
+| **7.6 Myna-Bank** | 3D-Bank mit Säulen, Glastür (geht auf), Leuchtschild; Knopf «Rein» → hineinlaufen; Marmor, Schalter mit Angestellter, Tresor, Geldautomat, Uhr, Kunden. Geld holen (5 Aufgaben, +5 Taler), Sparen («aus 1 werden 2», morgen oder nach 10 Aufgaben, 1 Einlage, max. 1000), Sparbuch mit Geldberg, Abholen mit Taler-Regen, Kontostand (`config/bank.json`). |
+| **7.7 Autos** | 16 neue Autos (8 lustige, 8 VIP ab 600) + Gold-Limousine als VIP, Effekte (Glitzer, Melodie-Hupe, Sterne-/Blasen-/Regenbogen-Auspuff, schweben/schwimmen/fliegen), alle im Rennen fahrbar, Lack/Felgen, als Wunsch erkennbar (`config/autos.json`). |
+| **Begehbare Läden** | Autohaus (Showroom mit allen Autos auf Podesten, VIP-Bereich mit rotem Teppich, Kordel, Scheinwerfern), Mond-Markt (Regale, Kasse), Bank, Skateshop: Figur läuft durch die Tür hinein und steht beim Verlassen wieder davor. |
+
+### Getestet (simuliert im Browser, ohne echte Geräte)
+- `sPopups.js`: Steuerung nach jedem Fenster frei – alter Stand 12 Fehler, neu 15/15 ok. `sStuck.js`: 59 Durchläufe ok.
+- `sWunsch2.js`: «1000 Taler» → Grenze 250 erklärt, genau 250; «ich will ein Auto» → Auswahl → Auto gehört dem Kind; UFO gemerkt → nach 5 Wörtern automatisch da; grosser Wunsch «tausend Taler» → genau 1000; «alles» → eine Sache; Wunsch-Stern-Knopf zeigt Fortschritt.
+- `sGespraech.js` im Flugmodus: Startfrage mit Namen, «Länder» → Länder-Spiel, «Rennen» → Block-Welt + Rennen, «Wo ist das Autohaus?» → Pfeil, Taler/Kaufen/Witz/Hilfe/Wort nochmal, unbekannte Frage → «Frag Mama oder Papa» + Zähler; **0 Internet-Anfragen**.
+- `sBank.js`, `sLaeden.js`, `sFussball.js` (22 Tore, Gold), `sRechnen.js` (6/6, Stufe 2 frei), `sDuell.js` (Myna und zu zweit), `sSkate.js` (6 Wörter, Pokal), Auto-Modelle (alle 17 neuen ohne Fehler), Laute: alle neu erzeugt.
+- Wiederholt am Schluss, alle ohne Fehler: `sStuck` (59), `sPopups` (15/15), `sWunsch2`, `sBank`, `sLaeden`, `sFussball`, `sDuell`, `sSkate`, `sGespraech` (0 Internet-Anfragen), `sAbo` (nur 1 Abo, 3. Profil/Gerät gesperrt, keine Plus/Max-Reste), `sLaender` (Flugmodus, 0 externe Anfragen), `final.js` (2 Spieler im Familienraum: Fahren, Laden, Nacht, Mehrspieler-Sicht).
+
+### Offen
+- **Laute anhören (Ryan):** `store/laute-alle-de.mp3` / `-en.mp3`. Auffällig in der Prüfung (zwei Teile hörbar): DE «sch», EN «ch», «th», «h» – bitte gezielt anhören; falsche Laute melden, dann passe ich die Lautschrift an.
+- **Mehrspieler für die neuen Spiele:** Rennen/Rechen-Rennen gehen zu zweit über Geräte; Tier-Duell, Fussball (abwechselnd) und Skate laufen zu zweit bisher nur **auf einem Gerät** bzw. allein. Über zwei Geräte (Host per Zeitstempel) ist noch nicht gebaut.
+- **Französisch:** im Tier-Duell vorbereitet (`fr` in `config/duell.json`); im Lernplan noch nicht.
+- **Release-Workflow** wurde noch nie auf GitHub gestartet (würde Tag v1.0.0 + GitHub-Release anlegen) – erst starten, wenn die Secrets drin sind.
+- Flüssigkeit auf echtem iPhone/iPad prüfen (Autohaus zeigt alle 37 Autos gleichzeitig).
+
+### Später (nicht gebaut)
+- Sichere Myna, die echte Wissensfragen beantwortet (strenger Kinderfilter, nur von Eltern einschaltbar).
+- Zins-Rechnen als Stufe im Rechen-Rennen. Tier-Rätsel, Farben, Zählen, Reime ohne KI neu bauen (`store/spiele-ohne-ki-vorschlag.md`). Mundbild-Clips. Eigener Mehrspieler-Server (PeerJS + TURN in der Schweiz).
+
+## 1. Was fertig ist (früher)
 
 | Bereich | Stand |
 |---|---|
@@ -22,7 +61,7 @@ Stand: 02.12.2026 · Repository: amjadm82-cloud/luno · Bundle ID: `com.medisoni
 | **Sprache** | Deutsch ist immer Standard, auch auf einem englischen Gerät. Knopf DE \| EN, Sprache pro Kinderprofil. |
 | **Faire Punkte** | Den Knopf «Ich hab es gesagt» gibt es nicht mehr. Punkte, Taler, Bonuszeit und Boost gibt es nur bei erkannter richtiger Aussprache. Ohne Mikrofon kommt eine Prüf-Aufgabe: richtiges Bild, richtigen Buchstaben oder die richtige Reihenfolge antippen. |
 | **Suchwort** | Bild und ganzes Wort stehen immer oben, der gesuchte Laut ist farbig. Myna sagt «Schwester … sch». Wiederholung nach 8 s, höchstens 3-mal. Myna-Knopf «Nochmal hören». Am Schluss das ganze Wort sprechen. |
-| **Laute** | «mmm», «sss» statt Buchstabennamen. Laut-Gruppen Sch, Ch, Ei, Au, Eu, Äu, Ie, Pf, Qu, Sp/St (EN: sh, ch, th …). Eltern-Schalter «Buchstabennamen zusätzlich zeigen». |
+| **Laute** | Laute statt Buchstabennamen, jeder Laut genau einmal («m», «s», «sch»). Laut-Gruppen Sch, Ch, Ei, Au, Eu, Äu, Ie, Pf, Qu, Sp/St (EN: sh, ch, th …). Eltern-Schalter «Buchstabennamen zusätzlich zeigen». |
 | **Lernplan** | Stufe 0 Laute, Stufe 1 mit 10 Themen à 10 Wörtern + 10 Sätzen (DE/EN). Ziehen wie Karten. «Sitzt» nach 3× richtig an 2 Tagen. Nächste Stufe ab 80 %. Stufen 2–4 als Vorschlag. |
 | **Taler, UFO, Fliegen** | 5 Taler pro Wort, 15 pro Satz, 15 pro fertigem Wort. UFO kostet 600. Alles, was fliegt, hebt wirklich ab. Beträge in `config/spiel.json`. |
 | **Gratis / Abo** | Gratis: Block-Welt mit Läden und Autos, 10 Wörter pro Sprache, bis 2 Kinderprofile. Abo «MynaLingua Familie» (siehe oben). Kauf in der App oder auf mynalingua.com/konto.html. Ein Elternkonto gilt für alles. |
