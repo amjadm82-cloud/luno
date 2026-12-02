@@ -1,0 +1,264 @@
+{
+ "_info": "Autos im Autohaus (Gesamtauftrag 7.7): Preis in Mond-Talern und VIP-Bereich. Aussehen und Fahrwerte stehen im Spiel-Code. Nur Spielgeld, keine echten Marken.",
+ "autos": [
+  {
+   "id": "buggy",
+   "name": "Mond-Mini",
+   "e": "🚙",
+   "preis": 0,
+   "vip": false
+  },
+  {
+   "id": "roller",
+   "name": "Raketen-Roller",
+   "e": "🛴",
+   "preis": 80,
+   "vip": false
+  },
+  {
+   "id": "flitzer",
+   "name": "Sternen-Flitzer",
+   "e": "🏎️",
+   "preis": 200,
+   "vip": false
+  },
+  {
+   "id": "truck",
+   "name": "Mond-Truck",
+   "e": "🚚",
+   "preis": 0,
+   "vip": false
+  },
+  {
+   "id": "racer",
+   "name": "Blitz-Racer",
+   "e": "⚡",
+   "preis": 350,
+   "vip": false
+  },
+  {
+   "id": "limo",
+   "name": "Gold-Limousine",
+   "e": "👑",
+   "preis": 600,
+   "vip": true
+  },
+  {
+   "id": "rally",
+   "name": "Wüsten-Rallye",
+   "e": "🏜️",
+   "preis": 300,
+   "vip": false
+  },
+  {
+   "id": "dragon",
+   "name": "Drachen-Wagen",
+   "e": "🐉",
+   "preis": 600,
+   "vip": false
+  },
+  {
+   "id": "plane",
+   "name": "Propeller-Flieger",
+   "e": "✈️",
+   "preis": 450,
+   "vip": false
+  },
+  {
+   "id": "kombi",
+   "name": "Familien-Kombi",
+   "e": "🚗",
+   "preis": 60,
+   "vip": false
+  },
+  {
+   "id": "kart",
+   "name": "Mond-Kart",
+   "e": "🏎️",
+   "preis": 90,
+   "vip": false
+  },
+  {
+   "id": "strand",
+   "name": "Strand-Buggy",
+   "e": "🏖️",
+   "preis": 220,
+   "vip": false
+  },
+  {
+   "id": "blitz",
+   "name": "Blitz-Renner",
+   "e": "⚡",
+   "preis": 380,
+   "vip": false
+  },
+  {
+   "id": "pickup",
+   "name": "Mini-Pickup",
+   "e": "🛻",
+   "preis": 90,
+   "vip": false
+  },
+  {
+   "id": "icecream",
+   "name": "Eiswagen",
+   "e": "🍦",
+   "preis": 150,
+   "vip": false
+  },
+  {
+   "id": "police",
+   "name": "Polizei-Streife",
+   "e": "🚓",
+   "preis": 220,
+   "vip": false
+  },
+  {
+   "id": "fire",
+   "name": "Feuerwehr",
+   "e": "🚒",
+   "preis": 260,
+   "vip": false
+  },
+  {
+   "id": "suv",
+   "name": "Diamant-SUV",
+   "e": "💎",
+   "preis": 400,
+   "vip": false
+  },
+  {
+   "id": "monster",
+   "name": "Monster-Truck",
+   "e": "🦖",
+   "preis": 500,
+   "vip": false
+  },
+  {
+   "id": "hyper",
+   "name": "Kristall-Hyper",
+   "e": "🔷",
+   "preis": 800,
+   "vip": false
+  },
+  {
+   "id": "ufo",
+   "name": "Ufo-Gleiter",
+   "e": "🛸",
+   "preis": 600,
+   "vip": false
+  },
+  {
+   "id": "banane",
+   "name": "Bananen-Flitzer",
+   "e": "🍌",
+   "preis": 150,
+   "vip": false
+  },
+  {
+   "id": "hotdog",
+   "name": "Hotdog-Mobil",
+   "e": "🌭",
+   "preis": 180,
+   "vip": false
+  },
+  {
+   "id": "pudding",
+   "name": "Wackelpudding-Auto",
+   "e": "🍮",
+   "preis": 220,
+   "vip": false
+  },
+  {
+   "id": "pinguin",
+   "name": "Pinguin-Kühlwagen",
+   "e": "🐧",
+   "preis": 260,
+   "vip": false
+  },
+  {
+   "id": "dino",
+   "name": "Dino-Jeep",
+   "e": "🦕",
+   "preis": 320,
+   "vip": false
+  },
+  {
+   "id": "wanne",
+   "name": "Badewannen-Auto",
+   "e": "🛁",
+   "preis": 380,
+   "vip": false
+  },
+  {
+   "id": "pizza",
+   "name": "Pizza-Lieferwagen",
+   "e": "🍕",
+   "preis": 450,
+   "vip": false
+  },
+  {
+   "id": "schnecke",
+   "name": "Schnecken-Mobil",
+   "e": "🐌",
+   "preis": 120,
+   "vip": false
+  },
+  {
+   "id": "hai",
+   "name": "Hai-Auto",
+   "e": "🦈",
+   "preis": 700,
+   "vip": true
+  },
+  {
+   "id": "giraffe",
+   "name": "Giraffen-Truck",
+   "e": "🦒",
+   "preis": 800,
+   "vip": true
+  },
+  {
+   "id": "sofa",
+   "name": "Sofa-Rakete",
+   "e": "🛋️",
+   "preis": 1000,
+   "vip": true
+  },
+  {
+   "id": "einhorn",
+   "name": "Regenbogen-Einhorn-Wagen",
+   "e": "🦄",
+   "preis": 1200,
+   "vip": true
+  },
+  {
+   "id": "diamant",
+   "name": "Diamant-Sportwagen",
+   "e": "💎",
+   "preis": 1500,
+   "vip": true
+  },
+  {
+   "id": "megamonster",
+   "name": "Mega-Monster-Truck",
+   "e": "🦖",
+   "preis": 1800,
+   "vip": true
+  },
+  {
+   "id": "wolke",
+   "name": "Wolken-Cabrio",
+   "e": "☁️",
+   "preis": 2200,
+   "vip": true
+  },
+  {
+   "id": "jet",
+   "name": "Myna-VIP-Jet-Auto",
+   "e": "🐦",
+   "preis": 3000,
+   "vip": true
+  }
+ ]
+}

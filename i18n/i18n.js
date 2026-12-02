@@ -19,7 +19,8 @@
     if(I.cache.size>8000) I.cache.clear(); I.cache.set(s,out); return out; };
   async function get(f){ try{ const r=await fetch("i18n/"+f,{cache:"no-cache"}); if(!r.ok) throw 0; return await r.json(); }catch(e){ return null; } }
   I.ready=(async()=>{
-    let [ui,words,game]=await Promise.all([get("ui-"+L+".json"),get("words-"+L+".json"),fetch("config/spiel.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>({}))]);
+    let [ui,words,game,autos]=await Promise.all([get("ui-"+L+".json"),get("words-"+L+".json"),fetch("config/spiel.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>({})),fetch("config/autos.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>({}))]);
+    window.MYNA_AUTOS=(autos&&autos.autos)||[];
     window.MYNA_GAME=game||{};
     if(!words) words=await get("words-de.json"); window.WL=words||{};
     const d={}; if(ui) for(const k in ui){ if(k[0]!=="_" && typeof ui[k]==="string" && ui[k]!==k) d[k]=ui[k]; } I.dict=d;
