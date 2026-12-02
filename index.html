@@ -343,7 +343,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
     <label for="p-lang">🌐 Sprache · Language</label>
     <select id="p-lang"><option value="de">Deutsch</option><option value="en">English</option></select>
     <label class="chk"><input type="checkbox" id="p-namen"> 🔤 Buchstabennamen zusätzlich zeigen</label>
-    <label class="chk"><input type="checkbox" id="p-wunsch"> ⭐ Wunsch-Stern nach jedem richtig gesprochenen Wort</label>
+    <label class="chk"><input type="checkbox" id="p-gespraech"> 🐦 Myna spricht mit dem Kind</label><label class="chk"><input type="checkbox" id="p-wunsch"> ⭐ Wunsch-Stern nach jedem richtig gesprochenen Wort</label>
     <label class="chk"><input type="checkbox" id="p-tilt"> 🏎️ Autorennen: Lenken durch Kippen des Tablets</label>
     <label for="p-volfx">🔊 Lautstärke Geräusche</label><input id="p-volfx" type="range" min="0" max="100" step="5">
     <label for="p-volvoice">🗣️ Lautstärke Myna-Stimme</label><input id="p-volvoice" type="range" min="0" max="100" step="5">
@@ -361,7 +361,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
 <script src="js/native.js"></script>
 <script src="i18n/i18n.js"></script>
 <script src="js/lernplan.js"></script><script src="js/laute.js"></script><script src="js/pruef.js"></script><script src="js/figur.js"></script><script src="js/rennen.js"></script><script src="js/laeufer.js"></script>
-<script src="js/mundbild.js"></script><script src="js/wunsch.js"></script>
+<script src="js/mundbild.js"></script><script src="js/wunsch.js"></script><script src="js/gespraech.js"></script>
 <script>
 (async () => { await I18N.ready; const WL=window.WL, T=I18N.t, LANG=I18N.lang, GC=window.MYNA_GAME||{}, TAL=Object.assign({wortGesprochen:5,satzGesprochen:15,alphabetFertig:15,wortBaum:20},GC.taler||{});
   const $ = s => document.querySelector(s);
@@ -510,7 +510,13 @@ dialog p{margin:0 0 12px;color:#5a5296}
     if(awaitingWord){ const words=String(text).replace(/[^A-Za-zÄÖÜäöüß\s]/g," ").trim().split(/\s+/).filter(w=>w.length>=2);
       if(words.length && words.length<=3){ const w=words[words.length-1]; awaitingWord=false; if(wordMode==="rennen") startRace(w); else if(wordMode==="karussell") startRing(w); else if(wordMode==="lauf") startRun(w); else if(wordMode==="ballons") startBalloons(w); else if(wordMode==="robo") startRobo(w); else startFlight(w); return; }
       awaitingWord=false; }
-    renderChoices([]); mynaEcho(text); }
+    renderChoices([]); if(window.MynaTalk&&MynaTalk.on()) mynaHome(text); else mynaEcho(text); }
+  /* Myna redet mit dem Kind (feste Sätze, kein Internet): Spiel nennen → Myna bringt es hin; Fragen aus der festen Liste */
+  async function mynaHome(text){ await MynaTalk.ready(); const m=MynaTalk.understand(text,"home"); window.__mynaLast=m.typ+":"+(m.z?m.z.id:m.f?m.f.id:"");
+    const ctx={name:cfg.name||"",taler:window.Figur?Figur.taler():0}; if(m.typ==="frage"&&m.f.id==="wunsch"&&window.Wunsch&&Wunsch.fortschritt) { const f=Wunsch.fortschritt(); ctx.n=f.need-f.have; }
+    const t=MynaTalk.answer(m,ctx); setBubble(t); app.classList.add("happy"); setTimeout(()=>app.classList.remove("happy"),1100); window.__mynaAnswer=t;
+    if(m.typ==="ziel"){ const z=m.z; await Promise.race([speak(t),new Promise(r=>setTimeout(r,3000))]); if(z.ort) window.__rgZiel=z.ort; startGame(z.spiel); return; }
+    speak(t); }
   // remove links, file names and source notes before showing/speaking
   let pendingSpell=null, awaitingWord=false, lastImageWord="";
   const WORDS_SHORT=WL.WORDS_SHORT;
@@ -1634,6 +1640,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
   .rg-tools{top:146px;flex-direction:row;left:12px}.rg-tool{height:44px;min-width:56px;font-size:.75rem}.rg-word b{font-size:1.4rem}.rg-word span{min-width:28px;height:36px;font-size:1.3rem;line-height:30px}
   .rg-btn{width:66px;height:66px;font-size:1.7rem}.rg-btn.sword{width:78px;height:78px}.rg-btn.mic{width:74px;height:74px}.rg-joy{width:130px;height:130px}.rg-drive{bottom:84px;font-size:1.2rem;padding:8px 20px}.rg-site{bottom:140px}.rg-boost{bottom:170px}.rg-michint{bottom:120px;right:140px;font-size:.9rem}
   .rg-time .rg-tbig{font-size:1.6rem}.rg-time{min-width:120px;padding:4px 12px}.rg-help{width:54px;height:54px;font-size:1.3rem}.rg-info{font-size:.85rem;padding:5px 10px;bottom:6px}.rg-pal{bottom:44px}.rg-pal button{width:40px;height:40px} }
+#rg-myna{background:#219EBCdd}.rg-dogbtn.on{background:#5ee6c4!important;color:#123;animation:wsPulse 1s infinite}
 .rg-dogbtn{pointer-events:auto;height:44px;border-radius:22px;border:3px solid #fff;background:#000a;color:#fff;font:900 .85rem Nunito,sans-serif;padding:0 10px;margin-top:10px}
 .rg-zoomfix{position:fixed;z-index:9999;display:flex;align-items:center;justify-content:center;background:#0b1640cc;pointer-events:auto}
 .rg-zoomfix .box{background:#fffdf5;color:#2a2160;border-radius:22px;padding:18px 22px;text-align:center;font:800 18px Nunito,sans-serif;max-width:90%;box-shadow:0 6px 0 #0005}
@@ -1685,7 +1692,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
     let root=$("#rg"); if(root) root.remove(); root=document.createElement("div"); root.id="rg"; document.body.append(root);
     root.innerHTML='<div class="rg-loading">🧱 Die Block-Welt lädt …</div>';
     const ok=await rgLoadThree(); if(!ok||!window.THREE){ root.innerHTML='<div class="rg-loading">Die 3D-Welt konnte nicht laden. Bitte Internet prüfen.<br><br><button class="rg-close" onclick="document.getElementById(\'rg\').remove()">✕</button></div>'; return; }
-    root.innerHTML=`<div class="rg-top"><div class="rg-word" id="rg-word"></div><div class="rg-mid"><div class="rg-time" id="rg-time"></div><div class="rg-hearts" id="rg-hearts"></div><div class="rg-boss" id="rg-boss" hidden></div></div><div class="rg-right"><button class="rg-dogbtn" id="rg-dog"></button><button class="rg-dogbtn" id="rg-unstuck" title="Ich stecke fest">🆘 Ich stecke fest</button><button class="rg-dogbtn" id="rg-wish" hidden>⭐ 0</button><button class="rg-help" id="rg-help">🛟<small>Hilfe</small></button><button class="rg-close" id="rg-close">✕</button></div></div>
+    root.innerHTML=`<div class="rg-top"><div class="rg-word" id="rg-word"></div><div class="rg-mid"><div class="rg-time" id="rg-time"></div><div class="rg-hearts" id="rg-hearts"></div><div class="rg-boss" id="rg-boss" hidden></div></div><div class="rg-right"><button class="rg-dogbtn" id="rg-dog"></button><button class="rg-dogbtn" id="rg-myna" title="Mit Myna reden">🐦 Myna</button><button class="rg-dogbtn" id="rg-unstuck" title="Ich stecke fest">🆘 Ich stecke fest</button><button class="rg-dogbtn" id="rg-wish" hidden>⭐ 0</button><button class="rg-help" id="rg-help">🛟<small>Hilfe</small></button><button class="rg-close" id="rg-close">✕</button></div></div>
       <div class="rg-taler" id="rg-taler"></div><div class="rg-bars" id="rg-bars"><div class="b food"><span>🍎</span><i><b id="rg-food"></b></i></div><div class="b drink"><span>💧</span><i><b id="rg-drink"></b></i></div></div><div class="rg-talk" id="rg-talk" hidden></div><div class="rg-michint" id="rg-michint" hidden></div><div class="rg-boost" id="rg-boost" hidden></div>
       <div class="rg-banner" id="rg-banner" style="opacity:0"></div>
       <button class="rg-drive" id="rg-drive" hidden></button><button class="rg-drive rg-site" id="rg-site" hidden></button><button class="rg-next" id="rg-next" hidden>▶️ Nächste Runde</button>
@@ -2354,6 +2361,32 @@ dialog p{margin:0 0 12px;color:#5a5296}
       if(bunny){ const pp=player.position, tx=pp.x-Math.sin(S.faceYaw||0)*1.6-1, tz=pp.z-Math.cos(S.faceYaw||0)*1.6, dx=tx-bunny.position.x, dz=tz-bunny.position.z, d=Math.hypot(dx,dz);
         if(d>25) bunny.position.set(tx,0,tz); else if(d>.4){ const sp=Math.min(d,dt*Math.max(4,d*2)); bunny.position.x+=dx/d*sp; bunny.position.z+=dz/d*sp; bunny.rotation.y=Math.atan2(dx,dz); bunny.position.y=Math.abs(Math.sin(performance.now()/120))*.25; } else bunny.position.y=0; } }
     function wishHUD(){ const b=$("#rg-wish"); if(!b||!window.Wunsch) return; b.hidden=!Wunsch.on(); const f=Wunsch.fortschritt(), n=Wunsch.offen(); b.innerHTML="⭐ "+(n?"<b>"+n+"</b> · ":"")+"🌟 "+f.have+"/"+f.need+(f.gemerkt?" "+f.gemerkt.e:""); b.title=LANG==="en"?"My wishes":"Meine Wünsche"; }
+    /* ---------- Myna redet mit dem Kind (js/gespraech.js – nur feste Sätze, kein Internet) ---------- */
+    function goTo(id){ const d=DOORS[id]; if(!d) return false; if(S.drive) exitCar(true); placeSafe(d[0],d[1]+3); S.yaw=0; resetMove("Myna bringt dich hin");
+      setTimeout(()=>{ if(!S.on) return; if(id==="race") startRace(); else if(id==="castle") castleUI(); else if(id==="sweets"||id==="carshop") shopUI(id); else if(S.openSite) S.openSite(id); },700); return true; }
+    S.goTo=goTo;
+    function guideTo(id){ const d=DOORS[id]; if(!d) return false; if(S.guide){ scene.remove(S.guide.m); S.guide=null; }
+      const m=new T.Group(); const mat=new T.MeshBasicMaterial({color:0xffd36e}); const cone=new T.Mesh(new T.ConeGeometry(.35,.9,12),mat); cone.rotation.x=Math.PI/2; cone.position.z=.45; m.add(cone); const sh=new T.Mesh(new T.CylinderGeometry(.12,.12,.8,8),mat); sh.rotation.x=Math.PI/2; sh.position.z=-.3; m.add(sh); scene.add(m);
+      const g=S.guide={m,t:15}; S.wfx.push(dt=>{ if(S.guide!==g) return false; g.t-=dt; const pp=player.position; m.position.set(pp.x,pp.y+2.9+Math.sin(performance.now()/200)*.12,pp.z); m.lookAt(d[0],pp.y+2.9,d[1]); if(g.t<=0||Math.hypot(pp.x-d[0],pp.z-d[1])<3.5){ scene.remove(m); S.guide=null; return false; } }); return true; }
+    async function mynaChat(){ if(!window.MynaTalk||S.talk||S.phase==="end"||(window.Wunsch&&Wunsch.busy)||S.chatOn) return; await MynaTalk.ready();
+      if(!MynaTalk.on()){ bannerLocal("🐦 Myna-Gespräch ist im Elternbereich ausgeschaltet.",2.5); return; }
+      S.chatOn=true; S.releaseInput&&S.releaseInput(); const b=$("#rg-myna"); b.classList.add("on"); stopSpeaking(); mynaFlap(); bannerLocal("🐦 "+MynaTalk.satz("zuhoeren"),8);
+      try{ const heard=window.__mynaSay!=null?window.__mynaSay:await MynaTalk.listen(); if(!S.on) return;
+        if(!heard){ const t=MynaTalk.satz("nichtGehoert"); bannerLocal("👂 "+t,2.5); sayChunk(t); return; }
+        const m=MynaTalk.understand(heard,"welt"); S.lastChat=m.typ+":"+(m.z?m.z.id:m.f?m.f.id:""); mynaNod();
+        const ctx={name:myName(),taler:S.taler,welt:true};
+        if(m.typ==="frage"){ const id=m.f.id;
+          if(id==="kaufen"){ const can=wishShop().filter(x=>!x.owned&&x.price>0&&x.price<=S.taler).sort((a,b)=>b.price-a.price).slice(0,3).map(x=>x.n); ctx.kaufen=can.length>1?can.slice(0,-1).join(", ")+(LANG==="en"?" or ":" oder ")+can[can.length-1]:can[0]||""; }
+          if(id==="wo") ctx.hatOrt=!!(m.ort&&DOORS[m.ort]);
+          if(id==="nochmal"){ ctx.wort=S.talk?S.talk.text:S.word?cap(S.word):""; }
+          if(id==="wunsch"&&window.Wunsch){ const f=Wunsch.fortschritt(); ctx.n=f.need-f.have; } }
+        const t=MynaTalk.answer(m,ctx); bannerLocal("🐦 "+t,3.5); sayChunk(t); S.lastAnswer=t;
+        if(m.typ==="ziel"){ const z=m.z; if(z.ort){ if(!goTo(z.ort)) bannerLocal("🐦 "+(LANG==="en"?"That's coming soon!":"Das kommt bald!"),2.5); } else if(z.spiel&&z.spiel!=="ryan"){ await Promise.race([speechDone(),new Promise(r=>setTimeout(r,2500))]); stop(); setTimeout(()=>startGame(z.spiel),200); } }
+        else if(m.typ==="frage"){ const id=m.f.id;
+          if(id==="wo"&&ctx.hatOrt) guideTo(m.ort); if(id==="hilfe") setTimeout(help,1200); if(id==="nochmal"&&ctx.wort&&S.word) setTimeout(sayWordSound,1600);
+          if(id==="wunsch"&&window.Wunsch) setTimeout(()=>Wunsch.panel(),1500); } }
+      finally{ S.chatOn=false; b.classList.remove("on"); } }
+    S.mynaChat=mynaChat; S.guideTo=guideTo;
     function mynaNod(){ if(pv.myna) pv.myna.nod=.9; } function mynaFlap(){ if(pv.myna) pv.myna.flap=.7; }
     function tickMyna(v,dt,talking){ if(!v) return; const t=performance.now()/1000; v.nod=Math.max(0,v.nod-dt); v.flap=Math.max(0,v.flap-dt);
       v.head.rotation.x=v.nod>0?Math.sin(v.nod*14)*.45:talking?Math.sin(t*14)*.18:Math.sin(t*1.3)*.08; v.head.rotation.y=talking?0:Math.sin(t*.7)*.5;
@@ -2635,6 +2668,8 @@ dialog p{margin:0 0 12px;color:#5a5296}
       setTimeout(wishHUD,400); $("#rg-wish").onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); S.releaseInput&&S.releaseInput(); Wunsch.panel(); }; if(store.get("rg.hase",false)) makeBunny();
       fetch("config/wuensche.json").then(r=>r.json()).then(c=>{ const all=[...(c.klein||[]),...(c.gross||[])]; window.__wsName=k=>{ const w=all.find(x=>x.id===k); return w?(LANG==="en"?w.en:w.de):""; }; }).catch(()=>{}); }
     document.addEventListener("visibilitychange",()=>{ if(!S.on) return; if(document.hidden){ S.joy={x:0,y:0}; S.gas=false; } else { S.last=performance.now(); resetMove(); } });
+    { const zielIv=setInterval(()=>{ if(!S.on){ clearInterval(zielIv); return; } if(window.__rgZiel&&S.phase==="day"&&!S.paused&&!S.talk){ const z=window.__rgZiel; window.__rgZiel=null; clearInterval(zielIv); if(!goTo(z)) bannerLocal("🐦 "+(LANG==="en"?"That's coming soon!":"Das kommt bald!"),2.5); } },500); }
+    $("#rg-myna").onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); mynaChat(); };
     $("#rg-unstuck").onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); if(S.drive) exitCar(true); resetMove("Knopf «Ich stecke fest»"); const pp=player.position; if(!freeAt(pp.x,pp.y,pp.z)||coveredAbove()) placeSafe(pp.x,pp.z); bannerLocal("👍 Alles wieder gut – du kannst laufen und springen!",2.2); sfx("tick"); };
     S.dogOn=!!store.get("rg.dog",false); const dogBtn=()=>{ $("#rg-dog").textContent=S.dogOn?"🐶 folgt":"🐶 zu Hause"; }; dogBtn();
     $("#rg-dog").onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); S.dogOn=!S.dogOn; store.set("rg.dog",S.dogOn); dogBtn(); bannerLocal(S.dogOn?"🐶 Der Hund kommt mit!":"🐶 Der Hund wartet zu Hause.",1.8); };
@@ -3112,6 +3147,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
   function fillForm(){ { const tl=$("#p-tilt"); if(tl){ try{ tl.checked=localStorage.getItem("luno.race.tilt")==="1"; }catch(e){} tl.onchange=()=>{ try{ localStorage.setItem("luno.race.tilt",tl.checked?"1":"0"); }catch(e){} if(tl.checked&&window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission) DeviceOrientationEvent.requestPermission().catch(()=>{}); }; } }
     { const nm=$("#p-namen"); if(nm&&window.Laut){ nm.checked=Laut.namen(); nm.onchange=()=>Laut.setNamen(nm.checked); } }
     [["#p-volfx","luno.vol.fx",.8],["#p-volvoice","luno.vol.voice",1]].forEach(([id,k,d])=>{ const el=$(id); if(!el) return; let v=d; try{ const x=localStorage.getItem(k); if(x!=null) v=+x; }catch(e){} el.value=Math.round(v*100); el.oninput=()=>{ try{ localStorage.setItem(k,String(el.value/100)); }catch(e){} }; });
+    { const gs=$("#p-gespraech"); if(gs){ try{ gs.checked=localStorage.getItem("luno.gespraech.aus")!=="1"; }catch(e){} gs.onchange=()=>{ try{ localStorage.setItem("luno.gespraech.aus",gs.checked?"0":"1"); }catch(e){} }; } }
     { const ws=$("#p-wunsch"); if(ws){ try{ ws.checked=localStorage.getItem("luno.wunsch.aus")!=="1"; }catch(e){} ws.onchange=()=>{ try{ localStorage.setItem("luno.wunsch.aus",ws.checked?"0":"1"); }catch(e){} }; } }
     $("#p-name").value=cfg.name; $("#p-age").value=String(cfg.age||5); loadVoices(); }
   function readForm(){ cfg=Object.assign({},cfg,{name:$("#p-name").value.trim(), age:+$("#p-age").value, voice:$("#p-voice").value}); store.set("cfg",cfg); renderHeader(); }
@@ -3128,6 +3164,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
   /* Erster Start: Myna stellt sich vor */
   const INTRO="Hallo, ich bin Myna – ich spreche alles nach!";
   if(!store.get("intro",false)){ setBubble(INTRO+" Drück auf den gelben Knopf und sag etwas!"); const once=()=>{ removeEventListener("pointerdown",once,true); store.set("intro",true); setTimeout(()=>window.MeineFigur&&MeineFigur.firstChoice&&MeineFigur.firstChoice(),9000); speak(INTRO); }; addEventListener("pointerdown",once,true); }
+  else if(window.MynaTalk&&MynaTalk.on()){ MynaTalk.ready().then(()=>{ const g=MynaTalk.startSatz(cfg.name||""); setBubble(g+" "+MynaTalk.satz("startHinweis")); const once=()=>{ removeEventListener("pointerdown",once,true); if(!$("#mic").classList.contains("on")) speak(g); }; addEventListener("pointerdown",once,true); }); }
   else setBubble("Hallo"+(cfg.name?" "+cfg.name:"")+"! Drück auf den gelben Knopf und sag etwas – ich spreche es nach!");
 
   /* ---------- wiring ---------- */
