@@ -497,8 +497,9 @@ dialog p{margin:0 0 12px;color:#5a5296}
     rec.onstart=()=>{ setListening(true); note("Ich höre zu …"); };
     rec.onresult=e=>{ finalText=[...e.results].map(r=>r[0].transcript).join(" "); note("„"+finalText+"“"); };
     rec.onerror=e=>{ if(e.error==="not-allowed"||e.error==="service-not-allowed"){ blocked=true; micBlocked(); }
-      else if(e.error==="no-speech") note("Ich habe nichts gehört. Drück nochmal auf den Knopf!"); };
-    rec.onend=()=>{ setListening(false); if(finalText.trim()){ note(""); send(finalText.trim()); } else if(!blocked && !$("#note").textContent) note(""); };
+      else note(T("Ich hab dich nicht gehört, nochmal?")); };
+    const micTO=setTimeout(()=>{ if(listening){ try{ rec.stop(); }catch{} if(!finalText.trim()) note(T("Ich hab dich nicht gehört, nochmal?")); } },8000);
+    rec.onend=()=>{ clearTimeout(micTO); setListening(false); if(finalText.trim()){ note(""); send(finalText.trim()); } else if(!blocked && !$("#note").textContent) note(""); };
     try{ rec.start(); }catch{ micBlocked(); }
   }
   $("#mic").onclick=listen;
@@ -2555,7 +2556,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
         if(r.err==="service-not-allowed"||r.err==="audio-capture"){ setMic("bad"); S.talk=null; showTalk(null); micHelp(r.err==="audio-capture"?"nodevice":"denied"); return; }
         if(S.talk!==t) return;
         if(talkOk(t,r.alts)){ talkWin(t); return; }
-        if(tries===0){ showTalk(t,"again"); sayChunk("Fast! Nochmal: "+talkSay(t)+"!"); await Promise.race([speechDone(), new Promise(r=>setTimeout(r,2600))]); await new Promise(r=>setTimeout(r,150)); } }
+        if(tries===0){ showTalk(t,"again"); const heardNothing=!(r.alts&&r.alts.some(x=>String(x||"").trim())); if(heardNothing){ bannerLocal("👂 Ich hab dich nicht gehört, nochmal?",2.2); sayChunk("Ich hab dich nicht gehört, nochmal? "+talkSay(t)+"!"); } else sayChunk("Fast! Nochmal: "+talkSay(t)+"!"); await Promise.race([speechDone(), new Promise(r=>setTimeout(r,2600))]); await new Promise(r=>setTimeout(r,150)); } }
       if(S.talk===t&&window.Mundbild&&!t.afterClip){ const k=Mundbild.fehler(t); if(k){ await new Promise(r=>clipFor(t,k,r)); if(S.talk===t){ t.afterClip=true; S.talk=null; showTalk(null); S.forceTalk=t; talk(true); return; } } }
       if(S.talk===t){ S.talk=null; showTalk(null); lernResult(t,false); mynaNod(); sfx("good"); bannerLocal("👍 Gut probiert!<br><small>Das Wort kommt später nochmal.</small>",2.5); sayChunk("Gut probiert! Das üben wir später nochmal."); } }
     function boostHUD(){ const el=$("#rg-boost"); el.hidden=!S.boost; if(S.boost) el.innerHTML=`${"⚡".repeat(S.boost)} ${BOOST[S.boost].n}<small>${S.boost>=3?"🦘 Riesen-Sprünge!":"🦘 Höhere Sprünge"}</small><i></i>`; }
@@ -2592,7 +2593,15 @@ dialog p{margin:0 0 12px;color:#5a5296}
     const moveJoy=e=>{ const r=jr(), cx=r.left+r.width/2, cy=r.top+r.height/2; let dx=e.clientX-cx, dy=e.clientY-cy; const d=Math.hypot(dx,dy), mx=r.width/2; if(d>mx){ dx*=mx/d; dy*=mx/d; } knob.style.transform=`translate(${dx}px,${dy}px)`; S.joy={x:dx/mx,y:dy/mx}; };
     root.addEventListener("pointermove",e=>{ if(e.pointerId===joyId) moveJoy(e); else if(e.pointerId===camId){ S.yaw-=(e.clientX-camLast.x)*.008; S.pitch=Math.max(.15,Math.min(1.3,S.pitch+(e.clientY-camLast.y)*.005)); camLast={x:e.clientX,y:e.clientY}; } });
     const up=e=>{ if(e.pointerId===joyId){ joyId=null; S.joy={x:0,y:0}; knob.style.transform=""; } if(e.pointerId===camId){ camId=null; if(camStart && Math.hypot(e.clientX-camStart.x,e.clientY-camStart.y)<14 && performance.now()-camStart.t<450 && (S.phase==="build"||S.phase==="night")) tapWorld(e.clientX,e.clientY); camStart=null; } };
-    root.addEventListener("pointerup",up); root.addEventListener("pointercancel",up);
+    /* Loslassen überall abfangen (auch über Fenstern, die an document.body hängen) – sonst bleibt der Joystick «gedrückt» und die Figur hängt */
+    addEventListener("pointerup",up,true); addEventListener("pointercancel",up,true); addEventListener("blur",()=>S.releaseInput&&S.releaseInput());
+    S.releaseInput=()=>{ joyId=null; camId=null; camStart=null; S.joy={x:0,y:0}; knob.style.transform=""; for(const k in keys) keys[k]=false; S.gas=S.brake=S.up=S.down=false; };
+    /* Nach JEDEM Fenster (Wunsch, Laden, Mikrofon, Prüf-Aufgabe, Figur, Eltern, Rennen-Auswahl …): Steuerung wieder frei */
+    const OVSEL=".ws-ov,.pf-ov,.mf-ov,.myna-ov,.rg-shop,.rg-micask,.rg-mhelp,.rg-yum,.rg-pick,.rn-ov,.mg-ov,.bk-ov,.sk-ov,.fb-ov,dialog[open]";
+    const ovOpen=()=>!!document.querySelector(OVSEL);
+    let ovT=0; S.ovObs=new MutationObserver(ms=>{ if(!S.on) return; let gone=false; for(const m of ms) for(const n of m.removedNodes) if(n.nodeType===1&&(n.matches(OVSEL)||n.querySelector&&n.querySelector(OVSEL))) gone=true;
+      if(!gone) return; clearTimeout(ovT); ovT=setTimeout(()=>{ if(!S.on||ovOpen()) return; S.releaseInput(); resetMove("Fenster geschlossen"); S.popupResets=(S.popupResets||0)+1; },60); });
+    S.ovObs.observe(document.body,{childList:true,subtree:true});
     const keys={}; const kd=e=>{ const k=e.key.toLowerCase(); if(k===" "||k==="enter"||k.startsWith("arrow")){ e.preventDefault(); if(document.activeElement&&document.activeElement!==document.body) document.activeElement.blur(); } keys[k]=true; if(k==="c"&&!e.repeat){ if(S.drive) exitCar(); else enterCar(nearCar()); } if(S.drive){ if(k===" ") S.brake=true; if(k==="e"||k==="pageup") S.up=true; if(k==="q"||k==="pagedown") S.down=true; } else { if(k===" ") jump(); if(k==="f"||k==="enter") swingSword(); } if(k==="m"&&!e.repeat) talk(); if(k==="h"&&!e.repeat) help(); }, ku=e=>{ const k=e.key.toLowerCase(); keys[k]=false; if(e.key===" ") S.brake=false; if(k==="e"||k==="pageup") S.up=false; if(k==="q"||k==="pagedown") S.down=false; };
     addEventListener("keydown",kd); addEventListener("keyup",ku);
     $("#rg-t-build").onpointerdown=e=>{ e.stopPropagation(); S.tool="build"; tools(); };
@@ -2645,7 +2654,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
         d.querySelector("button").onclick=()=>{ const m=document.querySelector('meta[name="viewport"]'); if(m){ const c=m.content; m.content=c.replace(/,?maximum-scale=[^,]*/,"")+",maximum-scale=1"; setTimeout(()=>m.content=c,300); } scrollTo(0,0); };
         document.body.append(d); stopSpeaking(); sayChunk("Das Bild ist zu gross. Hol bitte Mama oder Papa."); }
       const s=1/v.scale; d.style.left=v.offsetLeft+"px"; d.style.top=v.offsetTop+"px"; d.style.width=v.width+"px"; d.style.height=v.height+"px"; d.firstChild.style.transform="scale("+Math.max(s,.35)+")"; }
-    function stop(){ S.on=false; S.talk=null; stopSpeaking(); zoomOff(); cancelAnimationFrame(S.raf); try{ NET.conn&&NET.conn.close(); NET.peer&&NET.peer.destroy(); }catch{} removeEventListener("keydown",kd); removeEventListener("keyup",ku); removeEventListener("resize",onResize); rgStop(); renderer.dispose(); root.remove(); }
+    function stop(){ S.on=false; S.talk=null; stopSpeaking(); zoomOff(); cancelAnimationFrame(S.raf); try{ NET.conn&&NET.conn.close(); NET.peer&&NET.peer.destroy(); }catch{} removeEventListener("keydown",kd); removeEventListener("keyup",ku); removeEventListener("pointerup",up,true); removeEventListener("pointercancel",up,true); try{ S.ovObs&&S.ovObs.disconnect(); }catch{} removeEventListener("resize",onResize); rgStop(); renderer.dispose(); root.remove(); }
     $("#rg-close").onclick=stop;
     function endScreen(win){ if(S.phase==="end") return; S.phase="end"; if(isHost()) netSend({t:"end",win}); const stars=win?(S.hearts>=9?3:S.hearts>=5?2:1):0; if(win) bank.add(S.words.length*10,1);
       const d=document.createElement("div"); d.className="rg-end"; d.innerHTML=`<div class="st">${win?"🏆 "+"⭐".repeat(stars)+"☆".repeat(3-stars):"🌟"}</div><p>${win?(cfg.name||"Du")+" hat alle 4 Tage und Sternen-Nächte geschafft! 🌙":"Schön gespielt! (Tag "+(S.day+1)+" von 4)"}<br>📝 ${S.words.length} Wörter: ${S.words.map(cap).join(", ")||"–"}<br>⚔️ ${S.kills} Monster besiegt</p><div><button id="rg-again">Nochmal</button><button id="rg-quit">Zurück zu Myna</button></div>`;
@@ -2946,7 +2955,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
       if(NET.role==="client"){ // Monster/Riese weich bewegen
         for(const m of S.monsters){ if(!m.tgt) continue; const p=m.g.position, k=Math.min(1,dt*10); p.x+=(m.tgt[0]-p.x)*k; p.y+=(m.tgt[1]-p.y)*k; p.z+=(m.tgt[2]-p.z)*k; m.g.rotation.y=m.tgt[3]; animThief(m,dt); }
         if(cGolem&&cGolem.tgt){ const g=cGolem.g.position; g.x+=(cGolem.tgt[0]-g.x)*Math.min(1,dt*10); g.z+=(cGolem.tgt[1]-g.z)*Math.min(1,dt*10); cGolem.g.rotation.y=cGolem.tgt[2]; } } }
-    S.net=NET; S.player=player; S.dbg={trees,treeSolid,siteSolid,carBlock,unstuck,freeAt,camera,scene,renderer,other:()=>other,spawnLetter}; S.setPhase=setPhase; S.resetMove=resetMove; S.exitCarDbg=()=>exitCar(true); S.wishEarn=wishEarn; S.wishGrant=wishGrant; S.wishShop=wishShop; S.hurt=hurt; S.revive=revive; S.enterCar=enterCar; S.addCarDbg=(k,id,x,z,h)=>{ const c=addCar(k,id,x,z,h); carMesh(c,0); return c; }; S.updateChunks=updateChunks; S.sentOk=sentOk; S.levelUp=levelUp; S.castleUI=castleUI; S.shopUI=shopUI; S.eat=eat; S.SWEETS=SWEETS; S.buyCar=buyCar; S.feed=feed; S.earnTaler=earnTaler; S.spendTaler=spendTaler; S.spawnSign=spawnSign; S.onRoad=onRoad; S.isRoadCell=isRoadCell; S.SITES=SITES; S.spawnLetter=spawnLetter; S.chunks=chunks; S.exitCar=exitCar; S.nearCar=nearCar; S.addCar=addCar; S.carFree=carFree; S.askRound=askRound; S.addBonus=addBonus; S.help=help; S.talkOk=talkOk; S.micHelp=micHelp; S.setMic=setMic; S.talk=null; S.tapWorld=tapWorld; S.tryPlace=tryPlace; S.PLAN=PLAN; window.__rg=S;
+    S.net=NET; S.player=player; S.dbg={trees,treeSolid,siteSolid,carBlock,unstuck,freeAt,camera,scene,renderer,other:()=>other,spawnLetter}; S.setPhase=setPhase; S.resetMove=resetMove; S.exitCarDbg=()=>exitCar(true); S.wishEarn=wishEarn; S.wishGrant=wishGrant; S.wishShop=wishShop; S.hurt=hurt; S.revive=revive; S.enterCar=enterCar; S.addCarDbg=(k,id,x,z,h)=>{ const c=addCar(k,id,x,z,h); carMesh(c,0); return c; }; S.updateChunks=updateChunks; S.sentOk=sentOk; S.levelUp=levelUp; S.castleUI=castleUI; S.shopUI=shopUI; S.eat=eat; S.SWEETS=SWEETS; S.buyCar=buyCar; S.feed=feed; S.earnTaler=earnTaler; S.spendTaler=spendTaler; S.spawnSign=spawnSign; S.onRoad=onRoad; S.isRoadCell=isRoadCell; S.SITES=SITES; S.spawnLetter=spawnLetter; S.chunks=chunks; S.exitCar=exitCar; S.nearCar=nearCar; S.addCar=addCar; S.carFree=carFree; S.askRound=askRound; S.addBonus=addBonus; S.shopUI=shopUI; S.help=help; S.talkOk=talkOk; S.micHelp=micHelp; S.setMic=setMic; S.talk=null; S.tapWorld=tapWorld; S.tryPlace=tryPlace; S.PLAN=PLAN; window.__rg=S;
     try{ const tmp=Object.keys(mk).map(k=>{ const m=mk[k](); m.g.position.set(0,-40,0); scene.add(m.g); return m.g; }); const vis=[]; for(const gh of ghosts.values()) if(!gh.visible){ gh.visible=true; vis.push(gh); }
       renderer.compile(scene,camera); tmp.forEach(dropObj); vis.forEach(gh=>gh.visible=false); }catch(e){}
     S.owned.filter(t=>VEH[t]).forEach((t,i)=>{ const c=addCar(t,"own"+MYK+"-"+t,12+Math.floor(i/4)*5,6-(i%4)*5,0); carSafe(c,c.x,c.z); carMesh(c,0); });
