@@ -361,7 +361,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
 <script src="js/native.js"></script>
 <script src="i18n/i18n.js"></script>
 <script src="js/lernplan.js"></script><script src="js/laute.js"></script><script src="js/pruef.js"></script><script src="js/figur.js"></script><script src="js/rennen.js"></script><script src="js/laeufer.js"></script>
-<script src="js/mundbild.js"></script><script src="js/wunsch.js"></script><script src="js/gespraech.js"></script><script src="js/welt2.js"></script><script src="js/pokale.js"></script>
+<script src="js/mundbild.js"></script><script src="js/wunsch.js"></script><script src="js/gespraech.js"></script><script src="js/welt2.js"></script><script src="js/pokale.js"></script><script src="js/skate.js"></script>
 <script>
 (async () => { await I18N.ready; const WL=window.WL, T=I18N.t, LANG=I18N.lang, GC=window.MYNA_GAME||{}, TAL=Object.assign({wortGesprochen:5,satzGesprochen:15,alphabetFertig:15,wortBaum:20},GC.taler||{});
   const $ = s => document.querySelector(s);
@@ -2378,7 +2378,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
     talerHUD();
     // ---------- Läden: Mond-Markt und Auto-Laden (feste Gebäude an der Strasse) ----------
     const siteSolid=new Set(); S.food=100; S.drink=100; S.glowT=0; S.jumpT=0;
-    const DOORS={sweets:[-12,15.8],carshop:[24,15.8],castle:[19.2,-10],race:[-9,-4.6],bank:[44,15.2],fussball:[-30,-9],duell:[12,-23.5]};
+    const DOORS={sweets:[-12,15.8],carshop:[24,15.8],castle:[19.2,-10],race:[-9,-4.6],bank:[44,15.2],fussball:[-30,-9],duell:[12,-23.5],skate:[-30,15.3]};
     function solidDisc(cx,cz,r,h){ for(let x=Math.floor(cx-r);x<=Math.ceil(cx+r);x++) for(let z=Math.floor(cz-r);z<=Math.ceil(cz+r);z++) if(Math.hypot(x-cx,z-cz)<=r) for(let y=0;y<h;y++) siteSolid.add(x+","+y+","+z); }
     function signBoard(w,e,x,y,z,ry,sc){ const m=new T.Mesh(new T.PlaneGeometry(3.2*(sc||1),1.6*(sc||1)),new T.MeshBasicMaterial({map:signTex(w,e),transparent:true,side:T.DoubleSide})); m.position.set(x,y,z); m.rotation.y=ry||0; scene.add(m); return m; }
     function buildShops(){ // Mond-Markt: runder rosa Laden mit Minz-Kuppel und Riesen-Lolli
@@ -2472,7 +2472,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
     function wishHUD(){ const b=$("#rg-wish"); if(!b||!window.Wunsch) return; b.hidden=!Wunsch.on(); const f=Wunsch.fortschritt(), n=Wunsch.offen(); b.innerHTML="⭐ "+(n?"<b>"+n+"</b> · ":"")+"🌟 "+f.have+"/"+f.need+(f.gemerkt?" "+f.gemerkt.e:""); b.title=LANG==="en"?"My wishes":"Meine Wünsche"; }
     /* ---------- Myna redet mit dem Kind (js/gespraech.js – nur feste Sätze, kein Internet) ---------- */
     function goTo(id){ const d=DOORS[id]; if(!d) return false; if(S.drive) exitCar(true); placeSafe(d[0],d[1]+3); S.yaw=0; resetMove("Myna bringt dich hin");
-      setTimeout(()=>{ if(!S.on) return; if(id==="race") startRace(); else if(id==="castle") castleUI(); else if(id==="sweets"||id==="carshop") shopUI(id); else if(S.openSite) S.openSite(id); },700); return true; }
+      setTimeout(()=>{ if(!S.on) return; if(id==="race") startRace(); else if(id==="castle") castleUI(); else if(window.Welt2&&Welt2.has(id)) Welt2.open(id); else if(id==="sweets"||id==="carshop") shopUI(id); },700); return true; }
     S.goTo=goTo;
     function guideTo(id){ const d=DOORS[id]; if(!d) return false; if(S.guide){ scene.remove(S.guide.m); S.guide=null; }
       const m=new T.Group(); const mat=new T.MeshBasicMaterial({color:0xffd36e}); const cone=new T.Mesh(new T.ConeGeometry(.35,.9,12),mat); cone.rotation.x=Math.PI/2; cone.position.z=.45; m.add(cone); const sh=new T.Mesh(new T.CylinderGeometry(.12,.12,.8,8),mat); sh.rotation.x=Math.PI/2; sh.position.z=-.3; m.add(sh); scene.add(m);
@@ -2543,6 +2543,10 @@ dialog p{margin:0 0 12px;color:#5a5296}
     const NUMW={de:["null","eins","zwei","drei","vier","fünf","sechs","sieben","acht","neun","zehn","elf","zwölf","dreizehn","vierzehn","fünfzehn","sechzehn","siebzehn","achtzehn","neunzehn","zwanzig"],en:["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen","twenty"]};
     async function mathSpeak(n){ if(S.noMic||!canHear()||S.mic!=="ok") return null; const words=[String(n),NUMW.de[n],NUMW.en[n],n===1?"ein":"",n===1?"one":""].filter(Boolean).map(x=>x.toLowerCase());
       const r=await hearOnce({text:String(n),letter:false},5000); return !!(r.alts&&r.alts.some(a=>String(a).toLowerCase().replace(/[^a-z0-9äöüß ]/g," ").split(/\s+/).some(w=>words.includes(w)))); }
+    /* Skate-Strasse (js/skate.js): eigenes Board, Wörter aus dem Lernplan */
+    function startSkate(opt){ if(!window.Skate||Skate.active()||S.paused) return; S.releaseInput&&S.releaseInput(); S.paused=true; root.style.visibility="hidden"; stopSpeaking();
+      Skate.start(Object.assign({T,fig:Figur.load(),nextWord:()=>window.Lern&&Lern.next("collect"),say:x=>{ stopSpeaking(); sayChunk(x); },sfx,speak:t=>raceSpeak(t),wordDone:(id,ok)=>{ if(id) lernResult({id},!!ok); },trophy:l=>window.Pokale&&Pokale.add("skate",l),
+        onEnd:r=>{ S.paused=false; S.last=performance.now(); root.style.visibility=""; resetMove("Skate-Strasse"); if(r.taler>0){ earnTaler(r.taler,"Skate"); setTimeout(()=>bannerLocal("🛹 +"+r.taler+" 🪙",2.5),300); } }},opt||{})); }
     async function startRace(invite){ if(!window.Rennen||Rennen.active()||S.paused) return; closeShop(); if(S.drive) exitCar(true);
       const cars=["buggy",...S.owned,"truck"].filter((k,i,a)=>VEH[k]&&!VEH[k].fly&&a.indexOf(k)===i&&(k==="buggy"||S.owned.includes(k))).map(k=>({type:k,n:VEH[k].n,e:VEH[k].e}));
       S.paused=true; const ch=invite?{car:cars[0].type,track:invite.track||"stadt",mode:invite.mode||"buchstaben",seed:invite.seed}:await Rennen.choose({cars}); if(!ch){ S.paused=false; S.last=performance.now(); return; } const pick=ch.car, trk=ch.track;
@@ -2782,7 +2786,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
       fetch("config/wuensche.json").then(r=>r.json()).then(c=>{ const all=[...(c.klein||[]),...(c.gross||[])]; window.__wsName=k=>{ const w=all.find(x=>x.id===k); return w?(LANG==="en"?w.en:w.de):""; }; }).catch(()=>{}); }
     if(window.Welt2) try{ Welt2.init({T,scene,S,player,store,root,ENV,Figur:window.Figur,lang:()=>LANG,name:()=>myName(),sfx,say:t=>{ stopSpeaking(); sayChunk(t); },banner:bannerLocal,earnTaler,spendTaler,celebrate,
       exitCar:()=>exitCar(true),releaseInput:()=>S.releaseInput&&S.releaseInput(),resetMove,solidBox,task:()=>pickTalk(),speakTask:t=>raceSpeak(t),pruef:o=>window.Pruef?Pruef.ask(o):Promise.resolve(false),
-      VEH,mkCar,buyCar,shopUI,startRace,netSend,owned:()=>S.owned,FOODS:()=>FOODS,eat,camera,hear:(t,ms)=>hearOnce(t,ms),talkOk:(t,alts)=>talkOk(t,alts),micOk:()=>!S.noMic&&canHear()&&S.mic==='ok',figCfg:()=>Figur.load(),lsay:k=>Lsay(k),cap,sayWord:t=>{ stopSpeaking(); sayChunk(t); },speechDone:()=>speechDone(),pv,netConnected:()=>NET.connected,otherName:()=>pName((NET.me===1?2:1)),trophy:(k,lvl)=>window.Pokale&&Pokale.add(k,lvl),cheer:()=>{ try{ Figur.cheer(pv.fig); }catch(e){} }}); }catch(e){ console.error("Welt2",e); }
+      VEH,mkCar,buyCar,shopUI,startRace,netSend,owned:()=>S.owned,FOODS:()=>FOODS,eat,camera,hear:(t,ms)=>hearOnce(t,ms),talkOk:(t,alts)=>talkOk(t,alts),micOk:()=>!S.noMic&&canHear()&&S.mic==='ok',figCfg:()=>Figur.load(),lsay:k=>Lsay(k),cap,sayWord:t=>{ stopSpeaking(); sayChunk(t); },speechDone:()=>speechDone(),pv,netConnected:()=>NET.connected,otherName:()=>pName((NET.me===1?2:1)),trophy:(k,lvl)=>window.Pokale&&Pokale.add(k,lvl),startSkate,cheer:()=>{ try{ Figur.cheer(pv.fig); }catch(e){} }}); }catch(e){ console.error("Welt2",e); }
     document.addEventListener("visibilitychange",()=>{ if(!S.on) return; if(document.hidden){ S.joy={x:0,y:0}; S.gas=false; } else { S.last=performance.now(); resetMove(); } });
     { const zielIv=setInterval(()=>{ if(!S.on){ clearInterval(zielIv); return; } if(window.__rgZiel&&S.phase==="day"&&!S.paused&&!S.talk){ const z=window.__rgZiel; window.__rgZiel=null; clearInterval(zielIv); if(!goTo(z)) bannerLocal("🐦 "+(LANG==="en"?"That's coming soon!":"Das kommt bald!"),2.5); } },500); }
     $("#rg-myna").onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); mynaChat(); };

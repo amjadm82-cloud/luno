@@ -1,0 +1,19 @@
+{
+  "_info": "Skateshop und Skate-Strasse (Idee Adam). Boards: Werte 1–5 für Tempo, Sprung, Trick. Bessere Boards = Tricks für Extra-Taler, die Lernaufgabe bleibt gleich. Nur Spielgeld.",
+  "boards": [
+    { "id": "holz", "de": "Holz-Board", "en": "Wood board", "preis": 0, "tempo": 2, "sprung": 2, "trick": 1, "farbe": "#c8915a", "rad": "#f2f2f2" },
+    { "id": "blitz", "de": "Blitz-Board", "en": "Lightning board", "preis": 150, "tempo": 3, "sprung": 2, "trick": 2, "farbe": "#ffd23f", "rad": "#1f2340", "muster": "blitz" },
+    { "id": "regenbogen", "de": "Regenbogen-Board", "en": "Rainbow board", "preis": 300, "tempo": 3, "sprung": 3, "trick": 2, "farbe": "#ff4d6d", "rad": "#ffffff", "muster": "regenbogen" },
+    { "id": "leucht", "de": "Leucht-Räder-Board", "en": "Glow-wheel board", "preis": 400, "tempo": 4, "sprung": 3, "trick": 3, "farbe": "#1f2340", "rad": "#5ee6c4", "leucht": true },
+    { "id": "raketen", "de": "Raketen-Board", "en": "Rocket board", "preis": 600, "tempo": 4, "sprung": 5, "trick": 3, "farbe": "#d7263d", "rad": "#d9dde3", "rakete": true },
+    { "id": "myna", "de": "Myna-Board", "en": "Myna board", "preis": 900, "tempo": 5, "sprung": 5, "trick": 5, "farbe": "#219ebc", "rad": "#ffb703", "muster": "myna", "kickflip": true }
+  ],
+  "zubehoer": [
+    { "id": "helm", "de": "Skate-Helm", "en": "Skate helmet", "preis": 80, "e": "⛑️" },
+    { "id": "skateschuhe", "de": "Skate-Schuhe", "en": "Skate shoes", "preis": 60, "e": "👟" },
+    { "id": "schoner", "de": "Knie- und Ellbogenschoner", "en": "Knee and elbow pads", "preis": 40, "e": "🦵" }
+  ],
+  "farben": ["#c8915a", "#ffd23f", "#ff4d6d", "#2fb84a", "#2f6fd6", "#9b5de5", "#1f2340", "#ffffff"],
+  "sticker": ["⭐", "⚡", "🔥", "🌈", "🐦", "🚀", "💎", "🍀"],
+  "strasse": { "woerterProLauf": 10, "pokalAlle": 5, "talerProWort": 15, "talerRichtig": 2, "wacklerBisPause": 3, "trickTaler": 3 }
+}
