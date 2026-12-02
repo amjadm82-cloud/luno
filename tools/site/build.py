@@ -50,7 +50,7 @@ page("de","home","Lernspiele: Lesen & Sprechen",f"""<div class="hero"><div><h1>M
 <div class="card"><b>🎤 Wörter sprechen</b>Wort laut sagen – Myna hört zu und freut sich mit. Ohne Mikrofon geht es auch mit Tippen.</div>
 <div class="card"><b>🧱 Block-Welt</b>Wörter sammeln, ein Haus bauen, Autos kaufen und gesund essen – mit Spielgeld, nie mit echtem Geld.</div>
 <div class="card"><b>👥 Zusammen spielen</b>Zwei Geschwister im eigenen Familienraum – ohne Chat, ohne Fremde.</div></div>
-<h2>Für Eltern</h2><p>Elternbereich mit Elternsperre, Kinderprofile (nur Vorname und Tierbild), optionales Elternkonto zum Synchronisieren. Ein Abo gilt für 2 Kinder (2 Kinderprofile, 2 Geräte gleichzeitig): MynaLingua Familie CHF 10 pro Monat oder CHF 60 pro Jahr; Familie Plus (4 Kinder) und Familie Max (6 Kinder) für grössere Familien; jeweils 7 Tage gratis.</p>
+<h2>Für Eltern</h2><p>Elternbereich mit Elternsperre, Kinderprofile (nur Vorname und Tierbild), optionales Elternkonto zum Synchronisieren. Ein Abo gilt für 2 Kinder (2 Kinderprofile, 2 Geräte gleichzeitig): MynaLingua Familie CHF 10 pro Monat oder CHF 60 pro Jahr (nur CHF 5 pro Monat), 7 Tage gratis.</p>
 <p>Fragen? <a href="mailto:{MAIL}">{MAIL}</a></p>""")
 page("en","home","Learning games: read & speak",f"""<div class="hero"><div><h1>MynaLingua<br><small style="font-size:1.2rem">Learning games: read &amp; speak</small></h1>
 <p>Myna is a friendly talking bird who repeats everything you say. With Myna, children from age 4 learn letters, words and first sentences – in small games and in their own 3D block world.</p>
@@ -103,9 +103,9 @@ page("en","privacy","Privacy policy",f"""<h1>Privacy policy</h1><p>Last updated:
 # ---------------- Nutzungsbedingungen ----------------
 page("de","terms","Nutzungsbedingungen",f"""<h1>Nutzungsbedingungen</h1><p>Stand: {STAND}</p>
 <h2>1. Anbieter</h2><p>{CO}, {ADR}, UID {UID}, <a href="mailto:{MAIL}">{MAIL}</a>.</p>
-<h2>2. Leistung</h2><p>MynaLingua ist eine Lern-App mit Spielen zum Lesen und Sprechen auf Deutsch und Englisch. Ein Teil der Spiele ist gratis. Mit einem Abo („MynaLingua Familie“, „Familie Plus“ oder „Familie Max“) sind alle Spiele und Inhalte freigeschaltet.</p>
-<h2>3. Abo</h2><ul><li>Drei Abo-Stufen: «Familie» (bis 2 Kinderprofile, 2 Geräte gleichzeitig) CHF 10 pro Monat oder CHF 60 pro Jahr; «Familie Plus» (bis 4 Kinderprofile, 4 Geräte gleichzeitig) CHF 16 pro Monat oder CHF 96 pro Jahr; «Familie Max» (bis 6 Kinderprofile, 6 Geräte gleichzeitig) CHF 22 pro Monat oder CHF 132 pro Jahr. Ein Wechsel zwischen den Stufen ist jederzeit möglich. Das Abo kann in der App (App Store bzw. Google Play) oder auf mynalingua.com gekauft werden. In der App gelten die dort angezeigten Preise in der jeweiligen Landeswährung.</li>
-<li>Alle Abos beginnen mit 7 Tagen gratis. Wird nicht mindestens 24 Stunden vor Ende der Gratis-Zeit gekündigt, beginnt das bezahlte Abo.</li>
+<h2>2. Leistung</h2><p>MynaLingua ist eine Lern-App mit Spielen zum Lesen und Sprechen auf Deutsch und Englisch. Ein Teil der Spiele ist gratis. Mit dem Abo „MynaLingua Familie“ sind alle Spiele und Inhalte freigeschaltet.</p>
+<h2>3. Abo</h2><ul><li>Abo «MynaLingua Familie»: CHF 10 pro Monat oder CHF 60 pro Jahr (entspricht CHF 5 pro Monat). Ein Abo gilt für 2 Kinder (bis 2 Kinderprofile, 2 Geräte gleichzeitig). Für ein weiteres Kind braucht es ein weiteres Elternkonto mit eigenem Abo. Das Abo kann in der App (App Store bzw. Google Play) oder auf mynalingua.com gekauft werden. In der App gelten die dort angezeigten Preise in der jeweiligen Landeswährung.</li>
+<li>Das Abo beginnt mit 7 Tagen gratis. Wird nicht mindestens 24 Stunden vor Ende der Gratis-Zeit gekündigt, beginnt das bezahlte Abo.</li>
 <li>Das Abo verlängert sich automatisch um die gleiche Dauer, wenn es nicht mindestens 24 Stunden vor Ablauf gekündigt wird. Die Abrechnung erfolgt über das Konto bei Apple bzw. Google oder – beim Kauf auf mynalingua.com – per Karte über unseren Zahlungsdienst (RevenueCat/Stripe).</li>
 <li>Kündigen und verwalten: in den Abo-Einstellungen von Apple (Einstellungen → Name → Abonnements) bzw. Google Play (Profil → Zahlungen und Abos); auf der Webseite gekaufte Abos unter mynalingua.com → Anmelden → Abo verwalten oder über den Link in der Bestätigungs-E-Mail. Das Löschen der App oder des Elternkontos beendet das Abo nicht.</li>
 <li>Erstattungen: bei Käufen in der App nach den Regeln von Apple bzw. Google; bei Käufen auf der Webseite erstatten wir auf Anfrage an {MAIL} innerhalb von 14 Tagen nach der ersten Zahlung.</li><li>Das Abo gilt für das Elternkonto. Die Familienfreigabe von Apple ist ausgeschaltet. Andere Familien (z. B. Freundes-Familien im Mehrspieler) brauchen ein eigenes Konto und Abo.</li>
@@ -118,9 +118,9 @@ page("de","terms","Nutzungsbedingungen",f"""<h1>Nutzungsbedingungen</h1><p>Stand
 <p>Datenschutz: siehe <a href="/datenschutz/">Datenschutzerklärung</a>.</p>""")
 page("en","terms","Terms of use",f"""<h1>Terms of use</h1><p>Last updated: {STAND}</p>
 <h2>1. Provider</h2><p>{CO}, {ADR_EN}, UID {UID}, <a href="mailto:{MAIL}">{MAIL}</a>.</p>
-<h2>2. Service</h2><p>MynaLingua is a learning app with games for reading and speaking in German and English. Some games are free. A subscription (“MynaLingua Family”, “Family Plus” or “Family Max”) unlocks all games and content.</p>
-<h2>3. Subscription</h2><ul><li>Three plans: “Family” (up to 2 child profiles, 2 devices at once) CHF 10 per month or CHF 60 per year; “Family Plus” (up to 4 child profiles, 4 devices at once) CHF 16 per month or CHF 96 per year; “Family Max” (up to 6 child profiles, 6 devices at once) CHF 22 per month or CHF 132 per year. You can switch plans at any time. The subscription can be bought in the app (App Store or Google Play) or on mynalingua.com. In the app, the prices shown there in your local currency apply.</li>
-<li>All plans start with a 7-day free trial. If you do not cancel at least 24 hours before the end of the trial, the paid subscription begins.</li>
+<h2>2. Service</h2><p>MynaLingua is a learning app with games for reading and speaking in German and English. Some games are free. The “MynaLingua Family” subscription unlocks all games and content.</p>
+<h2>3. Subscription</h2><ul><li>“MynaLingua Family” subscription: CHF 10 per month or CHF 60 per year (equivalent to CHF 5 per month). One subscription covers 2 children (up to 2 child profiles, 2 devices at once). Another child needs another parent account with its own subscription. The subscription can be bought in the app (App Store or Google Play) or on mynalingua.com. In the app, the prices shown there in your local currency apply.</li>
+<li>The subscription starts with a 7-day free trial. If you do not cancel at least 24 hours before the end of the trial, the paid subscription begins.</li>
 <li>The subscription renews automatically for the same period unless cancelled at least 24 hours before it ends. Payment is charged to your Apple or Google account or – when bought on mynalingua.com – to your card via our payment provider (RevenueCat/Stripe).</li>
 <li>Cancel and manage: in the subscription settings of Apple (Settings → your name → Subscriptions) or Google Play (Profile → Payments &amp; subscriptions); subscriptions bought on the website at mynalingua.com → Sign in → Manage subscription or via the link in the confirmation email. Deleting the app or the parent account does not cancel the subscription.</li>
 <li>Refunds: for in-app purchases according to the rules of Apple or Google; for website purchases we refund on request to {MAIL} within 14 days of the first payment.</li><li>The subscription belongs to the parent account. Apple Family Sharing is turned off. Other families (e.g. friend families in multiplayer) need their own account and subscription.</li>
@@ -162,19 +162,19 @@ page("en","delete","Delete account",f"""<h1>Delete parent account and data</h1>
 print("site/ gebaut:",sum(len(f) for _,_,f in os.walk(OUT)),"Dateien")
 
 # ---------------- Preise (3 Abo-Stufen: 1 Abo = 2 Kinder) ----------------
-TIERS=[("familie","Familie","Family",2,10,60),("familieplus","Familie Plus","Family Plus",4,16,96),("familiemax","Familie Max","Family Max",6,22,132)]
+TIERS=[("familie","MynaLingua Familie","MynaLingua Family",2,10,60)]
 PR={"de":dict(t="Preise",h="Gratis ausprobieren – dann weiterlernen",free="Gratis",freeP="CHF 0",
   fl=["Die ganze Block-Welt zum Ausprobieren: Läden, Autohaus, Autos fahren und fliegen, Haus bauen, Mond-Markt","Myna auf der Schulter spricht mit","<b>10 Wörter pro Sprache</b> (Deutsch und Englisch) zum Hören, Finden und Nachsprechen","Ohne Konto, ohne Werbung"],
   ml=["<b>Alle Wörter aller Stufen</b>: Laute, erste Wörter in Themen, Sätze – weitere Stufen folgen laufend","Alle Lernspiele, Autorennen, Länder-Spiel und Myna-Lauf","Zusammen spielen im Familienraum – auch mit Freundes-Familien (nur mit Zustimmung beider Eltern)","7 Tage gratis testen"],
   kids="bis {n} Kinder",kidsL="{n} Kinderprofile, {n} Geräte gleichzeitig",mo="pro Monat",yr="pro Jahr",or_="oder",
-  rule="Ein Abo gilt für 2 Kinder (2 Kinderprofile, 2 Geräte gleichzeitig). Für mehr Kinder: «Familie Plus» (4) oder «Familie Max» (6). Wechseln jederzeit.",
+  rule="Ein Abo gilt für 2 Kinder (2 Kinderprofile, 2 Geräte gleichzeitig). Für ein weiteres Kind: ein weiteres Elternkonto mit eigenem Abo anlegen und als Freundes-Familie verbinden.",
   how="<h2>So funktioniert es</h2><ol><li>App MynaLingua laden und gratis loslegen – mit 10 Wörtern pro Sprache.</li><li>Abo-Stufe wählen – <b>hier auf der Webseite</b> (Elternkonto mit E-Mail erstellen, mit Karte bezahlen) oder in der App über App Store bzw. Google Play. Die ersten 7 Tage sind gratis.</li><li>In der App unter <b>Eltern → Elternkonto</b> mit derselben E-Mail anmelden – alles ist offen, auf iPhone, iPad und Android.</li></ol>",buy="Jetzt abonnieren",acc="Schon ein Konto? Anmelden",best="Beliebt",
   small="Bezahlen auf mynalingua.com per Karte (RevenueCat/Stripe) oder in der App über den App Store bzw. Google Play. Ein Elternkonto für alles. Das Abo verlängert sich automatisch, wenn es nicht mindestens 24 Stunden vor Ablauf gekündigt wird; kündigen jederzeit in den Abo-Einstellungen von Apple bzw. Google. Das Abo gilt für das Elternkonto; die Familienfreigabe von Apple wird nicht genutzt. Freundes-Familien brauchen ein eigenes Konto und Abo. Mond-Taler und Autos im Spiel sind Spielgeld und nie mit echtem Geld kaufbar.",terms="Nutzungsbedingungen"),
  "en":dict(t="Prices",h="Try it free – then keep learning",free="Free",freeP="CHF 0",
   fl=["The whole Block World to try: shops, car dealer, driving and flying cars, building a house, Moon Market","Myna on your shoulder talks along","<b>10 words per language</b> (German and English) to hear, find and repeat","No account, no ads"],
   ml=["<b>All words of all levels</b>: sounds, first words in topics, sentences – more levels coming","All learning games, car race, countries game and Myna Run","Play together in the family room – also with friend families (only with both parents' consent)","7-day free trial"],
   kids="up to {n} children",kidsL="{n} child profiles, {n} devices at once",mo="per month",yr="per year",or_="or",
-  rule="One subscription covers 2 children (2 child profiles, 2 devices at once). For more children: “Family Plus” (4) or “Family Max” (6). Switch any time.",
+  rule="One subscription covers 2 children (2 child profiles, 2 devices at once). For another child: create another parent account with its own subscription and connect it as a friend family.",
   how="<h2>How it works</h2><ol><li>Download MynaLingua and start for free – with 10 words per language.</li><li>Choose a plan – <b>right here on the website</b> (create a parent account with your email, pay by card) or in the app via the App Store or Google Play. The first 7 days are free.</li><li>In the app, go to <b>Parents → Parent account</b> and sign in with the same email – everything is unlocked on iPhone, iPad and Android.</li></ol>",buy="Subscribe now",acc="Already have an account? Sign in",best="Popular",
   small="Pay on mynalingua.com by card (RevenueCat/Stripe) or in the app via the App Store or Google Play. One parent account for everything. The subscription renews automatically unless cancelled at least 24 hours before it ends; cancel any time in your Apple or Google subscription settings. The subscription belongs to the parent account; Apple Family Sharing is not used. Friend families need their own account and subscription. Moon coins and cars in the game are play money and can never be bought with real money.",terms="Terms")}
 PCSS="""<style>.kidsrow{display:flex;justify-content:center;gap:24px;margin:0 0 6px}.kidsrow img{height:260px;width:auto}.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:20px 0}.plan{background:#fff;border:4px solid #e6e1ff;border-radius:24px;padding:18px}.plan.best{border-color:#ffd36e;background:#fffbea}
@@ -183,7 +183,7 @@ for lang,d in PR.items():
     cards=""
     for i,(tid,de,en,n,m,y) in enumerate(TIERS):
         nm=de if lang=="de" else en
-        cards+=f"""<div class="plan{' best' if i==0 else ''}"><h3>⭐ {nm}{' <span class="tag">'+d['best']+'</span>' if i==0 else ''}</h3><div class="kids">{'🧒'*n}</div><p><b>{d['kids'].format(n=n)}</b><br><small>{d['kidsL'].format(n=n)}</small></p>
+        cards+=f"""<div class="plan{' best' if i==0 else ''}"><h3>⭐ {nm}</h3><div class="kids">{'🧒'*n}</div><p><b>{d['kids'].format(n=n)}</b><br><small>{d['kidsL'].format(n=n)}</small></p>
 <div class="price">CHF {m} <small>{d['mo']}</small></div><a class="buy" href="{P[lang]['account']}?plan={tid}-monthly">{d['buy']}</a><div class="price">CHF {y} <small>{d['yr']}</small></div><a class="buy gold" href="{P[lang]['account']}?plan={tid}-yearly">{d['buy']}</a></div>"""
     page(lang,"pricing",d["t"],PCSS+f"""<div class="kidsrow"><img src="/img/figur.png" alt="{'Luno, Junge mit Fussball und Myna' if lang=='de' else 'Luno, boy with football and Myna'}"><img src="/img/figur-maedchen.png" alt="{'Mädchen mit Fussball und Myna' if lang=='de' else 'Girl with football and Myna'}"></div><h1>{d['h']}</h1>
 <p class="rule">{d['rule']}</p><div class="plans">
@@ -213,7 +213,7 @@ window.MYNA_WEB={
   revenuecatWeb:"HIER_RCB_KEY",   /* RevenueCat → Apps & providers → Web Billing → Public API key (beginnt mit rcb_) */
   entitlement:"premium",
   /* Abo-Stufen (gleiche Produkt-Kennungen wie in RevenueCat Web Billing anlegen) */
-  stufen:[{id:"familie",de:"Familie",en:"Family",kinder:2,geraete:2,monat:10,jahr:60},{id:"familieplus",de:"Familie Plus",en:"Family Plus",kinder:4,geraete:4,monat:16,jahr:96},{id:"familiemax",de:"Familie Max",en:"Family Max",kinder:6,geraete:6,monat:22,jahr:132}],
+  stufen:[{id:"familie",de:"MynaLingua Familie",en:"MynaLingua Family",kinder:2,geraete:2,monat:10,jahr:60}],
   google:false, apple:false        /* true, sobald "Mit Google/Apple anmelden" in Firebase für die Webseite eingerichtet ist */
 };""")
 print("Elternkonto-Seiten gebaut")

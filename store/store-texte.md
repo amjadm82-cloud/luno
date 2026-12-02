@@ -44,11 +44,7 @@ FÜR ELTERN
 • Offline spielbar (ausser Zusammen-Spielen und Kauf)
 
 MYNALINGUA FAMILIE
-Gratis: die ganze Block-Welt mit Läden und Autos zum Ausprobieren und 10 Wörter pro Sprache. Mit einem Abo sind alle Wörter und alle Spiele offen. Ein Abo gilt für 2 Kinder (2 Kinderprofile, 2 Geräte gleichzeitig):
-• MynaLingua Familie – 2 Kinder: CHF 10 pro Monat oder CHF 60 pro Jahr
-• Familie Plus – 4 Kinder: CHF 16 pro Monat oder CHF 96 pro Jahr
-• Familie Max – 6 Kinder: CHF 22 pro Monat oder CHF 132 pro Jahr
-Alle mit 7 Tagen gratis; Wechseln jederzeit. Das Abo verlängert sich automatisch, wenn es nicht mindestens 24 Stunden vor Ablauf gekündigt wird. Kündigen jederzeit in den Abo-Einstellungen von Apple bzw. Google Play.
+Gratis: die ganze Block-Welt mit Läden und Autos zum Ausprobieren und 10 Wörter pro Sprache. Mit dem Abo «MynaLingua Familie» sind alle Wörter und alle Spiele offen: CHF 10 pro Monat oder CHF 60 pro Jahr (nur CHF 5 pro Monat), 7 Tage gratis. Ein Abo gilt für 2 Kinder (2 Kinderprofile, 2 Geräte gleichzeitig). Das Abo verlängert sich automatisch, wenn es nicht mindestens 24 Stunden vor Ablauf gekündigt wird. Kündigen jederzeit in den Abo-Einstellungen von Apple bzw. Google Play.
 
 Datenschutz: https://mynalingua.com/datenschutz.html
 Nutzungsbedingungen: https://mynalingua.com/nutzungsbedingungen.html
@@ -95,11 +91,7 @@ FOR PARENTS
 • Plays offline (except playing together and purchases)
 
 MYNALINGUA FAMILY
-Free: the whole Block World with shops and cars to try, plus 10 words per language. A subscription unlocks all words and all games. One subscription covers 2 children (2 child profiles, 2 devices at once):
-• MynaLingua Family – 2 children: CHF 10 per month or CHF 60 per year
-• Family Plus – 4 children: CHF 16 per month or CHF 96 per year
-• Family Max – 6 children: CHF 22 per month or CHF 132 per year
-All with a 7-day free trial; switch any time. The subscription renews automatically unless cancelled at least 24 hours before the end of the period. Cancel any time in your Apple or Google Play subscription settings.
+Free: the whole Block World with shops and cars to try, plus 10 words per language. The “MynaLingua Family” subscription unlocks all words and all games: CHF 10 per month or CHF 60 per year (only CHF 5 per month), with a 7-day free trial. One subscription covers 2 children (2 child profiles, 2 devices at once). The subscription renews automatically unless cancelled at least 24 hours before the end of the period. Cancel any time in your Apple or Google Play subscription settings.
 
 Privacy: https://mynalingua.com/en-datenschutz.html
 Terms: https://mynalingua.com/en-nutzungsbedingungen.html
@@ -108,21 +100,19 @@ Terms: https://mynalingua.com/en-nutzungsbedingungen.html
 
 ---
 
-## Abos – 3 Stufen in EINER Abo-Gruppe (App Store Connect und Google Play gleich anlegen)
+## Abo – EIN Abo «MynaLingua Familie» (1 Abo = 2 Kinder)
 
-| Stufe | Kinder / Geräte gleichzeitig | Monatlich | Jährlich |
+| Produkt-ID | Preis | Gratis | Apple-ID |
 |---|---|---|---|
-| MynaLingua Familie | 2 / 2 | `mynalingua_family_monthly` CHF 10.00 | `mynalingua_family_yearly` CHF 60.00 |
-| Familie Plus | 4 / 4 | `mynalingua_familyplus_monthly` CHF 16.00 | `mynalingua_familyplus_yearly` CHF 96.00 |
-| Familie Max | 6 / 6 | `mynalingua_familymax_monthly` CHF 22.00 | `mynalingua_familymax_yearly` CHF 132.00 |
+| `mynalingua_family_monthly` | CHF 10.00 / Monat | 7 Tage (Apple: 1 Woche) | 6841666762 |
+| `mynalingua_family_yearly` | CHF 60.00 / Jahr | 7 Tage (Apple: 1 Woche) | 6841666798 |
 
-- Alle 6 Produkte: 7 Tage gratis (Einführungsangebot), **Apple-Abo-Gruppe «MynaLingua Familie»** für alle 6 – Rangfolge in der Gruppe (Apple «Level»): 1 = Familie Max, 2 = Familie Plus, 3 = Familie. Dann geht Wechseln nach oben sofort und nach unten zum Ende der Laufzeit, automatisch über Apple.
-- **Familienfreigabe in App Store Connect bei ALLEN 6 Abos AUSSCHALTEN** (sonst gilt ein Kauf für die ganze Apple-Familie).
-- Google Play: ein Abo pro Stufe mit zwei Basis-Abos (monatlich, jährlich) oder 6 einzelne Abos mit diesen IDs; Wechsel läuft über die App (anteilige Verrechnung).
-- RevenueCat: Entitlement `premium` an **alle 6 Produkte** hängen. Offering `default` mit allen 6 Paketen (z. B. `familie_m`, `familie_y`, `plus_m`, `plus_y`, `max_m`, `max_y`). Die App erkennt die Stufe an der Produkt-ID.
-- Grenzen ändern ohne App-Update: `config/spiel.json` → `abo.stufen` oder in RevenueCat → Offering → Metadata: `{"stufen":{"familie":{"kinder":2,"geraete":2}}}`.
+- Apple: Abo-Gruppe «MynaLingua Familie» (ID 22651231) mit genau diesen 2 Produkten. **Familienfreigabe aus.** Wechsel Monat ↔ Jahr läuft automatisch über Apple.
+- Google Play: dieselben 2 Produkt-IDs (je ein Abo mit Basis-Abo monatlich bzw. jährlich, 7 Tage gratis).
+- Grenzen: 2 Kinderprofile, 2 Geräte gleichzeitig. Weitere Kinder: eigenes Elternkonto mit eigenem Abo, per Freundes-Familie verbinden.
+- RevenueCat: Berechtigung `premium` an beide Produkte (Apple und Google) hängen. Offering `default` mit 2 Paketen: `$rc_monthly` → `mynalingua_family_monthly`, `$rc_annual` → `mynalingua_family_yearly`.
 
-**Webseite (mynalingua.com/konto.html):** dieselben 6 Produkte zusätzlich in RevenueCat → Web Billing anlegen (Stripe verbinden), gleiche Preise mit 7 Tagen gratis, alle am Entitlement `premium`, im Offering `default`. Ein Web-Abo gilt in der App automatisch, weil Webseite und App dieselbe Konto-ID (Firebase-UID) an RevenueCat geben.
+**Webseite (mynalingua.com/konto.html):** dieselben 2 Produkte zusätzlich in RevenueCat → Web Billing anlegen (Stripe verbinden), gleiche Preise mit 7 Tagen gratis, beide an der Berechtigung `premium`, im Offering `default`. Ein Web-Abo gilt in der App automatisch, weil Webseite und App dieselbe Konto-ID (Firebase-UID) an RevenueCat geben.
 
 **Wichtig für die Store-Texte:** Die Webseiten-Preise und „auf der Webseite kaufen“ dürfen **nicht** in der App und **nicht** im Store-Text stehen (Apple 3.1.1/3.1.3, Google Play Zahlungsrichtlinie, Kids-Kategorie). Erlaubt ist nur „Mit Elternkonto anmelden“.
 

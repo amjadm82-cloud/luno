@@ -57,7 +57,7 @@
     "tempo": 10
   },
   "abo": {
-    "_info": "Abo-Stufen (eine Abo-Gruppe bei Apple/Google, Wechsel nach oben/unten möglich). Grenzen und Preise hier ändern; RevenueCat kann sie über die Metadaten des Angebots (offering metadata: {\"stufen\":{\"familie\":{\"kinder\":2,\"geraete\":2}}}) überschreiben. Familienfreigabe bei Apple AUS.",
+    "_info": "EIN Abo «MynaLingua Familie»: 1 Abo = 2 Kinder (2 Kinderprofile, 2 Geräte gleichzeitig). Weitere Kinder: eigenes Elternkonto mit eigenem Abo, per Freundes-Familie verbinden. Grenzen hier oder in RevenueCat → Offering → Metadata {\"stufen\":{\"familie\":{\"kinder\":2,\"geraete\":2}}} änderbar.",
     "entitlement": "premium",
     "gratisTage": 7,
     "ohneAbo": {
@@ -69,8 +69,8 @@
     "stufen": [
       {
         "id": "familie",
-        "name": "Familie",
-        "nameEn": "Family",
+        "name": "MynaLingua Familie",
+        "nameEn": "MynaLingua Family",
         "kinder": 2,
         "geraete": 2,
         "preisMonat": 10,
@@ -78,32 +78,6 @@
         "produkte": [
           "mynalingua_family_monthly",
           "mynalingua_family_yearly"
-        ]
-      },
-      {
-        "id": "familieplus",
-        "name": "Familie Plus",
-        "nameEn": "Family Plus",
-        "kinder": 4,
-        "geraete": 4,
-        "preisMonat": 16,
-        "preisJahr": 96,
-        "produkte": [
-          "mynalingua_familyplus_monthly",
-          "mynalingua_familyplus_yearly"
-        ]
-      },
-      {
-        "id": "familiemax",
-        "name": "Familie Max",
-        "nameEn": "Family Max",
-        "kinder": 6,
-        "geraete": 6,
-        "preisMonat": 22,
-        "preisJahr": 132,
-        "produkte": [
-          "mynalingua_familymax_monthly",
-          "mynalingua_familymax_yearly"
         ]
       }
     ]

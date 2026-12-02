@@ -22,7 +22,7 @@ for k in WANT:
 open(os.path.join(O,"LIESMICH.txt"),"w").write("""Dateien für mynalingua.com – alle in den Hauptordner der Webseite hochladen (bestehende gleichnamige Dateien ersetzen).
 
 SEITEN
-- preise.html / en-preise.html – Gratis und die 3 Abo-Stufen (Familie, Familie Plus, Familie Max) mit «Ein Abo gilt für 2 Kinder»
+- preise.html / en-preise.html – Gratis und das Abo «MynaLingua Familie» (CHF 10/Monat oder CHF 60/Jahr, 1 Abo = 2 Kinder)
 - konto.html / en-konto.html – Elternkonto: anmelden, Konto erstellen, Passwort vergessen, Abo kaufen, Abo verwalten
 - datenschutz.html / en-datenschutz.html – ERSETZT die alte datenschutz.html (neu: Zahlung auf der Webseite über RevenueCat/Stripe)
 - nutzungsbedingungen.html / en-nutzungsbedingungen.html – mit Web-Kauf und 14 Tagen Erstattung

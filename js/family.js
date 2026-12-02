@@ -32,7 +32,7 @@
   .myna-plan{border:4px solid #e6e1ff;border-radius:20px;padding:12px;margin:8px 0;background:#fff;text-align:left;width:100%;font:800 1rem Nunito,sans-serif;color:#2a2160}.myna-plan.best{border-color:#ffd36e;background:#fffbea}
   .myna-plan b{font-size:1.2rem}.myna-plan .pr{float:right;font:900 1.3rem Nunito,sans-serif}.myna-small{font-size:.78rem;font-weight:600;color:#5b5490;line-height:1.35}
   .myna-small a{color:#3d2fd0}.myna-code{font:900 2.2rem monospace;letter-spacing:6px;text-align:center;background:#efeaff;border-radius:16px;padding:8px}
-  .myna-tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}@media(max-width:520px){.myna-tiers{grid-template-columns:1fr}}
+  .myna-tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.myna-tiers.one{grid-template-columns:minmax(0,320px);justify-content:center}@media(max-width:520px){.myna-tiers{grid-template-columns:1fr}}
   .myna-tier{border:4px solid #e6e1ff;border-radius:20px;padding:10px 8px;background:#fff;text-align:center;display:flex;flex-direction:column;gap:4px;align-items:center;font-size:.92rem}
   .myna-tier b{font:900 1.15rem Nunito,sans-serif}.myna-tier.best{border-color:#ffd36e;background:#fffbea}.myna-tier.on{border-color:#5ee6c4;background:#f0fffa}.myna-tier .kids{font-size:1.2rem;letter-spacing:-2px;min-height:1.5em}
   .myna-tier .pr{font:900 1.25rem Nunito,sans-serif}.myna-tier .pr small{display:block;font-size:.75rem;opacity:.7}.myna-tier .myna-btn{width:100%;margin:4px 0 0}
@@ -57,25 +57,22 @@
 
   /* ---------- 2. Kinderprofile (bis 4, nur Name + Avatar) ---------- */
   const AVATARS=["🦊","🐼","🦁","🐸","🐵","🐧","🦄","🐯","🐰","🐶","🐱","🐢"];
-  /* Abo-Stufen: 1 Abo = 2 Kinder («Familie»), 4 («Familie Plus»), 6 («Familie Max») – Grenzen/Preise in config/spiel.json → abo */
+  /* EIN Abo «MynaLingua Familie»: 1 Abo = 2 Kinder (2 Kinderprofile, 2 Geräte gleichzeitig) – Grenzen in config/spiel.json → abo */
   const L=(de,en)=>LANG==="en"?en:de;
   const ABO=Object.assign({entitlement:"premium",ohneAbo:{kinder:2,geraete:2},geraetAktivMinuten:3,geraetVergessenTage:30,stufen:[
-      {id:"familie",name:"Familie",nameEn:"Family",kinder:2,geraete:2,preisMonat:10,preisJahr:60,produkte:["mynalingua_family_monthly","mynalingua_family_yearly"]},
-      {id:"familieplus",name:"Familie Plus",nameEn:"Family Plus",kinder:4,geraete:4,preisMonat:16,preisJahr:96,produkte:["mynalingua_familyplus_monthly","mynalingua_familyplus_yearly"]},
-      {id:"familiemax",name:"Familie Max",nameEn:"Family Max",kinder:6,geraete:6,preisMonat:22,preisJahr:132,produkte:["mynalingua_familymax_monthly","mynalingua_familymax_yearly"]}]},((window.MYNA_GAME||{}).abo)||{});
+      {id:"familie",name:"MynaLingua Familie",nameEn:"MynaLingua Family",kinder:2,geraete:2,preisMonat:10,preisJahr:60,produkte:["mynalingua_family_monthly","mynalingua_family_yearly"]}]},((window.MYNA_GAME||{}).abo)||{});
+  ABO.stufen=ABO.stufen.slice(0,1);
   /* RevenueCat kann die Grenzen über die Metadaten des Angebots überschreiben: {"stufen":{"familie":{"kinder":2,"geraete":2}}} */
   function applyMeta(m){ const st=m&&m.stufen; if(!st||typeof st!=="object") return; ABO.stufen.forEach(s=>{ const o=st[s.id]; if(o){ ["kinder","geraete","preisMonat","preisJahr"].forEach(k=>{ if(+o[k]>0) s[k]=+o[k]; }); } }); LS.set("abo.meta",m); }
   applyMeta(LS.get("abo.meta",null));
-  const tierName=s=>s?"MynaLingua "+L(s.name,s.nameEn||s.name):"";
-  const tierOfProd=id=>{ const b=String(id||"").split(":")[0]; return b?ABO.stufen.find(s=>(s.produkte||[]).includes(b))||null:null; };
+  const tierName=s=>s?L(s.name,s.nameEn||s.name):"";
+  const tierOfProd=id=>{ const b=String(id||"").split(":")[0]; return b&&ABO.stufen[0].produkte.includes(b)?ABO.stufen[0]:null; };
   const hasSub=()=>{ if(!STORE) return true; const p=LS.get("premium",null); return !!(p&&p.until>Date.now()); };
-  function curTier(){ if(!STORE||!hasSub()) return null; const p=LS.get("premium",null)||{}; return ABO.stufen.find(s=>s.id===p.stufe)||ABO.stufen[0]; }
-  function limits(){ if(!STORE){ const m=ABO.stufen[ABO.stufen.length-1]; return {kinder:m.kinder,geraete:m.geraete}; } const t=curTier(); return t?{kinder:t.kinder,geraete:t.geraete}:{kinder:ABO.ohneAbo.kinder,geraete:ABO.ohneAbo.geraete}; }
+  function curTier(){ if(!STORE||!hasSub()) return null; return ABO.stufen[0]; }
+  function limits(){ const t=curTier()||(STORE?null:ABO.stufen[0]); return t?{kinder:t.kinder,geraete:t.geraete}:{kinder:ABO.ohneAbo.kinder,geraete:ABO.ohneAbo.geraete}; }
   const maxK=()=>limits().kinder;
-  const nextTier=()=>{ const t=curTier(); return ABO.stufen[(t?ABO.stufen.indexOf(t):0)+1]||null; };
-  /* «Euer Abo gilt für 2 Kinder. Für mehr Kinder auf Familie Plus wechseln.» */
-  function limitText(){ const t=curTier(), n=t?t.kinder:ABO.ohneAbo.kinder, nx=t?nextTier():ABO.stufen.find(s=>s.kinder>n);
-    return (t?L(`Euer Abo gilt für ${n} Kinder.`,`Your subscription covers ${n} children.`):L(`Ohne Abo: bis ${n} Kinder.`,`Without a subscription: up to ${n} children.`))+(nx?" "+L(`Für mehr Kinder auf ${nx.name} wechseln.`,`For more children, switch to ${nx.nameEn||nx.name}.`):""); }
+  /* «Euer Konto gilt für 2 Kinder. Für ein weiteres Kind bitte ein weiteres Konto anlegen und mit eurem Konto verbinden.» */
+  function limitText(){ const n=limits().kinder; return L(`Euer Konto gilt für ${n} Kinder. Für ein weiteres Kind bitte ein weiteres Konto anlegen und mit eurem Konto verbinden.`,`Your account covers ${n} children. For another child, please create another account and connect it with yours.`); }
   let profiles=LS.get("profiles",null);
   if(!Array.isArray(profiles)||!profiles.length){ const c=LS.get("cfg",{}); profiles=[{id:"",kid:"k_"+rid(10),name:(c&&c.name)||"",avatar:"🦊"}]; LS.set("profiles",profiles); }
   profiles.forEach(p=>{ if(!p.kid) p.kid="k_"+rid(10); }); LS.set("profiles",profiles);
@@ -118,10 +115,10 @@
   async function joinWithCode(code){ const F=window.MynaFB; await F.anon(); const c=await F.get(`codes/${code}`); if(!c) throw new Error(T("Dieser Familien-Code stimmt nicht."));
     await F.set(`families/${c.uid}/members/${F.uid()}`,{code,at:Date.now()});
     /* Der Familien-Code zählt mit zur Gerätegrenze der Abo-Stufe */
-    const f=await F.get(`families/${c.uid}`).catch(()=>null), a=f&&f.abo, t=a&&ABO.stufen.find(s=>s.id===a.stufe), lim=(t||ABO.ohneAbo).geraete, now=Date.now();
+    const f=await F.get(`families/${c.uid}`).catch(()=>null), a=f&&f.abo, t=a&&ABO.stufen[0], lim=(t||ABO.ohneAbo).geraete, now=Date.now();
     const devs=(await F.list(`families/${c.uid}/devices`).catch(()=>[])).filter(x=>x.id!==DEV&&!x.removed&&(x.seen||x.first)&&now-Math.max(x.seen||0,x.first||0)<ABO.geraetVergessenTage*864e5);
     if(devs.length>=lim){ await F.del(`families/${c.uid}/members/${F.uid()}`).catch(()=>{});
-      throw new Error(L(`Euer Abo gilt für ${lim} Geräte – es sind schon ${devs.length} verbunden. Ein Gerät im Elternbereich des ersten Geräts entfernen oder auf eine grössere Abo-Stufe wechseln.`,`Your subscription covers ${lim} devices – ${devs.length} are already connected. Remove a device in the parents' area of the first device or switch to a bigger plan.`)); }
+      throw new Error(L(`Euer Konto gilt für ${lim} Geräte – es sind schon ${devs.length} verbunden. Ein Gerät im Elternbereich des ersten Geräts entfernen. Für ein weiteres Kind bitte ein weiteres Konto anlegen und mit eurem Konto verbinden.`,`Your account covers ${lim} devices – ${devs.length} are already connected. Remove a device in the parents' area of the first device. For another child, please create another account and connect it with yours.`)); }
     LS.set("fam.uid",c.uid); LS.set("fam.room",c.room); LS.set("fam.joined",true); await famAbo(); await pullKids(); devStart(); }
   async function deleteAccount(){ const F=window.MynaFB, uid=fam(); if(!uid) return;
     const kids=await F.list(`families/${uid}/kids`).catch(()=>[]); for(const k of kids) await F.del(`families/${uid}/kids/${k.id}`);
@@ -138,7 +135,7 @@
   function setPremium(info){ if(LS.get("fam.joined",false)&&fam()) return; /* verbundenes Gerät: Stufe kommt vom Elternkonto (families/<uid>.abo) */
     const act=(info&&info.entitlements&&info.entitlements.active)||{}; let best=null,exp=null,prod=null;
     for(const k in act){ const e=act[k]||{}; const t=tierOfProd(e.productIdentifier)||ABO.stufen.find(s=>s.id===k)||(k===ENT?ABO.stufen[0]:null);
-      if(t&&(!best||ABO.stufen.indexOf(t)>ABO.stufen.indexOf(best))){ best=t; exp=e.expirationDate||null; prod=e.productIdentifier||null; } }
+      if(t&&!best){ best=t; exp=e.expirationDate||null; prod=e.productIdentifier||null; } }
     LS.set("premium",best?{until:Date.now()+3*864e5,exp,stufe:best.id,prod}:null); publishAbo(); markLocks(); devBeat(); }
   async function publishAbo(){ const uid=fam(); if(!uid||LS.get("fam.joined",false)||!FB.ok||!FB.user||FB.user.isAnonymous) return; const p=LS.get("premium",null);
     try{ await window.MynaFB.merge(`families/${uid}`,{abo:p?{stufe:p.stufe,until:p.until,exp:p.exp||null}:null}); }catch(e){} }
@@ -169,33 +166,32 @@
       await P.configure({apiKey:key,appUserID:fam()&&!LS.get("fam.joined",false)?fam():null}); rcReady=true; const r=await P.getCustomerInfo(); setPremium(r.customerInfo); }catch(e){ console.warn("RevenueCat",e); } return rcReady; }
   async function rcLogin(uid){ const P=plug("Purchases"); if(!P||!(await rcInit())) return; try{ const r=await P.logIn({appUserID:uid}); setPremium(r.customerInfo); }catch(e){} }
   async function rcLogout(){ const P=plug("Purchases"); if(!P||!rcReady) return; try{ await P.logOut(); }catch(e){} }
-  /* Kaufseite (hinter der Elternsperre): 3 Stufen nebeneinander, aktuelle markiert, Wechseln über Apple/Google (eine Abo-Gruppe) */
-  async function paywall(){ await rcInit(); const P=plug("Purchases"); const pk={};
+  /* Kaufseite (hinter der Elternsperre): EIN Abo «MynaLingua Familie», Monat/Jahr umschaltbar */
+  async function paywall(){ await rcInit(); const P=plug("Purchases"); const pk={}, T0=ABO.stufen[0];
     if(P&&rcReady){ try{ const ci=await P.getCustomerInfo(); setPremium(ci.customerInfo); }catch(e){} }
     if(P&&rcReady){ try{ const o=await P.getOfferings(); const cur=o&&o.current; if(cur&&cur.metadata) applyMeta(cur.metadata);
-        (cur&&cur.availablePackages||[]).forEach(p=>{ const id=String((p.product&&p.product.identifier)||"").split(":")[0]; const t=tierOfProd(id)||(/^(MONTHLY|ANNUAL)$/.test(p.packageType)&&!id?ABO.stufen[0]:null); if(!t) return;
-          const per=/year|annual/i.test(id)?"y":/month/i.test(id)?"m":p.packageType==="ANNUAL"?"y":"m"; pk[t.id+per]=p; }); }catch(e){} }
-    const now=curTier(), store=PLATFORM==="ios"?"Apple":PLATFORM==="android"?"Google Play":"App Store / Google Play";
-    const chf=n=>"CHF "+(+n).toFixed(2), price=(t,per)=>{ const p=pk[t.id+per]; return p&&p.product&&p.product.priceString||chf(per==="y"?t.preisJahr:t.preisMonat); };
-    let per="y";
-    const d=overlay(`<h2>⭐ ${T("MynaLingua Familie")}</h2><p>${T("Alle Spiele, alle Wörter, Block-Welt mit Autohaus und Spielen zusammen.")}</p>
-      ${now?`<div class="myna-card">✅ ${esc(L("Aktuell: ","Current plan: ")+tierName(now))}</div>`:""}
+        (cur&&cur.availablePackages||[]).forEach(p=>{ const id=String((p.product&&p.product.identifier)||"").split(":")[0]; const per=/year|annual/i.test(id)?"y":/month/i.test(id)?"m":p.packageType==="ANNUAL"?"y":p.packageType==="MONTHLY"?"m":null; if(per&&(!id||T0.produkte.includes(id))) pk[per]=p; }); }catch(e){} }
+    const now=curTier(), curProd=String((LS.get("premium",null)||{}).prod||"").split(":")[0], curPer=/year/.test(curProd)?"y":/month/.test(curProd)?"m":null;
+    const store=PLATFORM==="ios"?"Apple":PLATFORM==="android"?"Google Play":"App Store / Google Play";
+    const chf=n=>"CHF "+(+n).toFixed(2), price=per=>{ const p=pk[per]; return p&&p.product&&p.product.priceString||chf(per==="y"?T0.preisJahr:T0.preisMonat); };
+    let per=curPer==="m"?"m":"y";
+    const d=overlay(`<h2>⭐ ${esc(tierName(T0))}</h2><p>${T("Alle Spiele, alle Wörter, Block-Welt mit Autohaus und Spielen zusammen.")}</p>
+      <div class="myna-card">🧒🧒 <b>${esc(L("Für 2 Kinder: 2 Kinderprofile, 2 Geräte gleichzeitig.","For 2 children: 2 child profiles, 2 devices at once."))}</b><br><span class="hint">${esc(L("Für ein weiteres Kind: weiteres Konto anlegen und als Freundes-Familie verbinden.","For another child: create another account and connect it as a friend family."))}</span></div>
+      ${now?`<div class="myna-card">✅ ${esc(L("Aktiv: ","Active: ")+tierName(T0)+(curPer?" · "+(curPer==="y"?T("Jährlich"):T("Monatlich")):""))}</div>`:""}
       <div class="myna-row myna-per"><button class="myna-btn" data-per="y">${T("Jährlich")} <small>−50 %</small></button><button class="myna-btn ghost" data-per="m">${T("Monatlich")}</button></div>
-      <div class="myna-tiers"></div><div class="myna-err"></div>
-      <p class="myna-small">${T("Nach 7 Tagen gratis wird das Abo automatisch verlängert (monatlich bzw. jährlich) und über dein Konto bei")} ${store} ${T("abgerechnet, wenn du es nicht mindestens 24 Stunden vor Ablauf kündigst. Kündigen und verwalten kannst du es jederzeit in den Einstellungen von")} ${store}. ${T("Wechseln zwischen den Stufen geht jederzeit über")} ${store}. ${T("Das Abo gilt für das Elternkonto (keine Familienfreigabe).")}</p>
+      <div class="myna-tiers one"></div><div class="myna-err"></div>
+      <p class="myna-small">${T("Nach 7 Tagen gratis wird das Abo automatisch verlängert (monatlich bzw. jährlich) und über dein Konto bei")} ${store} ${T("abgerechnet, wenn du es nicht mindestens 24 Stunden vor Ablauf kündigst. Kündigen und verwalten kannst du es jederzeit in den Einstellungen von")} ${store}. ${T("Das Abo gilt für das Elternkonto (keine Familienfreigabe).")}</p>
       <p class="myna-small"><a href="#" data-l="privacy">${T("Datenschutz")}</a> · <a href="#" data-l="terms">${T("Nutzungsbedingungen")}</a></p>
       <div class="myna-row"><button class="myna-btn ghost" data-r="1">${T("Käufe wiederherstellen")}</button>${now?`<button class="myna-btn ghost" data-manage="1">${T("Abo verwalten / kündigen")}</button>`:""}${LS.get("fam.uid",null)?"":`<button class="myna-btn ghost" data-acc="1">🔑 ${T("Schon ein Abo? Mit Elternkonto anmelden")}</button>`}</div>`);
     const box=d.querySelector(".myna-tiers"), er=d.querySelector(".myna-err");
-    const draw=()=>{ d.querySelectorAll("[data-per]").forEach(b=>b.classList.toggle("ghost",b.dataset.per!==per));
-      box.innerHTML=ABO.stufen.map((t,i)=>{ const on=now&&now.id===t.id, best=i===0;
-        return `<div class="myna-tier${on?" on":""}${best&&!now?" best":""}" data-t="${t.id}"><b>${esc(L(t.name,t.nameEn||t.name))}</b>
-          <div class="kids">${"🧒".repeat(t.kinder)}</div><div>${esc(L(`bis ${t.kinder} Kinder`,`up to ${t.kinder} children`))}<br><span class="hint">${esc(L(`${t.geraete} Geräte gleichzeitig`,`${t.geraete} devices at once`))}</span></div>
-          <div class="pr">${esc(price(t,per))}<small>${per==="y"?T("pro Jahr"):T("pro Monat")}</small></div>
-          ${on?`<button class="myna-btn" disabled>✓ ${T("Aktuelles Abo")}</button>`:`<button class="myna-btn gold" data-buy="${t.id}">${now?T("Wechseln"):T("7 Tage gratis")}</button>`}</div>`; }).join("");
-      box.querySelectorAll("[data-buy]").forEach(b=>b.onclick=()=>buy(ABO.stufen.find(t=>t.id===b.dataset.buy))); };
-    async function buy(t){ er.textContent=""; const p=pk[t.id+per]; if(!P||!p){ er.textContent=T("Kaufen geht nur in der App aus dem App Store oder Google Play."); return; }
-      const old=(LS.get("premium",null)||{}).prod, arg={aPackage:p}; if(PLATFORM==="android"&&old) arg.googleProductChangeInfo={oldProductIdentifier:String(old).split(":")[0],prorationMode:1};
-      try{ const r=await P.purchasePackage(arg); setPremium(r.customerInfo); if(premium()){ d.remove(); toast("🎉 "+(now?L("Abo gewechselt: ","Plan changed: ")+tierName(curTier()):T("Danke! Alle Spiele sind jetzt offen."))); } }
+    const draw=()=>{ d.querySelectorAll("[data-per]").forEach(b=>b.classList.toggle("ghost",b.dataset.per!==per)); const on=now&&curPer===per;
+      box.innerHTML=`<div class="myna-tier best${on?" on":""}"><b>${esc(tierName(T0))}</b><div class="kids">🧒🧒</div><div>${esc(L("2 Kinder · 2 Geräte gleichzeitig","2 children · 2 devices at once"))}</div>
+        <div class="pr">${esc(price(per))}<small>${per==="y"?T("pro Jahr"):T("pro Monat")}</small></div>${per==="y"?`<div class="hint">${esc(L("nur CHF 5 pro Monat","only CHF 5 per month"))}</div>`:""}
+        ${on?`<button class="myna-btn" disabled>✓ ${T("Aktuelles Abo")}</button>`:`<button class="myna-btn gold" data-buy="1">${now?T("Wechseln"):T("7 Tage gratis")}</button>`}</div>`;
+      const bb=box.querySelector("[data-buy]"); if(bb) bb.onclick=buy; };
+    async function buy(){ er.textContent=""; const p=pk[per]; if(!P||!p){ er.textContent=T("Kaufen geht nur in der App aus dem App Store oder Google Play."); return; }
+      const arg={aPackage:p}; if(PLATFORM==="android"&&curProd&&now) arg.googleProductChangeInfo={oldProductIdentifier:curProd,prorationMode:1};
+      try{ const r=await P.purchasePackage(arg); setPremium(r.customerInfo); if(premium()){ d.remove(); toast("🎉 "+T("Danke! Alle Spiele sind jetzt offen.")); } }
       catch(e){ if(!(e&&(e.userCancelled||/cancel/i.test(e.message||"")))) er.textContent=T("Der Kauf hat nicht geklappt. Bitte später nochmal versuchen."); } }
     d.querySelectorAll("[data-per]").forEach(b=>b.onclick=()=>{ per=b.dataset.per; draw(); }); draw();
     const ac=d.querySelector("[data-acc]"); if(ac) ac.onclick=()=>{ d.remove(); parentsArea(); };
@@ -208,11 +204,11 @@
     const d=overlay(`<div style="text-align:center"><div style="font-size:4rem">${dev?"📱":"🔒"}</div><h2 style="margin:0">${T("Frag deine Eltern")}</h2><p>${dev?T("Auf den anderen Geräten der Familie wird gerade gespielt."):T("Weiter lernen mit allen Wörtern und allen Spielen: Mama oder Papa können MynaLingua Familie freischalten.")}</p><button class="myna-btn gold" data-go="1">👨‍👩‍👧 ${T("Für Eltern")}</button></div>`);
     d.querySelector("[data-go]").onclick=async()=>{ d.remove(); if(!(await gate())) return; if(dev) devHint(); else paywall(); }; }
   /* hinter der Elternsperre: Hinweis Gerätegrenze */
-  function devHint(){ const t=curTier(), n=t?t.geraete:ABO.ohneAbo.geraete, nx=nextTier();
+  function devHint(){ const n=limits().geraete;
     const d=overlay(`<h2>📱 ${T("Zu viele Geräte gleichzeitig")}</h2><div class="myna-card">${esc(limitText())}</div>
       <p>${esc(L(`Gleichzeitig dürfen ${n} Geräte spielen. Sobald auf einem anderen Gerät die App geschlossen wird, geht es hier weiter.`,`${n} devices may play at the same time. As soon as the app is closed on another device, this one can continue.`))}</p>
-      <div class="myna-row">${nx?`<button class="myna-btn gold" data-up="1">⭐ ${esc(L("Auf "+nx.name+" wechseln","Switch to "+(nx.nameEn||nx.name)))}</button>`:""}<button class="myna-btn ghost" data-again="1">🔄 ${T("Nochmal prüfen")}</button></div>`);
-    const up=d.querySelector("[data-up]"); if(up) up.onclick=()=>{ d.remove(); paywall(); };
+      <div class="myna-row"><button class="myna-btn gold" data-fr="1">👫 ${T("Freundes-Familien")}</button><button class="myna-btn ghost" data-again="1">🔄 ${T("Nochmal prüfen")}</button></div>`);
+    d.querySelector("[data-fr]").onclick=()=>{ d.remove(); parentsArea(); };
     d.querySelector("[data-again]").onclick=async()=>{ devSince=Date.now()-1; await devBeat(); d.remove(); toast(devBlocked?T("Es spielen noch andere Geräte."):"✅ "+T("Los geht's!")); }; }
 
   /* ---------- 5. Familienraum: 2 Spieler nur in der eigenen Familie ---------- */
@@ -313,10 +309,10 @@
       <h3>🔤 ${T("Buchstaben")}</h3><label class="myna-row" style="font-weight:800"><input type="checkbox" data-k="namen" style="width:auto;margin-right:8px"> ${T("Buchstabennamen zusätzlich zeigen")}</label><p class="hint">${T("Myna spricht Laute («mmm», «sss», «sch») statt Buchstabennamen. Eingeschaltet steht der Name zusätzlich daneben.")}</p>
       <h3>🧒 ${T("Kinderprofile")} <small class="hint">(${profiles.length}/${maxK()})</small></h3>
       ${profiles.map((p,i)=>`<div class="myna-card myna-row"><span style="font-size:2rem">${esc(p.avatar)}</span><b style="flex:1">${esc(p.name||T("Kind"))}</b><button class="myna-btn ghost" data-edit="${i}">✏️</button>${profiles.length>1?`<button class="myna-btn warn" data-delk="${i}">🗑️</button>`:""}</div>`).join("")}
-      ${profiles.length<maxK()?`<button class="myna-btn" data-add="1">➕ ${T("Kind hinzufügen")}</button>`:`<div class="myna-card" data-limit>🔒 ${esc(limitText())}${STORE&&(nextTier()||!curTier())?` <button class="myna-btn gold" data-up="1">⭐ ${T("Abo-Stufen ansehen")}</button>`:""}</div>`}
+      ${profiles.length<maxK()?`<button class="myna-btn" data-add="1">➕ ${T("Kind hinzufügen")}</button>`:`<div class="myna-card" data-limit>🔒 ${esc(limitText())}${STORE&&!curTier()?` <button class="myna-btn gold" data-up="1">⭐ ${T("Alle Spiele freischalten")}</button>`:""}</div>`}
       <p class="hint">${T("Nur Vorname oder Spitzname und ein Tier-Bild. Kein Geburtsdatum, keine Fotos.")}</p>
       <h3>⭐ ${T("Abo")}</h3><div class="myna-card">${hasSub()?"✅ "+esc(tierName(curTier())||T("MynaLingua Familie"))+" "+T("ist aktiv.")+`<br><span class="hint">${esc(L(`bis ${limits().kinder} Kinderprofile · ${limits().geraete} Geräte gleichzeitig`,`up to ${limits().kinder} child profiles · ${limits().geraete} devices at once`))}</span>`:T("Gratis-Version: Block-Welt mit 10 Wörtern.")}</div>
-      <div class="myna-row"><button class="myna-btn gold" data-sub="1">${hasSub()?T("Abo-Stufen ansehen"):T("Alle Spiele freischalten")}</button><button class="myna-btn ghost" data-manage="1">${T("Abo verwalten / kündigen")}</button></div>
+      <div class="myna-row"><button class="myna-btn gold" data-sub="1">${hasSub()?T("Abo ansehen"):T("Alle Spiele freischalten")}</button><button class="myna-btn ghost" data-manage="1">${T("Abo verwalten / kündigen")}</button></div>
       <h3>🔑 ${T("Elternkonto")}</h3><div data-acc></div>
       ${CFG.firebase?`<h3>👫 ${T("Freundes-Familien")}</h3><div data-fr></div>`:""}
       <h3>🎤 ${T("Mikrofon")}</h3><p class="hint">${T("Myna hört nur zu, solange der Mikrofon-Knopf leuchtet. Aufnahmen werden nicht gespeichert. Ohne Mikrofon gibt es kleine Tipp-Aufgaben statt Sprechen; Punkte gibt es nur für richtige Lösungen.")}</p><p class="hint">${micTxt}</p>

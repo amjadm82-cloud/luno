@@ -1,4 +1,4 @@
-// Teil E – Abo-Stufen (Sandbox-Ersatz): Familie 2 Kinder/2 Geräte, Wechsel auf Familie Plus → 4, Gerätegrenze gleichzeitig, Familien-Code zählt mit, kein Familienfreigabe-Text
+// Abo (Sandbox-Ersatz): EIN Abo «MynaLingua Familie» – 2 Kinder/2 Geräte, 3. Profil und 3. Gerät gesperrt mit Hinweis, Gerätegrenze gleichzeitig, Familien-Code zählt mit, kein «Plus»/«Max»
 // Vorbereitung: mockfb_srv.js (Port 9100) frisch gestartet, Web-Server 8805
 const { chromium } = require('playwright'); const fs=require('fs');
 (async()=>{ const b=await chromium.launch(); const errs=[]; const MOCK=fs.readFileSync(__dirname+'/mockfb_client.js','utf8'); const R={};
@@ -7,7 +7,7 @@ const { chromium } = require('playwright'); const fs=require('fs');
   await ctx.route('**/myna-config.json',r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({firebase:{apiKey:'x'},revenuecat:{ios:'appl_x',android:'goog_x'}})}));
   await ctx.route('**/vendor/firebase.js',r=>r.fulfill({status:200,contentType:'application/javascript',body:MOCK}));
   await ctx.addInitScript(()=>{ window.MYNA_STORE=true; localStorage.setItem('luno.intro','true'); window.confirm=()=>true;
-   const prods=['mynalingua_family_monthly','mynalingua_family_yearly','mynalingua_familyplus_monthly','mynalingua_familyplus_yearly','mynalingua_familymax_monthly','mynalingua_familymax_yearly'];
+   const prods=['mynalingua_family_monthly','mynalingua_family_yearly'];
    const price={family_monthly:'CHF 10.00',family_yearly:'CHF 60.00',familyplus_monthly:'CHF 16.00',familyplus_yearly:'CHF 96.00',familymax_monthly:'CHF 22.00',familymax_yearly:'CHF 132.00'};
    const ci=()=>{ const p=localStorage.getItem('mockProd'); return {entitlements:{active:p?{premium:{expirationDate:'2027-01-01',productIdentifier:p}}:{}}}; };
    window.Capacitor={isNativePlatform:()=>true,getPlatform:()=>'ios',Plugins:{App:{addListener:()=>{}},Browser:{open:async o=>{ window.__opened=o.url; }},
@@ -24,7 +24,7 @@ const { chromium } = require('playwright'); const fs=require('fs');
  await A.click('[data-sub]'); await A.waitForSelector('.myna-tier'); R.tiers=await A.$$eval('.myna-tier',x=>x.map(e=>e.innerText.replace(/\s+/g,' ').trim()));
  R.noFamilySharing=!(await A.$eval('.myna-ov:last-child',e=>e.innerText)).includes('Familienfreigabe ist möglich');
  await A.screenshot({path:'/tmp/fg/abo-stufen.png'});
- await A.click('[data-buy="familie"]'); await A.waitForTimeout(600); R.bought=await A.evaluate(()=>window.__bought); R.tierA=await A.evaluate(()=>MynaFamily.tier()&&MynaFamily.tier().id); R.limitsA=await A.evaluate(()=>MynaFamily.limits());
+ R.oneCard=await A.$$eval('.myna-tier',x=>x.length); R.noTiers=!/Plus|Max/.test(await A.$eval('.myna-ov:last-child',e=>e.innerText)); await A.click('[data-buy]'); await A.waitForTimeout(600); R.bought=await A.evaluate(()=>window.__bought); R.tierA=await A.evaluate(()=>MynaFamily.tier()&&MynaFamily.tier().id); R.limitsA=await A.evaluate(()=>MynaFamily.limits());
  // Kinder: 2 erlaubt, 3. gesperrt mit Hinweis
  await parents(A); await A.click('[data-edit="0"]'); await A.fill('[data-k=n]','Ryan'); await A.click('[data-save]'); await A.waitForTimeout(300); await A.click('[data-add]'); await A.fill('[data-k=n]','Adam'); await A.click('[data-save]'); await A.waitForTimeout(400);
  R.addAfter2=await A.$('[data-add]').then(x=>!!x); R.limitHint=await A.$eval('[data-limit]',e=>e.innerText.trim()).catch(()=>null);
@@ -41,9 +41,9 @@ const { chromium } = require('playwright'); const fs=require('fs');
  // Gerät A: Geräte-Liste, fremdes Gerät entfernen
  await parents(A); await A.waitForTimeout(800); R.devList=await A.$$eval('[data-rmdev]',x=>x.map(e=>e.dataset.rmdev)); await A.click('[data-rmdev="d_fremd"]'); await A.waitForTimeout(500);
  await B.evaluate(()=>MynaFamily.devBeat()); await B.waitForTimeout(800); R.blockedBafter=await B.evaluate(()=>MynaFamily.devBlocked());
- // Wechsel auf Familie Plus → 4 Kinder, 4 Geräte; C kommt jetzt rein
- await close(A); await parents(A); await A.click('[data-sub]'); await A.waitForSelector('.myna-tier.on'); R.curMarked=await A.$eval('.myna-tier.on b',e=>e.textContent);
- await A.click('[data-per="m"]'); await A.click('[data-buy="familieplus"]'); await A.waitForTimeout(800); R.bought2=await A.evaluate(()=>window.__bought); R.tierA2=await A.evaluate(()=>MynaFamily.tier().id); R.limitsA2=await A.evaluate(()=>MynaFamily.limits());
- await parents(A); R.addAfterUpgrade=await A.$('[data-add]').then(x=>!!x); await A.waitForTimeout(1500);
- await close(C); await parents(C); await C.fill('[data-k=code]',R.code); await C.click('[data-join]'); await C.waitForTimeout(3000); R.joinedC2=await C.evaluate(()=>localStorage.getItem('luno.fam.joined')); R.tierC=await C.evaluate(()=>MynaFamily.tier()&&MynaFamily.tier().id);
+ // Wechsel Monat → Jahr (gleiches Abo); 3. Gerät bleibt gesperrt
+ await close(A); await parents(A); await A.click('[data-sub]'); await A.waitForSelector('.myna-tier'); R.curMarked=await A.$eval('.myna-ov:last-child',e=>/Aktiv/.test(e.innerText));
+ await A.click('[data-per="m"]'); const b2=await A.$('[data-buy]'); if(b2){ await b2.click(); await A.waitForTimeout(600); } R.bought2=await A.evaluate(()=>window.__bought); R.limitsA2=await A.evaluate(()=>MynaFamily.limits());
+ await close(C); await parents(C); await C.fill('[data-k=code]',R.code); await C.click('[data-join]'); await C.waitForTimeout(2500); R.joinC2still=await C.$eval('[data-e]',e=>e.textContent).catch(()=>null);
+ R.noPlusMaxAnywhere=await A.evaluate(()=>!/Plus|Max\b/.test(document.body.innerText+JSON.stringify(MynaFamily.ABO)));
  console.log(JSON.stringify(R,null,1)); console.log('Fehler:',errs); await b.close(); })();
