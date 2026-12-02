@@ -1,6 +1,6 @@
-# Laute zum Abhören (Teil A3)
+# Laute zum Abhören – jeder Laut genau EINMAL
 
-Am einfachsten: `store/laute-alle-de.mp3` und `store/laute-alle-en.mp3` (alle Laute in der Reihenfolge der Tabelle, vor jedem Laut ein Piepton). Oder jeden Laut einzeln anhören (Ordner `audio/de` bzw. `audio/en`). Klingt einer falsch: in `js/laute.js` die Lautschrift (IPA) anpassen, die Datei löschen und auf GitHub «Audio» (auftrag = audio) nochmal starten – es wird nur die fehlende Datei neu erzeugt.
+Am einfachsten: `store/laute-alle-de.mp3` und `store/laute-alle-en.mp3` (alle Laute in der Reihenfolge der Tabelle, vor jedem Laut die Ansage «Buchstabe M.», danach der Laut einmal, kurz und klar). Ryan: falsche Laute bitte melden. Oder jeden Laut einzeln anhören (Ordner `audio/de` bzw. `audio/en`). Klingt einer falsch: in `js/laute.js` die Lautschrift (IPA) anpassen, die Datei löschen und auf GitHub «Audio» (auftrag = audio) nochmal starten – es wird nur die fehlende Datei neu erzeugt.
 
 | Sprache | Laut | Ersatztext | Lautschrift | Datei | ok? |
 |---|---|---|---|---|---|
@@ -9,33 +9,33 @@ Am einfachsten: `store/laute-alle-de.mp3` und `store/laute-alle-en.mp3` (alle La
 | DE | C | «k» | /kə/ | laut-c.mp3 | ☐ |
 | DE | D | «dö» | /də/ | laut-d.mp3 | ☐ |
 | DE | E | «e» | /eː/ | laut-e.mp3 | ☐ |
-| DE | F | «fff» | /fː/ | laut-f.mp3 | ☐ |
+| DE | F | «f» | /f/ | laut-f.mp3 | ☐ |
 | DE | G | «gö» | /ɡə/ | laut-g.mp3 | ☐ |
-| DE | H | «hhh» | /h/ | laut-h.mp3 | ☐ |
+| DE | H | «h» | /h/ | laut-h.mp3 | ☐ |
 | DE | I | «i» | /iː/ | laut-i.mp3 | ☐ |
 | DE | J | «jö» | /jə/ | laut-j.mp3 | ☐ |
 | DE | K | «kö» | /kə/ | laut-k.mp3 | ☐ |
-| DE | L | «lll» | /lː/ | laut-l.mp3 | ☐ |
-| DE | M | «mmm» | /mː/ | laut-m.mp3 | ☐ |
-| DE | N | «nnn» | /nː/ | laut-n.mp3 | ☐ |
+| DE | L | «l» | /l/ | laut-l.mp3 | ☐ |
+| DE | M | «m» | /m/ | laut-m.mp3 | ☐ |
+| DE | N | «n» | /n/ | laut-n.mp3 | ☐ |
 | DE | O | «o» | /oː/ | laut-o.mp3 | ☐ |
 | DE | P | «pö» | /pə/ | laut-p.mp3 | ☐ |
 | DE | Q | «kw» | /kv/ | laut-q.mp3 | ☐ |
-| DE | R | «rrr» | /ʁː/ | laut-r.mp3 | ☐ |
-| DE | S | «sss» | /sː/ | laut-s.mp3 | ☐ |
+| DE | R | «r» | /ʁ/ | laut-r.mp3 | ☐ |
+| DE | S | «s» | /s/ | laut-s.mp3 | ☐ |
 | DE | T | «tö» | /tə/ | laut-t.mp3 | ☐ |
 | DE | U | «u» | /uː/ | laut-u.mp3 | ☐ |
-| DE | V | «fff» | /fː/ | laut-v.mp3 | ☐ |
-| DE | W | «www» | /vː/ | laut-w.mp3 | ☐ |
+| DE | V | «f» | /f/ | laut-v.mp3 | ☐ |
+| DE | W | «w» | /v/ | laut-w.mp3 | ☐ |
 | DE | X | «ks» | /ks/ | laut-x.mp3 | ☐ |
 | DE | Y | «ü» | /yː/ | laut-y.mp3 | ☐ |
 | DE | Z | «ts» | /ts/ | laut-z.mp3 | ☐ |
 | DE | Ä | «ä» | /ɛː/ | laut-ae.mp3 | ☐ |
 | DE | Ö | «ö» | /øː/ | laut-oe.mp3 | ☐ |
 | DE | Ü | «ü» | /yː/ | laut-ue.mp3 | ☐ |
-| DE | ß | «sss» | /sː/ | laut-ss.mp3 | ☐ |
-| DE | SCH | «sch» | /ʃː/ | laut-sch.mp3 | ☐ |
-| DE | CH | «ch» | /çː/ | laut-ch.mp3 | ☐ |
+| DE | ß | «s» | /s/ | laut-ss.mp3 | ☐ |
+| DE | SCH | «sch» | /ʃ/ | laut-sch.mp3 | ☐ |
+| DE | CH | «ch» | /ç/ | laut-ch.mp3 | ☐ |
 | DE | EI | «ei» | /aɪ/ | laut-ei.mp3 | ☐ |
 | DE | AU | «au» | /aʊ/ | laut-au.mp3 | ☐ |
 | DE | EU | «eu» | /ɔʏ/ | laut-eu.mp3 | ☐ |
@@ -50,28 +50,28 @@ Am einfachsten: `store/laute-alle-de.mp3` und `store/laute-alle-en.mp3` (alle La
 | EN | C | «k» | /k/ | laut-c.mp3 | ☐ |
 | EN | D | «duh» | /də/ | laut-d.mp3 | ☐ |
 | EN | E | «eh» | /ɛ/ | laut-e.mp3 | ☐ |
-| EN | F | «fff» | /fː/ | laut-f.mp3 | ☐ |
+| EN | F | «f» | /f/ | laut-f.mp3 | ☐ |
 | EN | G | «guh» | /ɡə/ | laut-g.mp3 | ☐ |
-| EN | H | «hhh» | /h/ | laut-h.mp3 | ☐ |
+| EN | H | «h» | /h/ | laut-h.mp3 | ☐ |
 | EN | I | «ih» | /ɪ/ | laut-i.mp3 | ☐ |
 | EN | J | «juh» | /dʒə/ | laut-j.mp3 | ☐ |
 | EN | K | «k» | /k/ | laut-k.mp3 | ☐ |
-| EN | L | «lll» | /lː/ | laut-l.mp3 | ☐ |
-| EN | M | «mmm» | /mː/ | laut-m.mp3 | ☐ |
-| EN | N | «nnn» | /nː/ | laut-n.mp3 | ☐ |
+| EN | L | «l» | /l/ | laut-l.mp3 | ☐ |
+| EN | M | «m» | /m/ | laut-m.mp3 | ☐ |
+| EN | N | «n» | /n/ | laut-n.mp3 | ☐ |
 | EN | O | «o» | /ɒ/ | laut-o.mp3 | ☐ |
 | EN | P | «puh» | /pə/ | laut-p.mp3 | ☐ |
 | EN | Q | «kw» | /kw/ | laut-q.mp3 | ☐ |
-| EN | R | «rrr» | /ɹː/ | laut-r.mp3 | ☐ |
-| EN | S | «sss» | /sː/ | laut-s.mp3 | ☐ |
+| EN | R | «r» | /ɹ/ | laut-r.mp3 | ☐ |
+| EN | S | «s» | /s/ | laut-s.mp3 | ☐ |
 | EN | T | «tuh» | /tə/ | laut-t.mp3 | ☐ |
 | EN | U | «uh» | /ʌ/ | laut-u.mp3 | ☐ |
-| EN | V | «vvv» | /vː/ | laut-v.mp3 | ☐ |
+| EN | V | «v» | /v/ | laut-v.mp3 | ☐ |
 | EN | W | «wuh» | /wə/ | laut-w.mp3 | ☐ |
 | EN | X | «ks» | /ks/ | laut-x.mp3 | ☐ |
 | EN | Y | «yuh» | /jə/ | laut-y.mp3 | ☐ |
-| EN | Z | «zzz» | /zː/ | laut-z.mp3 | ☐ |
-| EN | SH | «sh» | /ʃː/ | laut-sh.mp3 | ☐ |
+| EN | Z | «z» | /z/ | laut-z.mp3 | ☐ |
+| EN | SH | «sh» | /ʃ/ | laut-sh.mp3 | ☐ |
 | EN | CH | «ch» | /tʃ/ | laut-ch.mp3 | ☐ |
 | EN | TH | «th» | /θ/ | laut-th.mp3 | ☐ |
 | EN | CK | «k» | /k/ | laut-ck.mp3 | ☐ |
