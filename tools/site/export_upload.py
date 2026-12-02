@@ -6,11 +6,12 @@ css=open(os.path.join(S,"style.css")).read(); shutil.copy(os.path.join(R,"tools/
 MAP={"":"index.html","datenschutz":"datenschutz.html","impressum":"impressum.html","nutzungsbedingungen":"nutzungsbedingungen.html","preise":"preise.html","konto-loeschen":"konto-loeschen.html","konto":"konto.html","support":"mailto:support@mynalingua.com",
      "en":"index.html","en/privacy":"en-datenschutz.html","en/account":"en-konto.html","en/imprint":"impressum.html","en/terms":"en-nutzungsbedingungen.html","en/pricing":"en-preise.html","en/delete-account":"en-konto-loeschen.html","en/support":"mailto:support@mynalingua.com"}
 WANT=["preise","nutzungsbedingungen","konto-loeschen","konto","datenschutz","en/pricing","en/terms","en/delete-account","en/account","en/privacy"]
+shutil.copy(os.path.join(S,"img/icon.png"),os.path.join(O,"myna-icon.png"))
 for f in ["myna-web.js","konto.js","konto-config.js"]: shutil.copy(os.path.join(S,f),os.path.join(O,f))
 for k in WANT:
     h=open(os.path.join(S,k,"index.html")).read()
     h=re.sub(r'<link rel="stylesheet" href="[^"]*style.css">','<style>'+css+'</style>',h)
-    h=re.sub(r'(src|href)="(?:\.\./)*img/icon.png"',r'\1="myna-kind.png"',h)
+    h=re.sub(r'(src|href)="(?:\.\./|/)*img/icon.png"',r'\1="myna-icon.png"',h)
     h=re.sub(r'src="(?:\.\./)*img/figur.png"','src="myna-kind.png"',h); h=re.sub(r'src="(?:\.\./)*img/figur-maedchen.png"','src="myna-maedchen.png"',h)
     def fix(m):
         u=m.group(1); u=re.sub(r'^(\./|(\.\./)+)','',u).strip('/')

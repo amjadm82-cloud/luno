@@ -103,10 +103,10 @@
     const close=()=>{ on=false; removeEventListener("resize",size); d.remove(); homePic(); };
     d.querySelector(".mf-x").onclick=close;
     rebuild(); render(); addEventListener("resize",size); requestAnimationFrame(()=>{ size(); loop(); }); }
-  function buildMyna(T3,g,anc){ const p=new T3.Group(); p.position.copy(anc); g.add(p); const B=new T3.MeshStandardMaterial({color:0x141420,roughness:.25,metalness:.25});
+  function buildMyna(T3,g,anc){ const p=new T3.Group(); p.position.copy(anc); g.add(p); const B=new T3.MeshStandardMaterial({color:0x1f2340,roughness:.25,metalness:.25});
     const b=new T3.Mesh(new T3.SphereGeometry(.1,18,14),B); b.scale.set(.9,.95,1.25); p.add(b); const h=new T3.Group(); h.position.set(0,.1,.06); p.add(h); const hm=new T3.Mesh(new T3.SphereGeometry(.07,16,12),B); h.add(hm);
-    const be=new T3.Mesh(new T3.ConeGeometry(.026,.08,10),new T3.MeshStandardMaterial({color:0xff9a1c})); be.rotation.x=Math.PI/2; be.position.set(0,-.01,.08); h.add(be);
-    for(const s of [-1,1]){ const y=new T3.Mesh(new T3.SphereGeometry(.025,10,8),new T3.MeshStandardMaterial({color:0xffd21c})); y.scale.set(.6,1,1); y.position.set(s*.05,0,-.02); h.add(y); const e=new T3.Mesh(new T3.SphereGeometry(.013,8,6),new T3.MeshBasicMaterial({color:0xffffff})); e.position.set(s*.04,.025,.04); h.add(e); }
+    const be=new T3.Mesh(new T3.ConeGeometry(.026,.08,10),new T3.MeshStandardMaterial({color:0xfb8500})); be.rotation.x=Math.PI/2; be.position.set(0,-.01,.08); h.add(be);
+    for(const s of [-1,1]){ const y=new T3.Mesh(new T3.SphereGeometry(.025,10,8),new T3.MeshStandardMaterial({color:0xffb703})); y.scale.set(.6,1,1); y.position.set(s*.05,0,-.02); h.add(y); const e=new T3.Mesh(new T3.SphereGeometry(.013,8,6),new T3.MeshBasicMaterial({color:0xffffff})); e.position.set(s*.04,.025,.04); h.add(e); }
     const tl=new T3.Mesh(new T3.ConeGeometry(.05,.15,8),B); tl.rotation.x=-2.2; tl.position.set(0,-.03,-.15); p.add(tl); p.rotation.y=.3; }
   /* Erster Start: Junge oder Mädchen (grosse Bilder, keine Texte nötig); Standard bleibt der Luno-Junge */
   async function firstChoice(){ if(Figur.has()||document.querySelector(".mf-ov,.mf-first")) return; if(!(await three())) return;

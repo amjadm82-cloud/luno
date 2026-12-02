@@ -283,10 +283,10 @@
       R.render(sc,cam); const url=R.domElement.toDataURL("image/png"); cache[id]=url; sc.traverse(o=>{ if(o.geometry) o.geometry.dispose(); if(o.material){ if(o.material.map) o.material.map.dispose(); o.material.dispose(); } }); return url; }catch(e){ console.warn("Figur.snapshot",e); return null; } }
   function ballTex(T){ const cv=document.createElement("canvas"); cv.width=256; cv.height=128; const x=cv.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,256,128); x.fillStyle="#1d1d2b";
     for(const [px,py] of [[40,64],[128,30],[128,100],[216,64],[84,10],[172,10],[84,118],[172,118]]){ x.beginPath(); for(let i=0;i<5;i++){ const a=i/5*Math.PI*2-Math.PI/2; x.lineTo(px+Math.cos(a)*16,py+Math.sin(a)*14); } x.fill(); } return new T.CanvasTexture(cv); }
-  function myna(T,par,anc){ const g=new T.Group(); g.position.copy(anc); par.add(g); const B=new T.MeshStandardMaterial({color:0x141420,roughness:.25,metalness:.25});
+  function myna(T,par,anc){ const g=new T.Group(); g.position.copy(anc); par.add(g); const B=new T.MeshStandardMaterial({color:0x1f2340,roughness:.25,metalness:.25});
     const b=new T.Mesh(new T.SphereGeometry(.085,18,14),B); b.scale.set(.9,.95,1.25); g.add(b); const h=new T.Mesh(new T.SphereGeometry(.06,16,12),B); h.position.set(0,.085,.05); g.add(h);
-    const be=new T.Mesh(new T.ConeGeometry(.022,.07,10),new T.MeshStandardMaterial({color:0xff9a1c,roughness:.4})); be.rotation.x=Math.PI/2; be.position.set(0,.08,.12); g.add(be);
-    for(const s of [-1,1]){ const y=new T.Mesh(new T.SphereGeometry(.021,10,8),new T.MeshStandardMaterial({color:0xffd21c})); y.scale.set(.6,1,1); y.position.set(s*.043,.085,.035); g.add(y);
+    const be=new T.Mesh(new T.ConeGeometry(.022,.07,10),new T.MeshStandardMaterial({color:0xfb8500,roughness:.4})); be.rotation.x=Math.PI/2; be.position.set(0,.08,.12); g.add(be);
+    for(const s of [-1,1]){ const y=new T.Mesh(new T.SphereGeometry(.021,10,8),new T.MeshStandardMaterial({color:0xffb703})); y.scale.set(.6,1,1); y.position.set(s*.043,.085,.035); g.add(y);
       const e=new T.Mesh(new T.SphereGeometry(.011,8,6),new T.MeshBasicMaterial({color:0xffffff})); e.position.set(s*.034,.105,.085); g.add(e); }
     const tl=new T.Mesh(new T.ConeGeometry(.043,.13,8),B); tl.rotation.x=-2.2; tl.position.set(0,-.025,-.13); g.add(tl); g.rotation.y=.3; return g; }
 
