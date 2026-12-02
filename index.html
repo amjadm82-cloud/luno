@@ -1908,7 +1908,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
     const disposeObj=g=>g.traverse(o=>{ if(o.geometry && !o.geometry.userData.keep) o.geometry.dispose(); const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[]; for(const q of ms) if(!q.userData.keep) q.dispose(); });
     const dropObj=g=>{ scene.remove(g); disposeObj(g); };
     // Mittelpunkt: einer der Spieler (Buchstaben erscheinen dort, wo gespielt wird)
-    function letterCenter(){ const pp=player.position; if(otherNear()&&Math.random()<.5) return [other.position.x,other.position.z]; return [pp.x,pp.z]; }
+    function letterCenter(){ if(S.room&&S.roomBack) return [S.roomBack.x,S.roomBack.z]; const pp=player.position; if(otherNear()&&Math.random()<.5) return [other.position.x,other.position.z]; return [pp.x,pp.z]; }
     function spawnLetter(ch,mode){ let x,z,y=1,tries=0; const [cx0,cz0]=letterCenter(); const nearT=trees.filter(t=>{ const d=Math.hypot(t.x-cx0,t.z-cz0); return d>5&&d<22; });
       const r0=Math.random(); mode=mode||(nearT.length&&r0<.18?"top":nearT.length&&r0<.45?"hide":r0<.75?"road":"free");
       do{ y=1;
@@ -2378,7 +2378,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
     talerHUD();
     // ---------- Läden: Mond-Markt und Auto-Laden (feste Gebäude an der Strasse) ----------
     const siteSolid=new Set(); S.food=100; S.drink=100; S.glowT=0; S.jumpT=0;
-    const DOORS={sweets:[-12,15.8],carshop:[24,15.8],castle:[19.2,-10],race:[-9,-4.6],bank:[44,15.2],fussball:[-30,-9]};
+    const DOORS={sweets:[-12,15.8],carshop:[24,15.8],castle:[19.2,-10],race:[-9,-4.6],bank:[44,15.2],fussball:[-30,-9],duell:[12,-23.5]};
     function solidDisc(cx,cz,r,h){ for(let x=Math.floor(cx-r);x<=Math.ceil(cx+r);x++) for(let z=Math.floor(cz-r);z<=Math.ceil(cz+r);z++) if(Math.hypot(x-cx,z-cz)<=r) for(let y=0;y<h;y++) siteSolid.add(x+","+y+","+z); }
     function signBoard(w,e,x,y,z,ry,sc){ const m=new T.Mesh(new T.PlaneGeometry(3.2*(sc||1),1.6*(sc||1)),new T.MeshBasicMaterial({map:signTex(w,e),transparent:true,side:T.DoubleSide})); m.position.set(x,y,z); m.rotation.y=ry||0; scene.add(m); return m; }
     function buildShops(){ // Mond-Markt: runder rosa Laden mit Minz-Kuppel und Riesen-Lolli
@@ -2782,7 +2782,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
       fetch("config/wuensche.json").then(r=>r.json()).then(c=>{ const all=[...(c.klein||[]),...(c.gross||[])]; window.__wsName=k=>{ const w=all.find(x=>x.id===k); return w?(LANG==="en"?w.en:w.de):""; }; }).catch(()=>{}); }
     if(window.Welt2) try{ Welt2.init({T,scene,S,player,store,root,ENV,Figur:window.Figur,lang:()=>LANG,name:()=>myName(),sfx,say:t=>{ stopSpeaking(); sayChunk(t); },banner:bannerLocal,earnTaler,spendTaler,celebrate,
       exitCar:()=>exitCar(true),releaseInput:()=>S.releaseInput&&S.releaseInput(),resetMove,solidBox,task:()=>pickTalk(),speakTask:t=>raceSpeak(t),pruef:o=>window.Pruef?Pruef.ask(o):Promise.resolve(false),
-      VEH,mkCar,buyCar,shopUI,startRace,netSend,owned:()=>S.owned,FOODS:()=>FOODS,eat,camera,lsay:k=>Lsay(k),cap,sayWord:t=>{ stopSpeaking(); sayChunk(t); },speechDone:()=>speechDone(),pv,netConnected:()=>NET.connected,otherName:()=>pName((NET.me===1?2:1)),trophy:(k,lvl)=>window.Pokale&&Pokale.add(k,lvl),cheer:()=>{ try{ Figur.cheer(pv.fig); }catch(e){} }}); }catch(e){ console.error("Welt2",e); }
+      VEH,mkCar,buyCar,shopUI,startRace,netSend,owned:()=>S.owned,FOODS:()=>FOODS,eat,camera,hear:(t,ms)=>hearOnce(t,ms),talkOk:(t,alts)=>talkOk(t,alts),micOk:()=>!S.noMic&&canHear()&&S.mic==='ok',figCfg:()=>Figur.load(),lsay:k=>Lsay(k),cap,sayWord:t=>{ stopSpeaking(); sayChunk(t); },speechDone:()=>speechDone(),pv,netConnected:()=>NET.connected,otherName:()=>pName((NET.me===1?2:1)),trophy:(k,lvl)=>window.Pokale&&Pokale.add(k,lvl),cheer:()=>{ try{ Figur.cheer(pv.fig); }catch(e){} }}); }catch(e){ console.error("Welt2",e); }
     document.addEventListener("visibilitychange",()=>{ if(!S.on) return; if(document.hidden){ S.joy={x:0,y:0}; S.gas=false; } else { S.last=performance.now(); resetMove(); } });
     { const zielIv=setInterval(()=>{ if(!S.on){ clearInterval(zielIv); return; } if(window.__rgZiel&&S.phase==="day"&&!S.paused&&!S.talk){ const z=window.__rgZiel; window.__rgZiel=null; clearInterval(zielIv); if(!goTo(z)) bannerLocal("🐦 "+(LANG==="en"?"That's coming soon!":"Das kommt bald!"),2.5); } },500); }
     $("#rg-myna").onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); mynaChat(); };
@@ -2912,7 +2912,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
       S.dbT=(S.dbT||0)-dt; if(S.dbT<=0){ S.dbT=.15; driveBtn(); siteBtn(); noBlocks(); }
       tickTreats(dt); tickBars(rdt); if(castleG&&castleG.userData.crown) castleG.userData.crown.rotation.y+=dt;
       // Buchstaben, die weit weg sind (Spieler ist weggefahren), wandern zu den Spielern
-      S.lfT=(S.lfT||0)-dt; if(S.lfT<=0 && (S.phase==="day"||S.phase==="night") && !isClient() && S.word){ S.lfT=2; const far=S.letters.filter(l=>Math.hypot(l.m.position.x-pp.x,l.m.position.z-pp.z)>42 && !(otherNear()&&Math.hypot(l.m.position.x-other.position.x,l.m.position.z-other.position.z)<=42));
+      S.lfT=(S.lfT||0)-dt; if(S.lfT<=0 && !S.room && (S.phase==="day"||S.phase==="night") && !isClient() && S.word){ S.lfT=2; const far=S.letters.filter(l=>Math.hypot(l.m.position.x-pp.x,l.m.position.z-pp.z)>42 && !(otherNear()&&Math.hypot(l.m.position.x-other.position.x,l.m.position.z-other.position.z)<=42));
         if(far.length){ for(const l of far){ scene.remove(l.m); scene.remove(l.ring); } S.letters=S.letters.filter(l=>!far.includes(l)); ensureLetters(); } }
       wishTick(dt);
       // Hund (optional: folgt nur, wenn eingeschaltet; sonst wartet er zu Hause)

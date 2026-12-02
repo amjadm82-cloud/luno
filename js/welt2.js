@@ -292,6 +292,62 @@
       else { ball.position.z+=dt*3; ball.position.y=Math.max(.24,ball.position.y+(1.2-t*4)*dt*3); ball.rotation.z+=dt*12; }
       if(t>.7){ R.net.position.z=-1.6; if(kp){ kp.position.set(0,0,KZ); kp.rotation.z=0; } res(); return false; } };
     A.S.wfx.push(fx); }); }
+
+  /* ================= TIER-DUELL: Wer sagt es zuerst? ================= */
+  let DU=null, DCFG=null; const dcfg=async()=>{ if(DCFG) return DCFG; try{ DCFG=await fetch("config/duell.json").then(r=>r.json()); }catch(e){ DCFG={pakete:[],felder:10,sekundenProBild:8,mynaAntwortSek:[3,6],taler:{sieger:20,zweiter:10}}; } return DCFG; };
+  function buildDuellSchild(){ const x=12, z=-26, g=new T.Group(); g.position.set(x,0,z); A.scene.add(g); box(g,4.4,.3,3,std(0x2b3140),0,.15,0); cylm(g,.12,.12,3.2,std(0x8a8f99,{metalness:.6}),-1.8,1.6,0,10); cylm(g,.12,.12,3.2,std(0x8a8f99,{metalness:.6}),1.8,1.6,0,10);
+    const scr=textPlane(g,label(L("Tier-Duell","Animal duel"),"🐶","#9b5de5","#fff",640,160),4,1,0,3.3,.05,0); scr.rotation.y=Math.PI; const back=textPlane(g,label(L("Tier-Duell","Animal duel"),"🐶","#9b5de5","#fff",640,160),4,1,0,3.3,-.05,0); for(let i=0;i<6;i++) sph(g,.12,std([0xffd23f,0xff4d6d,0x5ee6c4][i%3],{emissive:[0xffd23f,0xff4d6d,0x5ee6c4][i%3],emissiveIntensity:.8}),-1.8+i*.72,3.95,.1);
+    A.solidBox(x-2.2,x+2.2,z-1.5,z+1.5,4); }
+  function buildStudio(){ const fl=new T.MeshStandardMaterial({map:tiles("#23285a","#2b3170",[6,5]),roughness:.15,metalness:.4,envMap:A.ENV});
+    const R=makeRoom("duell",{W:24,D:18,H:8,floor:fl,wall:std(0x1f2340,{roughness:.8}),lights:[[-6,-2],[6,-2],[0,4]],cam:8}); const g=R.g;
+    const scrC=document.createElement("canvas"); scrC.width=512; scrC.height=320; const scrT=new T.CanvasTexture(scrC); const scr=new T.Mesh(new T.PlaneGeometry(8,5),new T.MeshBasicMaterial({map:scrT})); scr.position.set(0,4.2,-8.85); g.add(scr); box(g,8.5,5.5,.2,std(0x111216),0,4.2,-8.98); R.scrC=scrC; R.scrT=scrT;
+    for(let i=0;i<14;i++){ const c=[0xff4d6d,0xffd23f,0x5ee6c4,0x9b5de5][i%4]; sph(g,.16,std(c,{emissive:c,emissiveIntensity:.9}),-4.2+i*.65,7.1,-8.8); }
+    /* zwei Bahnen mit 10 Feldern */ R.tiles=[[],[]]; for(let row=0;row<2;row++) for(let i=0;i<=10;i++){ const c=i===10?0xffd23f:row?0xff9ad5:0x5ee6c4; const t=box(g,1.2,.16,1.3,std(c,{roughness:.4,emissive:c,emissiveIntensity:.15}),-6.5+i*1.3,.08,row?2.8:.6); R.tiles[row].push(t); }
+    textPlane(g,label("🏁","", "#ffd23f","#1f2340",128,128),1,1,6.6,1.6,-.4,0);
+    for(const [x,z] of [[-11,-8],[11,-8]]){ const sp=new T.SpotLight(0xffffff,1.2,20,.5,.5,1.5); sp.position.set(x,7.5,z+2); sp.target.position.set(0,0,1.5); g.add(sp,sp.target); }
+    R.spots=[]; DU=R; return R; }
+  function drawScreen(R,item,pack,txt){ const c=R.scrC, x=c.getContext("2d"); const gr=x.createLinearGradient(0,0,0,320); gr.addColorStop(0,"#2b3170"); gr.addColorStop(1,"#1a1f4a"); x.fillStyle=gr; x.fillRect(0,0,512,320);
+    if(item&&item.flagge){ const im=new Image(); im.onload=()=>{ x.drawImage(im,96,40,320,214); R.scrT.needsUpdate=true; }; im.src="vendor/flags/"+item.flagge+".svg"; }
+    else if(item){ x.font="210px serif"; x.textAlign="center"; x.textBaseline="middle"; x.fillText(item.e,256,150); }
+    if(txt){ x.fillStyle="#ffd36e"; x.font="900 42px Nunito, Arial"; x.textAlign="center"; x.fillText(txt,256,295); } R.scrT.needsUpdate=true; }
+  function birdToken(){ const g=new T.Group(); const body=sph(g,.45,std(0x1f2340,{roughness:.4}),0,.6,0); body.scale.set(1,1,1.2); sph(g,.32,std(0x1f2340),0,1.15,.25); const patch=sph(g,.12,std(0xffb703),0,1.12,.48); patch.scale.set(.6,1,.5);
+    sph(g,.08,std(0xffffff),.14,1.25,.48); sph(g,.08,std(0xffffff),-.14,1.25,.48); const bk=new T.Mesh(new T.ConeGeometry(.1,.3,10),std(0xfb8500)); bk.rotation.x=Math.PI/2; bk.position.set(0,1.1,.62); g.add(bk); return g; }
+  async function startDuell(){ const C=await dcfg(); const R=DU||buildStudio();
+    /* Auswahl: Paket und Gegner */ const d=ui("w2 du-ov",`<h2>🐶 ${L("Tier-Duell – wer sagt es zuerst?","Animal duel – who says it first?")}</h2><p class="bk-say">${L("Wähle ein Paket:","Choose a pack:")}</p><div class="bk-big">${C.pakete.map((p,i)=>`<button data-p="${i}" class="${i===0?"on":""}">${p.e}<b>${esc(EN()?p.en:p.de)}</b><small>30 ${L("Bilder","pictures")}</small></button>`).join("")}</div>
+      <p class="bk-say">${L("Gegen wen?","Against whom?")}</p><div class="bk-big"><button data-g="myna">🐦<b>${L("Gegen Myna","Against Myna")}</b></button><button data-g="zwei">👫<b>${L("Zu zweit (ein Gerät)","Two players (one device)")}</b><small>${L("Tipp-Duell","Tap duel")}</small></button></div>`);
+    let pi=0; on(d,"[data-p]",b=>{ pi=+b.dataset.p; d.querySelectorAll("[data-p]").forEach(x=>x.classList.toggle("on",x===b)); });
+    on(d,"[data-g]",b=>{ const mode=b.dataset.g; closeUI(); startMini(R,{start:()=>duGame(R,C,C.pakete[pi],mode)}); }); A.say(L("Tier-Duell! Wähle ein Paket und gegen wen du spielst.","Animal duel! Choose a pack and who you play against.")); }
+  async function duGame(R,C,pack,mode){ const S=A.S, pp=A.player.position, cam=S.mini.cam; pp.set(R.x-10,0,R.z+7); cam.pos.set(R.x,5.6,R.z+12); cam.look.set(R.x,2.2,R.z-2);
+    const tok=[]; try{ const f=A.Figur.build(T,A.figCfg()); f.g.scale.setScalar(.95); R.g.add(f.g); tok.push(f.g); }catch(e){ tok.push(birdToken()); R.g.add(tok[0]); }
+    if(mode==="zwei"){ try{ const f2=A.Figur.build(T,{fig:"m_fussball"}); f2.g.scale.setScalar(.95); R.g.add(f2.g); tok.push(f2.g); }catch(e){ const b=birdToken(); R.g.add(b); tok.push(b); } } else { const b=birdToken(); b.scale.setScalar(1.3); R.g.add(b); tok.push(b); }
+    const pos=[0,0], place=()=>{ for(let k=0;k<2;k++){ const t=R.tiles[k][Math.min(10,pos[k])]; tok[k].position.set(t.position.x,.16,t.position.z); } }; place();
+    const names=[A.name()||L("Du","You"),mode==="zwei"?L("Spieler 2","Player 2"):"Myna"]; const items=shuffle(pack.bilder); let ii=0, quit=false;
+    const word=it=>EN()?it.en:it.de;
+    const hud=overlay("du-hud",`<div class="mw-score"><span style="color:#5ee6c4">● ${esc(names[0])}: <b class="p0">0</b></span> · <span style="color:#ff9ad5">● ${esc(names[1])}: <b class="p1">0</b></span> / ${C.felder}</div><div class="du-bar"><i></i></div><div class="du-tap"></div><button class="mw-x">✕</button>`);
+    hud.querySelector(".mw-x").onpointerdown=e=>{ e.stopPropagation(); quit=true; };
+    drawScreen(R,null,pack,L("Achtung …","Ready …")); A.say(mode==="zwei"?L("Tipp-Duell! Wer zuerst das richtige Wort antippt, fährt vor.","Tap duel! Whoever taps the right word first moves ahead."):L("Wer sagt es zuerst? Sag schnell, was du siehst!","Who says it first? Quickly say what you see!")); await wait(2600);
+    while(!quit&&pos[0]<C.felder&&pos[1]<C.felder){ const it=items[ii++%items.length]; drawScreen(R,it,pack,""); const t={text:word(it),id:"",letter:false,emoji:it.e||"🏳️"}; const T0=performance.now(), LIM=(C.sekundenProBild||8)*1000; let winner=-1;
+      const bar=hud.querySelector(".du-bar i"); const barIv=setInterval(()=>{ bar.style.width=Math.max(0,100-(performance.now()-T0)/LIM*100)+"%"; },100);
+      if(mode==="zwei"||!A.micOk()){ /* Tipp-Duell bzw. ohne Mikrofon: richtiges Wort antippen */ const others=shuffle(pack.bilder.filter(x=>x!==it)).slice(0,2).map(word); const sides=mode==="zwei"?[0,1]:[0];
+        const tap=hud.querySelector(".du-tap"); tap.className="du-tap"+(mode==="zwei"?" two":""); tap.innerHTML=sides.map(k=>`<div class="du-side s${k}">${shuffle([word(it),...others]).map(w=>`<button data-k="${k}" data-w="${esc(w)}">${esc(w)}</button>`).join("")}</div>`).join("");
+        const lock=[false,false]; winner=await new Promise(res=>{ let done=false; const fin=v=>{ if(done) return; done=true; res(v); };
+          tap.querySelectorAll("button").forEach(b=>b.onpointerdown=e=>{ e.stopPropagation(); const k=+b.dataset.k; if(lock[k]) return; if(b.dataset.w===word(it)){ b.classList.add("ok"); fin(k); } else { lock[k]=true; b.classList.add("no"); A.sfx("bad"); if(sides.every(s=>lock[s])) fin(-1); } });
+          if(mode!=="zwei"){ const [a,b]=C.mynaAntwortSek||[3,6]; const mt=(a+Math.random()*(b-a))*1000+1500; setTimeout(()=>fin(Math.random()<.85?1:-1),Math.min(mt,LIM)); }
+          setTimeout(()=>fin(-1),LIM); const iv=setInterval(()=>{ if(quit){ clearInterval(iv); fin(-2); } },200); }); tap.innerHTML=""; }
+      else { /* Sprechen gegen Myna: Myna antwortet nach 3–6 s (manchmal weiss sie es nicht) */ winner=await new Promise(res=>{ let done=false; const fin=v=>{ if(done) return; done=true; res(v); };
+          const [a,b]=C.mynaAntwortSek||[3,6]; const mt=(a+Math.random()*(b-a))*1000; const mynaKnows=Math.random()<.8; if(mynaKnows) setTimeout(()=>fin(1),mt);
+          (async()=>{ while(!done&&performance.now()-T0<LIM){ const r=await A.hear(t,Math.max(1200,LIM-(performance.now()-T0))); if(done) return; if(A.talkOk(t,r.alts)) return fin(0); if(r.err==="not-allowed"||r.err==="service-not-allowed") return fin(-1); } fin(-1); })();
+          setTimeout(()=>fin(-1),LIM+300); const iv=setInterval(()=>{ if(quit){ clearInterval(iv); fin(-2); } },200); }); }
+      clearInterval(barIv); if(winner===-2) break;
+      if(winner>=0){ pos[winner]++; place(); A.sfx(winner===0?"win":"good"); drawScreen(R,it,pack,word(it)); hud.querySelector(".p"+winner).textContent=pos[winner];
+        A.say(winner===0?(mode==="zwei"?names[0]+"! ":L("Super! ","Great! "))+word(it)+"!":mode==="zwei"?names[1]+"! "+word(it)+"!":L("Myna war schneller: ","Myna was faster: ")+word(it)+"!"); if(winner===0&&mode!=="zwei") lernOk(); }
+      else { drawScreen(R,it,pack,word(it)); A.say(L("Das ist: ","That is: ")+word(it)+L(". Sagt es beide nach!",". Both say it after me!")); }
+      await wait(2200); }
+    const won=pos[0]>=C.felder?0:pos[1]>=C.felder?1:-1; drawScreen(R,null,pack,won>=0?"🏆 "+names[won]:""); 
+    if(!quit&&won>=0){ const P=C.taler||{sieger:20,zweiter:10}; A.earnTaler(won===0?P.sieger:P.zweiter,"Duell"); if(mode==="zwei"){ A.trophy&&A.trophy("duell","gold"); } else A.trophy&&A.trophy("duell",won===0?"gold":"silber"); A.cheer&&A.cheer(); A.sfx("win"); }
+    hud.querySelector(".du-tap").innerHTML=`<div class="mw-end"><h2>🏆 ${won>=0?esc(names[won]):"🙂"}</h2><p>${esc(names[0])}: <b>${pos[0]}</b> · ${esc(names[1])}: <b>${pos[1]}</b></p><button class="mw-ok">👍 ${L("Zurück","Back")}</button></div>`;
+    if(won>=0) A.say(won===0?L(`${names[0]} gewinnt! Pokal und 20 Taler!`,`${names[0]} wins! A trophy and 20 coins!`):mode==="zwei"?L(`${names[1]} gewinnt!`,`${names[1]} wins!`):L("Myna gewinnt diesmal – du bekommst 10 Taler. Nochmal?","Myna wins this time – you get 10 coins. Again?"));
+    await new Promise(res=>{ hud.querySelector(".mw-ok").onpointerdown=e=>{ e.stopPropagation(); res(); }; setTimeout(res,quit?10:25000); }); for(const t of tok) R.g.remove(t); endMini(); }
   /* ---------- Start ---------- */
   function css(){ if(document.getElementById("w2-css")) return; const s=document.createElement("style"); s.id="w2-css"; s.textContent=`
   .bk-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}.bk-tabs button{border:0;border-radius:14px;padding:9px 12px;font:900 .95rem Nunito,sans-serif;background:#efeaff;color:#2a2160}.bk-tabs button.on{background:#2f6fd6;color:#fff}
@@ -306,10 +362,14 @@
   .w2-hud{position:absolute;inset:0;pointer-events:none;z-index:6;font-family:Nunito,sans-serif}.w2-hud button,.w2-hud .mw-end{pointer-events:auto}
   .mw-word{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:#fffdf5;border-radius:20px;padding:6px 16px;font:900 2.2rem Nunito,sans-serif;color:#2a2160;box-shadow:0 5px 0 #0003;display:flex;gap:4px;align-items:center}.mw-word span{opacity:.3}.mw-word span.got{opacity:1;color:#2fb84a}.mw-word span.next{opacity:1;color:#ff4d6d;text-decoration:underline}
   .mw-score{position:absolute;left:12px;top:12px;background:#1f2340cc;color:#fff;border-radius:16px;padding:8px 12px;font:900 1.1rem Nunito,sans-serif}
+  .du-bar{position:absolute;left:50%;top:64px;transform:translateX(-50%);width:min(60vw,520px);height:14px;border-radius:8px;background:#ffffff33;overflow:hidden}.du-bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#5ee6c4,#ffd36e)}
+  .du-tap{position:absolute;left:0;right:0;bottom:16px;display:flex;justify-content:center;gap:24px}.du-tap.two{justify-content:space-between;padding:0 16px}.du-side{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;max-width:46vw}
+  .du-side button{pointer-events:auto;border:0;border-radius:18px;padding:14px 18px;font:900 1.3rem Nunito,sans-serif;background:#fffdf5;color:#2a2160;box-shadow:0 5px 0 #0003;min-width:120px}.du-side.s1 button{background:#ffe3f1}.du-side button.ok{background:#5ee6c4}.du-side button.no{background:#ff9aa8;opacity:.6}
+  .du-ov .bk-big button.on{border-color:#2f6fd6;background:#eaf2ff}
   .mw-x{position:absolute;right:12px;top:12px;width:48px;height:48px;border-radius:50%;border:0;background:#ff4d6d;color:#fff;font-size:1.4rem}
   .fb-t{position:absolute;width:86px;height:86px;margin:-43px 0 0 -43px;border-radius:18px;border:4px solid #fff9;background:#ffffff22;box-shadow:0 0 0 3px #0002}.fb-t.hint{border-color:#ffd36e;box-shadow:0 0 24px 8px #ffd36ecc;animation:wsPulse 1s infinite}
   .mw-end{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fffdf5;border-radius:26px;padding:18px 26px;text-align:center;color:#2a2160;font:800 1.2rem Nunito,sans-serif;box-shadow:0 10px 30px #0006}.mw-end h2{margin:0 0 6px}.mw-ok{border:0;border-radius:16px;background:#5ee6c4;font:900 1.2rem Nunito,sans-serif;padding:12px 20px;margin-top:8px}.vipb{background:#c8102e;color:#ffd36e;border-radius:10px;padding:2px 8px;font-size:.9rem}`; document.head.append(s); }
-  function init(api){ A=api; T=api.T; css(); buildBankExterior(); buildBankRoom(); buildCarshopRoom(); buildMarktRoom(); buildFussballPlatz(); EXT.carshop={doorX:24,doorZ:17.3,outX:24,outZ:14.2,outYaw:Math.PI}; EXT.sweets={doorX:-12,doorZ:17.2,outX:-12,outZ:14.2,outYaw:Math.PI}; A.S.wfx.push(dt=>{ actTick(); const R=A.S.room; if(R){ for(const f of R.npcs) try{ A.Figur.tick(f,dt,{}); }catch(e){} for(const fn of R.ticks) fn(dt); } }); }
-  const LABELS={bank:()=>L("🏦 Rein","🏦 In"),fussball:()=>L("⚽ Fussball spielen","⚽ Play football")};
-  window.Welt2={init,enter,leave,has:id=>!!ROOMS[id]||!!LABELS[id],label:id=>LABELS[id]?LABELS[id]():"",open:id=>{ if(id==='fussball') return startFussball(); if(ROOMS[id]) enter(id); },lernOk,bankUI,get rooms(){ return ROOMS; },spar:()=>spar(),addRoomLabel:(id,fn)=>{ LABELS[id]=fn; },_:{makeRoom,ui,closeUI,on,box,cylm,sph,plant,npc,textPlane,label,marble,wood,tiles,std,canvasTex,local,EXT,rnd,esc,L}};
+  function init(api){ A=api; T=api.T; css(); buildBankExterior(); buildBankRoom(); buildCarshopRoom(); buildMarktRoom(); buildFussballPlatz(); buildDuellSchild(); EXT.carshop={doorX:24,doorZ:17.3,outX:24,outZ:14.2,outYaw:Math.PI}; EXT.sweets={doorX:-12,doorZ:17.2,outX:-12,outZ:14.2,outYaw:Math.PI}; A.S.wfx.push(dt=>{ actTick(); const R=A.S.room; if(R){ for(const f of R.npcs) try{ A.Figur.tick(f,dt,{}); }catch(e){} for(const fn of R.ticks) fn(dt); } }); }
+  const LABELS={bank:()=>L("🏦 Rein","🏦 In"),fussball:()=>L("⚽ Fussball spielen","⚽ Play football"),duell:()=>L("🐶 Tier-Duell","🐶 Animal duel")};
+  window.Welt2={init,enter,leave,has:id=>!!ROOMS[id]||!!LABELS[id],label:id=>LABELS[id]?LABELS[id]():"",open:id=>{ if(id==='fussball') return startFussball(); if(id==='duell') return startDuell(); if(ROOMS[id]) enter(id); },lernOk,bankUI,get rooms(){ return ROOMS; },spar:()=>spar(),addRoomLabel:(id,fn)=>{ LABELS[id]=fn; },_:{makeRoom,ui,closeUI,on,box,cylm,sph,plant,npc,textPlane,label,marble,wood,tiles,std,canvasTex,local,EXT,rnd,esc,L}};
 })();

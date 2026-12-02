@@ -1,0 +1,771 @@
+{
+ "_info": "Tier-Duell (Wer sagt es zuerst?): 4 Pakete à 30 Bilder, DE/EN, Französisch vorbereitet (fr, Audio später). Ziel nach 10 Feldern, max. 8 s pro Bild.",
+ "felder": 10,
+ "sekundenProBild": 8,
+ "mynaAntwortSek": [
+  3,
+  6
+ ],
+ "taler": {
+  "sieger": 20,
+  "zweiter": 10
+ },
+ "pakete": [
+  {
+   "id": "tiere",
+   "de": "Tiere",
+   "en": "Animals",
+   "fr": "Animaux",
+   "e": "🐶",
+   "bilder": [
+    {
+     "e": "🐶",
+     "de": "Hund",
+     "en": "Dog",
+     "fr": "Chien"
+    },
+    {
+     "e": "🐱",
+     "de": "Katze",
+     "en": "Cat",
+     "fr": "Chat"
+    },
+    {
+     "e": "🐭",
+     "de": "Maus",
+     "en": "Mouse",
+     "fr": "Souris"
+    },
+    {
+     "e": "🐹",
+     "de": "Hamster",
+     "en": "Hamster",
+     "fr": "Hamster"
+    },
+    {
+     "e": "🐰",
+     "de": "Hase",
+     "en": "Rabbit",
+     "fr": "Lapin"
+    },
+    {
+     "e": "🦊",
+     "de": "Fuchs",
+     "en": "Fox",
+     "fr": "Renard"
+    },
+    {
+     "e": "🐻",
+     "de": "Bär",
+     "en": "Bear",
+     "fr": "Ours"
+    },
+    {
+     "e": "🐼",
+     "de": "Panda",
+     "en": "Panda",
+     "fr": "Panda"
+    },
+    {
+     "e": "🐨",
+     "de": "Koala",
+     "en": "Koala",
+     "fr": "Koala"
+    },
+    {
+     "e": "🐯",
+     "de": "Tiger",
+     "en": "Tiger",
+     "fr": "Tigre"
+    },
+    {
+     "e": "🦁",
+     "de": "Löwe",
+     "en": "Lion",
+     "fr": "Lion"
+    },
+    {
+     "e": "🐮",
+     "de": "Kuh",
+     "en": "Cow",
+     "fr": "Vache"
+    },
+    {
+     "e": "🐷",
+     "de": "Schwein",
+     "en": "Pig",
+     "fr": "Cochon"
+    },
+    {
+     "e": "🐸",
+     "de": "Frosch",
+     "en": "Frog",
+     "fr": "Grenouille"
+    },
+    {
+     "e": "🐵",
+     "de": "Affe",
+     "en": "Monkey",
+     "fr": "Singe"
+    },
+    {
+     "e": "🐔",
+     "de": "Huhn",
+     "en": "Chicken",
+     "fr": "Poule"
+    },
+    {
+     "e": "🐧",
+     "de": "Pinguin",
+     "en": "Penguin",
+     "fr": "Pingouin"
+    },
+    {
+     "e": "🐦",
+     "de": "Vogel",
+     "en": "Bird",
+     "fr": "Oiseau"
+    },
+    {
+     "e": "🦆",
+     "de": "Ente",
+     "en": "Duck",
+     "fr": "Canard"
+    },
+    {
+     "e": "🦉",
+     "de": "Eule",
+     "en": "Owl",
+     "fr": "Hibou"
+    },
+    {
+     "e": "🐴",
+     "de": "Pferd",
+     "en": "Horse",
+     "fr": "Cheval"
+    },
+    {
+     "e": "🦄",
+     "de": "Einhorn",
+     "en": "Unicorn",
+     "fr": "Licorne"
+    },
+    {
+     "e": "🐝",
+     "de": "Biene",
+     "en": "Bee",
+     "fr": "Abeille"
+    },
+    {
+     "e": "🐞",
+     "de": "Marienkäfer",
+     "en": "Ladybird",
+     "fr": "Coccinelle"
+    },
+    {
+     "e": "🦋",
+     "de": "Schmetterling",
+     "en": "Butterfly",
+     "fr": "Papillon"
+    },
+    {
+     "e": "🐢",
+     "de": "Schildkröte",
+     "en": "Turtle",
+     "fr": "Tortue"
+    },
+    {
+     "e": "🐍",
+     "de": "Schlange",
+     "en": "Snake",
+     "fr": "Serpent"
+    },
+    {
+     "e": "🐙",
+     "de": "Krake",
+     "en": "Octopus",
+     "fr": "Pieuvre"
+    },
+    {
+     "e": "🐬",
+     "de": "Delfin",
+     "en": "Dolphin",
+     "fr": "Dauphin"
+    },
+    {
+     "e": "🐳",
+     "de": "Wal",
+     "en": "Whale",
+     "fr": "Baleine"
+    }
+   ]
+  },
+  {
+   "id": "laender",
+   "de": "Flaggen",
+   "en": "Flags",
+   "fr": "Drapeaux",
+   "e": "🌍",
+   "bilder": [
+    {
+     "flagge": "ch",
+     "de": "Schweiz",
+     "en": "Switzerland",
+     "fr": "Suisse"
+    },
+    {
+     "flagge": "de",
+     "de": "Deutschland",
+     "en": "Germany",
+     "fr": "Allemagne"
+    },
+    {
+     "flagge": "at",
+     "de": "Österreich",
+     "en": "Austria",
+     "fr": "Autriche"
+    },
+    {
+     "flagge": "fr",
+     "de": "Frankreich",
+     "en": "France",
+     "fr": "France"
+    },
+    {
+     "flagge": "it",
+     "de": "Italien",
+     "en": "Italy",
+     "fr": "Italie"
+    },
+    {
+     "flagge": "es",
+     "de": "Spanien",
+     "en": "Spain",
+     "fr": "Espagne"
+    },
+    {
+     "flagge": "pt",
+     "de": "Portugal",
+     "en": "Portugal",
+     "fr": "Portugal"
+    },
+    {
+     "flagge": "gb",
+     "de": "Grossbritannien",
+     "en": "United Kingdom",
+     "fr": "Royaume-Uni"
+    },
+    {
+     "flagge": "us",
+     "de": "USA",
+     "en": "United States",
+     "fr": "États-Unis"
+    },
+    {
+     "flagge": "ca",
+     "de": "Kanada",
+     "en": "Canada",
+     "fr": "Canada"
+    },
+    {
+     "flagge": "br",
+     "de": "Brasilien",
+     "en": "Brazil",
+     "fr": "Brésil"
+    },
+    {
+     "flagge": "ar",
+     "de": "Argentinien",
+     "en": "Argentina",
+     "fr": "Argentine"
+    },
+    {
+     "flagge": "mx",
+     "de": "Mexiko",
+     "en": "Mexico",
+     "fr": "Mexique"
+    },
+    {
+     "flagge": "jp",
+     "de": "Japan",
+     "en": "Japan",
+     "fr": "Japon"
+    },
+    {
+     "flagge": "cn",
+     "de": "China",
+     "en": "China",
+     "fr": "Chine"
+    },
+    {
+     "flagge": "in",
+     "de": "Indien",
+     "en": "India",
+     "fr": "Inde"
+    },
+    {
+     "flagge": "au",
+     "de": "Australien",
+     "en": "Australia",
+     "fr": "Australie"
+    },
+    {
+     "flagge": "eg",
+     "de": "Ägypten",
+     "en": "Egypt",
+     "fr": "Égypte"
+    },
+    {
+     "flagge": "za",
+     "de": "Südafrika",
+     "en": "South Africa",
+     "fr": "Afrique du Sud"
+    },
+    {
+     "flagge": "ke",
+     "de": "Kenia",
+     "en": "Kenya",
+     "fr": "Kenya"
+    },
+    {
+     "flagge": "ma",
+     "de": "Marokko",
+     "en": "Morocco",
+     "fr": "Maroc"
+    },
+    {
+     "flagge": "tr",
+     "de": "Türkei",
+     "en": "Türkiye",
+     "fr": "Turquie"
+    },
+    {
+     "flagge": "gr",
+     "de": "Griechenland",
+     "en": "Greece",
+     "fr": "Grèce"
+    },
+    {
+     "flagge": "nl",
+     "de": "Niederlande",
+     "en": "Netherlands",
+     "fr": "Pays-Bas"
+    },
+    {
+     "flagge": "be",
+     "de": "Belgien",
+     "en": "Belgium",
+     "fr": "Belgique"
+    },
+    {
+     "flagge": "se",
+     "de": "Schweden",
+     "en": "Sweden",
+     "fr": "Suède"
+    },
+    {
+     "flagge": "no",
+     "de": "Norwegen",
+     "en": "Norway",
+     "fr": "Norvège"
+    },
+    {
+     "flagge": "dk",
+     "de": "Dänemark",
+     "en": "Denmark",
+     "fr": "Danemark"
+    },
+    {
+     "flagge": "pl",
+     "de": "Polen",
+     "en": "Poland",
+     "fr": "Pologne"
+    },
+    {
+     "flagge": "ie",
+     "de": "Irland",
+     "en": "Ireland",
+     "fr": "Irlande"
+    }
+   ]
+  },
+  {
+   "id": "fruechte",
+   "de": "Früchte & Gemüse",
+   "en": "Fruit & veg",
+   "fr": "Fruits et légumes",
+   "e": "🍎",
+   "bilder": [
+    {
+     "e": "🍎",
+     "de": "Apfel",
+     "en": "Apple",
+     "fr": "Pomme"
+    },
+    {
+     "e": "🍐",
+     "de": "Birne",
+     "en": "Pear",
+     "fr": "Poire"
+    },
+    {
+     "e": "🍊",
+     "de": "Orange",
+     "en": "Orange",
+     "fr": "Orange"
+    },
+    {
+     "e": "🍋",
+     "de": "Zitrone",
+     "en": "Lemon",
+     "fr": "Citron"
+    },
+    {
+     "e": "🍌",
+     "de": "Banane",
+     "en": "Banana",
+     "fr": "Banane"
+    },
+    {
+     "e": "🍉",
+     "de": "Melone",
+     "en": "Melon",
+     "fr": "Melon"
+    },
+    {
+     "e": "🍇",
+     "de": "Trauben",
+     "en": "Grapes",
+     "fr": "Raisin"
+    },
+    {
+     "e": "🍓",
+     "de": "Erdbeere",
+     "en": "Strawberry",
+     "fr": "Fraise"
+    },
+    {
+     "e": "🫐",
+     "de": "Heidelbeeren",
+     "en": "Blueberries",
+     "fr": "Myrtilles"
+    },
+    {
+     "e": "🍒",
+     "de": "Kirschen",
+     "en": "Cherries",
+     "fr": "Cerises"
+    },
+    {
+     "e": "🍑",
+     "de": "Pfirsich",
+     "en": "Peach",
+     "fr": "Pêche"
+    },
+    {
+     "e": "🥭",
+     "de": "Mango",
+     "en": "Mango",
+     "fr": "Mangue"
+    },
+    {
+     "e": "🍍",
+     "de": "Ananas",
+     "en": "Pineapple",
+     "fr": "Ananas"
+    },
+    {
+     "e": "🥥",
+     "de": "Kokosnuss",
+     "en": "Coconut",
+     "fr": "Noix de coco"
+    },
+    {
+     "e": "🥝",
+     "de": "Kiwi",
+     "en": "Kiwi",
+     "fr": "Kiwi"
+    },
+    {
+     "e": "🍅",
+     "de": "Tomate",
+     "en": "Tomato",
+     "fr": "Tomate"
+    },
+    {
+     "e": "🥑",
+     "de": "Avocado",
+     "en": "Avocado",
+     "fr": "Avocat"
+    },
+    {
+     "e": "🥕",
+     "de": "Karotte",
+     "en": "Carrot",
+     "fr": "Carotte"
+    },
+    {
+     "e": "🌽",
+     "de": "Mais",
+     "en": "Corn",
+     "fr": "Maïs"
+    },
+    {
+     "e": "🥦",
+     "de": "Brokkoli",
+     "en": "Broccoli",
+     "fr": "Brocoli"
+    },
+    {
+     "e": "🥒",
+     "de": "Gurke",
+     "en": "Cucumber",
+     "fr": "Concombre"
+    },
+    {
+     "e": "🫑",
+     "de": "Paprika",
+     "en": "Pepper",
+     "fr": "Poivron"
+    },
+    {
+     "e": "🥔",
+     "de": "Kartoffel",
+     "en": "Potato",
+     "fr": "Pomme de terre"
+    },
+    {
+     "e": "🍆",
+     "de": "Aubergine",
+     "en": "Aubergine",
+     "fr": "Aubergine"
+    },
+    {
+     "e": "🧅",
+     "de": "Zwiebel",
+     "en": "Onion",
+     "fr": "Oignon"
+    },
+    {
+     "e": "🧄",
+     "de": "Knoblauch",
+     "en": "Garlic",
+     "fr": "Ail"
+    },
+    {
+     "e": "🥬",
+     "de": "Salat",
+     "en": "Lettuce",
+     "fr": "Salade"
+    },
+    {
+     "e": "🍄",
+     "de": "Pilz",
+     "en": "Mushroom",
+     "fr": "Champignon"
+    },
+    {
+     "e": "🌰",
+     "de": "Kastanie",
+     "en": "Chestnut",
+     "fr": "Châtaigne"
+    },
+    {
+     "e": "🍈",
+     "de": "Honigmelone",
+     "en": "Honeydew",
+     "fr": "Melon miel"
+    }
+   ]
+  },
+  {
+   "id": "fahrzeuge",
+   "de": "Fahrzeuge",
+   "en": "Vehicles",
+   "fr": "Véhicules",
+   "e": "🚗",
+   "bilder": [
+    {
+     "e": "🚗",
+     "de": "Auto",
+     "en": "Car",
+     "fr": "Voiture"
+    },
+    {
+     "e": "🚕",
+     "de": "Taxi",
+     "en": "Taxi",
+     "fr": "Taxi"
+    },
+    {
+     "e": "🚌",
+     "de": "Bus",
+     "en": "Bus",
+     "fr": "Bus"
+    },
+    {
+     "e": "🏎️",
+     "de": "Rennauto",
+     "en": "Racing car",
+     "fr": "Voiture de course"
+    },
+    {
+     "e": "🚓",
+     "de": "Polizeiauto",
+     "en": "Police car",
+     "fr": "Voiture de police"
+    },
+    {
+     "e": "🚑",
+     "de": "Krankenwagen",
+     "en": "Ambulance",
+     "fr": "Ambulance"
+    },
+    {
+     "e": "🚒",
+     "de": "Feuerwehr",
+     "en": "Fire engine",
+     "fr": "Camion de pompiers"
+    },
+    {
+     "e": "🚐",
+     "de": "Kleinbus",
+     "en": "Van",
+     "fr": "Camionnette"
+    },
+    {
+     "e": "🛻",
+     "de": "Pickup",
+     "en": "Pickup",
+     "fr": "Pick-up"
+    },
+    {
+     "e": "🚚",
+     "de": "Lastwagen",
+     "en": "Lorry",
+     "fr": "Camion"
+    },
+    {
+     "e": "🚜",
+     "de": "Traktor",
+     "en": "Tractor",
+     "fr": "Tracteur"
+    },
+    {
+     "e": "🏍️",
+     "de": "Motorrad",
+     "en": "Motorbike",
+     "fr": "Moto"
+    },
+    {
+     "e": "🛵",
+     "de": "Roller",
+     "en": "Scooter",
+     "fr": "Scooter"
+    },
+    {
+     "e": "🚲",
+     "de": "Fahrrad",
+     "en": "Bike",
+     "fr": "Vélo"
+    },
+    {
+     "e": "🛴",
+     "de": "Trottinett",
+     "en": "Kick scooter",
+     "fr": "Trottinette"
+    },
+    {
+     "e": "🚂",
+     "de": "Zug",
+     "en": "Train",
+     "fr": "Train"
+    },
+    {
+     "e": "🚇",
+     "de": "U-Bahn",
+     "en": "Underground",
+     "fr": "Métro"
+    },
+    {
+     "e": "🚊",
+     "de": "Tram",
+     "en": "Tram",
+     "fr": "Tramway"
+    },
+    {
+     "e": "✈️",
+     "de": "Flugzeug",
+     "en": "Plane",
+     "fr": "Avion"
+    },
+    {
+     "e": "🚁",
+     "de": "Helikopter",
+     "en": "Helicopter",
+     "fr": "Hélicoptère"
+    },
+    {
+     "e": "🛸",
+     "de": "Ufo",
+     "en": "UFO",
+     "fr": "OVNI"
+    },
+    {
+     "e": "🚀",
+     "de": "Rakete",
+     "en": "Rocket",
+     "fr": "Fusée"
+    },
+    {
+     "e": "⛵",
+     "de": "Segelboot",
+     "en": "Sailing boat",
+     "fr": "Voilier"
+    },
+    {
+     "e": "🚤",
+     "de": "Boot",
+     "en": "Boat",
+     "fr": "Bateau"
+    },
+    {
+     "e": "🛳️",
+     "de": "Schiff",
+     "en": "Ship",
+     "fr": "Navire"
+    },
+    {
+     "e": "🚠",
+     "de": "Seilbahn",
+     "en": "Cable car",
+     "fr": "Téléphérique"
+    },
+    {
+     "e": "🛶",
+     "de": "Kanu",
+     "en": "Canoe",
+     "fr": "Canoë"
+    },
+    {
+     "e": "🚡",
+     "de": "Gondel",
+     "en": "Gondola",
+     "fr": "Télécabine"
+    },
+    {
+     "e": "🛺",
+     "de": "Tuk-Tuk",
+     "en": "Rickshaw",
+     "fr": "Tuk-tuk"
+    },
+    {
+     "e": "🚙",
+     "de": "Geländewagen",
+     "en": "Jeep",
+     "fr": "Jeep"
+    }
+   ]
+  }
+ ]
+}
