@@ -29,7 +29,7 @@ service cloud.firestore {
         allow create: if isOwner(other) && link(request.resource.data.code).from == uid && link(request.resource.data.code).to == other
           && link(request.resource.data.code).exp > request.time.toMillis();
       }
-      // Geräte der Familie (Gerätegrenze der Abo-Stufe: 2 / 4 / 6 gleichzeitig)
+      // Geräte der Familie (1 Abo = 2 Kinder, höchstens 2 Geräte gleichzeitig)
       match /devices/{dev} {
         allow read, write: if isOwner(uid) || isMember(uid);
       }
