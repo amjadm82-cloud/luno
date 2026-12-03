@@ -41,6 +41,15 @@ EINMAL AUSFÜLLEN
 WICHTIG
 - Die Webseite braucht HTTPS (Schloss im Browser). Ohne HTTPS funktionieren Anmeldung und Bezahlung nicht.
 - In Firebase → Authentication → Settings → Authorized domains: mynalingua.com und www.mynalingua.com eintragen.
-- Im Menü der Startseite Links auf preise.html und konto.html („Anmelden“) ergänzen.
+
+SUCHE (Google)
+- index.html, impressum.html, style.css, lang.js, myna.svg – Startseite (mit Links auf Preise und Nutzungsbedingungen)
+- sitemap.xml und robots.txt – für die Google Search Console (Sitemap: https://mynalingua.com/sitemap.xml)
+- Jede Seite hat eine kanonische Adresse (https://mynalingua.com/…), eigenen Titel/Beschreibung; Elternkonto-Seiten sind noindex.
 """)
+# Startseite und Impressum (aus dem Webseiten-Repo übernommen) dazulegen – datenschutz.html aus site/ ist neuer
+import shutil, sys
+L=os.path.join(os.path.dirname(os.path.abspath(__file__)),"landing")
+for f in ("index.html","impressum.html","style.css","lang.js","myna.svg"): shutil.copy(os.path.join(L,f),os.path.join(O,f))
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import seo; seo.run(O)
 print(sorted(os.listdir(O)))

@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://mynalingua.com/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://mynalingua.com/datenschutz.html</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://mynalingua.com/datenschutz.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mynalingua.com/en-datenschutz.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mynalingua.com/datenschutz.html"/>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://mynalingua.com/impressum.html</loc>
+    <lastmod>2026-12-03</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://mynalingua.com/konto-loeschen.html</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://mynalingua.com/konto-loeschen.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mynalingua.com/en-konto-loeschen.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mynalingua.com/konto-loeschen.html"/>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://mynalingua.com/nutzungsbedingungen.html</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://mynalingua.com/nutzungsbedingungen.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mynalingua.com/en-nutzungsbedingungen.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mynalingua.com/nutzungsbedingungen.html"/>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://mynalingua.com/preise.html</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://mynalingua.com/preise.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mynalingua.com/en-preise.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mynalingua.com/preise.html"/>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://mynalingua.com/en-datenschutz.html</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://mynalingua.com/datenschutz.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mynalingua.com/en-datenschutz.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mynalingua.com/datenschutz.html"/>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://mynalingua.com/en-konto-loeschen.html</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://mynalingua.com/konto-loeschen.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mynalingua.com/en-konto-loeschen.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mynalingua.com/konto-loeschen.html"/>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://mynalingua.com/en-nutzungsbedingungen.html</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://mynalingua.com/nutzungsbedingungen.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mynalingua.com/en-nutzungsbedingungen.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mynalingua.com/nutzungsbedingungen.html"/>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://mynalingua.com/en-preise.html</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://mynalingua.com/preise.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mynalingua.com/en-preise.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mynalingua.com/preise.html"/>
+    <priority>0.6</priority>
+  </url>
+</urlset>

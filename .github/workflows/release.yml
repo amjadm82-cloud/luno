@@ -84,7 +84,14 @@ jobs:
           TEAM_ID: ${{ secrets.APPLE_TEAM_ID || 'XBTG48D5VW' }}
         working-directory: app/ios/App
         run: |
-          echo "$ASC_KEY" > $RUNNER_TEMP/asc.p8
+          # Schlüssel robust einlesen: echte Zeilenumbrüche, «\n» als Text, eine lange Zeile oder nur Base64 ohne Kopfzeile
+          node -e '
+            let k=(process.env.ASC_KEY||"").trim().replace(/\\n/g,"\n").replace(/\r/g,"");
+            if(!/BEGIN PRIVATE KEY/.test(k)){ try{ const d=Buffer.from(k.replace(/\s+/g,""),"base64").toString("utf8"); if(/BEGIN PRIVATE KEY/.test(d)) k=d.trim(); }catch(e){} }
+            let body=k.replace(/-----(BEGIN|END) PRIVATE KEY-----/g,"").replace(/\s+/g,"");
+            const pem="-----BEGIN PRIVATE KEY-----\n"+body.match(/.{1,64}/g).join("\n")+"\n-----END PRIVATE KEY-----\n";
+            require("fs").writeFileSync(process.env.RUNNER_TEMP+"/asc.p8",pem); console.log("ASC-Schlüssel: "+pem.split("\n").length+" Zeilen");'
+          openssl pkey -in $RUNNER_TEMP/asc.p8 -noout && echo "ASC-Schlüssel gültig" || { echo "::error title=iOS::ASC_API_KEY_P8 ist kein gültiger .p8-Schlüssel. Bitte den ganzen Inhalt der .p8-Datei (inkl. BEGIN/END-Zeilen) als Secret einfügen."; exit 1; }
           AUTH="-allowProvisioningUpdates -authenticationKeyPath $RUNNER_TEMP/asc.p8 -authenticationKeyID $ASC_KEY_ID -authenticationKeyIssuerID $ASC_ISSUER"
           xcodebuild -project App.xcodeproj -scheme App -configuration Release -archivePath $RUNNER_TEMP/App.xcarchive -destination 'generic/platform=iOS' DEVELOPMENT_TEAM=$TEAM_ID MARKETING_VERSION=$VERSION CURRENT_PROJECT_VERSION=$BUILD $AUTH archive | tail -30
           cat > $RUNNER_TEMP/export.plist <<PLIST
@@ -101,7 +108,7 @@ jobs:
           ASC_ISSUER: ${{ secrets.ASC_ISSUER_ID }}
         run: |
           if [ "$HAS_ASC" != "true" ]; then echo "status=übersprungen (Secrets fehlen)" >> $GITHUB_OUTPUT; exit 0; fi
-          node -e 'const fs=require("fs");fs.writeFileSync(process.env.RUNNER_TEMP+"/asc.json",JSON.stringify({key_id:process.env.ASC_KEY_ID,issuer_id:process.env.ASC_ISSUER,key:process.env.ASC_KEY,in_house:false}))'
+          node -e 'const fs=require("fs");fs.writeFileSync(process.env.RUNNER_TEMP+"/asc.json",JSON.stringify({key_id:process.env.ASC_KEY_ID,issuer_id:process.env.ASC_ISSUER,key:fs.readFileSync(process.env.RUNNER_TEMP+"/asc.p8","utf8"),in_house:false}))'
           mkdir -p $RUNNER_TEMP/fl/fastlane && cat > $RUNNER_TEMP/fl/fastlane/Fastfile <<'RUBY'
           lane :tf do
             upload_to_testflight(
@@ -201,14 +208,17 @@ jobs:
           CHANGED: ${{ needs.prepare.outputs.site_changed }}
           FB: ${{ secrets.MYNA_FIREBASE_JSON }}
           RC: ${{ secrets.MYNA_REVENUECAT_JSON }}
+          CFG: ${{ secrets.MYNA_CONFIG_JSON }}
         run: |
           if [ "$CHANGED" != "true" ]; then echo "status=keine Änderung" >> $GITHUB_OUTPUT; exit 0; fi
           if [ "$HAS_TOKEN" != "true" ]; then echo "::warning title=Webseite::MYNA_SITE_TOKEN fehlt – Webseite nicht aktualisiert (Zip von Hand hochladen)"; echo "status=übersprungen (Secret fehlt)" >> $GITHUB_OUTPUT; exit 0; fi
           git clone -q "https://x-access-token:${TOKEN}@github.com/amjadm82-cloud/mynalingua.git" $RUNNER_TEMP/site
           rsync -a --exclude LIESMICH.txt --exclude konto-config.js site-upload/ $RUNNER_TEMP/site/
           # konto-config.js nur aus den Secrets erzeugen (sonst bleibt die bestehende Datei unverändert)
-          if [ -n "$FB" ]; then node -e '
-            const fb=JSON.parse(process.env.FB), rc=process.env.RC?JSON.parse(process.env.RC):{};
+          if [ -n "$FB" ] || [ -n "$CFG" ]; then node -e '
+            const P=v=>{try{return v?JSON.parse(v):null}catch(e){return null}}, base=P(process.env.CFG)||{};
+            const fb={...(base.firebase||{}),...(P(process.env.FB)||{})}, rc={...(base.revenuecat||{}),...(P(process.env.RC)||{})};
+            if(!fb.apiKey||!fb.appId){console.log("Firebase-Werte fehlen – konto-config.js bleibt unverändert");process.exit(0)}
             const c={firebase:{apiKey:fb.apiKey,authDomain:fb.authDomain||"mynalingua-eeba3.firebaseapp.com",projectId:fb.projectId||"mynalingua-eeba3",appId:fb.appId},revenuecatWeb:rc.web||"",entitlement:"premium",
               stufen:[{id:"familie",de:"MynaLingua Familie",en:"MynaLingua Family",kinder:2,geraete:2,monat:10,jahr:60}],google:true,apple:false};
             require("fs").writeFileSync(process.env.RUNNER_TEMP+"/site/konto-config.js","/* MynaLingua Webseite – öffentliche Kennungen, erzeugt beim Release */\nwindow.MYNA_WEB="+JSON.stringify(c,null,1)+";\n");'; fi
