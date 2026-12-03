@@ -10,3 +10,4 @@ app/ios/App/Pods/
 konto-config.js
 *.zip
 tools/*/node_modules/
+__pycache__/
