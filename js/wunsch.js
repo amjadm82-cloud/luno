@@ -12,7 +12,7 @@
 (function(){
   const EN=()=>((window.I18N&&I18N.lang)||"de")==="en", L=(de,en)=>EN()?en:de;
   let C=null, A=null, busy=false;
-  const DEF={klein:[],gross:[],saetze:{},kleinMax:250,grossMax:1000,grossNachWoertern:5,maxOffen:10,karten:3,autoKarten:6,taler:{klein:100,gross:500}};
+  const DEF={klein:[],gross:[],saetze:{},kleinMax:250,grossMax:1000,grossNachWoertern:5,maxOffen:10,karten:3,autoKarten:6,taler:{klein:250,gross:1000}};
   const cfg=async()=>{ if(C) return C; try{ C=Object.assign({},DEF,await fetch("config/wuensche.json",{cache:"no-cache"}).then(r=>r.json())); }catch(e){ C=Object.assign({},DEF); } return C; };
   const fill=(s,o)=>String(s||"").replace(/\{(\w+)\}/g,(m,k)=>o&&o[k]!=null?o[k]:m).replace(/\b1 Wörter\b/g,"1 Wort").replace(/\b1 more words\b/g,"1 more word");
   const S=(k,o)=>{ const s=(C.saetze||{})[k]; return s?fill(EN()?s.en:s.de,o):""; };
@@ -67,7 +67,7 @@
   function cards(gross){ const pool=catalog().filter(c=>allowedNow(c,gross)&&c.id!=="k:taler"); const pick=[]; const want=C.karten||3;
     if(gross){ const bigs=pool.filter(tooBig); if(bigs.length) pick.push(bigs[Math.floor(Math.random()*bigs.length)]); }
     const shopPool=pool.filter(c=>c.kind==="laden"&&!pick.includes(c)); if(shopPool.length) pick.push(shopPool[Math.floor(Math.random()*shopPool.length)]);
-    pick.push(talerItem(gross?C.taler.gross:C.taler.klein));
+    pick.push(talerItem(gross?C.grossMax:C.kleinMax)); /* Taler-Karte = ehrliche Grenze (gross 1000, klein 250) */
     const rest=pool.filter(c=>!pick.includes(c)).sort(()=>Math.random()-.5); while(pick.length<want&&rest.length) pick.push(rest.shift()); return pick.slice(0,want); }
   const talerItem=n=>({id:"t:"+n,kind:"taler",amount:n,n:L(n+" Mond-Taler",n+" moon coins"),e:"🪙",price:n});
   const cars=gross=>catalog().filter(c=>c.kind==="laden"&&c.type==="auto"&&!c.owned).sort((a,b)=>a.price-b.price);

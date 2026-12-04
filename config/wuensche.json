@@ -749,8 +749,8 @@
   "grossNachWoertern": 5,
   "autoKarten": 6,
   "taler": {
-    "klein": 100,
-    "gross": 500
+    "klein": 250,
+    "gross": 1000
   },
   "talerWoerter": {
     "de": [

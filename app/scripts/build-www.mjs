@@ -4,6 +4,7 @@ const here=path.dirname(fileURLToPath(import.meta.url)), root=path.resolve(here,
 fs.rmSync(www,{recursive:true,force:true}); fs.mkdirSync(www,{recursive:true});
 let html=fs.readFileSync(path.join(root,"index.html"),"utf8");
 html=html.replace("<head>",'<head>\n<script>window.MYNA_STORE=true;</script>');
+{ const pkg=JSON.parse(fs.readFileSync(path.join(root,"app","package.json"),"utf8")); html=html.replace(/(<meta name="myna-version" content=")([^"·]*)/,(m,a)=>a+pkg.version+" "); } // App zeigt die Store-Version
 fs.writeFileSync(path.join(www,"index.html"),html);
 for(const d of ["i18n","vendor","js","config","audio","logo"]) if(fs.existsSync(path.join(root,d))) fs.cpSync(path.join(root,d),path.join(www,d),{recursive:true});
 // Zugangsdaten (Firebase, RevenueCat) kommen aus GitHub-Secrets (MYNA_FIREBASE_JSON, MYNA_REVENUECAT_JSON oder MYNA_CONFIG_JSON) oder app/myna-config.json – nie aus dem Repository

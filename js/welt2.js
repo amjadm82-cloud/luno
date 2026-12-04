@@ -8,8 +8,8 @@
   let A=null, T=null; const ROOMS={}, EXT={}; let roomN=0, busy=false, actBtn=null, fadeEl=null;
   const EN=()=>A&&A.lang()==="en", L=(de,en)=>EN()?en:de;
   const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  let BANK={holen:{aufgaben:5,talerProAufgabe:5},sparen:{knoepfe:[1,5,15,50,100,200,400],max:1000,faktor:2,aufgabenBisAuszahlung:10,warteSekunden:60,maxEinlagen:1}};
-  fetch("config/bank.json").then(r=>r.json()).then(c=>{ BANK=Object.assign(BANK,c); }).catch(()=>{});
+  let BANK={holen:{aufgaben:5,talerProAufgabe:5},sparen:{knoepfe:[1,5,15,50,100,200,400],max:1000,faktor:2,aufgabenBisAuszahlung:10,warteSekunden:60,maxAuszahlung:1000,maxEinlagen:1}};
+  fetch("config/bank.json",{cache:"no-cache"}).then(r=>r.json()).then(c=>{ BANK=Object.assign(BANK,c); }).catch(()=>{});
 
   /* ---------- Texturen (alles selbst gezeichnet, keine Bilder von aussen) ---------- */
   function canvasTex(w,h,draw,rep){ const c=document.createElement("canvas"); c.width=w; c.height=h; const x=c.getContext("2d"); draw(x,w,h); const t=new T.CanvasTexture(c); if(rep){ t.wrapS=t.wrapT=T.RepeatWrapping; t.repeat.set(rep[0],rep[1]); } t.anisotropy=4; return t; }
@@ -74,6 +74,8 @@
   function actTick(){ const S=A.S, R=S.room; if(!actBtn){ actBtn=document.createElement("button"); actBtn.className="rg-site"; actBtn.id="w2-act"; actBtn.hidden=true; A.root.append(actBtn); actBtn.onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); const sp=actBtn._sp; if(sp) sp.fn(); }; }
     if(!R||document.querySelector(".rg-shop,.ws-ov,.pf-ov")){ if(!actBtn.hidden) actBtn.hidden=true; return; } const pp=A.player.position; let best=null, bd=1e9;
     for(const sp of R.spots){ const d=Math.hypot(pp.x-(R.x+sp.x),pp.z-(R.z+sp.z)); if(d<sp.r&&d<bd){ best=sp; bd=d; } }
+    for(const sp of R.spots) if(sp.auto&&sp!==best) sp._armed=true;
+    if(best&&best.auto&&best._armed!==false){ best._armed=false; best.fn(); return; }
     if(!best){ actBtn.hidden=true; actBtn._sp=null; return; } const lab=typeof best.label==="function"?best.label():best.label; if(actBtn._sp!==best||actBtn.textContent!==lab){ actBtn.textContent=lab; actBtn._sp=best; } actBtn.hidden=false; }
 
   /* Fenster im Laden-Stil */
@@ -93,8 +95,10 @@
   function sparReady(s){ s=s||spar(); if(!s) return false; return secLeft(s)<=0||sparLeft(s)<=0; }
   /* Uhr: jede Sekunde, solange die Block-Welt offen und die App sichtbar ist (auch wenn ein Fenster offen ist) */
   setInterval(()=>{ try{ if(A&&A.root&&A.root.isConnected&&document.visibilityState!=="hidden") bankTick(); }catch(e){} },1000);
-  function bankTick(){ const s=spar(); if(!s){ sparSec=null; return; } if(sparSec==null) sparSec=+s.sec||0; if(sparReady(s)){ const el=document.querySelector(".bk-ov [data-count]:not(.ready)"); if(el) bankUI("abholen"); return; } sparSec+=1; sparSaveT+=1;
-    if(sparSaveT>3){ sparSaveT=0; s.sec=sparSec; setSpar(s); } const el=document.querySelector(".bk-ov [data-count]"); if(el){ const tx=countTxt(s); if(el.textContent!==tx) el.textContent=tx; if(sparReady(s)) bankUI("abholen"); } }
+  function bankTick(){ const s=spar(); if(!s){ sparSec=null; return; } if(sparSec==null) sparSec=+s.sec||0; if(sparReady(s)){ const el=document.querySelector(".bk-ov [data-count]:not(.ready)"); if(el) bankUI("abholen",true); return; } sparSec+=1; sparSaveT+=1;
+    if(sparSaveT>3){ sparSaveT=0; s.sec=sparSec; setSpar(s); } const el=document.querySelector(".bk-ov [data-count]"); if(el){ const tx=countTxt(s); if(el.textContent!==tx) el.textContent=tx; if(sparReady(s)) bankUI("abholen",true); } }
+  /* Auszahlung: Betrag × Faktor, aber höchstens maxAuszahlung (Ryan: 800 → 1000) */
+  const payout=b=>Math.min(Math.round(b*(+BANK.sparen.faktor||2)),Math.max(b,+BANK.sparen.maxAuszahlung||1000));
   const mmss=n=>Math.floor(n/60)+":"+String(n%60).padStart(2,"0");
   function countTxt(s){ const sl=secLeft(s), al=sparLeft(s); return sparReady(s)?L("Fertig! Jetzt abholen!","Ready! Collect it now!"):L(`⏳ Noch ${mmss(sl)} – oder ${al} Aufgaben lösen`,`⏳ ${mmss(sl)} left – or solve ${al} tasks`); }
   function buildBankExterior(){ const x=44, z=21, g=new T.Group(); g.position.set(x,0,z); A.scene.add(g);
@@ -118,7 +122,7 @@
     /* Säulen */ for(const [x,z] of [[-6,-1],[6,-1],[-6,4],[6,4]]){ cylm(g,.42,.42,5.4,std(0xf3efe6,{roughness:.4}),x,2.7,z,24); box(g,1.05,.3,1.05,std(0xe2dccf),x,.15,z); box(g,1.05,.3,1.05,std(0xe2dccf),x,5.2,z); R.solid(x,z,.9,.9); }
     /* Schalter mit Glas und Bankangestellter */ box(g,9,1.15,1.1,wood1,0,.575,-3.2); box(g,9.2,.08,1.3,std(0x2b2d42,{roughness:.2,metalness:.2}),0,1.19,-3.2); for(let i=0;i<4;i++) box(g,.06,1.3,.06,gold,-4.5+i*3,1.85,-2.75);
     box(g,9,1.3,.04,glass,0,1.85,-2.75,{noShadow:true}); box(g,9.1,.08,.12,gold,0,2.52,-2.75); R.solid(0,-3.2,9,1.1);
-    const clerk=npc(g,0,-4.3,0,{fig:"m_forscher",shirt:0x2f6fd6,pants:0x1f2340,acc:0xffd36e}); if(clerk) R.npcs.push(clerk);
+    const clerk=npc(g,0,-4.3,0,{fig:"m_forscher",shirt:0x2f6fd6,pants:0x1f2340,acc:0xffd36e}); if(clerk){ R.npcs.push(clerk); R.tapTargets=[{obj:clerk.g,fn:()=>bankUI()}]; }
     textPlane(g,label(L("Schalter","Counter"),"💬","#2f6fd6","#fff",512,128),1.6,.4,0,2.85,-2.7,0);
     /* Tresor hinter Glas */ const vg=new T.Group(); vg.position.set(0,0,-D/2+.35); g.add(vg); box(vg,5,4.2,.4,dark,0,2.1,0); const vd=new T.Group(); vd.position.set(0,2.1,.25); vg.add(vd);
     const disk=cylm(vd,1.5,1.5,.3,steel,0,0,0,40); disk.rotation.x=Math.PI/2; const hub=cylm(vd,.35,.35,.5,gold,0,0,.15,24); hub.rotation.x=Math.PI/2; for(let i=0;i<4;i++){ const s=box(vd,.12,1.4,.12,gold,0,0,.35); s.rotation.z=i*Math.PI/4; } for(let i=0;i<12;i++){ const a=i/12*Math.PI*2; const b=cylm(vd,.08,.08,.12,steel,Math.cos(a)*1.25,Math.sin(a)*1.25,.2,10); b.rotation.x=Math.PI/2; }
@@ -133,47 +137,51 @@
     drawClock(); let ck=0; R.ticks.push(dt=>{ ck+=dt; if(ck>1){ ck=0; drawClock(); } if(R.vault) R.vault.rotation.z+=dt*.05; });
     const kunden=[["b_renn",-2.5,2.0,2.6],["m_ninja",3.5,-1.4,-.4],["b_astro",W/2-1.2,2.3,-Math.PI/2],["m_fussball",-6.5,2.8,1.2]]; for(const [f,x,z,ry] of kunden){ const n=npc(g,x,z,ry,{fig:f}); if(n){ R.npcs.push(n); R.solid(x,z,.7,.7); } }
     textPlane(g,label("MYNA-BANK","🏦","#1f2340","#ffd36e",768,160),4.2,.9,0,4.6,-D/2+.03,0);
-    R.spot("schalter",0,-2.0,()=>L("💬 Zum Schalter","💬 Counter"),()=>bankUI(),2.2); R.spot("atm",-W/2+1.8,-.5,()=>L("🏧 Kontostand","🏧 Balance"),()=>bankUI("konto"),1.7); R.spot("tresor",0,-D/2+2.7,()=>L("🔒 Tresor anschauen","🔒 Look at the vault"),()=>{ const s=spar(); A.say(s?L(`Im Tresor liegen ${s.b} Taler von dir. Die Bank passt gut darauf auf!`,`There are ${s.b} of your coins in the vault. The bank keeps them safe!`):L("Die Bank passt auf dein Geld auf und gibt dir mehr zurück.","The bank looks after your money and gives you more back.")); },1.8);
-    R.onEnter=()=>{ A.say(L("Hier kannst du Taler einzahlen. Später bekommst du doppelt zurück! Geh zum Schalter.","Here you can deposit coins. Later you get double back! Go to the counter.")); updAtm(); };
+    R.spot("schalter",0,-2.0,()=>L("💰 Einzahlen / Abholen","💰 Deposit / Get money"),()=>bankUI(),2.6); R.spots[R.spots.length-1].auto=true; R.spot("atm",-W/2+1.8,-.5,()=>L("🏧 Kontostand","🏧 Balance"),()=>bankUI("konto"),1.7); R.spot("tresor",0,-D/2+2.7,()=>L("🔒 Tresor anschauen","🔒 Look at the vault"),()=>{ const s=spar(); A.say(s?L(`Im Tresor liegen ${s.b} Taler von dir. Die Bank passt gut darauf auf!`,`There are ${s.b} of your coins in the vault. The bank keeps them safe!`):L("Die Bank passt auf dein Geld auf und gibt dir mehr zurück.","The bank looks after your money and gives you more back.")); },1.8);
+    /* Beim Betreten sofort die zwei grossen Knöpfe – ohne zum Schalter laufen */
+    R.onEnter=()=>{ updAtm(); setTimeout(()=>{ if(A.S.room===R&&!document.querySelector(".rg-shop.w2")) bankUI("start",true); },350); };
     function updAtm(){ const s=spar(); R.atmScreen.material.map=label(String(A.S.taler+(s?s.b:0)),"🪙","#0b1b3a","#6ef0ff",256,192); R.atmScreen.material.needsUpdate=true; } R.updAtm=updAtm; }
   /* Bank-Fenster: Schalter · Geld einzahlen · Geld abholen · Taler verdienen · Kontostand */
   let padVal="";
-  function bankUI(tab){ const S=A.S; tab=tab||"start"; if(tab==="sparen") tab="einzahlen"; if(tab==="buch") tab="abholen"; const s=spar();
+  function bankUI(tab,quiet){ const S=A.S; tab=tab||"start"; if(tab==="sparen") tab="einzahlen"; if(tab==="buch") tab="abholen"; const s=spar();
     const head=`<h2>🏦 Myna-Bank<span class="tl">🪙 ${S.taler}</span></h2><div class="note">${L("Nur Spielgeld – Mond-Taler bekommst du mit Wörtern.","Play money only – you earn moon coins with words.")}</div>`;
     const tabs=`<div class="bk-tabs">${[["start","💬",L("Schalter","Counter")],["einzahlen","🐷",L("Geld einzahlen","Deposit")],["abholen","🎁",L("Geld abholen","Get my money")],["holen","🪙",L("Taler verdienen","Earn coins")],["konto","🧾",L("Kontostand","Balance")]].map(([k,e,n])=>`<button data-tab="${k}" class="${tab===k?"on":""}">${e} ${n}</button>`).join("")}</div>`;
     let body="";
-    if(tab==="start") body=`<p class="bk-say">🐦 ${esc(L("Hier kannst du Taler einzahlen. Später bekommst du doppelt zurück!","Here you can deposit coins. Later you get double back!"))}</p>
+    if(tab==="start") body=`<p class="bk-say">🐦 ${esc(L("Willst du Taler einzahlen oder abholen? Drück einen grossen Knopf.","Do you want to deposit coins or get your money? Press a big button."))}</p>
       <div class="bk-main"><button data-tab="einzahlen" class="dep">🐷<b>${L("Geld einzahlen","Deposit")}</b><small>${L("aus 1 werden 2","1 becomes 2")}</small></button><button data-tab="abholen" class="get">🎁<b>${L("Geld abholen","Get my money")}</b><small>${s?(sparReady(s)?L("Fertig – abholen!","Ready – collect!"):L(`Im Tresor: 🪙 ${s.b}`,`In the vault: 🪙 ${s.b}`)):L("Tresor leer","Vault empty")}</small></button></div>
       <div class="bk-big"><button data-tab="holen">🪙<b>${L("Taler verdienen","Earn coins")}</b><small>${L(`${BANK.holen.aufgaben} Aufgaben`,`${BANK.holen.aufgaben} tasks`)}</small></button><button data-tab="konto">🧾<b>${L("Kontostand","Balance")}</b><small>🪙 ${S.taler+(s?s.b:0)}</small></button></div>`;
     else if(tab==="holen") body=`<p class="bk-say">🐦 ${esc(L(`${BANK.holen.aufgaben} Aufgaben: Wort sagen oder Buchstaben antippen. Jede richtige Antwort = ${BANK.holen.talerProAufgabe} Taler über die Theke!`,`${BANK.holen.aufgaben} tasks: say a word or tap a letter. Every right answer = ${BANK.holen.talerProAufgabe} coins over the counter!`))}</p><button class="close bk-go" data-holen style="background:#5ee6c4">▶️ ${L("Los geht's!","Let's go!")}</button>`;
     else if(tab==="einzahlen"){ if(s) body=`<p class="bk-say">🐦 ${esc(L(`Du hast schon ${s.b} Taler im Tresor. Hol sie zuerst ab – dann kannst du wieder einzahlen.`,`You already have ${s.b} coins in the vault. Collect them first – then you can deposit again.`))}</p><button class="close bk-go" data-tab="abholen" style="background:#ffd36e">🎁 ${L("Geld abholen","Get my money")}</button>`;
-      else { const f=BANK.sparen.faktor, v=+padVal||0; body=`<p class="bk-say">🐦 ${esc(L(`Tipp ein, wie viele Taler du einzahlen willst. Du bekommst doppelt zurück! Höchstens ${BANK.sparen.max}.`,`Type how many coins you want to deposit. You get double back! At most ${BANK.sparen.max}.`))}</p>
-        <div class="bk-pad"><div class="bk-disp"><span data-disp>🪙 ${padVal||"0"}</span><small data-dispx>${v>0?L(`→ du bekommst ${v*f} zurück`,`→ you get ${v*f} back`):L(`Du hast ${S.taler} Taler`,`You have ${S.taler} coins`)}</small></div>
+      else { const f=BANK.sparen.faktor, v=+padVal||0; body=`<p class="bk-say">🐦 ${esc(L(`Tipp ein, wie viele Taler du einzahlen willst, dann drück OK. Du bekommst doppelt zurück, höchstens ${BANK.sparen.maxAuszahlung||1000}.`,`Type how many coins you want to deposit, then press OK. You get double back, at most ${BANK.sparen.maxAuszahlung||1000}.`))}</p>
+        <div class="bk-pad"><div class="bk-disp"><span data-disp>🪙 ${padVal||"0"}</span><small data-dispx>${v>0?L(`→ du bekommst ${payout(v)} zurück`,`→ you get ${payout(v)} back`):L(`Du hast ${S.taler} Taler`,`You have ${S.taler} coins`)}</small></div>
         <div class="bk-keys">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-key="${n}">${n}</button>`).join("")}<button data-key="del" class="del" aria-label="${L("Löschen","Delete")}">⌫</button><button data-key="0">0</button><button data-key="ok" class="ok">OK</button></div></div>
         <div class="bk-nums"><small>${L("Abkürzung:","Shortcut:")}</small>${BANK.sparen.knoepfe.map(n=>`<button data-spar="${n}">${n}</button>`).join("")}</div>`; } }
     else if(tab==="abholen"){ if(!s) body=`<p class="bk-say">🐦 ${esc(L("Im Tresor liegt noch nichts. Zahl zuerst Taler ein – aus 1 werden 2!","The vault is empty. Deposit coins first – 1 becomes 2!"))}</p><button class="close bk-go" data-tab="einzahlen" style="background:#5ee6c4">🐷 ${L("Geld einzahlen","Deposit")}</button>`;
-      else { const f=BANK.sparen.faktor, ready=sparReady(s), coins=Math.min(40,Math.ceil(Math.log2(s.b*f+1)*3+(ready?6:0)));
-        body=`<div class="bk-book"><div><span>${L("Im Tresor","In the vault")}</span><b>🪙 ${s.b}</b></div><div><span>${L("Zinsen","Interest")}</span><b>+ 🪙 ${s.b*(f-1)}</b></div><div class="sum"><span>${L("Bekommst du","You get")}</span><b>🪙 ${s.b*f}</b></div></div>
+      else { const f=BANK.sparen.faktor, ready=sparReady(s), P=payout(s.b), coins=Math.min(40,Math.ceil(Math.log2(P+1)*3+(ready?6:0)));
+        body=`<div class="bk-book"><div><span>${L("Im Tresor","In the vault")}</span><b>🪙 ${s.b}</b></div><div><span>${L("Zinsen","Interest")}</span><b>+ 🪙 ${P-s.b}</b></div><div class="sum"><span>${L("Bekommst du","You get")}</span><b>🪙 ${P}</b></div></div>
         <div class="bk-count ${ready?"ready":""}" data-count>${countTxt(s)}</div><div class="bk-mount">${"🪙".repeat(coins)}</div>
-        <button class="close bk-go" data-abholen ${ready?"":"disabled"} style="background:${ready?"#ffd36e":"#ddd"}">🎉 ${L("Abholen","Collect")} 🪙 ${s.b*f}</button>`; } }
+        <button class="close bk-go" data-abholen ${ready?"":"disabled"} style="background:${ready?"#ffd36e":"#ddd"}">🎉 ${L("Abholen","Collect")} 🪙 ${P}</button>`; } }
     else if(tab==="konto"){ const t=s?s.b:0; body=`<div class="bk-book"><div><span>${L("In der Tasche","In your pocket")}</span><b>🪙 ${S.taler}</b></div><div><span>${L("Im Tresor","In the vault")}</span><b>🪙 ${t}</b></div><div class="sum"><span>${L("Gesamt","Total")}</span><b>🪙 ${S.taler+t}</b></div></div>`; }
-    const d=ui("w2 bk-ov",head+tabs+body); d.setAttribute("translate","no");
+    const d=ui("w2 bk-ov"+(tab==="start"?" bk-start":""),head+(tab==="start"?"":tabs)+body); d.setAttribute("translate","no");
     on(d,"[data-tab]",b=>{ if(b.dataset.tab==="einzahlen") padVal=""; bankUI(b.dataset.tab); });
     on(d,"[data-holen]",()=>holen());
     on(d,"[data-spar]",b=>{ padVal=String(b.dataset.spar); padShow(d); });
     on(d,"[data-key]",b=>{ const k=b.dataset.key; A.sfx&&A.sfx("tick"); if(k==="del") padVal=padVal.slice(0,-1); else if(k==="ok"){ deposit(+padVal||0); return; } else if(padVal.length<5) padVal=(padVal==="0"?"":padVal)+k; padShow(d); });
     on(d,"[data-abholen]",()=>collect());
-    if(tab==="start") A.say(L("Geld einzahlen oder Geld abholen?","Deposit or get your money?")); }
+    try{ A.releaseInput(); }catch(e){}
+    if(quiet&&tab!=="start"){} else if(tab==="start") A.say(L("Willst du Taler einzahlen oder abholen? Drück einen grossen Knopf.","Do you want to deposit coins or get your money? Press a big button."));
+    else if(tab==="einzahlen"&&!s) A.say(L("Tipp ein, wie viele Taler du einzahlen willst, dann drück OK.","Type how many coins you want to deposit, then press OK."));
+    else if(tab==="abholen"&&s&&!sparReady(s)) A.say(L(`Im Tresor sind ${s.b} Taler. Du bekommst ${payout(s.b)}. Warte noch ein bisschen.`,`There are ${s.b} coins in the vault. You get ${payout(s.b)}. Wait a little longer.`)); }
   function padShow(d){ const v=+padVal||0, f=BANK.sparen.faktor, a=d.querySelector("[data-disp]"), b=d.querySelector("[data-dispx]"); if(a) a.textContent="🪙 "+(padVal||"0");
-    if(b) b.textContent=v>0?L(`→ du bekommst ${v*f} zurück`,`→ you get ${v*f} back`):L(`Du hast ${A.S.taler} Taler`,`You have ${A.S.taler} coins`); }
+    if(b) b.textContent=v>0?L(`→ du bekommst ${payout(v)} zurück`,`→ you get ${payout(v)} back`):L(`Du hast ${A.S.taler} Taler`,`You have ${A.S.taler} coins`); }
   /* Einzahlen: genug Taler → in den Tresor (zurück = doppelt); zu wenig → nichts abziehen, freundlicher Hinweis */
   function deposit(n){ const S=A.S; if(spar()){ bankUI("abholen"); return; } n=Math.floor(+n||0);
     if(!(n>0)){ A.say(L("Tipp zuerst eine Zahl ein.","Type a number first.")); A.sfx("bad"); return; }
     if(n>BANK.sparen.max){ A.say(L(`Höchstens ${BANK.sparen.max} Taler auf einmal – das ist die Regel der Bank.`,`At most ${BANK.sparen.max} coins at once – that's the bank's rule.`)); A.sfx("bad"); return; }
     if(n>S.taler){ A.say(L(`Du hast nicht genug Taler. Du hast ${S.taler}.`,`You don't have enough coins. You have ${S.taler}.`)); A.sfx("bad"); const b=document.querySelector(".bk-ov [data-dispx]"); if(b) b.textContent=L(`Du hast nicht genug Taler. Du hast ${S.taler}.`,`You don't have enough coins. You have ${S.taler}.`); return; }
     if(!A.spendTaler(n)) return; setSpar({b:n,day:today(),z0:lernZ(),sec:0}); sparSec=0; padVal=""; A.sfx("good"); const R=ROOMS.bank; R&&R.updAtm&&R.updAtm();
-    A.say(L(`Super! ${n} Taler sind jetzt im Tresor. Bald bekommst du ${n*BANK.sparen.faktor} zurück!`,`Great! ${n} coins are now in the vault. Soon you get ${n*BANK.sparen.faktor} back!`)); bankUI("abholen"); }
-  function collect(){ const s=spar(); if(!s||!sparReady(s)) return; const n=s.b*BANK.sparen.faktor; setSpar(null); sparSec=null; A.earnTaler(n,"Bank"); A.celebrate(); coinRain(); A.sfx("win");
+    A.say(L("Super! In einer Minute bekommst du mehr zurück.","Great! In one minute you get more back.")); bankUI("abholen",true); }
+  function collect(){ const s=spar(); if(!s||!sparReady(s)) return; const n=payout(s.b); setSpar(null); sparSec=null; A.earnTaler(n,"Bank"); A.celebrate(); coinRain(); A.sfx("win");
     A.say(L(`Juhu! ${n} Taler für dich, ${A.name()||""}!`,`Hooray! ${n} coins for you, ${A.name()||""}!`)); A.trophy&&A.trophy("bank",n>=200?"gold":n>=50?"silber":"bronze"); const R=ROOMS.bank; R&&R.updAtm&&R.updAtm(); bankUI("konto"); }
   function coinRain(){ const R=A.S.room; if(!R) return; const pp=A.player.position, cm=std(0xffd23f,{metalness:.8,roughness:.25,envMap:A.ENV}); for(let i=0;i<40;i++){ const c=new T.Mesh(new T.CylinderGeometry(.16,.16,.04,16),cm); c.position.set(pp.x+rnd(-2,2),rnd(3.5,5.5),pp.z+rnd(-2,2)); c.rotation.x=rnd(0,3); A.scene.add(c); let v=0, t=0;
       A.S.wfx.push(dt=>{ t+=dt; v-=dt*9; c.position.y=Math.max(.03,c.position.y+v*dt); c.rotation.x+=dt*6; if(c.position.y<=.03) v=0; if(t>4){ A.scene.remove(c); return false; } }); } }
@@ -430,7 +438,7 @@
   #w2-exit{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(78px + env(safe-area-inset-bottom));z-index:2147483000;border:0;border-radius:999px;background:#ff5d73;color:#fff;font:900 1.6rem Nunito,sans-serif;padding:14px 40px;box-shadow:0 6px 0 #c23a50,0 8px 24px #0005;touch-action:manipulation}
   #w2-exit:active{transform:translateX(-50%) translateY(4px);box-shadow:0 2px 0 #c23a50}
   .rg-shop.bk-ov{padding-bottom:160px}
-  @media (max-height:560px){#w2-exit{left:calc(12px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));bottom:auto;transform:none;font-size:1.2rem;padding:10px 22px}#w2-exit:active{transform:translateY(3px)}.rg-shop.w2{padding-top:70px}.rg-shop.bk-ov{padding-bottom:24px}}
+  .bk-start .box{max-width:760px}.bk-start .bk-main button{padding:30px 10px;font-size:4rem}.bk-start .bk-main b{font-size:1.8rem}
   .bk-main{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:10px 0}.bk-main button{border:0;border-radius:26px;padding:20px 8px;font:900 3.2rem Nunito,sans-serif;display:flex;flex-direction:column;align-items:center;gap:4px;color:#2a2160;box-shadow:0 7px 0 #0003}.bk-main .dep{background:#5ee6c4}.bk-main .get{background:#ffd36e}.bk-main b{font-size:1.5rem}.bk-main small{font:800 1rem Nunito,sans-serif;opacity:.8}
   .bk-pad{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;justify-content:center;margin:6px 0}.bk-disp{flex:1 1 220px;background:#1f2340;color:#ffd36e;border-radius:22px;padding:14px 18px;text-align:right;font:900 2.6rem Nunito,sans-serif}.bk-disp small{display:block;color:#fff;font:800 1rem Nunito,sans-serif;margin-top:4px}
   .bk-keys{flex:0 1 300px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.bk-keys button{border:0;border-radius:18px;background:#fff;box-shadow:0 5px 0 #0002;border:3px solid #e3dcff;font:900 2rem Nunito,sans-serif;padding:10px 0;color:#2a2160;min-height:62px}.bk-keys .del{background:#ffe3e8;border-color:#ffb3c1}.bk-keys .ok{background:#5ee6c4;border-color:#3cc9a5}
@@ -453,8 +461,23 @@
   .sk-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.sk-row button{width:52px;height:52px;border-radius:14px;border:3px solid #fff;box-shadow:0 3px 0 #0002;font-size:1.6rem;background:#fffdf5}.sk-row button.on{border-color:#2f6fd6;box-shadow:0 0 0 3px #2f6fd6}
   .mw-x{position:absolute;right:12px;top:12px;width:48px;height:48px;border-radius:50%;border:0;background:#ff4d6d;color:#fff;font-size:1.4rem}
   .fb-t{position:absolute;width:86px;height:86px;margin:-43px 0 0 -43px;border-radius:18px;border:4px solid #fff9;background:#ffffff22;box-shadow:0 0 0 3px #0002}.fb-t.hint{border-color:#ffd36e;box-shadow:0 0 24px 8px #ffd36ecc;animation:wsPulse 1s infinite}
-  .mw-end{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fffdf5;border-radius:26px;padding:18px 26px;text-align:center;color:#2a2160;font:800 1.2rem Nunito,sans-serif;box-shadow:0 10px 30px #0006}.mw-end h2{margin:0 0 6px}.mw-ok{border:0;border-radius:16px;background:#5ee6c4;font:900 1.2rem Nunito,sans-serif;padding:12px 20px;margin-top:8px}.vipb{background:#c8102e;color:#ffd36e;border-radius:10px;padding:2px 8px;font-size:.9rem}`; document.head.append(s); }
-  function init(api){ A=api; T=api.T; css(); buildBankExterior(); buildBankRoom(); buildCarshopRoom(); buildMarktRoom(); buildFussballPlatz(); buildDuellSchild(); buildSkateExterior(); skcfg().then(()=>{ buildSkateRoom(); EXT.skate&&0; }); EXT.carshop={doorX:24,doorZ:17.3,outX:24,outZ:14.2,outYaw:Math.PI}; EXT.sweets={doorX:-12,doorZ:17.2,outX:-12,outZ:14.2,outYaw:Math.PI}; A.S.wfx.push(dt=>{ actTick(); exitTick(); const R=A.S.room; if(R){ for(const f of R.npcs) try{ A.Figur.tick(f,dt,{}); }catch(e){} for(const fn of R.ticks) fn(dt); } }); }
+  .mw-end{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fffdf5;border-radius:26px;padding:18px 26px;text-align:center;color:#2a2160;font:800 1.2rem Nunito,sans-serif;box-shadow:0 10px 30px #0006}.mw-end h2{margin:0 0 6px}.mw-ok{border:0;border-radius:16px;background:#5ee6c4;font:900 1.2rem Nunito,sans-serif;padding:12px 20px;margin-top:8px}.vipb{background:#c8102e;color:#ffd36e;border-radius:10px;padding:2px 8px;font-size:.9rem}
+  @media (max-height:560px){#w2-exit{left:calc(8px + env(safe-area-inset-left));top:calc(8px + env(safe-area-inset-top));bottom:auto;transform:none;font-size:1.05rem;padding:9px 16px}#w2-exit:active{transform:translateY(3px)}
+    .rg-shop.w2{padding:6px 6px 6px calc(132px + env(safe-area-inset-left))}.rg-shop.bk-ov .box{padding:10px 14px}.rg-shop.bk-ov h2{font-size:1.25rem;margin:0 0 4px}.rg-shop.bk-ov .note{display:none}
+    .rg-shop.bk-ov .bk-say{font-size:.95rem;padding:6px 10px;margin:4px 0}.bk-tabs button{font-size:.85rem;padding:5px 8px}
+    .bk-main,.bk-start .bk-main{gap:10px;margin:6px 0}.bk-main button,.bk-start .bk-main button{padding:8px 6px;font-size:2.1rem}.bk-main b,.bk-start .bk-main b{font-size:1.15rem}.bk-main small{font-size:.8rem}
+    .bk-big{gap:8px}.bk-big button{padding:6px;font-size:1.5rem;flex-direction:row;justify-content:center;gap:8px}.bk-big b{font-size:1rem}.bk-big small{font-size:.75rem}
+    .bk-pad{flex-wrap:nowrap;gap:10px;margin:4px 0}.bk-disp{font-size:1.7rem;padding:8px 12px;flex:1 1 auto}.bk-disp small{font-size:.85rem}
+    .bk-keys{flex:0 0 250px;gap:5px}.bk-keys button{min-height:40px;font-size:1.35rem;padding:3px 0;border-width:2px}
+    .bk-nums{gap:6px;margin:4px 0}.bk-nums button{font-size:1rem;padding:5px 0}.bk-book div{padding:6px 12px}.bk-count{font-size:1.05rem;padding:7px 10px;margin:6px 0}.bk-mount{font-size:.9rem}}
+`; document.head.append(s); }
+  /* Antippen von Figuren im Raum (z. B. Bankangestellte) */
+  function tapSetup(){ const cv=A.root.querySelector("canvas"); if(!cv||cv._w2tap) return; cv._w2tap=1; let d0=null; const rc=new T.Raycaster(), v=new T.Vector2();
+    cv.addEventListener("pointerdown",e=>{ d0={x:e.clientX,y:e.clientY,t:Date.now()}; },true);
+    cv.addEventListener("pointerup",e=>{ const R=A.S.room; if(!R||!R.tapTargets||!d0||document.querySelector(".rg-shop.w2")) return; if(Math.hypot(e.clientX-d0.x,e.clientY-d0.y)>14||Date.now()-d0.t>600) return;
+      const r=cv.getBoundingClientRect(); v.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1); rc.setFromCamera(v,A.camera);
+      for(const tt of R.tapTargets){ if(rc.intersectObject(tt.obj,true).length){ tt.fn(); return; } } },true); }
+  function init(api){ A=api; T=api.T; css(); setTimeout(tapSetup,500); buildBankExterior(); buildBankRoom(); buildCarshopRoom(); buildMarktRoom(); buildFussballPlatz(); buildDuellSchild(); buildSkateExterior(); skcfg().then(()=>{ buildSkateRoom(); EXT.skate&&0; }); EXT.carshop={doorX:24,doorZ:17.3,outX:24,outZ:14.2,outYaw:Math.PI}; EXT.sweets={doorX:-12,doorZ:17.2,outX:-12,outZ:14.2,outYaw:Math.PI}; A.S.wfx.push(dt=>{ actTick(); exitTick(); const R=A.S.room; if(R){ for(const f of R.npcs) try{ A.Figur.tick(f,dt,{}); }catch(e){} for(const fn of R.ticks) fn(dt); } }); }
   const LABELS={bank:()=>L("🏦 Rein","🏦 In"),fussball:()=>L("⚽ Fussball spielen","⚽ Play football"),duell:()=>L("🐶 Tier-Duell","🐶 Animal duel"),skate:()=>L("🛹 Skateshop","🛹 Skate shop")};
   window.Welt2={init,startStreet,enter,leave,has:id=>!!ROOMS[id]||!!LABELS[id],label:id=>LABELS[id]?LABELS[id]():"",open:id=>{ if(id==='fussball') return startFussball(); if(id==='duell') return startDuell(); if(ROOMS[id]) enter(id); },lernOk,bankUI,get rooms(){ return ROOMS; },spar:()=>spar(),_bank:{setSec:v=>{ sparSec=v; },reset:()=>{ setSpar(null); sparSec=null; padVal=""; }},addRoomLabel:(id,fn)=>{ LABELS[id]=fn; },_:{makeRoom,ui,closeUI,on,box,cylm,sph,plant,npc,textPlane,label,marble,wood,tiles,std,canvasTex,local,EXT,rnd,esc,L}};
 })();

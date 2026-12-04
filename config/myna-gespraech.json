@@ -1,87 +1,761 @@
 {
   "_info": "Myna-Gespräch (sicher, ohne freie KI): Myna versteht NUR die Stichwörter unten und antwortet NUR mit diesen festen Sätzen (als Audio, Stimme Aoede). Kein Internet, nichts wird gespeichert oder gesendet – unbekannte Fragen werden nur gezählt (Zahl, kein Text). Platzhalter: {name}, {taler}, {kaufen}, {wort}, {ort}, {n}.",
-  "start": { "de": "Hallo {name}! Was willst du heute spielen?", "en": "Hi {name}! What do you want to play today?" },
-  "startOhneName": { "de": "Hallo! Was willst du heute spielen?", "en": "Hi! What do you want to play today?" },
-  "startHinweis": { "de": "Drück auf den gelben Knopf und sag es mir – zum Beispiel «Rennen» oder «Länder».", "en": "Press the yellow button and tell me – for example «race» or «countries»." },
-  "zuhoeren": { "de": "Ich höre dir zu!", "en": "I'm listening!" },
-  "nichtGehoert": { "de": "Ich hab dich nicht gehört, nochmal?", "en": "I didn't hear you – try again?" },
-  "unbekannt": { "de": "Das weiss ich noch nicht. Frag Mama oder Papa!", "en": "I don't know that yet. Ask Mum or Dad!" },
+  "start": {
+    "de": "Hallo {name}! Was willst du heute spielen?",
+    "en": "Hi {name}! What do you want to play today?"
+  },
+  "startOhneName": {
+    "de": "Hallo! Was willst du heute spielen?",
+    "en": "Hi! What do you want to play today?"
+  },
+  "startHinweis": {
+    "de": "Drück auf den gelben Knopf und sag es mir – zum Beispiel «Rennen» oder «Länder».",
+    "en": "Press the yellow button and tell me – for example «race» or «countries»."
+  },
+  "zuhoeren": {
+    "de": "Ich höre dir zu!",
+    "en": "I'm listening!"
+  },
+  "nichtGehoert": {
+    "de": "Ich hab dich nicht gehört, nochmal?",
+    "en": "I didn't hear you – try again?"
+  },
+  "unbekannt": {
+    "de": "Das weiss ich noch nicht. Frag Mama oder Papa!",
+    "en": "I don't know that yet. Ask Mum or Dad!"
+  },
   "ziele": [
-    { "id": "ryan", "spiel": "ryan", "sagt": { "de": "Los geht's in die Block-Welt!", "en": "Off we go to the Block World!" },
-      "de": ["block welt", "blockwelt", "bauen", "welt", "minecraft", "haus bauen", "block"], "en": ["block world", "build", "world", "building", "blocks"] },
-    { "id": "rennen", "spiel": "ryan", "ort": "race", "sagt": { "de": "Los geht's zum Autorennen!", "en": "Off we go to the car race!" },
-      "de": ["rennen", "autorennen", "auto rennen", "rennauto", "rennstrecke", "rechnen rennen", "rechen rennen"], "en": ["race", "racing", "car race", "race track"] },
-    { "id": "fussball", "spiel": "ryan", "ort": "fussball", "sagt": { "de": "Los geht's zum Fussball!", "en": "Off we go to football!" },
-      "de": ["fussball", "fußball", "elfmeter", "tor schiessen", "tore", "kicken"], "en": ["football", "soccer", "penalty", "goal", "goals"] },
-    { "id": "bank", "spiel": "ryan", "ort": "bank", "sagt": { "de": "Los geht's zur Myna-Bank!", "en": "Off we go to the Myna Bank!" },
-      "de": ["bank", "myna bank", "sparen", "geld holen"], "en": ["bank", "myna bank", "save money", "savings"] },
-    { "id": "skaten", "spiel": "ryan", "ort": "skate", "sagt": { "de": "Los geht's zum Skaten!", "en": "Off we go skating!" },
-      "de": ["skaten", "skateboard", "skate", "skateshop", "skate strasse", "board fahren"], "en": ["skate", "skating", "skateboard", "skate shop", "skate street"] },
-    { "id": "autohaus", "spiel": "ryan", "ort": "carshop", "sagt": { "de": "Los geht's ins Autohaus!", "en": "Off we go to the car shop!" },
-      "de": ["autohaus", "auto kaufen", "autos kaufen", "vip autos"], "en": ["car shop", "buy a car", "vip cars", "car dealer"] },
-    { "id": "duell", "spiel": "ryan", "ort": "duell", "sagt": { "de": "Los geht's zum Tier-Duell!", "en": "Off we go to the animal duel!" },
-      "de": ["tier duell", "duell", "wer sagt es zuerst"], "en": ["animal duel", "duel", "who says it first"] },
-    { "id": "laender", "spiel": "laender", "sagt": { "de": "Los geht's zum Länder-Spiel!", "en": "Off we go to the countries game!" },
-      "de": ["laender", "länder", "flaggen", "flagge", "land", "laenderspiel", "hauptstadt"], "en": ["countries", "country", "flags", "flag", "capital"] },
-    { "id": "ballons", "spiel": "ballons", "sagt": { "de": "Los geht's zu den Buchstaben-Ballons!", "en": "Off we go to the letter balloons!" },
-      "de": ["ballons", "ballon", "buchstaben", "luftballon", "luftballons"], "en": ["balloons", "balloon", "letters"] },
-    { "id": "lese", "spiel": "lese", "sagt": { "de": "Los geht's zur Lese-Rallye!", "en": "Off we go to the reading rally!" },
-      "de": ["lesen", "lese rallye", "rallye", "lese"], "en": ["reading", "read", "reading rally", "rally"] },
-    { "id": "lauf", "spiel": "mynalauf", "sagt": { "de": "Los geht's zum Myna-Lauf!", "en": "Off we go to the Myna run!" },
-      "de": ["myna lauf", "laufen", "rennen laufen", "lauf"], "en": ["myna run", "running", "run"] }
+    {
+      "id": "ryan",
+      "spiel": "ryan",
+      "sagt": {
+        "de": "Los geht's in die Block-Welt!",
+        "en": "Off we go to the Block World!"
+      },
+      "de": [
+        "block welt",
+        "blockwelt",
+        "bauen",
+        "welt",
+        "minecraft",
+        "haus bauen",
+        "block"
+      ],
+      "en": [
+        "block world",
+        "build",
+        "world",
+        "building",
+        "blocks"
+      ]
+    },
+    {
+      "id": "rennen",
+      "spiel": "ryan",
+      "ort": "race",
+      "sagt": {
+        "de": "Los geht's zum Autorennen!",
+        "en": "Off we go to the car race!"
+      },
+      "de": [
+        "rennen",
+        "autorennen",
+        "auto rennen",
+        "rennauto",
+        "rennstrecke",
+        "rechnen rennen",
+        "rechen rennen"
+      ],
+      "en": [
+        "race",
+        "racing",
+        "car race",
+        "race track"
+      ]
+    },
+    {
+      "id": "fussball",
+      "spiel": "ryan",
+      "ort": "fussball",
+      "sagt": {
+        "de": "Los geht's zum Fussball!",
+        "en": "Off we go to football!"
+      },
+      "de": [
+        "fussball",
+        "fußball",
+        "elfmeter",
+        "tor schiessen",
+        "tore",
+        "kicken"
+      ],
+      "en": [
+        "football",
+        "soccer",
+        "penalty",
+        "goal",
+        "goals"
+      ]
+    },
+    {
+      "id": "bank",
+      "spiel": "ryan",
+      "ort": "bank",
+      "sagt": {
+        "de": "Los geht's zur Myna-Bank!",
+        "en": "Off we go to the Myna Bank!"
+      },
+      "de": [
+        "bank",
+        "myna bank",
+        "sparen",
+        "geld holen"
+      ],
+      "en": [
+        "bank",
+        "myna bank",
+        "save money",
+        "savings"
+      ]
+    },
+    {
+      "id": "skaten",
+      "spiel": "ryan",
+      "ort": "skate",
+      "sagt": {
+        "de": "Los geht's zum Skaten!",
+        "en": "Off we go skating!"
+      },
+      "de": [
+        "skaten",
+        "skateboard",
+        "skate",
+        "skateshop",
+        "skate strasse",
+        "board fahren"
+      ],
+      "en": [
+        "skate",
+        "skating",
+        "skateboard",
+        "skate shop",
+        "skate street"
+      ]
+    },
+    {
+      "id": "autohaus",
+      "spiel": "ryan",
+      "ort": "carshop",
+      "sagt": {
+        "de": "Los geht's ins Autohaus!",
+        "en": "Off we go to the car shop!"
+      },
+      "de": [
+        "autohaus",
+        "auto kaufen",
+        "autos kaufen",
+        "vip autos"
+      ],
+      "en": [
+        "car shop",
+        "buy a car",
+        "vip cars",
+        "car dealer"
+      ]
+    },
+    {
+      "id": "duell",
+      "spiel": "ryan",
+      "ort": "duell",
+      "sagt": {
+        "de": "Los geht's zum Tier-Duell!",
+        "en": "Off we go to the animal duel!"
+      },
+      "de": [
+        "tier duell",
+        "duell",
+        "wer sagt es zuerst"
+      ],
+      "en": [
+        "animal duel",
+        "duel",
+        "who says it first"
+      ]
+    },
+    {
+      "id": "laender",
+      "spiel": "laender",
+      "sagt": {
+        "de": "Los geht's zum Länder-Spiel!",
+        "en": "Off we go to the countries game!"
+      },
+      "de": [
+        "laender",
+        "länder",
+        "flaggen",
+        "flagge",
+        "land",
+        "laenderspiel",
+        "hauptstadt"
+      ],
+      "en": [
+        "countries",
+        "country",
+        "flags",
+        "flag",
+        "capital"
+      ]
+    },
+    {
+      "id": "ballons",
+      "spiel": "ballons",
+      "sagt": {
+        "de": "Los geht's zu den Buchstaben-Ballons!",
+        "en": "Off we go to the letter balloons!"
+      },
+      "de": [
+        "ballons",
+        "ballon",
+        "buchstaben",
+        "luftballon",
+        "luftballons"
+      ],
+      "en": [
+        "balloons",
+        "balloon",
+        "letters"
+      ]
+    },
+    {
+      "id": "lese",
+      "spiel": "lese",
+      "sagt": {
+        "de": "Los geht's zur Lese-Rallye!",
+        "en": "Off we go to the reading rally!"
+      },
+      "de": [
+        "lesen",
+        "lese rallye",
+        "rallye",
+        "lese"
+      ],
+      "en": [
+        "reading",
+        "read",
+        "reading rally",
+        "rally"
+      ]
+    },
+    {
+      "id": "lauf",
+      "spiel": "mynalauf",
+      "sagt": {
+        "de": "Los geht's zum Myna-Lauf!",
+        "en": "Off we go to the Myna run!"
+      },
+      "de": [
+        "myna lauf",
+        "laufen",
+        "rennen laufen",
+        "lauf"
+      ],
+      "en": [
+        "myna run",
+        "running",
+        "run"
+      ]
+    }
   ],
   "fragen": [
-    { "id": "taler", "de": ["wie viele taler", "wie viel taler", "wie viel geld", "meine taler", "wieviele taler", "wie viele muenzen"], "en": ["how many coins", "how much money", "my coins", "how many moon coins"],
-      "antwort": { "de": "Du hast {taler} Mond-Taler!", "en": "You have {taler} moon coins!" } },
-    { "id": "kaufen", "de": ["was kann ich kaufen", "was kaufen", "was kann ich mir kaufen", "was gibt es zu kaufen"], "en": ["what can i buy", "what to buy", "what can i get"],
-      "antwort": { "de": "Mit {taler} Talern kannst du zum Beispiel {kaufen} kaufen.", "en": "With {taler} coins you could buy {kaufen}." },
-      "antwortWenig": { "de": "Sammle noch ein paar Taler – sag Wörter, dann kannst du bald etwas kaufen!", "en": "Collect a few more coins – say words and you can buy something soon!" } },
-    { "id": "wo", "de": ["wo ist", "wo sind", "wie komme ich", "zeig mir", "bring mich"], "en": ["where is", "where are", "how do i get to", "show me", "take me"],
-      "antwort": { "de": "{ort} ist dort – folge dem Pfeil!", "en": "{ort} is over there – follow the arrow!" },
-      "antwortGibtsNicht": { "de": "Das gibt es hier noch nicht.", "en": "That isn't here yet." } },
-    { "id": "hilfe", "de": ["hilf mir", "hilfe", "ich stecke fest", "ich komme nicht weiter"], "en": ["help me", "help", "i'm stuck", "i am stuck"],
-      "antwort": { "de": "Ich helfe dir!", "en": "I'll help you!" } },
-    { "id": "nochmal", "de": ["sag das wort nochmal", "nochmal", "noch mal", "wiederholen", "welches wort", "was ist das wort"], "en": ["say the word again", "again", "repeat", "say it again", "which word"],
-      "antwort": { "de": "Das Wort ist: {wort}", "en": "The word is: {wort}" }, "antwortKeinWort": { "de": "Gerade gibt es kein Wort. Lauf zum nächsten Buchstaben!", "en": "There's no word right now. Run to the next letter!" } },
-    { "id": "spiel", "de": ["wie geht das spiel", "wie geht das", "was muss ich machen", "wie spielt man", "erklaer mir das spiel"], "en": ["how does the game work", "how do i play", "what do i do", "how does it work"],
-      "antwortWelt": { "de": "Sammle die Buchstaben, sag das Wort laut – dann bekommst du Taler, Sterne und Wünsche. Mit den Talern kaufst du Autos und Sachen!", "en": "Collect the letters and say the word out loud – then you get coins, stars and wishes. Use the coins to buy cars and things!" },
-      "antwort": { "de": "Wähl ein Spiel! Du sagst die Wörter laut, und für jedes richtige Wort bekommst du Taler.", "en": "Pick a game! Say the words out loud, and for every right word you get coins." } },
-    { "id": "wunsch", "de": ["ich will einen wunsch", "wunsch", "meine wuensche", "wunsch stern"], "en": ["i want a wish", "wish", "my wishes", "wish star"],
-      "antwort": { "de": "Noch {n} Wörter bis zum grossen Wunsch!", "en": "{n} more words to the big wish!" } },
-    { "id": "witz", "de": ["erzaehl einen witz", "witz", "noch ein witz", "etwas lustiges"], "en": ["tell me a joke", "joke", "another joke", "something funny"],
+    {
+      "id": "taler",
+      "de": [
+        "wie viele taler",
+        "wie viel taler",
+        "wie viel geld",
+        "meine taler",
+        "wieviele taler",
+        "wie viele muenzen"
+      ],
+      "en": [
+        "how many coins",
+        "how much money",
+        "my coins",
+        "how many moon coins"
+      ],
+      "antwort": {
+        "de": "Du hast {taler} Mond-Taler!",
+        "en": "You have {taler} moon coins!"
+      }
+    },
+    {
+      "id": "kaufen",
+      "de": [
+        "was kann ich kaufen",
+        "was kaufen",
+        "was kann ich mir kaufen",
+        "was gibt es zu kaufen"
+      ],
+      "en": [
+        "what can i buy",
+        "what to buy",
+        "what can i get"
+      ],
+      "antwort": {
+        "de": "Mit {taler} Talern kannst du zum Beispiel {kaufen} kaufen.",
+        "en": "With {taler} coins you could buy {kaufen}."
+      },
+      "antwortWenig": {
+        "de": "Sammle noch ein paar Taler – sag Wörter, dann kannst du bald etwas kaufen!",
+        "en": "Collect a few more coins – say words and you can buy something soon!"
+      }
+    },
+    {
+      "id": "wo",
+      "de": [
+        "wo ist",
+        "wo sind",
+        "wie komme ich",
+        "zeig mir",
+        "bring mich"
+      ],
+      "en": [
+        "where is",
+        "where are",
+        "how do i get to",
+        "show me",
+        "take me"
+      ],
+      "antwort": {
+        "de": "{ort} ist dort – folge dem Pfeil!",
+        "en": "{ort} is over there – follow the arrow!"
+      },
+      "antwortGibtsNicht": {
+        "de": "Das gibt es hier noch nicht.",
+        "en": "That isn't here yet."
+      }
+    },
+    {
+      "id": "hilfe",
+      "de": [
+        "hilf mir",
+        "hilfe",
+        "ich stecke fest",
+        "ich komme nicht weiter"
+      ],
+      "en": [
+        "help me",
+        "help",
+        "i'm stuck",
+        "i am stuck"
+      ],
+      "antwort": {
+        "de": "Ich helfe dir!",
+        "en": "I'll help you!"
+      }
+    },
+    {
+      "id": "nochmal",
+      "de": [
+        "sag das wort nochmal",
+        "nochmal",
+        "noch mal",
+        "wiederholen",
+        "welches wort",
+        "was ist das wort"
+      ],
+      "en": [
+        "say the word again",
+        "again",
+        "repeat",
+        "say it again",
+        "which word"
+      ],
+      "antwort": {
+        "de": "Das Wort ist: {wort}",
+        "en": "The word is: {wort}"
+      },
+      "antwortKeinWort": {
+        "de": "Gerade gibt es kein Wort. Lauf zum nächsten Buchstaben!",
+        "en": "There's no word right now. Run to the next letter!"
+      }
+    },
+    {
+      "id": "spiel",
+      "de": [
+        "wie geht das spiel",
+        "wie geht das",
+        "was muss ich machen",
+        "wie spielt man",
+        "erklaer mir das spiel"
+      ],
+      "en": [
+        "how does the game work",
+        "how do i play",
+        "what do i do",
+        "how does it work"
+      ],
+      "antwortWelt": {
+        "de": "Sammle die Buchstaben, sag das Wort laut – dann bekommst du Taler, Sterne und Wünsche. Mit den Talern kaufst du Autos und Sachen!",
+        "en": "Collect the letters and say the word out loud – then you get coins, stars and wishes. Use the coins to buy cars and things!"
+      },
+      "antwort": {
+        "de": "Wähl ein Spiel! Du sagst die Wörter laut, und für jedes richtige Wort bekommst du Taler.",
+        "en": "Pick a game! Say the words out loud, and for every right word you get coins."
+      }
+    },
+    {
+      "id": "wunsch",
+      "de": [
+        "ich will einen wunsch",
+        "wunsch",
+        "meine wuensche",
+        "wunsch stern"
+      ],
+      "en": [
+        "i want a wish",
+        "wish",
+        "my wishes",
+        "wish star"
+      ],
+      "antwort": {
+        "de": "Noch {n} Wörter bis zum grossen Wunsch!",
+        "en": "{n} more words to the big wish!"
+      }
+    },
+    {
+      "id": "witz",
+      "de": [
+        "erzaehl einen witz",
+        "witz",
+        "noch ein witz",
+        "etwas lustiges"
+      ],
+      "en": [
+        "tell me a joke",
+        "joke",
+        "another joke",
+        "something funny"
+      ],
       "witze": [
-        { "de": "Was ist grün und klopft an die Tür? Ein Klopfsalat!", "en": "What do you call a sleeping dinosaur? A dino-snore!" },
-        { "de": "Warum können Geister so schlecht lügen? Weil man durch sie hindurchsieht!", "en": "Why did the cookie go to the doctor? Because it felt crummy!" },
-        { "de": "Was macht ein Pirat am Computer? Er drückt die Enter-Taste!", "en": "What do you call a fish with no eyes? A fsh!" },
-        { "de": "Welcher Bus fährt über das Meer? Ein Kolumbus!", "en": "Why are elephants never alone? Because they always have their trunk!" },
-        { "de": "Was sagt der grosse Stift zum kleinen Stift? Wachsmalstift!", "en": "What do you call a bear with no teeth? A gummy bear!" },
-        { "de": "Was ist rot und schlecht für die Zähne? Ein Ziegelstein!", "en": "Why did the banana go to the doctor? It wasn't peeling well!" },
-        { "de": "Warum schwimmen Kühe nicht? Weil sie keine Badehose haben!", "en": "What do cows read? Cow-mics!" },
-        { "de": "Wie nennt man einen Bumerang, der nicht zurückkommt? Stock!", "en": "What do you call a boomerang that doesn't come back? A stick!" }
-      ] },
-    { "id": "hallo", "de": ["hallo", "hi", "guten morgen", "guten tag", "gruezi", "hoi"], "en": ["hello", "hi", "good morning", "hey"],
-      "antwort": { "de": "Hallo {name}! Schön, dass du da bist!", "en": "Hi {name}! Great to see you!" } },
-    { "id": "name", "de": ["wie heisst du", "wer bist du", "dein name"], "en": ["what's your name", "what is your name", "who are you"],
-      "antwort": { "de": "Ich bin Myna, dein sprechender Vogel!", "en": "I'm Myna, your talking bird!" } },
-    { "id": "wiegehts", "de": ["wie geht es dir", "wie gehts", "geht es dir gut"], "en": ["how are you", "are you ok", "are you okay"],
-      "antwort": { "de": "Mir geht es super! Lass uns zusammen spielen!", "en": "I'm great! Let's play together!" } },
-    { "id": "danke", "de": ["danke", "dankeschoen", "merci"], "en": ["thank you", "thanks"],
-      "antwort": { "de": "Gern geschehen!", "en": "You're welcome!" } },
-    { "id": "farbe", "de": ["lieblingsfarbe", "welche farbe magst du"], "en": ["favourite colour", "favorite color"],
-      "antwort": { "de": "Blau – wie meine Sprechblase!", "en": "Blue – like my speech bubble!" } },
-    { "id": "essen", "de": ["was isst du", "lieblingsessen", "hast du hunger"], "en": ["what do you eat", "favourite food", "are you hungry"],
-      "antwort": { "de": "Ich mag Beeren und Körner. Und du?", "en": "I like berries and seeds. And you?" } },
-    { "id": "tschuess", "de": ["tschuess", "tschüss", "auf wiedersehen", "ciao", "bis bald"], "en": ["bye", "goodbye", "see you"],
-      "antwort": { "de": "Tschüss {name}! Bis bald!", "en": "Bye {name}! See you soon!" } }
+        {
+          "de": "Was ist grün und klopft an die Tür? Ein Klopfsalat!",
+          "en": "What do you call a sleeping dinosaur? A dino-snore!"
+        },
+        {
+          "de": "Warum können Geister so schlecht lügen? Weil man durch sie hindurchsieht!",
+          "en": "Why did the cookie go to the doctor? Because it felt crummy!"
+        },
+        {
+          "de": "Was macht ein Pirat am Computer? Er drückt die Enter-Taste!",
+          "en": "What do you call a fish with no eyes? A fsh!"
+        },
+        {
+          "de": "Welcher Bus fährt über das Meer? Ein Kolumbus!",
+          "en": "Why are elephants never alone? Because they always have their trunk!"
+        },
+        {
+          "de": "Was sagt der grosse Stift zum kleinen Stift? Wachsmalstift!",
+          "en": "What do you call a bear with no teeth? A gummy bear!"
+        },
+        {
+          "de": "Was ist rot und schlecht für die Zähne? Ein Ziegelstein!",
+          "en": "Why did the banana go to the doctor? It wasn't peeling well!"
+        },
+        {
+          "de": "Warum schwimmen Kühe nicht? Weil sie keine Badehose haben!",
+          "en": "What do cows read? Cow-mics!"
+        },
+        {
+          "de": "Wie nennt man einen Bumerang, der nicht zurückkommt? Stock!",
+          "en": "What do you call a boomerang that doesn't come back? A stick!"
+        }
+      ]
+    },
+    {
+      "id": "hallo",
+      "de": [
+        "hallo",
+        "hi",
+        "guten morgen",
+        "guten tag",
+        "gruezi",
+        "hoi"
+      ],
+      "en": [
+        "hello",
+        "hi",
+        "good morning",
+        "hey"
+      ],
+      "antwort": {
+        "de": "Hallo {name}! Schön, dass du da bist!",
+        "en": "Hi {name}! Great to see you!"
+      }
+    },
+    {
+      "id": "name",
+      "de": [
+        "wie heisst du",
+        "wer bist du",
+        "dein name"
+      ],
+      "en": [
+        "what's your name",
+        "what is your name",
+        "who are you"
+      ],
+      "antwort": {
+        "de": "Ich bin Myna, dein sprechender Vogel!",
+        "en": "I'm Myna, your talking bird!"
+      }
+    },
+    {
+      "id": "wiegehts",
+      "de": [
+        "wie geht es dir",
+        "wie gehts",
+        "geht es dir gut"
+      ],
+      "en": [
+        "how are you",
+        "are you ok",
+        "are you okay"
+      ],
+      "antwort": {
+        "de": "Mir geht es super! Lass uns zusammen spielen!",
+        "en": "I'm great! Let's play together!"
+      }
+    },
+    {
+      "id": "danke",
+      "de": [
+        "danke",
+        "dankeschoen",
+        "merci"
+      ],
+      "en": [
+        "thank you",
+        "thanks"
+      ],
+      "antwort": {
+        "de": "Gern geschehen!",
+        "en": "You're welcome!"
+      }
+    },
+    {
+      "id": "farbe",
+      "de": [
+        "lieblingsfarbe",
+        "welche farbe magst du"
+      ],
+      "en": [
+        "favourite colour",
+        "favorite color"
+      ],
+      "antwort": {
+        "de": "Blau – wie meine Sprechblase!",
+        "en": "Blue – like my speech bubble!"
+      }
+    },
+    {
+      "id": "essen",
+      "de": [
+        "was isst du",
+        "lieblingsessen",
+        "hast du hunger"
+      ],
+      "en": [
+        "what do you eat",
+        "favourite food",
+        "are you hungry"
+      ],
+      "antwort": {
+        "de": "Ich mag Beeren und Körner. Und du?",
+        "en": "I like berries and seeds. And you?"
+      }
+    },
+    {
+      "id": "tschuess",
+      "de": [
+        "tschuess",
+        "tschüss",
+        "auf wiedersehen",
+        "ciao",
+        "bis bald"
+      ],
+      "en": [
+        "bye",
+        "goodbye",
+        "see you"
+      ],
+      "antwort": {
+        "de": "Tschüss {name}! Bis bald!",
+        "en": "Bye {name}! See you soon!"
+      }
+    }
   ],
   "orte": {
-    "race": { "de": "Das Rennen", "en": "The race" }, "sweets": { "de": "Der Mond-Markt", "en": "The moon market" }, "carshop": { "de": "Das Autohaus", "en": "The car shop" },
-    "castle": { "de": "Das Kristall-Schloss", "en": "The crystal castle" }, "bank": { "de": "Die Myna-Bank", "en": "The Myna Bank" }, "skate": { "de": "Der Skateshop", "en": "The skate shop" },
-    "fussball": { "de": "Der Fussballplatz", "en": "The football pitch" }, "duell": { "de": "Das Tier-Duell", "en": "The animal duel" }, "haus": { "de": "Dein Haus", "en": "Your house" }
+    "race": {
+      "de": "Das Rennen",
+      "en": "The race"
+    },
+    "sweets": {
+      "de": "Der Mond-Markt",
+      "en": "The moon market"
+    },
+    "carshop": {
+      "de": "Das Autohaus",
+      "en": "The car shop"
+    },
+    "castle": {
+      "de": "Das Kristall-Schloss",
+      "en": "The crystal castle"
+    },
+    "bank": {
+      "de": "Die Myna-Bank",
+      "en": "The Myna Bank"
+    },
+    "skate": {
+      "de": "Der Skateshop",
+      "en": "The skate shop"
+    },
+    "fussball": {
+      "de": "Der Fussballplatz",
+      "en": "The football pitch"
+    },
+    "duell": {
+      "de": "Das Tier-Duell",
+      "en": "The animal duel"
+    },
+    "haus": {
+      "de": "Dein Haus",
+      "en": "Your house"
+    },
+    "see": {
+      "de": "Der Glitzer-See",
+      "en": "Sparkle Lake"
+    },
+    "pilzwald": {
+      "de": "Der Pilz-Wald",
+      "en": "The mushroom forest"
+    },
+    "berg": {
+      "de": "Der Aussichts-Berg",
+      "en": "Lookout Mountain"
+    },
+    "hof": {
+      "de": "Der Bauernhof",
+      "en": "The farm"
+    },
+    "strand": {
+      "de": "Der Leuchtturm-Strand",
+      "en": "Lighthouse Beach"
+    }
   },
   "ortWoerter": {
-    "race": ["rennen", "rennstrecke", "race"], "sweets": ["markt", "laden", "mond markt", "essen", "supermarkt", "market", "shop", "food"], "carshop": ["autohaus", "auto laden", "car shop", "cars"],
-    "castle": ["schloss", "kristall schloss", "castle"], "bank": ["bank"], "skate": ["skateshop", "skate", "skaten", "skate shop"], "fussball": ["fussball", "fussballplatz", "tor", "football", "soccer"],
-    "duell": ["duell", "tier duell", "duel"], "haus": ["haus", "mein haus", "house", "home"]
+    "race": [
+      "rennen",
+      "rennstrecke",
+      "race"
+    ],
+    "sweets": [
+      "markt",
+      "laden",
+      "mond markt",
+      "essen",
+      "supermarkt",
+      "market",
+      "shop",
+      "food"
+    ],
+    "carshop": [
+      "autohaus",
+      "auto laden",
+      "car shop",
+      "cars"
+    ],
+    "castle": [
+      "schloss",
+      "kristall schloss",
+      "castle"
+    ],
+    "bank": [
+      "bank"
+    ],
+    "skate": [
+      "skateshop",
+      "skate",
+      "skaten",
+      "skate shop"
+    ],
+    "fussball": [
+      "fussball",
+      "fussballplatz",
+      "tor",
+      "football",
+      "soccer"
+    ],
+    "duell": [
+      "duell",
+      "tier duell",
+      "duel"
+    ],
+    "haus": [
+      "haus",
+      "mein haus",
+      "house",
+      "home"
+    ],
+    "see": [
+      "see",
+      "glitzer see",
+      "wasser",
+      "enten",
+      "lake",
+      "water",
+      "ducks"
+    ],
+    "pilzwald": [
+      "pilz",
+      "pilze",
+      "pilzwald",
+      "pilz wald",
+      "wald",
+      "mushroom",
+      "mushrooms",
+      "forest"
+    ],
+    "berg": [
+      "berg",
+      "aussichtsberg",
+      "aussichts berg",
+      "stern",
+      "mountain",
+      "hill"
+    ],
+    "hof": [
+      "bauernhof",
+      "hof",
+      "kuh",
+      "kuehe",
+      "kühe",
+      "schaf",
+      "schafe",
+      "huhn",
+      "tiere",
+      "farm",
+      "cow",
+      "sheep",
+      "animals"
+    ],
+    "strand": [
+      "strand",
+      "leuchtturm",
+      "meer",
+      "beach",
+      "lighthouse",
+      "sea"
+    ]
   }
 }
