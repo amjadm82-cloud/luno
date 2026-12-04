@@ -2710,8 +2710,11 @@ dialog p{margin:0 0 12px;color:#5a5296}
         if(tries===0){ showTalk(t,"again"); const heardNothing=!(r.alts&&r.alts.some(x=>String(x||"").trim())); if(heardNothing){ bannerLocal("👂 Ich hab dich nicht gehört, nochmal?",2.2); sayChunk("Ich hab dich nicht gehört, nochmal? "+talkSay(t)+"!"); } else sayChunk("Fast! Nochmal: "+talkSay(t)+"!"); await Promise.race([speechDone(), new Promise(r=>setTimeout(r,2600))]); await new Promise(r=>setTimeout(r,150)); } }
       if(S.talk===t&&window.Mundbild&&!t.afterClip){ const k=Mundbild.fehler(t); if(k){ await new Promise(r=>clipFor(t,k,r)); if(S.talk===t){ t.afterClip=true; S.talk=null; showTalk(null); S.forceTalk=t; talk(true); return; } } }
       if(S.talk===t){ S.talk=null; showTalk(null); lernResult(t,false); mynaNod(); sfx("good"); bannerLocal("👍 Gut probiert!<br><small>Das Wort kommt später nochmal.</small>",2.5); sayChunk("Gut probiert! Das üben wir später nochmal."); } }
-    function boostHUD(){ const el=$("#rg-boost"); el.hidden=!S.boost; if(S.boost) el.innerHTML=`${"⚡".repeat(S.boost)} ${BOOST[S.boost].n}<small>${S.boost>=3?"🦘 Riesen-Sprünge!":"🦘 Höhere Sprünge"}</small><i></i>`; }
-    function tickBoost(dt){ if(!S.boost) return; S.boostT-=dt; if(S.boostT<=0){ S.boost--; S.boostT=S.boost?BOOST_T:0; boostHUD(); if(!S.boost) micHint("🎤 Sag ein Wort, dann wirst du wieder schnell!"); }
+    /* Tempo-Anzeige links: nur EINE Anzeige, ganz in der gewählten Sprache (kein Mix «schnell»/«fast»), in Gebäuden ausgeblendet */
+    const BOOST_TXT={de:["","⚡ Turbo","⚡⚡ Turbo","⚡⚡⚡ Super-Turbo"],en:["","⚡ Turbo","⚡⚡ Turbo","⚡⚡⚡ Super turbo"]};
+    function boostHUD(){ const el=$("#rg-boost"); const show=!!S.boost&&!S.room; el.hidden=!show; if(!show){ el.innerHTML=""; return; } const en=LANG==="en";
+      el.innerHTML=`${(en?BOOST_TXT.en:BOOST_TXT.de)[S.boost]}<small>${en?"Faster and higher jumps":"Schneller laufen, höher springen"}</small><i></i>`; }
+    function tickBoost(dt){ const inR=!!S.room; if(inR!==S._bRoom){ S._bRoom=inR; boostHUD(); } if(!S.boost) return; S.boostT-=dt; if(S.boostT<=0){ S.boost--; S.boostT=S.boost?BOOST_T:0; boostHUD(); if(!S.boost) micHint("🎤 Sag ein Wort, dann wirst du wieder schnell!"); }
       const bi=document.querySelector("#rg-boost i"); if(bi){ const w=Math.round(S.boostT/BOOST_T*50)*2+"%"; if(bi.style.width!==w) bi.style.width=w; } }
     function nearBoss(){ const pp=player.position; let best=null, bd=40; for(const m of S.monsters){ if(!m.boss||m.dead) continue; const d=Math.hypot(m.g.position.x-pp.x,m.g.position.z-pp.z); if(d<bd){ bd=d; best=m; } } return best; }
     /* Mundbild-Clip zeigen; Clip-Zeit zählt nicht zur Spielzeit */

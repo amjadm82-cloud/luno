@@ -93,7 +93,7 @@ jobs:
             require("fs").writeFileSync(process.env.RUNNER_TEMP+"/asc.p8",pem); console.log("ASC-Schlüssel: "+pem.split("\n").length+" Zeilen");'
           openssl pkey -in $RUNNER_TEMP/asc.p8 -noout && echo "ASC-Schlüssel gültig" || { echo "::error title=iOS::ASC_API_KEY_P8 ist kein gültiger .p8-Schlüssel. Bitte den ganzen Inhalt der .p8-Datei (inkl. BEGIN/END-Zeilen) als Secret einfügen."; exit 1; }
           AUTH="-allowProvisioningUpdates -authenticationKeyPath $RUNNER_TEMP/asc.p8 -authenticationKeyID $ASC_KEY_ID -authenticationKeyIssuerID $ASC_ISSUER"
-          xcodebuild -project App.xcodeproj -scheme App -configuration Release -archivePath $RUNNER_TEMP/App.xcarchive -destination 'generic/platform=iOS' DEVELOPMENT_TEAM=$TEAM_ID CODE_SIGN_STYLE=Automatic CODE_SIGN_IDENTITY="Apple Distribution" MARKETING_VERSION=$VERSION CURRENT_PROJECT_VERSION=$BUILD $AUTH archive | tail -30
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -archivePath $RUNNER_TEMP/App.xcarchive -destination 'generic/platform=iOS' DEVELOPMENT_TEAM=$TEAM_ID MARKETING_VERSION=$VERSION CURRENT_PROJECT_VERSION=$BUILD $AUTH archive | tail -30
           cat > $RUNNER_TEMP/export.plist <<PLIST
           <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
           <plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>destination</key><string>export</string><key>teamID</key><string>$TEAM_ID</string><key>signingStyle</key><string>automatic</string></dict></plist>
