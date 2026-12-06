@@ -86,10 +86,10 @@
     "maxSpieler": 6
   },
   "sprung": {
-    "_info": "Sprunghöhe in Metern: normal und Super-Sprung (Laden «Super-Sprung» oder Wunsch). landeTempo = höchste Fallgeschwindigkeit beim Super-Sprung (sanfte Landung).",
+    "_info": "Sprunghöhe in Metern: normal und Super-Sprung (Laden «Super-Sprung» oder Wunsch). landeTempo = höchste Fallgeschwindigkeit beim Super-Sprung (m/s). In der Luft: Springen oder «⬇️ Landen» = schnell landen.",
     "normal": 13,
-    "super": 100,
+    "super": 45,
     "superSekunden": 60,
-    "landeTempo": 14
+    "landeTempo": 22
   }
 }

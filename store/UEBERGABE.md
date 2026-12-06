@@ -23,6 +23,17 @@ Stand: 03.12.2026 (Gesamt-Bauauftrag vom 02.12.) · Repository: amjadm82-cloud/l
 | **7.7 Autos** | 16 neue Autos (8 lustige, 8 VIP ab 600) + Gold-Limousine als VIP, Effekte (Glitzer, Melodie-Hupe, Sterne-/Blasen-/Regenbogen-Auspuff, schweben/schwimmen/fliegen), alle im Rennen fahrbar, Lack/Felgen, als Wunsch erkennbar (`config/autos.json`). |
 | **Begehbare Läden** | Autohaus (Showroom mit allen Autos auf Podesten, VIP-Bereich mit rotem Teppich, Kordel, Scheinwerfern), Mond-Markt (Regale, Kasse), Bank, Skateshop: Figur läuft durch die Tür hinein und steht beim Verlassen wieder davor. |
 
+### Bugfix-Paket 06.12.2026 – Kaufen + Hängenbleiben
+| Thema | Stand |
+|---|---|
+| **Kaufen Skateshop/Autohaus** | Ursache 1: Der rote «🚪 Raus» lag im Hochformat über «🛒 Kaufen» → Kind stand draussen. Jetzt ist «Raus» ausgeblendet, solange ein Fenster offen ist (Fenster hat ✕), danach wieder da; alle Fenster haben unten Abstand. Ursache 2: graue Kaufen-Knöpfe waren gesperrt – Antippen bewirkte gar nichts. Jetzt zeigt der Knopf «🪙 noch X» und Myna sagt «Dafür brauchst du noch X Taler – sag Wörter oder hol Geld in der Bank!» (Skateshop, Ausrüstung, Mond-Markt, Autohaus). Ursache 3 (Autohaus): «✅ Deins» und Pokal kamen auch, wenn der Kauf scheiterte. Jetzt gibt `buyCar` true/false zurück; nur bei Erfolg Schild, Pokal, Fenster zu. Gratis-Autos: «🎤 Noch X Wörter sagen». |
+| **Super-Sprung** | 45 m statt 100 m, Fallen max. 22 m/s → Landung in ≤ 5 s. In der Luft Knopf «⬇️ Landen» (oder nochmals Springen) → schnell runter, die letzten Meter sanft (ca. 2 s). Werte in `config/spiel.json` → `sprung`. |
+| **Pause-Wächter** | Ist die Welt pausiert, aber kein Mini-Spiel/Fenster aktiv, läuft sie nach 3 s automatisch weiter. Skate-Strasse und Rennen fangen Fehler beim Start ab und geben die Welt sofort frei. |
+| **Automatische Hilfe** | Joystick gedrückt, Figur kommt 4 s nicht vom Fleck (nicht in Fenster/Mini-Spiel/Auto) → wie «Ich stecke fest», mindestens 4 m weg auf freien Boden. `unstuck()` setzt bei grossen Gebäuden an die nächste freie Stelle daneben statt an den Start. Knopf «🆘 Ich stecke fest» grösser und rot. |
+| **Fehler-Protokoll** | Jedes Zurücksetzen/Befreien/Pause-Wächter/Mini-Spiel-Fehler mit Grund, Ort, Zeit (lokal, letzte 50). Elternbereich: «📋 Fehlerbericht kopieren» (Version, Gerät, Ereignisse) → in eine Nachricht einfügen. |
+| **Version** | Klein unten links im Startbild und im Elternbereich: «v 1.0.0 · Stand TT.MM.JJJJ hh:mm · Web/App». |
+| **Tests** | `tools/tests/sBugfix.js` mit echten Finger-Tipps auf iPhone hoch, iPad hoch, iPhone quer (EN): Kaufen trifft «Kaufen», Taler abgezogen, Kind bleibt im Laden; zu wenig Taler → kein «Deins», kein Pokal; 20× Super-Sprung an Gebäuden, Bäumen, Gegenden: max. 45 m, Landung ≤ 4,9 s, danach springen 20/20; «Landen» 2 s; Pause-Wächter 2,8 s; Mini-Spiel-Absturz → Welt läuft sofort; eingesperrt → nach 4,4 s befreit. |
+
 ### Bauauftrag Ryan 04.12.2026 (Teil 2) – weitere Punkte
 | Thema | Stand |
 |---|---|

@@ -6,8 +6,8 @@ module.exports=async H=>{ const p=H.p1, R={}, EN=(process.env.Q||'').includes('e
  const tap=async s=>{ const b=await p.$(s); if(!b) return false; const bb=await b.boundingBox(); if(!bb) return false; await p.touchscreen.tap(bb.x+bb.width/2,bb.y+bb.height/2); return true; }; // echter Finger-Tipp
  await p.waitForSelector('.rg-pick button[data-m="7"]',{timeout:40000}); await pd('.rg-pick button[data-m="7"]'); await p.waitForFunction(()=>window.__rg.phase==='day',null,{timeout:20000});
  await p.evaluate(()=>{ setInterval(()=>document.querySelectorAll('.mf-ov').forEach(e=>e.remove()),300); window.Welt2._bank.reset(); window.__rg.earnTaler(1500,'Test'); });
- const enterBank=async()=>{ await p.evaluate(()=>window.Welt2.enter('bank')); await p.waitForFunction(()=>window.__rg.room&&window.__rg.room.id==='bank'&&!document.querySelector('#w2-exit').hidden,null,{timeout:8000}); };
- const out=async()=>{ await tap('#w2-exit'); return p.waitForFunction(()=>!window.__rg.room,null,{timeout:8000}).then(()=>true).catch(()=>false); };
+ const enterBank=async()=>{ await p.evaluate(()=>window.Welt2.enter('bank')); await p.waitForFunction(()=>window.__rg.room&&window.__rg.room.id==='bank',null,{timeout:8000}); };
+ const out=async()=>{ await p.evaluate(()=>window.Welt2._.closeUI()); await p.waitForTimeout(150); R.rausSichtbarNachZu=await p.evaluate(()=>!document.querySelector('#w2-exit').hidden); await tap('#w2-exit'); return p.waitForFunction(()=>!window.__rg.room,null,{timeout:8000}).then(()=>true).catch(()=>false); };
  // TEIL 1: Knöpfe sofort nach dem Betreten, ohne Laufen
  await enterBank(); await w(900); R.knoepfeSofort=await txt('.bk-start .bk-main'); await p.screenshot({path:`/tmp/r5_bank_start_${dev}${EN?'_en':''}.png`});
  // Fenster zu → Pfeil hoch (Joystick vor) + 10× Springen in der Bank → nichts hängt, Decke hält
@@ -31,7 +31,7 @@ module.exports=async H=>{ const p=H.p1, R={}, EN=(process.env.Q||'').includes('e
  // zu wenig
  await p.evaluate(()=>{ window.__rg.taler=400; window.Welt2.bankUI('einzahlen'); }); const t3=await taler(); for(const k of ['1','0','0','0']) await tap(`[data-key="${k}"]`); await tap('[data-key="ok"]'); await w(300); R.zuWenig={hinweis:await txt('[data-dispx]'),gleich:(await taler())===t3};
  // Raus 20×
- let ok=0; R.raus1=await out(); for(let i=0;i<20;i++){ await enterBank(); await w(i%4===0?900:150); if(await out()) ok++; } R.reinRaus20=ok;
+ let ok=0; R.raus1=await out(); for(let i=0;i<20;i++){ await enterBank(); await p.waitForSelector('.bk-start',{timeout:5000}).catch(()=>{}); await w(i%4===0?700:100); if(await out()) ok++; } R.reinRaus20=ok;
  // TEIL 4: Sprünge draussen
  const jumpMax=async()=>{ const y0=await p.evaluate(()=>{ const y=window.__rg.player.position.y; window.__rg.jumpNow(); return y; }); let m=0; for(let k=0;k<200;k++){ await w(100); const s=await p.evaluate(()=>({y:window.__rg.player.position.y,g:window.__rg.onGround})); m=Math.max(m,s.y); if(k>5&&s.g) break; } return +(m-y0).toFixed(1); };
  await p.evaluate(()=>{ const S=window.__rg; S.player.position.set(60,0,60); S.resetMove('t'); }); await w(800);

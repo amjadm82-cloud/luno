@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="de">
 <head>
-<meta name="myna-version" content="1.0.0 · Stand 04.12.2026 20:10" data-stand="202612042010">
+<meta name="myna-version" content="1.0.0 · Stand 06.12.2026 13:06" data-stand="202612061306">
 <script>/* Neuer Stand auf dem Server? Dann Zwischenspeicher erneuern und einmal neu laden (nur Web, nicht in der App) */(function(){ try{ if(window.MYNA_STORE||location.protocol==="file:") return; var m=document.querySelector('meta[name="myna-version"]'), have=m&&m.getAttribute("data-stand"), b=/\/2\/?$/.test(location.pathname)?"../":"";
   fetch(b+"version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){ return r.ok?r.json():null; }).then(function(v){ if(!v||!have||!(v.stand>have)) return; var k="myna.reload."+v.stand; if(sessionStorage.getItem(k)) return; sessionStorage.setItem(k,"1");
     Promise.all([location.pathname,b+"index.html"].map(function(x){ return fetch(x,{cache:"reload"}).catch(function(){}); })).then(function(){ location.reload(); }); }).catch(function(){}); }catch(e){} })();</script>
@@ -186,6 +186,8 @@ dialog p{margin:0 0 12px;color:#5a5296}
 @media (max-width:700px){.stage{flex-direction:column}.bubble{order:0}.bubble::after{left:50%;top:auto;bottom:-14px;margin-left:-14px;border:14px solid transparent;border-top-color:var(--card);border-bottom:0}.kid{height:clamp(170px,34vh,300px);max-width:70vw}}
 @media (max-height:560px){.kid{height:clamp(150px,44vh,260px)}.mic{width:74px;height:74px}.choice{min-height:48px;padding:6px 14px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+
+#rg-unstuck.rg-sos{height:auto;min-height:52px;font-size:1.05rem;padding:10px 16px;background:#ff5d73;color:#fff;border:3px solid #fff;box-shadow:0 4px 0 #0004;font-weight:900}
 </style>
 
 </head>
@@ -204,6 +206,8 @@ dialog p{margin:0 0 12px;color:#5a5296}
     <button class="hbtn ghost" id="btn-parents">Eltern</button>
   </header>
 
+  <div id="ver-tag" translate="no" style="position:fixed;left:8px;bottom:calc(4px + env(safe-area-inset-bottom));font:700 11px Nunito,sans-serif;color:#fff;opacity:.55;z-index:5;pointer-events:none"></div>
+  <script>try{ (function(){ var m=document.querySelector('meta[name="myna-version"]'); document.getElementById("ver-tag").textContent="v "+(m?m.content:"?")+(window.MYNA_STORE?" · App":" · Web"); })(); }catch(e){}</script>
   <main class="stage" id="stage">
     <div class="bubble" id="bubble" aria-live="polite">Hallo, ich bin Myna – ich spreche alles nach! Drück auf den gelben Knopf und sag mir Hallo!</div>
     <svg class="kid" id="kid" viewBox="0 0 240 340" role="img" aria-label="Kind mit Fussball und Myna auf der Schulter">
@@ -359,14 +363,15 @@ dialog p{margin:0 0 12px;color:#5a5296}
     <select id="p-age"><option>3</option><option>4</option><option selected>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select>
     <label for="p-voice">🗣️ Gerätestimme (nur falls eine Audiodatei fehlt)</label><select id="p-voice"></select>
     <div class="hint" id="p-version" translate="no"></div>
+    <div class="dlgbtns" style="justify-content:flex-start"><button type="button" class="hbtn ghost" id="p-log">📋 Fehlerbericht kopieren</button><span class="hint" id="p-log-ok"></span></div>
     <div class="dlgbtns"><button type="button" class="hbtn ghost" id="p-test">Stimme testen</button><button type="button" class="hbtn ghost" id="p-abc">Laute anhören</button><button type="button" class="hbtn ghost" id="p-reset">Neu starten</button><button class="hbtn" id="p-save">Speichern</button></div>
   </form>
 </dialog>
 
-<script src="js/native.js?v=202612042010"></script>
-<script src="i18n/i18n.js?v=202612042010"></script>
-<script src="js/lernplan.js?v=202612042010"></script><script src="js/laute.js?v=202612042010"></script><script src="js/pruef.js?v=202612042010"></script><script src="js/figur.js?v=202612042010"></script><script src="js/rennen.js?v=202612042010"></script><script src="js/laeufer.js?v=202612042010"></script>
-<script src="js/mundbild.js?v=202612042010"></script><script src="js/wunsch.js?v=202612042010"></script><script src="js/gespraech.js?v=202612042010"></script><script src="js/gegenden.js?v=202612042010"></script><script src="js/welt2.js?v=202612042010"></script><script src="js/pokale.js?v=202612042010"></script><script src="js/skate.js?v=202612042010"></script>
+<script src="js/native.js?v=202612061306"></script>
+<script src="i18n/i18n.js?v=202612061306"></script>
+<script src="js/lernplan.js?v=202612061306"></script><script src="js/laute.js?v=202612061306"></script><script src="js/pruef.js?v=202612061306"></script><script src="js/figur.js?v=202612061306"></script><script src="js/rennen.js?v=202612061306"></script><script src="js/laeufer.js?v=202612061306"></script>
+<script src="js/mundbild.js?v=202612061306"></script><script src="js/wunsch.js?v=202612061306"></script><script src="js/gespraech.js?v=202612061306"></script><script src="js/gegenden.js?v=202612061306"></script><script src="js/welt2.js?v=202612061306"></script><script src="js/pokale.js?v=202612061306"></script><script src="js/skate.js?v=202612061306"></script>
 <script>
 (async () => { await I18N.ready; const WL=window.WL, T=I18N.t, LANG=I18N.lang, GC=window.MYNA_GAME||{}, TAL=Object.assign({wortGesprochen:5,satzGesprochen:15,alphabetFertig:15,wortBaum:20},GC.taler||{});
   const $ = s => document.querySelector(s);
@@ -1698,12 +1703,12 @@ dialog p{margin:0 0 12px;color:#5a5296}
     let root=$("#rg"); if(root) root.remove(); root=document.createElement("div"); root.id="rg"; document.body.append(root);
     root.innerHTML='<div class="rg-loading">🧱 Die Block-Welt lädt …</div>';
     const ok=await rgLoadThree(); if(!ok||!window.THREE){ root.innerHTML='<div class="rg-loading">Die 3D-Welt konnte nicht laden. Bitte Internet prüfen.<br><br><button class="rg-close" onclick="document.getElementById(\'rg\').remove()">✕</button></div>'; return; }
-    root.innerHTML=`<div class="rg-top"><div class="rg-word" id="rg-word"></div><div class="rg-mid"><div class="rg-time" id="rg-time"></div><div class="rg-hearts" id="rg-hearts"></div><div class="rg-boss" id="rg-boss" hidden></div></div><div class="rg-right"><button class="rg-dogbtn" id="rg-dog"></button><button class="rg-dogbtn" id="rg-myna" title="Mit Myna reden">🐦 Myna</button><button class="rg-dogbtn" id="rg-unstuck" title="Ich stecke fest">🆘 Ich stecke fest</button><button class="rg-dogbtn" id="rg-wish" hidden>⭐ 0</button><button class="rg-help" id="rg-help">🛟<small>Hilfe</small></button><button class="rg-close" id="rg-close">✕</button></div></div>
+    root.innerHTML=`<div class="rg-top"><div class="rg-word" id="rg-word"></div><div class="rg-mid"><div class="rg-time" id="rg-time"></div><div class="rg-hearts" id="rg-hearts"></div><div class="rg-boss" id="rg-boss" hidden></div></div><div class="rg-right"><button class="rg-dogbtn" id="rg-dog"></button><button class="rg-dogbtn" id="rg-myna" title="Mit Myna reden">🐦 Myna</button><button class="rg-dogbtn rg-sos" id="rg-unstuck" title="Ich stecke fest">🆘 Ich stecke fest</button><button class="rg-dogbtn" id="rg-wish" hidden>⭐ 0</button><button class="rg-help" id="rg-help">🛟<small>Hilfe</small></button><button class="rg-close" id="rg-close">✕</button></div></div>
       <div class="rg-taler" id="rg-taler"></div><div class="rg-bars" id="rg-bars"><div class="b food"><span>🍎</span><i><b id="rg-food"></b></i></div><div class="b drink"><span>💧</span><i><b id="rg-drink"></b></i></div></div><div class="rg-talk" id="rg-talk" hidden></div><div class="rg-michint" id="rg-michint" hidden></div><div class="rg-boost" id="rg-boost" hidden></div>
       <div class="rg-banner" id="rg-banner" style="opacity:0"></div>
       <button class="rg-drive" id="rg-drive" hidden></button><button class="rg-drive rg-site" id="rg-site" hidden></button><button class="rg-next" id="rg-next" hidden>▶️ Nächste Runde</button>
       <div class="rg-joy" id="rg-joy"><div class="rg-knob" id="rg-knob"></div></div>
-      <div class="rg-btns"><button class="rg-btn mic" id="rg-mic">🎤<small>Sprechen</small><i class="mst" id="rg-mst"></i></button><button class="rg-btn up" id="rg-up" hidden>⬆️<small>Hoch</small></button><button class="rg-btn down" id="rg-down" hidden>⬇️<small>Runter</small></button><button class="rg-btn jump" id="rg-jump">🦘<small>Springen</small></button><button class="rg-btn sword" id="rg-sword">👋<small>Fangen</small></button></div>
+      <div class="rg-btns"><button class="rg-btn mic" id="rg-mic">🎤<small>Sprechen</small><i class="mst" id="rg-mst"></i></button><button class="rg-btn up" id="rg-up" hidden>⬆️<small>Hoch</small></button><button class="rg-btn down" id="rg-land" hidden>⬇️<small>Landen</small></button><button class="rg-btn down" id="rg-down" hidden>⬇️<small>Runter</small></button><button class="rg-btn jump" id="rg-jump">🦘<small>Springen</small></button><button class="rg-btn sword" id="rg-sword">👋<small>Fangen</small></button></div>
       <div class="rg-tools"><button class="rg-tool on" id="rg-t-build">🧱 Bauen</button><button class="rg-tool" id="rg-t-dig">⛏️ Abbauen</button><button class="rg-tool" id="rg-t-plan">📐 Bauplan</button></div>
       <button class="rg-done" id="rg-done" hidden>✅ Fertig – die Nacht kann kommen</button>
       <div class="rg-pal" id="rg-pal"></div>
@@ -1902,6 +1907,8 @@ dialog p{margin:0 0 12px;color:#5a5296}
       for(let r=.3;r<=10;r+=.3){ const n=Math.max(8,Math.round(r*12)), a0=Math.atan2(-pp.x,-pp.z);
         for(let i=0;i<n;i++){ const a=a0+(i%2?1:-1)*Math.ceil(i/2)/n*Math.PI*2, x=pp.x+Math.sin(a)*r, z=pp.z+Math.cos(a)*r; if(freeAt(x,pp.y,z)){ pp.x=x; pp.z=z; S.vy=Math.min(S.vy,0); return true; } }
         if(freeAt(pp.x,pp.y+r,pp.z)){ pp.y+=r; S.vy=0; return true; } }
+      /* nichts in 10 m frei (z. B. grosses Gebäude): nächste freie Stelle am Boden daneben, nicht der Start */
+      logEv("unstuck","grosse Suche"); for(let r=1;r<=40;r+=1){ const n=Math.max(8,Math.round(r*6)); for(let i=0;i<n;i++){ const a=i/n*Math.PI*2, x=pp.x+Math.sin(a)*r, z=pp.z+Math.cos(a)*r; if(freeAt(x,0,z)&&floorAt(x,0,z)<.05){ pp.set(x,0,z); S.vy=0; return true; } } }
       pp.set(0,0,7); for(let r=0;r<12&&!freeAt(pp.x,0,pp.z);r+=.5) pp.z=7+r; pp.y=0; S.vy=0; return true; }
     const coveredAbove=()=>{ const cx=cell(player.position.x), cz=cell(player.position.z); for(let y=Math.ceil(player.position.y+2);y<12;y++) if(S.blocks.has(key(cx,y,cz))) return true; return false; };
     const insideHouse=coveredAbove;
@@ -2028,21 +2035,26 @@ dialog p{margin:0 0 12px;color:#5a5296}
       for(const m of S.monsters){ if(m.dead||!m.carry) continue; const p=m.g.position; if(Math.hypot(p.x-player.position.x,p.z-player.position.z)<4.2){ got=true; if(isClient()) netSend({t:"zap",i:m.id}); else thiefDrop(m,player.position); break; } }
       sfx(got?"good":"tick"); }
     /* Alle Bewegungs-Zustände sauber zurücksetzen – Figur steht dann sicher am Boden und kann springen/laufen */
-    function resetMove(why){ const pp=player.position; S.vy=0; S.climb=null; S.climbT=0; S.hvx=0; S.hvz=0; S.bounce=0; player.scale.set(1,1,1); S.joy={x:0,y:0}; S.gas=S.brake=S.up=S.down=false; S.airT=0; S.hangY=null; S.superFall=false;
+    /* Fehler-Protokoll (lokal, letzte 50): jedes resetMove/unstuck/Pause-Wächter mit Grund, Ort und Zeit – Elternbereich «Fehlerbericht kopieren» */
+    function logEv(kind,why){ try{ const pp=player.position, L=store.get("rg.log",[])||[]; L.push({t:new Date().toISOString().slice(0,19),k:kind,w:String(why||"").slice(0,80),x:+pp.x.toFixed(1),y:+pp.y.toFixed(1),z:+pp.z.toFixed(1),room:S.room?S.room.id:"",ph:S.phase||"",p:!!S.paused}); while(L.length>50) L.shift(); store.set("rg.log",L); }catch(e){} }
+    window.MYNA_LOG=()=>{ try{ return store.get("rg.log",[])||[]; }catch(e){ return []; } };
+    function resetMove(why){ if(why) logEv("reset",why); const pp=player.position; S.vy=0; S.climb=null; S.climbT=0; S.hvx=0; S.hvz=0; S.bounce=0; player.scale.set(1,1,1); S.joy={x:0,y:0}; S.gas=S.brake=S.up=S.down=false; S.airT=0; S.hangY=null; S.superFall=false; S.fastLand=false;
       if(!S.drive){ if(!freeAt(pp.x,pp.y,pp.z)) unstuck(); const fy=floorAt(pp.x,Math.max(pp.y,0),pp.z); if(pp.y-fy<.5) pp.y=fy; S.onGround=pp.y-fy<.05; if(!S.onGround) S.vy=-1; }
       if(!(window.Wunsch&&Wunsch.busy)&&!(window.Rennen&&Rennen.active())&&S.paused){ S.paused=false; S.last=performance.now(); }
       if(why) console.info("[Block-Welt] Bewegung zurückgesetzt:",why); }
     function jump(){ if(S.phase==="end" || S.ko) return; const pp=player.position;
       if(S.climb&&(S.climbT||0)>3) S.climb=null; if(S.climb) return;
       /* Sicherheitsnetz: steht sichtbar am Boden, aber «springt noch» → Boden setzen */
-      if(!S.onGround){ const fy=floorAt(pp.x,pp.y,pp.z); if(Math.abs(pp.y-fy)<.08&&Math.abs(S.vy)<2){ pp.y=fy; S.vy=0; S.onGround=true; } else return; }
+      if(!S.onGround){ const fy=floorAt(pp.x,pp.y,pp.z); if(Math.abs(pp.y-fy)<.08&&Math.abs(S.vy)<2){ pp.y=fy; S.vy=0; S.onGround=true; } else { if(S.superFall) fastLand(); return; } }
       // Unter einer Baumkrone: Ryan klettert am Stamm hoch und steht dann oben auf dem Baum
       const t=trees.find(t=>Math.hypot(t.x-pp.x,t.z-pp.z)<2.4); if(t && pp.y<4 && [...Array(4)].some((_,i)=>FOOT.some(([ox,oz])=>treeSolid.has(key(cell(pp.x+ox),Math.floor(pp.y+1.85)+i,cell(pp.z+oz)))))){ S.climb={t,ph:0}; S.vy=0; S.onGround=false; sfx("tick"); return; }
       /* Sprunghöhe in Metern aus config/spiel.json → sprung (normal 13 m, Super-Sprung 100 m); in Gebäuden nur ein kleiner Hüpfer bis unter die Decke */
-      const SPR=Object.assign({normal:13,super:100,superSekunden:60,landeTempo:14},GC.sprung||{}), V=h=>Math.sqrt(2*30*Math.max(.5,h));
+      const SPR=Object.assign({normal:13,super:45,superSekunden:60,landeTempo:22},GC.sprung||{}), V=h=>Math.sqrt(2*30*Math.max(.5,h));
       const sky=()=>{ for(let d=1;d<=8;d++){ if(!freeAt(pp.x,pp.y+d,pp.z)||FOOT.some(([ox,oz])=>pSolid(cell(pp.x+ox),Math.floor(pp.y+1.85+d),cell(pp.z+oz)))) return false; } return true; };
       if(S.room) S.vy=V(1.2); else if(S.superT>0&&sky()){ S.vy=V(SPR.super); S.superFall=true; sfx("win"); } else S.vy=V(SPR.normal)*Math.min(1.25,BOOST[S.boost].j)*(S.jumpT>0?1.15:1);
       S.onGround=false; sfx("tick"); }
+    /* «⬇️ Landen»: schnell nach unten, die letzten Meter sanft */
+    function fastLand(){ if(!S.superFall||S.onGround) return; S.fastLand=true; if(S.vy>0) S.vy=0; sfx("tick"); }
     function superJump(sec){ const SPR=Object.assign({superSekunden:60},GC.sprung||{}); S.superT=Math.max(S.superT||0,sec||SPR.superSekunden); boostHUD(); bannerLocal(LANG==="en"?"🚀 Super jump! Press jump and fly up high!":"🚀 Super-Sprung! Drück Springen und flieg ganz hoch!",3); }
     // ---------- Fahrzeuge (eigene Myna-Entwürfe, keine echten Marken) ----------
     const VEH={buggy:{n:"Mond-Mini",e:"🚙",price:0,max:14,acc:11,len:2.6,wid:1.7,seat:[0,1.12,-.15],d:"Dein kleines Start-Auto"},
@@ -2538,8 +2550,9 @@ dialog p{margin:0 0 12px;color:#5a5296}
     function closeShop(){ const d=root.querySelector(".rg-shop"); if(d) d.remove(); }
     // ✕ oben rechts und Tippen neben das Fenster schliessen jedes Fenster (Läden, Schloss, Mikrofon-Hilfe)
     root.addEventListener("pointerdown",e=>{ const ov=e.target.closest(".rg-shop,.rg-mhelp"); if(!ov) return; if(e.target.closest(".rg-xbtn")||e.target===ov){ e.stopPropagation(); e.preventDefault(); if(ov.classList.contains("rg-mhelp")) S.noMic=true; ov.remove(); } },true);
-    function buyCar(k){ const V=VEH[k]; if(S.owned.includes(k)) return; if(V.free){ if((S.spoken||0)<V.free){ sfx("bad"); return; } } else if(!spendTaler(V.price)){ sfx("bad"); return; } S.owned.push(k); store.set(OWN_KEY,S.owned);
-      const c=addCar(k,"own"+MYK+"-"+k,24,13,Math.PI/2); carSafe(c,28,13); carMesh(c,0); vroom(k); celebrate(); bannerLocal("🎉 "+V.e+" "+V.n+" gehört jetzt dir – für immer!<br><small>Er steht vor dem Autohaus.</small>",3.5); }
+    /* gibt true zurück, wenn das Auto jetzt (oder schon) dem Kind gehört – sonst false */
+    function buyCar(k){ const V=VEH[k]; if(!V) return false; if(S.owned.includes(k)) return true; if(V.free){ if((S.spoken||0)<V.free){ sfx("bad"); return false; } } else if(!spendTaler(V.price)){ sfx("bad"); return false; } S.owned.push(k); store.set(OWN_KEY,S.owned);
+      const c=addCar(k,"own"+MYK+"-"+k,24,13,Math.PI/2); carSafe(c,28,13); carMesh(c,0); vroom(k); celebrate(); bannerLocal("🎉 "+V.e+" "+V.n+" gehört jetzt dir – für immer!<br><small>Er steht vor dem Autohaus.</small>",3.5); return true; }
     /* ---------- Autorennen (js/rennen.js) ---------- */
     { const sg=new T.Group(); const post=new T.Mesh(new T.CylinderGeometry(.12,.12,3.2,10),new T.MeshStandardMaterial({color:0xffffff})); post.position.y=1.6; sg.add(post);
       const cvs=document.createElement("canvas"); cvs.width=256; cvs.height=128; const cx=cvs.getContext("2d"); for(let i=0;i<8;i++) for(let j=0;j<4;j++){ cx.fillStyle=(i+j)%2?"#2a2160":"#fff"; cx.fillRect(i*32,j*32,32,32); } cx.fillStyle="#ffd36e"; cx.fillRect(16,24,224,80); cx.fillStyle="#2a2160"; cx.font="900 52px sans-serif"; cx.textAlign="center"; cx.textBaseline="middle"; cx.fillText("RENNEN",128,66);
@@ -2554,10 +2567,12 @@ dialog p{margin:0 0 12px;color:#5a5296}
     async function mathSpeak(n){ if(S.noMic||!canHear()||S.mic!=="ok") return null; const words=[String(n),NUMW.de[n],NUMW.en[n],n===1?"ein":"",n===1?"one":""].filter(Boolean).map(x=>x.toLowerCase());
       const r=await hearOnce({text:String(n),letter:false},5000); return !!(r.alts&&r.alts.some(a=>String(a).toLowerCase().replace(/[^a-z0-9äöüß ]/g," ").split(/\s+/).some(w=>words.includes(w)))); }
     /* Skate-Strasse (js/skate.js): eigenes Board, Wörter aus dem Lernplan */
+    function unpauseWorld(why){ S.paused=false; S.wishPaused=false; S.last=performance.now(); root.style.visibility=""; resetMove(why); }
     function startSkate(opt){ if(!window.Skate||Skate.active()||S.paused) return; S.releaseInput&&S.releaseInput(); S.paused=true; root.style.visibility="hidden"; stopSpeaking();
-      Skate.start(Object.assign({T,fig:Figur.load(),nextWord:()=>window.Lern&&Lern.next("collect"),say:x=>{ stopSpeaking(); sayChunk(x); },sfx,speak:t=>raceSpeak(t),wordDone:(id,ok)=>{ if(id) lernResult({id},!!ok); },trophy:l=>window.Pokale&&Pokale.add("skate",l),
-        onEnd:r=>{ S.paused=false; S.last=performance.now(); root.style.visibility=""; resetMove("Skate-Strasse"); if(r.taler>0){ earnTaler(r.taler,"Skate"); setTimeout(()=>bannerLocal("🛹 +"+r.taler+" 🪙",2.5),300); } }},opt||{})); }
-    async function startRace(invite){ if(!window.Rennen||Rennen.active()||S.paused) return; closeShop(); if(S.drive) exitCar(true);
+      try{ Skate.start(Object.assign({T,fig:Figur.load(),nextWord:()=>window.Lern&&Lern.next("collect"),say:x=>{ stopSpeaking(); sayChunk(x); },sfx,speak:t=>raceSpeak(t),wordDone:(id,ok)=>{ if(id) lernResult({id},!!ok); },trophy:l=>window.Pokale&&Pokale.add("skate",l),
+        onEnd:r=>{ S.paused=false; S.last=performance.now(); root.style.visibility=""; resetMove("Skate-Strasse"); if(r.taler>0){ earnTaler(r.taler,"Skate"); setTimeout(()=>bannerLocal("🛹 +"+r.taler+" 🪙",2.5),300); } }},opt||{})); }catch(e){ console.error("Skate",e); logEv("fehler","Skate-Start: "+e.message); unpauseWorld("Skate-Fehler"); } }
+    async function startRace(invite){ try{ return await startRace0(invite); }catch(e){ console.error("Rennen",e); logEv("fehler","Rennen: "+e.message); if(!(window.Rennen&&Rennen.active())) unpauseWorld("Rennen-Fehler"); } }
+    async function startRace0(invite){ if(!window.Rennen||Rennen.active()||S.paused) return; closeShop(); if(S.drive) exitCar(true);
       const cars=["buggy",...S.owned,"truck"].filter((k,i,a)=>VEH[k]&&!VEH[k].fly&&a.indexOf(k)===i&&(k==="buggy"||S.owned.includes(k))).map(k=>({type:k,n:VEH[k].n,e:VEH[k].e}));
       S.paused=true; const ch=invite?{car:cars[0].type,track:invite.track||"stadt",mode:invite.mode||"buchstaben",seed:invite.seed}:await Rennen.choose({cars}); if(!ch){ S.paused=false; S.last=performance.now(); return; } const pick=ch.car, trk=ch.track;
       root.style.visibility="hidden"; stopSpeaking(); const conn=NET.connected;
@@ -2788,6 +2803,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
     $("#rg-jump").onpointerdown=e=>{ e.stopPropagation(); if(S.drive){ S.gas=true; return; } jump(); };
     $("#rg-sword").onpointerdown=e=>{ e.stopPropagation(); if(S.drive){ S.brake=true; return; } swingSword(); };
     function flyUI(){ const f=!!(S.drive&&VEH[S.drive.type].fly); if(S.flyUI===f) return; S.flyUI=f; $("#rg-up").hidden=$("#rg-down").hidden=!f; if(!f) S.up=S.down=false; }
+    $("#rg-land").onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); fastLand(); };
     $("#rg-up").onpointerdown=e=>{ e.stopPropagation(); S.up=true; }; $("#rg-down").onpointerdown=e=>{ e.stopPropagation(); S.down=true; };
     for(const [id,k] of [["#rg-jump","gas"],["#rg-sword","brake"],["#rg-up","up"],["#rg-down","down"]]) for(const ev of ["pointerup","pointercancel","pointerleave"]) $(id).addEventListener(ev,()=>{ S[k]=false; });
     $("#rg-site").onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); const id=e.currentTarget.dataset.id; if(window.Welt2&&Welt2.rooms&&Welt2.rooms[id]) Welt2.open(id); else if(id==="castle") castleUI(); else if(id==="race") startRace(); else if(id&&window.Welt2&&Welt2.has(id)) Welt2.open(id); else if(id) shopUI(id); };
@@ -2800,12 +2816,27 @@ dialog p{margin:0 0 12px;color:#5a5296}
       fetch("config/wuensche.json").then(r=>r.json()).then(c=>{ const all=[...(c.klein||[]),...(c.gross||[])]; window.__wsName=k=>{ const w=all.find(x=>x.id===k); return w?(LANG==="en"?w.en:w.de):""; }; }).catch(()=>{}); }
     if(window.Welt2) try{ Welt2.init({T,scene,S,player,store,root,ENV,Figur:window.Figur,lang:()=>LANG,name:()=>myName(),sfx,say:t=>{ stopSpeaking(); sayChunk(t); },banner:bannerLocal,earnTaler,spendTaler,celebrate,
       exitCar:()=>exitCar(true),releaseInput:()=>S.releaseInput&&S.releaseInput(),resetMove,solidBox,task:()=>pickTalk(),speakTask:t=>raceSpeak(t),pruef:o=>window.Pruef?Pruef.ask(o):Promise.resolve(false),
-      VEH,mkCar,buyCar,shopUI,startRace,netSend,owned:()=>S.owned,FOODS:()=>FOODS,eat,camera,hear:(t,ms)=>hearOnce(t,ms),talkOk:(t,alts)=>talkOk(t,alts),micOk:()=>!S.noMic&&canHear()&&S.mic==='ok',figCfg:()=>Figur.load(),lsay:k=>Lsay(k),cap,sayWord:t=>{ stopSpeaking(); sayChunk(t); },speechDone:()=>speechDone(),pv,netConnected:()=>NET.connected,otherName:()=>pName((NET.me===1?2:1)),trophy:(k,lvl)=>window.Pokale&&Pokale.add(k,lvl),startSkate,cheer:()=>{ try{ Figur.cheer(pv.fig); }catch(e){} }}); }catch(e){ console.error("Welt2",e); }
+      VEH,mkCar,buyCar,spoken:()=>S.spoken||0,shopUI,startRace,netSend,owned:()=>S.owned,FOODS:()=>FOODS,eat,camera,hear:(t,ms)=>hearOnce(t,ms),talkOk:(t,alts)=>talkOk(t,alts),micOk:()=>!S.noMic&&canHear()&&S.mic==='ok',figCfg:()=>Figur.load(),lsay:k=>Lsay(k),cap,sayWord:t=>{ stopSpeaking(); sayChunk(t); },speechDone:()=>speechDone(),pv,netConnected:()=>NET.connected,otherName:()=>pName((NET.me===1?2:1)),trophy:(k,lvl)=>window.Pokale&&Pokale.add(k,lvl),startSkate,cheer:()=>{ try{ Figur.cheer(pv.fig); }catch(e){} }}); }catch(e){ console.error("Welt2",e); }
     if(window.Gegenden) try{ Gegenden.init({T,scene,S,player,store,lang:()=>LANG,addSolid:(x,y,z)=>siteSolid.add(x+","+y+","+z),earnTaler,banner:bannerLocal,say:t=>{ stopSpeaking(); sayChunk(t); },sfx,bounce:v=>{ S.vy=v; S.onGround=false; }}); }catch(e){ console.error("Gegenden",e); }
     document.addEventListener("visibilitychange",()=>{ if(!S.on) return; if(document.hidden){ S.joy={x:0,y:0}; S.gas=false; } else { S.last=performance.now(); resetMove(); } });
     { const zielIv=setInterval(()=>{ if(!S.on){ clearInterval(zielIv); return; } if(window.__rgZiel&&S.phase==="day"&&!S.paused&&!S.talk){ const z=window.__rgZiel; window.__rgZiel=null; clearInterval(zielIv); if(!goTo(z)) bannerLocal("🐦 "+(LANG==="en"?"That's coming soon!":"Das kommt bald!"),2.5); } },500); }
     $("#rg-myna").onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); mynaChat(); };
-    $("#rg-unstuck").onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); if(S.drive) exitCar(true); resetMove("Knopf «Ich stecke fest»"); const pp=player.position; if(S.room){ const R=S.room; if(!freeAt(pp.x,pp.y,pp.z)) pp.set(R.x+R.entry[0],0,R.z+R.entry[1]); } else if(!freeAt(pp.x,pp.y,pp.z)||coveredAbove()) placeSafe(pp.x,pp.z); bannerLocal("👍 Alles wieder gut – du kannst laufen und springen!",2.2); sfx("tick"); };
+    function helpMe(why){ if(S.drive) exitCar(true); if(S.paused&&!(window.Skate&&Skate.active())&&!(window.Rennen&&Rennen.active())&&!(window.Wunsch&&Wunsch.busy)) unpauseWorld(why); else resetMove(why); const pp=player.position;
+      if(S.room){ const R=S.room; if(!freeAt(pp.x,pp.y,pp.z)) pp.set(R.x+R.entry[0],0,R.z+R.entry[1]); } else if(S.autoHelp){ /* automatische Hilfe: mindestens 4 m weg auf freien Boden, sonst sichere Stelle */ let done=false; for(let r=4;r<=40&&!done;r+=1){ const n=Math.max(12,r*6); for(let i=0;i<n;i++){ const a=i/n*Math.PI*2, x=pp.x+Math.sin(a)*r, z=pp.z+Math.cos(a)*r; if(freeAt(x,0,z)&&floorAt(x,0,z)<.05&&freeAt(x,1,z)){ pp.set(x,0,z); S.vy=0; S.onGround=true; done=true; break; } } } if(!done) placeSafe(pp.x,pp.z); }
+      else if(!freeAt(pp.x,pp.y,pp.z)||coveredAbove()) placeSafe(pp.x,pp.z);
+      bannerLocal(LANG==="en"?"👍 All good again – you can walk and jump!":"👍 Alles wieder gut – du kannst laufen und springen!",2.2); sfx("tick"); }
+    $("#rg-unstuck").onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); helpMe("Knopf «Ich stecke fest»"); };
+    /* Wächter jede halbe Sekunde: Pause ohne Mini-Spiel, Steckenbleiben mit gedrücktem Joystick, «Landen»-Knopf */
+    { let pauseT=0, stuckT=0, last=null;
+      setInterval(()=>{ try{ if(!root.isConnected) return; const pp=player.position;
+        const anyWin=!!document.querySelector(".rg-shop,.ws-ov,.pf-ov,.rc,dialog[open]");
+        const mini=(window.Skate&&Skate.active())||(window.Rennen&&Rennen.active())||(window.Wunsch&&Wunsch.busy)||!!S.mini;
+        if(S.paused&&!mini&&!anyWin){ pauseT+=.5; if(pauseT>=3){ pauseT=0; logEv("waechter","Pause ohne Mini-Spiel"); unpauseWorld("Pause-Wächter"); } } else pauseT=0;
+        const lb=$("#rg-land"); const showL=!!S.superFall&&!S.onGround&&!S.fastLand&&(pp.y-floorAt(pp.x,pp.y,pp.z))>5; if(lb.hidden===showL) lb.hidden=!showL;
+        const push=Math.hypot(S.joy.x||0,S.joy.y||0)>.35&&!S.paused&&!mini&&!anyWin&&!S.drive&&!S.climb&&S.phase!=="end"&&!(S.sleepT>0)&&!S.ko;
+        if(push&&last&&Math.hypot(pp.x-last.x,pp.z-last.z)+Math.abs(pp.y-last.y)<.25){ stuckT+=.5; if(stuckT>=4){ stuckT=0; logEv("autohilfe","4 s Joystick ohne Bewegung"); S.autoHelp=true; helpMe("Automatische Hilfe (4 s fest)"); S.autoHelp=false; } }
+        else { stuckT=0; last={x:pp.x,y:pp.y,z:pp.z}; }
+      }catch(e){} },500); }
     S.dogOn=!!store.get("rg.dog",false); const dogBtn=()=>{ $("#rg-dog").textContent=S.dogOn?"🐶 folgt":"🐶 zu Hause"; }; dogBtn();
     $("#rg-dog").onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); S.dogOn=!S.dogOn; store.set("rg.dog",S.dogOn); dogBtn(); bannerLocal(S.dogOn?"🐶 Der Hund kommt mit!":"🐶 Der Hund wartet zu Hause.",1.8); };
     $("#rg-help").onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); help(); };
@@ -2914,9 +2945,9 @@ dialog p{margin:0 0 12px;color:#5a5296}
         for(let i=0;i<n;i++){
           if(S.hvx){ const nx=pp.x+S.hvx*h; if(freeAt(nx,pp.y,pp.z)){ if(bumpsOther(nx,pp.y,pp.z)) bump=true; else pp.x=nx; } }
           if(S.hvz){ const nz=pp.z+S.hvz*h; if(freeAt(pp.x,pp.y,nz)){ if(bumpsOther(pp.x,pp.y,nz)) bump=true; else pp.z=nz; } }
-          S.vy-=30*h; if(S.superFall&&S.vy<-(GC.sprung&&GC.sprung.landeTempo||14)) S.vy=-(GC.sprung&&GC.sprung.landeTempo||14); let ny=pp.y+S.vy*h;
+          S.vy-=30*h; if(S.superFall){ const LT=(GC.sprung&&GC.sprung.landeTempo)||22, above=pp.y-floorAt(pp.x,pp.y,pp.z); const cap=S.fastLand?(above>5?60:8):LT; if(S.fastLand&&S.vy>0) S.vy=0; if(S.vy<-cap) S.vy=-cap; } let ny=pp.y+S.vy*h;
           if(S.room&&ny>S.room.H-2.15){ ny=S.room.H-2.15; if(S.vy>0) S.vy=0; }
-          if(S.vy<=0){ const fy=floorAt(pp.x,pp.y,pp.z); if(ny<=fy){ ny=fy; S.vy=0; S.onGround=true; S.superFall=false; } else S.onGround=false; }
+          if(S.vy<=0){ const fy=floorAt(pp.x,pp.y,pp.z); if(ny<=fy){ ny=fy; S.vy=0; S.onGround=true; S.superFall=false; S.fastLand=false; } else S.onGround=false; }
           else { const hy=Math.floor(ny+1.85); if(FOOT.some(([ox,oz])=>pSolid(cell(pp.x+ox),hy,cell(pp.z+oz)))||!freeAt(pp.x,ny,pp.z)){ S.vy=0; ny=pp.y; } S.onGround=false; } /* nach oben: nie in etwas hinein (auch Autos, Gebäude) */
           pp.y=ny; }
         if(bump && (S.bumpT||0)<=0){ S.bumpT=.7; sfx("tick"); S.bounce=.25; }
@@ -3313,6 +3344,11 @@ dialog p{margin:0 0 12px;color:#5a5296}
   $("#btn-games").onclick=()=>$("#dlg-games").showModal();
   $("#games-close").onclick=()=>$("#dlg-games").close();
   $("#btn-parents").onclick=()=>{ fillForm(); try{ const m=document.querySelector('meta[name="myna-version"]'); $("#p-version").textContent="ℹ️ Version "+(m?m.content:"?")+(window.MYNA_STORE?" · App":" · Web"); }catch(e){} $("#dlg-parents").showModal(); };
+    /* Fehlerbericht: Version + letzte 50 Ereignisse (lokal, keine Personendaten ausser Ort im Spiel) in die Zwischenablage */
+    $("#p-log").onclick=async()=>{ const m=document.querySelector('meta[name="myna-version"]'); let L=[]; try{ L=(window.MYNA_LOG&&MYNA_LOG())||[]; }catch(e){}
+      const txt="MynaLingua Fehlerbericht\nVersion: "+(m?m.content:"?")+(window.MYNA_STORE?" (App)":" (Web)")+"\nGerät: "+navigator.userAgent+"\nBildschirm: "+innerWidth+"×"+innerHeight+"\nEreignisse ("+L.length+"):\n"+L.map(e=>[e.t,e.k,e.w,"x="+e.x+" y="+e.y+" z="+e.z,e.room?"Raum "+e.room:"",e.p?"pausiert":""].filter(Boolean).join(" · ")).join("\n");
+      let ok=false; try{ await navigator.clipboard.writeText(txt); ok=true; }catch(e){ try{ const ta=document.createElement("textarea"); ta.value=txt; document.body.append(ta); ta.select(); ok=document.execCommand("copy"); ta.remove(); }catch(_){} }
+      $("#p-log-ok").textContent=ok?(LANG==="en"?"✅ Copied – paste it into a message.":"✅ Kopiert – in eine Nachricht einfügen."):(LANG==="en"?"Could not copy.":"Kopieren ging nicht."); };
   $("#kid-pill").onclick=()=>$("#btn-parents").click();
   $("#p-lang").value=LANG; $("#p-lang").onchange=e=>I18N.setLang(e.target.value);
   document.querySelectorAll("#langsw button").forEach(b=>{ b.classList.toggle("on",b.dataset.l===LANG); b.onclick=()=>{ if(b.dataset.l!==LANG){ stopSpeaking(); I18N.setLang(b.dataset.l); } }; });
@@ -3324,7 +3360,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
     b.onclick=()=>{ b.remove(); startRyan(); }; document.body.append(b); }
 })();
 </script>
-<script src="js/family.js?v=202612042010"></script><script src="js/meinefigur.js?v=202612042010"></script>
+<script src="js/family.js?v=202612061306"></script><script src="js/meinefigur.js?v=202612061306"></script>
 
 </body>
 </html>
