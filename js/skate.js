@@ -14,6 +14,7 @@
       if(b.muster==="blitz"){ x.fillStyle="#1f2340"; x.beginPath(); x.moveTo(90,4); x.lineTo(140,30); x.lineTo(118,34); x.lineTo(170,60); x.lineTo(110,38); x.lineTo(132,34); x.closePath(); x.fill(); }
       if(b.muster==="myna"){ x.fillStyle="#1f2340"; x.beginPath(); x.arc(128,32,22,0,Math.PI*2); x.fill(); x.fillStyle="#ffb703"; x.beginPath(); x.arc(120,30,7,0,Math.PI*2); x.fill(); x.fillStyle="#fb8500"; x.beginPath(); x.moveTo(148,30); x.lineTo(166,34); x.lineTo(148,38); x.fill(); }
       if(st.sticker){ x.font="34px serif"; x.textAlign="center"; x.textBaseline="middle"; x.fillText(st.sticker,62,34); x.fillText(st.sticker,194,34); } });
+    if(window.SkateReal) return SkateReal.board(T,b,st,deckTex); /* Adam 18.12.: realistisches Board */
     const sh=new T.Shape(); const L=.95, W=.24; sh.moveTo(-L/2+W,-W); sh.lineTo(L/2-W,-W); sh.absarc(L/2-W,0,W,-Math.PI/2,Math.PI/2,false); sh.lineTo(-L/2+W,W); sh.absarc(-L/2+W,0,W,Math.PI/2,Math.PI*1.5,false);
     const dg=new T.ExtrudeGeometry(sh,{depth:.04,bevelEnabled:true,bevelSize:.012,bevelThickness:.012,bevelSegments:2}); dg.rotateX(-Math.PI/2); const uv=dg.attributes.uv; for(let i=0;i<uv.count;i++){ uv.setXY(i,(uv.getX(i)+L/2)/L,(uv.getY(i)+W)/(2*W)); }
     const deck=new T.Mesh(dg,new T.MeshStandardMaterial({map:deckTex,roughness:.5})); deck.position.y=.12; g.add(deck); deck.rotation.y=Math.PI/2;
@@ -25,8 +26,10 @@
     const d=document.createElement("div"); d.className="rc ml sk"; d.innerHTML=`<canvas></canvas><div class="hud"><div><div class="pill" data-w>📝 0/${C.woerterProLauf}</div><div class="pill" data-tal>🪙 0</div></div><div class="word" data-word></div><button class="x" data-x aria-label="${T_("Beenden")}">✕</button></div>
       <div class="msg" data-msg></div><div class="ctl"><div class="lr"><button data-l aria-label="links">◀</button><button data-r aria-label="rechts">▶</button></div><div class="lr"><button data-dn aria-label="ducken">⬇</button><button class="jump" data-j aria-label="springen">⬆</button></div></div>`;
     document.body.append(d); const cv=$("canvas",d); if(!R) R=new T.WebGLRenderer({canvas:cv,antialias:true}); else d.replaceChild(R.domElement,cv); const can=R.domElement; can.style.cssText="position:absolute;inset:0;width:100%;height:100%"; let PR=Math.min(2,devicePixelRatio||1); R.setPixelRatio(PR); R.shadowMap.enabled=true;
-    const evening=new Date().getHours()>=18||o.evening; const sky=evening?0xffa07a:0x9fd8ff; const sc=new T.Scene(); sc.background=new T.Color(sky); sc.fog=new T.Fog(sky,50,150); const cam=new T.PerspectiveCamera(62,1,.1,320);
-    sc.add(new T.HemisphereLight(evening?0xffd0b0:0xffffff,0x6a6a7a,evening?.7:.9)); const sun=new T.DirectionalLight(evening?0xffb07a:0xffffff,evening?.8:.9); sun.position.set(-20,30,10); sun.castShadow=true; sun.shadow.mapSize.set(1024,1024); const sh=sun.shadow.camera; sh.left=-14; sh.right=14; sh.top=14; sh.bottom=-14; sc.add(sun,sun.target);
+    const evening=o.evening!=null?!!o.evening:new Date().getHours()>=18; const REAL=!!window.SkateReal; const cam=new T.PerspectiveCamera(62,1,.1,REAL?650:320); let sc, sun, HIM=null;
+    if(REAL){ sc=new T.Scene(); HIM=SkateReal.himmel(T,sc,evening,R); sun=HIM.sun; const q=SkateReal.quality(); PR=Math.min(q==="hoch"?2:q==="mittel"?1.5:1,devicePixelRatio||1); R.setPixelRatio(PR); }
+    else { const sky=evening?0xffa07a:0x9fd8ff; sc=new T.Scene(); sc.background=new T.Color(sky); sc.fog=new T.Fog(sky,50,150);
+    sc.add(new T.HemisphereLight(evening?0xffd0b0:0xffffff,0x6a6a7a,evening?.7:.9)); sun=new T.DirectionalLight(evening?0xffb07a:0xffffff,evening?.8:.9); sun.position.set(-20,30,10); sun.castShadow=true; sun.shadow.mapSize.set(1024,1024); const sh=sun.shadow.camera; sh.left=-14; sh.right=14; sh.top=14; sh.bottom=-14; sc.add(sun,sun.target); }
     const size=()=>{ R.setSize(innerWidth,innerHeight,false); cam.aspect=innerWidth/innerHeight; cam.updateProjectionMatrix(); }; size(); addEventListener("resize",size);
     /* Strasse mit Häusern, Gehweg, Laternen, Bäumen */
     const asph=tex(T,256,256,(x,w,h)=>{ x.fillStyle="#5c6170"; x.fillRect(0,0,w,h); for(let i=0;i<900;i++){ x.fillStyle=`rgba(${200+Math.random()*55|0},${200+Math.random()*55|0},${200+Math.random()*55|0},.08)`; x.fillRect(Math.random()*w,Math.random()*h,2,2); } x.fillStyle="#fff"; for(const lx of [w/3,2*w/3]) for(let y=0;y<h;y+=64) x.fillRect(lx-3,y,6,36); }); asph.repeat.set(1,SEG/8);
@@ -40,7 +43,8 @@
         for(let i=0;i<3;i++){ const lp=new T.Mesh(new T.CylinderGeometry(.08,.1,4,8),new T.MeshStandardMaterial({color:0x2b3140,metalness:.6})); lp.position.set(s*(LANE*1.5+1.2),2,-SEG/2+8+i*16); g.add(lp); const lm=new T.Mesh(new T.SphereGeometry(.28,12,8),new T.MeshStandardMaterial({color:0xfff2c0,emissive:evening?0xffd36e:0x000000,emissiveIntensity:evening?1.5:0})); lm.position.set(lp.position.x,4.1,lp.position.z); g.add(lm);
           const tr=new T.Mesh(new T.SphereGeometry(1.1,12,10),new T.MeshStandardMaterial({color:0x3fa34d,roughness:.8})); tr.position.set(s*(LANE*1.5+2.4),2.6,-SEG/2+16+i*16); tr.castShadow=true; g.add(tr); const tk=new T.Mesh(new T.CylinderGeometry(.14,.18,1.6,8),new T.MeshStandardMaterial({color:0x6b4423})); tk.position.set(tr.position.x,.8,tr.position.z); g.add(tk); } }
       g.position.z=z; sc.add(g); return {g,z}; };
-    for(let i=0;i<5;i++) segs.push(mkSeg(i*SEG));
+    const ST=REAL?SkateReal.street(T,{LANE,SEG,abend:evening}):null; const mkSeg2=ST?(z=>{ const g=ST.segment(z); sc.add(g); return {g,z}; }):mkSeg;
+    for(let i=0;i<5;i++) segs.push(mkSeg2(i*SEG));
     /* Skater: eigene Figur auf dem eigenen Board */
     const fig=window.Figur?Figur.build(T,o.fig):null; const run=new T.Group(); sc.add(run); const brd=board(T,B,o.style); run.add(brd); if(fig){ fig.g.position.y=.17; run.add(fig.g); }
     /* Dinge auf der Strasse */
@@ -67,14 +71,15 @@
         else { add("ramp",nextZ,Math.floor(Math.random()*3)); nextZ+=15; } } };
     /* Zustand */ let pz=0, lane=1, lx=0, py=0, vy=0, duckT=0, wob=0, wobN=0, breathT=0, tal=0, words=0, trickT=0, last=performance.now(), raf=0, msgT=0, end=false, speaking=false;
     const baseSp=7+B.tempo*.7, jumpV=7.5+B.sprung*.6;
+    let pushT=0, pushCd=1.2, lean=0, ollieT=0, warLuft=false, fpsN=0, fpsT=0, fps=60, last0=performance.now(); const snd=REAL?SkateReal.sound():null;
     const msgEl=$("[data-msg]",d); const msg=(t,s)=>{ msgEl.innerHTML=t; msgEl.style.opacity=1; msgT=s||2; };
-    const go=dl=>{ lane=Math.max(0,Math.min(2,lane+dl)); sfx("tick"); }, jump=()=>{ if(py<=.01){ vy=jumpV; sfx("tick"); } }, duck=()=>{ duckT=.9; sfx("tick"); };
+    const go=dl=>{ lane=Math.max(0,Math.min(2,lane+dl)); sfx("tick"); }, jump=()=>{ if(py<=.01){ vy=jumpV; ollieT=.32; sfx("tick"); } }, duck=()=>{ duckT=.9; sfx("tick"); };
     $("[data-l]",d).onpointerdown=e=>{ e.preventDefault(); go(-1); }; $("[data-r]",d).onpointerdown=e=>{ e.preventDefault(); go(1); }; $("[data-j]",d).onpointerdown=e=>{ e.preventDefault(); jump(); }; $("[data-dn]",d).onpointerdown=e=>{ e.preventDefault(); duck(); };
     let sx=null, sy=null; can.onpointerdown=e=>{ sx=e.clientX; sy=e.clientY; }; can.onpointerup=e=>{ if(sx==null) return; const dx=e.clientX-sx, dy=e.clientY-sy; if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)) go(dx<0?-1:1); else if(dy<-40) jump(); else if(dy>40) duck(); sx=null; };
     const kd=e=>{ if(e.key==="ArrowLeft"||e.key==="a") go(-1); if(e.key==="ArrowRight"||e.key==="d") go(1); if(e.key==="ArrowUp"||e.key===" "||e.key==="w") jump(); if(e.key==="ArrowDown"||e.key==="s") duck(); }; addEventListener("keydown",kd);
     const wEl=$("[data-w]",d), tEl=$("[data-tal]",d);
     newWord(); plan(); say(T_("Los geht's! Fahr durch die richtigen Buchstaben!"));
-    A={dbg:{get pz(){ return pz; },set pz(v){ pz=v; },get lane(){ return lane; },set lane(v){ lane=v; lx=(v-1)*-LANE; },get word(){ return word; },get idx(){ return idx; },get tal(){ return tal; },get words(){ return words; },get wobN(){ return wobN; },items,get end(){ return end; }}};
+    A={dbg:{get pz(){ return pz; },set pz(v){ pz=v; },get lane(){ return lane; },set lane(v){ lane=v; lx=(v-1)*-LANE; },get word(){ return word; },get idx(){ return idx; },get tal(){ return tal; },get words(){ return words; },get wobN(){ return wobN; },items,get end(){ return end; },get fps(){ return fps; },get info(){ return {calls:R.info.render.calls,tris:R.info.render.triangles}; },get evening(){ return evening; }}};
     async function wordDone(){ speaking=true; msg("🎤 "+T_("Jetzt sag das ganze Wort!"),3); say(T_("Super! Jetzt sag das ganze Wort!")); await new Promise(r=>setTimeout(r,1300)); const ok=o.speak?await o.speak({text:cap(word.w),id:word.id,letter:false,emoji:word.e}):true; if(!A) return; speaking=false;
       words++; if(ok){ tal+=C.talerProWort; sfx("win"); msg("🎉 "+cap(word.w)+"! +"+C.talerProWort+" 🪙",2.2); if(fig) Figur.cheer(fig); } else msg("👍 "+cap(word.w),1.6); o.wordDone&&o.wordDone(word.id,!!ok);
       if(words%C.pokalAlle===0&&o.trophy) o.trophy(words>=C.woerterProLauf?"gold":"silber");
@@ -84,7 +89,13 @@
       const speed=Math.min(baseSp+5,baseSp+pz/350)*(breathT>0?.45:1)*(wob>0?.7:1)*(speaking?.5:1); pz+=speed*dt; lx+=((lane-1)*-LANE-lx)*Math.min(1,dt*12);
       vy-=22*dt; py=Math.max(0,py+vy*dt); if(py<=0) vy=0; run.position.set(lx,py,pz); run.rotation.z=wob>0?Math.sin(now/40)*.25:0;
       brd.rotation.x=trickT>0&&B.kickflip?(1-trickT/.7)*Math.PI*2:0; brd.rotation.y=trickT>0&&!B.kickflip?(1-trickT/.7)*Math.PI*2:0; if(brd.userData.flame) for(const f of brd.userData.flame) f.scale.y=.7+Math.random()*.7;
-      if(fig){ const P=fig.pv; const crouch=duckT>0?1:py>.05?.5:.15; if(P.legL){ P.legL.rotation.x=-.35*crouch; P.legR.rotation.x=.25*crouch; P.armL.rotation.x=-.6; P.armR.rotation.x=.6; P.armL.rotation.z=.9; P.armR.rotation.z=-.9; } fig.g.position.y=.17-(duckT>0?.35:0); fig.g.rotation.y=.5; Figur.tick(fig,dt,{air:py>.05}); }
+      if(REAL){ const ziel=Math.max(-.3,Math.min(.3,((lane-1)*-LANE-lx)*.16)); lean+=(ziel-lean)*Math.min(1,dt*8); run.rotation.z+=lean;
+        if(brd.userData.spin) brd.userData.spin(speed*dt); ollieT=Math.max(0,ollieT-rdt); if(trickT<=0&&brd.userData.deck){ brd.rotation.x=ollieT>.2?-.42:ollieT>0?-.42*ollieT/.2:0; }
+        const amBoden=py<=.01; if(snd){ snd.roll(speed,amBoden); if(amBoden&&warLuft) snd.klack(); } warLuft=!amBoden;
+        pushCd-=rdt; if(pushCd<=0&&amBoden&&duckT<=0&&!speaking){ pushT=.6; pushCd=2.2+Math.random(); } pushT=Math.max(0,pushT-rdt);
+        fpsN++; fpsT+=now-last0; last0=now; if(fpsT>3000){ fps=fpsN*1000/fpsT; fpsN=0; fpsT=0; const q=SkateReal.quality(); if(fps<26&&q!=="niedrig"&&!window.__skateKeinWechsel){ SkateReal.setQuality(q==="hoch"?"mittel":"niedrig"); PR=Math.max(1,PR-.5); R.setPixelRatio(PR); size(); if(q==="mittel"){ R.shadowMap.enabled=false; sun.castShadow=false; } } } }
+      if(fig&&REAL){ Figur.tick(fig,dt,{air:py>.05}); SkateReal.pose(fig,{dt,t:now/1000,air:py>.05,duck:duckT>0,push:pushT>0?pushT/.6:0,lean,basisY:.15}); }
+      else if(fig){ const P=fig.pv; const crouch=duckT>0?1:py>.05?.5:.15; if(P.legL){ P.legL.rotation.x=-.35*crouch; P.legR.rotation.x=.25*crouch; P.armL.rotation.x=-.6; P.armR.rotation.x=.6; P.armL.rotation.z=.9; P.armR.rotation.z=-.9; } fig.g.position.y=.17-(duckT>0?.35:0); fig.g.rotation.y=.5; Figur.tick(fig,dt,{air:py>.05}); }
       for(const it of items){ if(it.done) continue; const dz=it.z-pz;
         if(it.kind==="gate"&&!it.letters&&dz<26&&word&&idx<word.w.length){ const u=needUnit(), need=u.k.length>1?u.k:word.w[idx]; const others=[...ALPHA].filter(c=>c!==need[0]).sort(()=>Math.random()-.5).slice(0,2); it.letters=[need,...others].sort(()=>Math.random()-.5); sc.remove(it.g); const ni=add("gate",it.z,1,{letters:it.letters}); items.splice(items.indexOf(ni),1); it.g=ni.g; }
         if(it.kind==="coin"){ it.m.rotation.z+=dt*4; if(Math.abs(dz)<.8&&it.lane===lane&&py<1.6){ it.done=true; sc.remove(it.g); tal++; sfx("tick"); } }
@@ -97,9 +108,9 @@
       for(let i=items.length-1;i>=0;i--) if(items[i].done&&!items[i].g.parent) items.splice(i,1);
       for(const s of segs){ if(s.z+SEG/2<pz-20){ s.z+=SEG*segs.length; s.g.position.z=s.z; } } plan();
       wEl.textContent="📝 "+words+"/"+C.woerterProLauf; tEl.textContent="🪙 "+tal;
-      cam.position.lerp(new T.Vector3(lx*.6,py+3.4,pz-6.4),Math.min(1,dt*6)); cam.lookAt(lx*.4,py+1.3,pz+8); sun.position.set(lx-20,30,pz+10); sun.target.position.set(lx,0,pz+5);
+      cam.position.lerp(new T.Vector3(lx*.6,py+3.4,pz-6.4),Math.min(1,dt*6)); cam.lookAt(lx*.4,py+1.3,pz+8); if(HIM) HIM.update(lx,pz); else { sun.position.set(lx-20,30,pz+10); sun.target.position.set(lx,0,pz+5); }
       R.render(sc,cam); raf=requestAnimationFrame(loop); };
-    const stop=()=>{ if(!A) return; cancelAnimationFrame(raf); removeEventListener("resize",size); removeEventListener("keydown",kd);
+    const stop=()=>{ if(!A) return; cancelAnimationFrame(raf); if(snd) snd.stop(); R.toneMapping=T.NoToneMapping; removeEventListener("resize",size); removeEventListener("keydown",kd);
       sc.traverse(q=>{ if(q.geometry) q.geometry.dispose(); if(q.material){ (Array.isArray(q.material)?q.material:[q.material]).forEach(m=>{ if(m.map) m.map.dispose(); m.dispose(); }); } }); d.remove(); A=null; o.onEnd&&o.onEnd({taler:tal,words}); };
     function finish(){ if(end) return; end=true; cancelAnimationFrame(raf); const pn=document.createElement("div"); pn.className="panel"; pn.innerHTML=`<div class="box" style="max-width:480px"><h2 style="margin:4px 0">🛹 ${T_("Super gefahren!")}</h2><p class="sub">📝 ${words} ${T_("Wörter")} · 🪙 ${tal} ${T_("Mond-Taler")}</p><button class="go" data-fertig>👍 ${T_("Fertig")}</button></div>`; d.append(pn); say(T_("Super gefahren!")); $("[data-fertig]",pn).onclick=stop; }
     $("[data-x]",d).onclick=()=>{ if(end) return; finish(); };

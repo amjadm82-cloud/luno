@@ -404,8 +404,9 @@
     EXT.skate={doorX:x+2.2,doorZ:z-4.3,outX:x+2.2,outZ:z-6.8,outYaw:Math.PI}; }
   function buildSkateRoom(){ const fl=new T.MeshStandardMaterial({map:wood("#c49a6c","#8a6a46",[4,3]),roughness:.4}); const C=SK;
     const R=makeRoom("skate",{W:20,D:16,H:5.2,floor:fl,wall:std(0x2b3140,{roughness:.85}),trim:0xff3fa4,lights:[[-5,-3],[5,-3],[0,3]],cam:6.4}); const g=R.g, {W,D}=R;
+    const SR=window.SkateReal?SkateReal.shop(T,g,R,{kasseX:-3,kasseZ:D/2-4.5,rampeX:3.5,rampeZ:3.2}):null; /* Adam 18.12.: realistischer Laden */
     /* Board-Wand: alle Boards in Regalen */ const rack=std(0x9aa3b8,{metalness:.7,roughness:.3});
-    C.boards.forEach((b,i)=>{ const bx=-W/2+2+i*2.6, bz=-D/2+.4; const bd=window.Skate?Skate.board(T,b,{}):new T.Group(); bd.rotation.x=-Math.PI/2+.25; bd.rotation.z=Math.PI/2; bd.scale.setScalar(2.2); bd.position.set(bx,2.4,bz+.2); g.add(bd); box(g,.9,.08,.5,rack,bx,1.0,bz+.25);
+    C.boards.forEach((b,i)=>{ const bx=-W/2+2+i*2.6, bz=-D/2+.4; const bd=window.Skate?Skate.board(T,b,{}):new T.Group(); bd.rotation.x=-Math.PI/2+.25; bd.rotation.z=Math.PI/2; bd.scale.setScalar(2.2); bd.position.set(bx,2.4,bz+.2); g.add(bd); if(SR) SR.halterung(g,bx,2.4,bz+.02); else box(g,.9,.08,.5,rack,bx,1.0,bz+.25);
       const tag=textPlane(g,label((b.preis?"🪙 "+b.preis:L("gratis","free")),"",b.preis>=600?"#c8102e":"#1f2340","#fff",256,96),1,.38,bx,.65,bz+.52,0); R.solid(bx,bz+.3,1,.7);
       R.spot("board-"+b.id,bx,bz+1.6,()=>"🛹 "+(EN()?b.en:b.de),()=>boardCard(b),1.2); });
     /* Helme, Schuhe, Schoner */ C.zubehoer.forEach((z,i)=>{ const zx=W/2-1.2, zz=-3+i*2.4; box(g,1.4,1,1.2,std(0xff3fa4,{roughness:.6}),zx,.5,zz); const sp=new T.Sprite(new T.SpriteMaterial({map:emojiTex(z.e)})); sp.position.set(zx,1.4,zz); sp.scale.set(.8,.8,.8); g.add(sp); R.solid(zx,zz,1.4,1.2); R.spot("gear-"+z.id,zx-1.6,zz,()=>z.e+" "+(EN()?z.en:z.de)+" · 🪙 "+z.preis,()=>gearCard(z),1.2); });
@@ -414,7 +415,7 @@
     R.spot("farben",-3,D/2-3.4,()=>L("🎨 Board gestalten","🎨 Design your board"),()=>styleCard(),1.6);
     const shelf=new T.Group(); shelf.position.set(3.5,0,-D/2+.35); g.add(shelf); for(let i=0;i<3;i++) box(shelf,4.6,.1,.6,std(0x7a5232),0,1.0+i*.8,.1); textPlane(shelf,label(L("Meine Pokale","My trophies"),"🏆","#7a5232","#fff",512,110),2.6,.55,0,3.6,.12,0); R.trophyShelf=shelf;
     R.spot("pokale",3.5,-D/2+1.8,()=>L("🏆 Mein Pokalregal","🏆 My trophy shelf"),()=>window.Pokale&&Pokale.show(),1.6);
-    const rmp=new T.Shape(); rmp.moveTo(0,0); rmp.lineTo(2,0); rmp.quadraticCurveTo(2,1.1,3,1.1); rmp.lineTo(3,0); rmp.lineTo(0,0); const rm=new T.Mesh(new T.ExtrudeGeometry(rmp,{depth:2,bevelEnabled:false}),std(0x2f6fd6,{roughness:.5})); rm.position.set(2,0,2.2); g.add(rm); R.solid(3.5,3.2,3,2.2);
+    const rmp=new T.Shape(); rmp.moveTo(0,0); rmp.lineTo(2,0); rmp.quadraticCurveTo(2,1.1,3,1.1); rmp.lineTo(3,0); rmp.lineTo(0,0); if(!SR){ const rm=new T.Mesh(new T.ExtrudeGeometry(rmp,{depth:2,bevelEnabled:false}),std(0x2f6fd6,{roughness:.5})); rm.position.set(2,0,2.2); g.add(rm); R.solid(3.5,3.2,3,2.2); } else R.solid(3.5,3.2,5.4,2.4);
     R.spot("strasse",3.2,5.6,()=>L("🛹 Skate-Strasse fahren!","🛹 Ride the skate street!"),()=>{ leave(); setTimeout(()=>startStreet(),900); },1.8);
     for(const [x,z] of [[W/2-.8,D/2-.9],[-W/2+.8,D/2-.9]]){ plant(g,x,z,1.1); R.solid(x,z,.8,.8); }
     R.onEnter=()=>{ fillTrophies(R); A.say(L(`Willkommen im Skateshop, ${A.name()||""}! Schau dir die Boards an der Wand an.`,`Welcome to the skate shop, ${A.name()||""}! Check out the boards on the wall.`)); }; }
@@ -434,7 +435,7 @@
     on(d,"[data-buy]",()=>{ if(A.S.taler<z.preis){ missHint(z.preis-A.S.taler); return; } if(!A.spendTaler(z.preis)) return; A.store.set("skate.gear",[...skGear(),z.id]); A.sfx("win"); gearCard(z); }); }
   function styleCard(){ const C=SK, b=C.boards.find(x=>x.id===skCur())||C.boards[0], st=skStyle(); const d=ui("w2 sk-ov",`<h2>🎨 ${L("Board gestalten","Design your board")}</h2><div class="sk-prev"><canvas width="360" height="200"></canvas></div><p class="bk-say">${L("Farbe:","Colour:")}</p><div class="sk-row">${C.farben.map(c=>`<button data-f="${c}" style="background:${c}" class="${st.farbe===c?"on":""}"></button>`).join("")}</div><p class="bk-say">${L("Sticker:","Sticker:")}</p><div class="sk-row">${C.sticker.map(e=>`<button data-s="${e}" class="${st.sticker===e?"on":""}">${e}</button>`).join("")}</div>`);
     preview(d.querySelector("canvas"),b); on(d,"[data-f]",x=>{ A.store.set("skate.style",Object.assign({},skStyle(),{farbe:x.dataset.f})); styleCard(); }); on(d,"[data-s]",x=>{ A.store.set("skate.style",Object.assign({},skStyle(),{sticker:x.dataset.s})); styleCard(); }); }
-  function startStreet(){ const C=SK, b=C.boards.find(x=>x.id===skCur())||C.boards[0]; A.startSkate({board:b,style:skStyle(),config:C.strasse}); }
+  function startStreet(){ const C=SK, b=C.boards.find(x=>x.id===skCur())||C.boards[0]; A.startSkate({board:b,style:skStyle(),config:C.strasse,evening:window.__skAbend}); }
   /* ---------- Start ---------- */
   function css(){ if(document.getElementById("w2-css")) return; const s=document.createElement("style"); s.id="w2-css"; s.textContent=`
   .bk-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}.bk-tabs button{border:0;border-radius:14px;padding:9px 12px;font:900 .95rem Nunito,sans-serif;background:#efeaff;color:#2a2160}.bk-tabs button.on{background:#2f6fd6;color:#fff}
