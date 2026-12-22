@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="de">
 <head>
-<meta name="myna-version" content="1.0.0 · Stand 18.12.2026 18:43" data-stand="202612181843">
+<meta name="myna-version" content="1.0.0 · Stand 22.12.2026 21:17" data-stand="202612222117">
 <script>/* Neuer Stand auf dem Server? Dann Zwischenspeicher erneuern und einmal neu laden (nur Web, nicht in der App) */(function(){ try{ if(window.MYNA_STORE||location.protocol==="file:") return; var m=document.querySelector('meta[name="myna-version"]'), have=m&&m.getAttribute("data-stand"), b=/\/2\/?$/.test(location.pathname)?"../":"";
   fetch(b+"version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){ return r.ok?r.json():null; }).then(function(v){ if(!v||!have||!(v.stand>have)) return; var k="myna.reload."+v.stand; if(sessionStorage.getItem(k)) return; sessionStorage.setItem(k,"1");
     Promise.all([location.pathname,b+"index.html"].map(function(x){ return fetch(x,{cache:"reload"}).catch(function(){}); })).then(function(){ location.reload(); }); }).catch(function(){}); }catch(e){} })();</script>
@@ -340,6 +340,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
     <button class="game" data-game="lauf"><span class="em">🏃</span><b>Buchstaben-Lauf</b><small>Renn, spring, sammle Buchstaben und Gold – gewinn den Pokal!</small></button>
     <button class="game" data-game="karussell"><span class="em">🎠</span><b>Buchstaben-Karussell</b><small>Die Buchstaben drehen sich – tippe die richtigen an!</small></button>
     <button class="game" data-game="flug"><span class="em">🚀</span><b>Buchstaben-Flug</b><small>Fliege durchs All und sammle die Buchstaben!</small></button>
+    <button class="game" data-game="infiniteworld"><span class="em">🏙️</span><b>Infinite World</b><small>Ryans Stadt-Spiel: fahren, entdecken, Wörter lernen (Eltern öffnen es).</small></button>
   </div>
   <div class="dlgbtns"><button class="hbtn ghost" id="games-close">Schließen</button></div>
 </dialog>
@@ -351,7 +352,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
     <label for="p-lang">🌐 Sprache · Language</label>
     <select id="p-lang"><option value="de">Deutsch</option><option value="en">English</option></select>
     <label class="chk"><input type="checkbox" id="p-namen"> 🔤 Buchstabennamen zusätzlich zeigen</label>
-    <label class="chk"><input type="checkbox" id="p-gespraech"> 🐦 Myna spricht mit dem Kind</label><label class="chk"><input type="checkbox" id="p-wunsch"> ⭐ Wunsch-Stern nach jedem richtig gesprochenen Wort</label>
+    <label class="chk"><input type="checkbox" id="p-gespraech"> 🐦 Myna spricht mit dem Kind</label><label class="chk"><input type="checkbox" id="p-ki"> 🤖 Myna darf frei antworten (KI, braucht Internet)</label><label class="chk"><input type="checkbox" id="p-kisprachen"> 🌍 Myna darf andere Sprachen beibringen (Arabisch, Englisch, Japanisch …)</label><label class="chk"><input type="checkbox" id="p-kiname"> 👂 Myna hört auf ihren Namen («Myna!»)</label><div class="hint">Freies Gespräch: Die Sprache des Kindes geht während des Gesprächs verschlüsselt an Google (Gemini), nichts wird gespeichert. Kinderschutz-Text, Google-Filter und eigener Wortfilter. Höchstens 8 Minuten pro Gespräch. Ohne Internet: feste Sätze.</div><label class="chk"><input type="checkbox" id="p-wunsch"> ⭐ Wunsch-Stern nach jedem richtig gesprochenen Wort</label>
     <label class="chk"><input type="checkbox" id="p-tilt"> 🏎️ Autorennen: Lenken durch Kippen des Tablets</label>
     <label for="p-volfx">🔊 Lautstärke Geräusche</label><input id="p-volfx" type="range" min="0" max="100" step="5">
     <label for="p-volvoice">🗣️ Lautstärke Myna-Stimme</label><input id="p-volvoice" type="range" min="0" max="100" step="5">
@@ -368,10 +369,10 @@ dialog p{margin:0 0 12px;color:#5a5296}
   </form>
 </dialog>
 
-<script src="js/native.js?v=202612181843"></script>
-<script src="i18n/i18n.js?v=202612181843"></script>
-<script src="js/lernplan.js?v=202612181843"></script><script src="js/laute.js?v=202612181843"></script><script src="js/pruef.js?v=202612181843"></script><script src="js/figur.js?v=202612181843"></script><script src="js/rennen.js?v=202612181843"></script><script src="js/laeufer.js?v=202612181843"></script>
-<script src="js/mundbild.js?v=202612181843"></script><script src="js/wunsch.js?v=202612181843"></script><script src="js/gespraech.js?v=202612181843"></script><script src="js/gegenden.js?v=202612181843"></script><script src="js/welt2.js?v=202612181843"></script><script src="js/pokale.js?v=202612181843"></script><script src="js/skate-real.js?v=202612181843"></script><script src="js/skate.js?v=202612181843"></script>
+<script src="js/native.js?v=202612222117"></script>
+<script src="i18n/i18n.js?v=202612222117"></script>
+<script src="js/lernplan.js?v=202612222117"></script><script src="js/laute.js?v=202612222117"></script><script src="js/pruef.js?v=202612222117"></script><script src="js/figur.js?v=202612222117"></script><script src="js/rennen.js?v=202612222117"></script><script src="js/laeufer.js?v=202612222117"></script>
+<script src="js/mundbild.js?v=202612222117"></script><script src="js/wunsch.js?v=202612222117"></script><script src="js/gespraech.js?v=202612222117"></script><script src="js/myna-live.js?v=202612222117"></script><script src="js/gegenden.js?v=202612222117"></script><script src="js/welt2.js?v=202612222117"></script><script src="js/pokale.js?v=202612222117"></script><script src="js/skate-real.js?v=202612222117"></script><script src="js/skate.js?v=202612222117"></script>
 <script>
 (async () => { await I18N.ready; const WL=window.WL, T=I18N.t, LANG=I18N.lang, GC=window.MYNA_GAME||{}, TAL=Object.assign({wortGesprochen:5,satzGesprochen:15,alphabetFertig:15,wortBaum:20},GC.taler||{});
   const $ = s => document.querySelector(s);
@@ -2501,6 +2502,15 @@ dialog p{margin:0 0 12px;color:#5a5296}
       const g=S.guide={m,t:Math.max(15,Math.hypot(player.position.x-d[0],player.position.z-d[1])/2.5)}; S.wfx.push(dt=>{ if(S.guide!==g) return false; g.t-=dt; const pp=player.position; m.position.set(pp.x,pp.y+2.9+Math.sin(performance.now()/200)*.12,pp.z); m.lookAt(d[0],pp.y+2.9,d[1]); if(g.t<=0||Math.hypot(pp.x-d[0],pp.z-d[1])<3.5){ scene.remove(m); S.guide=null; return false; } }); return true; }
     async function mynaChat(){ if(!window.MynaTalk||S.talk||S.phase==="end"||(window.Wunsch&&Wunsch.busy)||S.chatOn) return; await MynaTalk.ready();
       if(!MynaTalk.on()){ bannerLocal("🐦 Myna-Gespräch ist im Elternbereich ausgeschaltet.",2.5); return; }
+      if(window.MynaLive&&MynaLive.aktiv()){ MynaLive.stop("knopf"); return; }
+      /* Freies Gespräch (Gemini Live) – nur mit Eltern-Schalter und Internet; sonst feste Sätze wie bisher */
+      if(window.MynaLive){ await MynaLive.ready(); if(MynaLive.possible()){ S.chatOn=true; S.releaseInput&&S.releaseInput(); const b=$("#rg-myna"); b.classList.add("on"); stopSpeaking(); mynaFlap();
+          const ok=await MynaLive.start({sprache:LANG,banner:t=>bannerLocal(t,4.5),sagen:t=>{ stopSpeaking(); sayChunk(t); },sprichtGerade:v=>{ app.classList.toggle("talking",v); if(v) mynaNod(); },
+            aktion:(typ,w)=>{ if(typ==="ort"){ if(!goTo(w)) bannerLocal("🐦 "+(LANG==="en"?"That's coming soon!":"Das kommt bald!"),2.5); else S.lastChat="ziel:"+w; }
+              else if(typ==="spiel"){ S.lastChat="spiel:"+w; if(w==="infiniteworld"){ openInfiniteWorld(); return; } if(w==="ryan") return; stop(); setTimeout(()=>startGame(w),200); }
+              else if(typ==="sprache"){ S.lastChat="sprache:"+w; bannerLocal("🌍 "+w.toUpperCase(),2); } },
+            ende:g=>{ S.chatOn=false; b.classList.remove("on"); app.classList.remove("talking"); S.lastLive=g; }});
+          if(ok){ S.lastChat="live"; return; } S.chatOn=false; b.classList.remove("on"); } }
       S.chatOn=true; S.releaseInput&&S.releaseInput(); const b=$("#rg-myna"); b.classList.add("on"); stopSpeaking(); mynaFlap(); bannerLocal("🐦 "+MynaTalk.satz("zuhoeren"),8);
       try{ const heard=window.__mynaSay!=null?window.__mynaSay:await MynaTalk.listen(); if(!S.on) return;
         if(!heard){ const t=MynaTalk.satz("nichtGehoert"); bannerLocal("👂 "+t,2.5); sayChunk(t); return; }
@@ -2821,6 +2831,11 @@ dialog p{margin:0 0 12px;color:#5a5296}
     document.addEventListener("visibilitychange",()=>{ if(!S.on) return; if(document.hidden){ S.joy={x:0,y:0}; S.gas=false; } else { S.last=performance.now(); resetMove(); } });
     { const zielIv=setInterval(()=>{ if(!S.on){ clearInterval(zielIv); return; } if(window.__rgZiel&&S.phase==="day"&&!S.paused&&!S.talk){ const z=window.__rgZiel; window.__rgZiel=null; clearInterval(zielIv); if(!goTo(z)) bannerLocal("🐦 "+(LANG==="en"?"That's coming soon!":"Das kommt bald!"),2.5); } },500); }
     $("#rg-myna").onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); mynaChat(); };
+    /* «Myna» rufen: nur im Leerlauf der Welt, nur mit Eltern-Schalter «Myna hört auf ihren Namen» */
+    if(window.MynaWake&&window.MynaLive){ let gestartet=false; const wakeIv=setInterval(()=>{ if(!S.on){ clearInterval(wakeIv); MynaWake.stop(); return; }
+        const frei=MynaLive.nameAn()&&MynaTalk&&MynaTalk.on()&&!S.talk&&!S.chatOn&&!S.paused&&S.phase!=="end"&&!(window.Wunsch&&Wunsch.busy)&&!document.querySelector("dialog[open]")&&!root.querySelector(".rg-shop")&&!(window.Skate&&Skate.active())&&!(window.Rennen&&Rennen.active());
+        if(frei&&!MynaWake.aktiv()){ if(!gestartet){ gestartet=true; MynaWake.start(()=>{ mynaFlap(); mynaChat(); }); } else MynaWake.resume(); }
+        else if(!frei&&MynaWake.aktiv()) MynaWake.pause(); },1000); }
     function helpMe(why){ if(S.drive) exitCar(true); if(S.paused&&!(window.Skate&&Skate.active())&&!(window.Rennen&&Rennen.active())&&!(window.Wunsch&&Wunsch.busy)) unpauseWorld(why); else resetMove(why); const pp=player.position;
       if(S.room){ const R=S.room; if(!freeAt(pp.x,pp.y,pp.z)) pp.set(R.x+R.entry[0],0,R.z+R.entry[1]); } else if(S.autoHelp){ /* automatische Hilfe: mindestens 4 m weg auf freien Boden, sonst sichere Stelle */ let done=false; for(let r=4;r<=40&&!done;r+=1){ const n=Math.max(12,r*6); for(let i=0;i<n;i++){ const a=i/n*Math.PI*2, x=pp.x+Math.sin(a)*r, z=pp.z+Math.cos(a)*r; if(freeAt(x,0,z)&&floorAt(x,0,z)<.05&&freeAt(x,1,z)){ pp.set(x,0,z); S.vy=0; S.onGround=true; done=true; break; } } } if(!done) placeSafe(pp.x,pp.z); }
       else if(!freeAt(pp.x,pp.y,pp.z)||coveredAbove()) placeSafe(pp.x,pp.z);
@@ -3309,13 +3324,20 @@ dialog p{margin:0 0 12px;color:#5a5296}
   async function startMynaLauf(){ if(!window.Laeufer||Laeufer.active()) return; if(!(await rgLoadThree())) return; stopSpeaking();
     Laeufer.start({T:window.THREE,fig:window.Figur?Figur.load():null,nextWord:()=>window.Lern&&Lern.next("collect"),say:t=>{ stopSpeaking(); sayChunk(t); },sfx,
       onEnd:r=>{ const k="rg.taler"+PK(); const n=Math.max(0,r.taler|0); if(n){ store.set(k,(+store.get(k,0)||0)+n); } setBubble(n?"Super gelaufen! Du hast "+n+" Mond-Taler gesammelt – die kannst du in der Block-Welt ausgeben.":"Super gelaufen!"); } }); }
-  function startGame(key){ $("#dlg-games").close(); setTimeout(()=>{ try{ document.activeElement&&document.activeElement.blur(); }catch{} },0); if(key==="flug"){ chooseFlightWord("flug"); return; } if(key==="rennen"){ chooseFlightWord("rennen"); return; } if(key==="karussell"){ chooseFlightWord("karussell"); return; } if(key==="lauf"){ chooseFlightWord("lauf"); return; } if(key==="ballons"){ chooseFlightWord("ballons"); return; } if(key==="robo"){ chooseFlightWord("robo"); return; } if(key==="lese"){ startLese(); return; } if(key==="laender"){ startLaender(); return; } if(key==="ryan"){ startRyan(); return; } if(key==="mynalauf"){ startMynaLauf(); return; } }
+  /* Infinite World (Ryans Stadt-Spiel) – externer Link, darum nur hinter der Elternsperre (Kids-Kategorie) */
+  async function openInfiniteWorld(){ let url="https://amjadm82-cloud.github.io/infinite-world/"; try{ const c=window.MynaLive?await MynaLive.ready():null; if(c&&c.infiniteWorld) url=c.infiniteWorld; }catch(e){}
+    window.__iwOpened=url; if(window.__iwKeinOeffnen) return;
+    try{ if(window.MynaFamily&&MynaFamily.gate&&!(await MynaFamily.gate())) return; }catch(e){}
+    const B=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Browser; if(B) B.open({url}); else window.open(url,"_blank","noopener"); }
+  window.openInfiniteWorld=openInfiniteWorld;
+  function startGame(key){ $("#dlg-games").close(); setTimeout(()=>{ try{ document.activeElement&&document.activeElement.blur(); }catch{} },0); if(key==="flug"){ chooseFlightWord("flug"); return; } if(key==="rennen"){ chooseFlightWord("rennen"); return; } if(key==="karussell"){ chooseFlightWord("karussell"); return; } if(key==="lauf"){ chooseFlightWord("lauf"); return; } if(key==="ballons"){ chooseFlightWord("ballons"); return; } if(key==="robo"){ chooseFlightWord("robo"); return; } if(key==="lese"){ startLese(); return; } if(key==="laender"){ startLaender(); return; } if(key==="ryan"){ startRyan(); return; } if(key==="mynalauf"){ startMynaLauf(); return; } if(key==="infiniteworld"){ openInfiniteWorld(); return; } }
 
   /* ---------- settings (ohne Schlüssel, ohne fremde Dienste) ---------- */
   function fillForm(){ { const tl=$("#p-tilt"); if(tl){ try{ tl.checked=localStorage.getItem("luno.race.tilt")==="1"; }catch(e){} tl.onchange=()=>{ try{ localStorage.setItem("luno.race.tilt",tl.checked?"1":"0"); }catch(e){} if(tl.checked&&window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission) DeviceOrientationEvent.requestPermission().catch(()=>{}); }; } }
     { const nm=$("#p-namen"); if(nm&&window.Laut){ nm.checked=Laut.namen(); nm.onchange=()=>Laut.setNamen(nm.checked); } }
     [["#p-volfx","luno.vol.fx",.8],["#p-volvoice","luno.vol.voice",1]].forEach(([id,k,d])=>{ const el=$(id); if(!el) return; let v=d; try{ const x=localStorage.getItem(k); if(x!=null) v=+x; }catch(e){} el.value=Math.round(v*100); el.oninput=()=>{ try{ localStorage.setItem(k,String(el.value/100)); }catch(e){} }; });
     { const gs=$("#p-gespraech"); if(gs){ try{ gs.checked=localStorage.getItem("luno.gespraech.aus")!=="1"; }catch(e){} gs.onchange=()=>{ try{ localStorage.setItem("luno.gespraech.aus",gs.checked?"0":"1"); }catch(e){} }; } }
+    [["#p-ki","luno.ki.an"],["#p-kisprachen","luno.ki.sprachen"],["#p-kiname","luno.ki.name"]].forEach(([id,k])=>{ const c=$(id); if(!c) return; try{ c.checked=localStorage.getItem(k)==="1"; }catch(e){} c.onchange=()=>{ try{ localStorage.setItem(k,c.checked?"1":"0"); if(k==="luno.ki.sprachen"&&!c.checked) localStorage.removeItem("luno.ki.lern"); }catch(e){} }; });
     { const ws=$("#p-wunsch"); if(ws){ try{ ws.checked=localStorage.getItem("luno.wunsch.aus")!=="1"; }catch(e){} ws.onchange=()=>{ try{ localStorage.setItem("luno.wunsch.aus",ws.checked?"0":"1"); }catch(e){} }; } }
     $("#p-name").value=cfg.name; $("#p-age").value=String(cfg.age||5); loadVoices(); }
   function readForm(){ cfg=Object.assign({},cfg,{name:$("#p-name").value.trim(), age:+$("#p-age").value, voice:$("#p-voice").value}); store.set("cfg",cfg); renderHeader(); }
@@ -3360,7 +3382,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
     b.onclick=()=>{ b.remove(); startRyan(); }; document.body.append(b); }
 })();
 </script>
-<script src="js/family.js?v=202612181843"></script><script src="js/meinefigur.js?v=202612181843"></script>
+<script src="js/family.js?v=202612222117"></script><script src="js/meinefigur.js?v=202612222117"></script>
 
 </body>
 </html>

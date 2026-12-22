@@ -1,0 +1,193 @@
+{
+ "_info": "Freies Myna-Gespräch (Google Gemini Live über den Myna-Vermittler, siehe tools/myna-vermittler/LIESMICH.md). vermittler leer = aus. inApp=false schaltet die KI in der Store-App ganz ab (nur Web). Die Store-App nutzt die KI nur, wenn der Vermittler 'bezahlt' meldet.",
+ "vermittler": "",
+ "inApp": true,
+ "maxMinuten": 8,
+ "stilleSekunden": 25,
+ "verzoegerungMs": 600,
+ "infiniteWorld": "https://amjadm82-cloud.github.io/infinite-world/",
+ "sprachen": {
+  "de": [
+   "deutsch",
+   "german",
+   "ألماني",
+   "الألمانية"
+  ],
+  "en": [
+   "englisch",
+   "english",
+   "إنجليزي",
+   "الإنجليزية",
+   "انجليزي"
+  ],
+  "ar": [
+   "arabisch",
+   "arabic",
+   "عربي",
+   "العربية"
+  ],
+  "fr": [
+   "französisch",
+   "franzoesisch",
+   "french",
+   "فرنسي",
+   "الفرنسية"
+  ],
+  "it": [
+   "italienisch",
+   "italian",
+   "إيطالي"
+  ],
+  "es": [
+   "spanisch",
+   "spanish",
+   "إسباني"
+  ],
+  "tr": [
+   "türkisch",
+   "tuerkisch",
+   "turkish",
+   "تركي"
+  ],
+  "ja": [
+   "japanisch",
+   "japanese",
+   "ياباني",
+   "اليابانية"
+  ],
+  "zh": [
+   "chinesisch",
+   "chinese",
+   "صيني"
+  ],
+  "pt": [
+   "portugiesisch",
+   "portuguese"
+  ],
+  "ru": [
+   "russisch",
+   "russian",
+   "روسي"
+  ],
+  "ko": [
+   "koreanisch",
+   "korean",
+   "كوري"
+  ]
+ },
+ "filter": {
+  "de": [
+   "tot",
+   "töten",
+   "toeten",
+   "umbringen",
+   "mord",
+   "mörder",
+   "blut",
+   "waffe",
+   "pistole",
+   "gewehr",
+   "messer",
+   "bombe",
+   "sex",
+   "sexy",
+   "nackt",
+   "porno",
+   "drogen",
+   "kokain",
+   "alkohol",
+   "betrunken",
+   "bier",
+   "wein",
+   "zigarette",
+   "rauchen",
+   "selbstmord",
+   "erhängen",
+   "horror",
+   "zombie",
+   "dämon",
+   "teufel",
+   "leiche",
+   "folter",
+   "krieg",
+   "terror",
+   "scheisse",
+   "scheiße",
+   "arschloch",
+   "fick",
+   "hure",
+   "schlampe",
+   "wichser",
+   "casino",
+   "wetten",
+   "kreditkarte"
+  ],
+  "en": [
+   "dead",
+   "kill",
+   "killing",
+   "murder",
+   "blood",
+   "weapon",
+   "gun",
+   "pistol",
+   "rifle",
+   "knife",
+   "bomb",
+   "sex",
+   "sexy",
+   "naked",
+   "porn",
+   "drugs",
+   "cocaine",
+   "alcohol",
+   "drunk",
+   "beer",
+   "wine",
+   "cigarette",
+   "smoking",
+   "suicide",
+   "horror",
+   "zombie",
+   "demon",
+   "devil",
+   "corpse",
+   "torture",
+   "war",
+   "terror",
+   "shit",
+   "fuck",
+   "bitch",
+   "asshole",
+   "casino",
+   "gambling",
+   "credit card"
+  ],
+  "ar": [
+   "قتل",
+   "دم",
+   "سلاح",
+   "مسدس",
+   "سكين",
+   "قنبلة",
+   "جنس",
+   "عاري",
+   "مخدرات",
+   "كحول",
+   "خمر",
+   "سيجارة",
+   "انتحار",
+   "رعب",
+   "شيطان",
+   "جثة",
+   "تعذيب",
+   "حرب",
+   "إرهاب"
+  ]
+ },
+ "sicher": {
+  "de": "Darüber reden wir lieber nicht. Wollen wir ein lustiges Wort lernen?",
+  "en": "Let's not talk about that. Shall we learn a funny word?",
+  "ar": "لنتحدث عن شيء آخر. هل نتعلم كلمة مضحكة؟"
+ }
+}

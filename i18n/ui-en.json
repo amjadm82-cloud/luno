@@ -1083,5 +1083,12 @@
  "Version": "Version",
  "📋 Fehlerbericht kopieren": "📋 Copy error report",
  "Landen": "Land",
- "🆘 Ich stecke fest": "🆘 I'm stuck"
+ "🆘 Ich stecke fest": "🆘 I'm stuck",
+ "Myna darf frei antworten (KI, braucht Internet)": "Myna may answer freely (AI, needs internet)",
+ "Myna darf andere Sprachen beibringen (Arabisch, Englisch, Japanisch …)": "Myna may teach other languages (Arabic, English, Japanese …)",
+ "Myna hört auf ihren Namen («Myna!»)": "Myna listens for her name («Myna!»)",
+ "Freies Gespräch: Die Sprache des Kindes geht während des Gesprächs verschlüsselt an Google (Gemini), nichts wird gespeichert. Kinderschutz-Text, Google-Filter und eigener Wortfilter. Höchstens 8 Minuten pro Gespräch. Ohne Internet: feste Sätze.": "Free conversation: the child's speech is sent encrypted to Google (Gemini) during the conversation, nothing is stored. Child-safety instruction, Google filters and our own word filter. At most 8 minutes per conversation. Offline: fixed sentences.",
+ "Gefilterte Antworten bisher:": "Filtered answers so far:",
+ "Infinite World": "Infinite World",
+ "Ryans Stadt-Spiel: fahren, entdecken, Wörter lernen (Eltern öffnen es).": "Ryan's city game: drive, explore, learn words (parents open it)."
 }
