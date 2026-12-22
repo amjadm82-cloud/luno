@@ -245,9 +245,10 @@ jobs:
           git config user.name "MynaLingua Release"; git config user.email "release@mynalingua.com"
           git add app/package.json app/ios/App/App.xcodeproj/project.pbxproj app/android/app/build.gradle
           git diff --cached --quiet || git commit -qm "Release v$VERSION (Build $BUILD)"
-          git tag -a "v$VERSION" -m "MynaLingua $VERSION (Build $BUILD)"
           git pull -q --rebase origin main || true
-          git push -q origin HEAD:main --follow-tags
+          git tag -f -a "v$VERSION" -m "MynaLingua $VERSION (Build $BUILD)"
+          git push -q origin HEAD:main
+          git push -q -f origin "v$VERSION"
       - name: Änderungsliste (DE) und GitHub-Release
         if: needs.ios.result == 'success' && needs.android.result == 'success'
         env: { GH_TOKEN: "${{ github.token }}" }

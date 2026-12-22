@@ -68,7 +68,10 @@
   function applyMeta(m){ const st=m&&m.stufen; if(!st||typeof st!=="object") return; ABO.stufen.forEach(s=>{ const o=st[s.id]; if(o){ ["kinder","geraete","preisMonat","preisJahr"].forEach(k=>{ if(+o[k]>0) s[k]=+o[k]; }); } }); LS.set("abo.meta",m); }
   applyMeta(LS.get("abo.meta",null));
   const tierName=s=>s?L(s.name,s.nameEn||s.name):"";
-  const tierOfProd=id=>{ const b=String(id||"").split(":")[0]; return b&&ABO.stufen[0].produkte.includes(b)?ABO.stufen[0]:null; };
+  /* Produkt-ID ohne Basis-Abo: «mynalingua_family_monthly:monthly» (Android) → «mynalingua_family_monthly» (wie iOS) */
+  const baseId=id=>String(id||"").split(":")[0].trim();
+  const periodOf=(id,pkg)=>{ const b=baseId(id), t=pkg&&(pkg.packageType||""), pi=pkg&&(pkg.identifier||""); if(pi==="$rc_annual"||t==="ANNUAL") return "y"; if(pi==="$rc_monthly"||t==="MONTHLY") return "m"; return /year|annual/i.test(b)?"y":/month/i.test(b)?"m":null; };
+  const tierOfProd=id=>{ const b=baseId(id); return b&&ABO.stufen[0].produkte.includes(b)?ABO.stufen[0]:null; };
   const hasSub=()=>{ if(!STORE) return true; const p=LS.get("premium",null); return !!(p&&p.until>Date.now()); };
   function curTier(){ if(!STORE||!hasSub()) return null; return ABO.stufen[0]; }
   function limits(){ const t=curTier()||(STORE?null:ABO.stufen[0]); return t?{kinder:t.kinder,geraete:t.geraete}:{kinder:ABO.ohneAbo.kinder,geraete:ABO.ohneAbo.geraete}; }
@@ -135,9 +138,12 @@
   const premium=()=>hasSub()&&!(STORE&&devBlocked);
   /* höchste aktive Stufe aus RevenueCat (Produkt-Kennung → Stufe; Entitlement «premium» ohne Produkt = Familie) */
   function setPremium(info){ if(LS.get("fam.joined",false)&&fam()) return; /* verbundenes Gerät: Stufe kommt vom Elternkonto (families/<uid>.abo) */
+    /* Premium IMMER zuerst über das Entitlement «premium» – die Produkt-ID dient nur der Anzeige Monat/Jahr.
+       Android liefert «abo-id:basisabo-id» (z. B. mynalingua_family_monthly:monthly), iOS nur «mynalingua_family_monthly». */
     const act=(info&&info.entitlements&&info.entitlements.active)||{}; let best=null,exp=null,prod=null;
-    for(const k in act){ const e=act[k]||{}; const t=tierOfProd(e.productIdentifier)||ABO.stufen.find(s=>s.id===k)||(k===ENT?ABO.stufen[0]:null);
-      if(t&&!best){ best=t; exp=e.expirationDate||null; prod=e.productIdentifier||null; } }
+    const e0=act[ENT]; if(e0&&e0.isActive!==false){ best=ABO.stufen[0]; exp=e0.expirationDate||null; prod=baseId(e0.productIdentifier)||null; }
+    else for(const k in act){ const e=act[k]||{}; const t=tierOfProd(e.productIdentifier)||ABO.stufen.find(s=>s.id===k);
+      if(t&&!best){ best=t; exp=e.expirationDate||null; prod=baseId(e.productIdentifier)||null; } }
     LS.set("premium",best?{until:Date.now()+3*864e5,exp,stufe:best.id,prod}:null); publishAbo(); markLocks(); devBeat(); }
   async function publishAbo(){ const uid=fam(); if(!uid||LS.get("fam.joined",false)||!FB.ok||!FB.user||FB.user.isAnonymous) return; const p=LS.get("premium",null);
     try{ await window.MynaFB.merge(`families/${uid}`,{abo:p?{stufe:p.stufe,until:p.until,exp:p.exp||null}:null}); }catch(e){} }
@@ -172,8 +178,8 @@
   async function paywall(){ await rcInit(); const P=plug("Purchases"); const pk={}, T0=ABO.stufen[0];
     if(P&&rcReady){ try{ const ci=await P.getCustomerInfo(); setPremium(ci.customerInfo); }catch(e){} }
     if(P&&rcReady){ try{ const o=await P.getOfferings(); const cur=o&&o.current; if(cur&&cur.metadata) applyMeta(cur.metadata);
-        (cur&&cur.availablePackages||[]).forEach(p=>{ const id=String((p.product&&p.product.identifier)||"").split(":")[0]; const per=/year|annual/i.test(id)?"y":/month/i.test(id)?"m":p.packageType==="ANNUAL"?"y":p.packageType==="MONTHLY"?"m":null; if(per&&(!id||T0.produkte.includes(id))) pk[per]=p; }); }catch(e){} }
-    const now=curTier(), curProd=String((LS.get("premium",null)||{}).prod||"").split(":")[0], curPer=/year/.test(curProd)?"y":/month/.test(curProd)?"m":null;
+        (cur&&cur.availablePackages||[]).forEach(p=>{ const id=baseId(p.product&&p.product.identifier); const per=periodOf(id,p); if(per&&(!id||T0.produkte.includes(id))&&!pk[per]) pk[per]=p; }); }catch(e){} }
+    const now=curTier(), curProd=baseId((LS.get("premium",null)||{}).prod), curPer=periodOf(curProd);
     const store=PLATFORM==="ios"?"Apple":PLATFORM==="android"?"Google Play":"App Store / Google Play";
     const chf=n=>"CHF "+(+n).toFixed(2), price=per=>{ const p=pk[per]; return p&&p.product&&p.product.priceString||chf(per==="y"?T0.preisJahr:T0.preisMonat); };
     let per=curPer==="m"?"m":"y";
@@ -383,7 +389,7 @@
       try{ await deleteAccount(); d.remove(); toast("✅ "+T("Konto und alle Daten wurden gelöscht.")); }catch(e){ er.textContent=authErr(e); } }; }
 
   /* ---------- Einbindung ---------- */
-  window.MynaFamily={gate,parentsArea,paywall,beforeBlockWorld,roomId,premium,pickKid,askParents,profiles:()=>profiles,active,limits,tier:curTier,ABO,devBeat:o=>devBeat(o),devBlocked:()=>devBlocked,
+  window.MynaFamily={_baseId:baseId,_periodOf:periodOf,_setPremium:i=>setPremium(i),gate,parentsArea,paywall,beforeBlockWorld,roomId,premium,pickKid,askParents,profiles:()=>profiles,active,limits,tier:curTier,ABO,devBeat:o=>devBeat(o),devBlocked:()=>devBlocked,
     famId:()=>fam(),allowedFam,friends:()=>FR.list,friendsLoad,linkCreate,linkEnter,reqConfirm,friendRemove,inviteFriend};
   if(STORE){
     addEventListener("click",async e=>{ const t=e.target;

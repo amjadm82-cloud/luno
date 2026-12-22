@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="de">
 <head>
-<meta name="myna-version" content="1.0.0 · Stand 22.12.2026 21:17" data-stand="202612222117">
+<meta name="myna-version" content="1.0.1 · Stand 22.12.2026 22:04" data-stand="202612222204">
 <script>/* Neuer Stand auf dem Server? Dann Zwischenspeicher erneuern und einmal neu laden (nur Web, nicht in der App) */(function(){ try{ if(window.MYNA_STORE||location.protocol==="file:") return; var m=document.querySelector('meta[name="myna-version"]'), have=m&&m.getAttribute("data-stand"), b=/\/2\/?$/.test(location.pathname)?"../":"";
   fetch(b+"version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){ return r.ok?r.json():null; }).then(function(v){ if(!v||!have||!(v.stand>have)) return; var k="myna.reload."+v.stand; if(sessionStorage.getItem(k)) return; sessionStorage.setItem(k,"1");
     Promise.all([location.pathname,b+"index.html"].map(function(x){ return fetch(x,{cache:"reload"}).catch(function(){}); })).then(function(){ location.reload(); }); }).catch(function(){}); }catch(e){} })();</script>
@@ -369,10 +369,10 @@ dialog p{margin:0 0 12px;color:#5a5296}
   </form>
 </dialog>
 
-<script src="js/native.js?v=202612222117"></script>
-<script src="i18n/i18n.js?v=202612222117"></script>
-<script src="js/lernplan.js?v=202612222117"></script><script src="js/laute.js?v=202612222117"></script><script src="js/pruef.js?v=202612222117"></script><script src="js/figur.js?v=202612222117"></script><script src="js/rennen.js?v=202612222117"></script><script src="js/laeufer.js?v=202612222117"></script>
-<script src="js/mundbild.js?v=202612222117"></script><script src="js/wunsch.js?v=202612222117"></script><script src="js/gespraech.js?v=202612222117"></script><script src="js/myna-live.js?v=202612222117"></script><script src="js/gegenden.js?v=202612222117"></script><script src="js/welt2.js?v=202612222117"></script><script src="js/pokale.js?v=202612222117"></script><script src="js/skate-real.js?v=202612222117"></script><script src="js/skate.js?v=202612222117"></script>
+<script src="js/native.js?v=202612222204"></script>
+<script src="i18n/i18n.js?v=202612222204"></script>
+<script src="js/lernplan.js?v=202612222204"></script><script src="js/laute.js?v=202612222204"></script><script src="js/pruef.js?v=202612222204"></script><script src="js/figur.js?v=202612222204"></script><script src="js/rennen.js?v=202612222204"></script><script src="js/laeufer.js?v=202612222204"></script>
+<script src="js/mundbild.js?v=202612222204"></script><script src="js/wunsch.js?v=202612222204"></script><script src="js/gespraech.js?v=202612222204"></script><script src="js/myna-live.js?v=202612222204"></script><script src="js/gegenden.js?v=202612222204"></script><script src="js/welt2.js?v=202612222204"></script><script src="js/pokale.js?v=202612222204"></script><script src="js/skate-real.js?v=202612222204"></script><script src="js/skate.js?v=202612222204"></script>
 <script>
 (async () => { await I18N.ready; const WL=window.WL, T=I18N.t, LANG=I18N.lang, GC=window.MYNA_GAME||{}, TAL=Object.assign({wortGesprochen:5,satzGesprochen:15,alphabetFertig:15,wortBaum:20},GC.taler||{});
   const $ = s => document.querySelector(s);
@@ -3382,7 +3382,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
     b.onclick=()=>{ b.remove(); startRyan(); }; document.body.append(b); }
 })();
 </script>
-<script src="js/family.js?v=202612222117"></script><script src="js/meinefigur.js?v=202612222117"></script>
+<script src="js/family.js?v=202612222204"></script><script src="js/meinefigur.js?v=202612222204"></script>
 
 </body>
 </html>
