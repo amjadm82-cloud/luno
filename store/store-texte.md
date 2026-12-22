@@ -123,7 +123,7 @@ Terms: https://mynalingua.com/en-nutzungsbedingungen.html
 - **RevenueCat:** Abo-Verwaltung (anonyme Kauf-ID bzw. Konto-ID, Kaufverlauf).
 - **PeerJS:** nur beim Zusammenspielen – Vermittlung der direkten Verbindung (IP-Adresse, zufällige Raum-Kennung), keine Inhalte, kein Chat.
 - **Keine Werbung, kein Tracking, keine Analyse-Tools**, keine Werbe-ID. Spracherkennung über das Gerät, keine Aufnahmen.
-- **Freies Gespräch mit Myna (KI, Google Gemini, bezahlte Stufe):** standardmässig AUS, nur wenn ein Elternteil es im Elternbereich (hinter der Elternsperre) einschaltet. Dann geht die Sprache des Kindes während des Gesprächs verschlüsselt an Google, damit Myna antworten kann; Google nutzt sie nicht zum Training, wir speichern nichts. Kinderschutz-Text, Google-Filter, eigener Wortfilter vor jeder Antwort, max. 8 Minuten. Ohne Internet: feste Sätze.
+- **Freies Gespräch mit Myna (KI-Lernhelferin, Microsoft Azure OpenAI in der EU/Schweden):** standardmässig AUS, nur mit Einwilligung eines Elternteils im Elternbereich (hinter der Elternsperre). Myna ist eine Lernhelferin, kein Freund/Begleiter. Ton geht nur, solange das Kind spricht, verschlüsselt an Microsoft Azure (kein Training, keine Weitergabe an OpenAI, keine Speicherung bei uns; unser Vermittler zählt nur Minuten ohne Inhalte). Kinderschutz-Text, Azure-Inhaltsfilter (streng) und Prüfung jeder Aussage/Antwort vor der Wiedergabe (Azure AI Content Safety), max. 8 Minuten pro Gespräch, Tageslimit pro Kind (Standard 30 Min.), Meldeweg im Elternbereich. Ohne Internet: feste Sätze.
 
 ## Screenshots (aus der echten App, `tools/tests/storeShots.js` + `storeCompose.js`)
 | Store | Gerät | Ordner | Grösse |
@@ -148,7 +148,7 @@ Tracking: **Nein** (keine Daten werden zum Tracking genutzt).
 | Kennungen → Benutzer-ID | Ja (Konto-ID, anonyme Kauf-ID) | Ja | App-Funktionalität |
 | Käufe → Kaufverlauf | Ja | Ja | App-Funktionalität |
 | Nutzerinhalte → Sonstige (Spitzname, Tierbild, Spielfigur, Spielstand) | Ja (nur mit Elternkonto) | Ja | App-Funktionalität |
-| Audiodaten → Sprach- oder Tonaufnahmen | Ja, **nur** wenn die Eltern «Myna darf frei antworten (KI)» einschalten (Übertragung an Google Gemini während des Gesprächs, nicht gespeichert) | Nein | App-Funktionalität |
+| Audiodaten → Sprach- oder Tonaufnahmen | Ja, **nur** wenn die Eltern «Myna darf frei antworten (KI)» einschalten (Übertragung an Microsoft Azure OpenAI in der EU während des Gesprächs, nicht gespeichert, nicht zum Training) | Nein | App-Funktionalität |
 | Standort, Kontakte, Fotos, Browserverlauf, Suchverlauf, Diagnose, Nutzungsdaten, Werbedaten | Nein | – | – |
 
 Freundes-Familien: Spitzname, Tierbild und Spielfigur sind nur für Familien sichtbar, die BEIDE Eltern im Elternbereich bestätigt haben (Code 24 h, einmalig) – kein Chat, keine Texteingabe, keine Fremden, keine öffentliche Lobby.
@@ -164,7 +164,7 @@ Kids-Kategorie: Altersgruppe **«5 und jünger»** (die App ist ab 4 Jahren gema
   - Persönliche Daten → E-Mail-Adresse (Kontoverwaltung), Nutzer-IDs (App-Funktionalität)
   - Finanzdaten → Kaufverlauf (App-Funktionalität)
   - App-Aktivitäten → Sonstige nutzergenerierte Inhalte: Spitzname, Tierbild, Spielfigur, Spielstand (App-Funktionalität; Spitzname/Figur nur für von beiden Eltern bestätigte Freundes-Familien sichtbar)
-- Audio → Sprach- oder Tonaufnahmen: **erhoben, optional** (nur wenn die Eltern das freie KI-Gespräch einschalten), **nur flüchtig verarbeitet** (nicht gespeichert), Zweck App-Funktionalität, Verarbeitung durch Google (Gemini API) als Dienstleister
+- Audio → Sprach- oder Tonaufnahmen: **erhoben, optional** (nur wenn die Eltern das freie KI-Gespräch einschalten), **nur flüchtig verarbeitet** (nicht gespeichert), Zweck App-Funktionalität, Verarbeitung durch Microsoft Azure (EU) als Auftragsverarbeiter
 - Nicht erhoben: Standort, Fotos, Kontakte, Geräte-IDs für Werbung, Absturz- und Nutzungsanalyse
 - Kategorie **Familien**; Zielgruppen **«bis 5»** und **«6–8»** (Familienrichtlinie), Teilnahme an „Lehrerempfehlung“ optional beantragen
 
@@ -177,7 +177,7 @@ Kids-Kategorie: Altersgruppe **«5 und jünger»** (die App ist ab 4 Jahren gema
 - Elternsperre: Rechenaufgabe (zweistellig × einstellig) oder Zahl aus Zahlwörtern eintippen.
 - Gratis: Block-Welt mit Läden, Autos und den ersten 10 Wörtern je Sprache. Danach und für alle weiteren Spiele: Abo „MynaLingua Familie“ (Sandbox).
 - Konto ist optional; alle Spiele funktionieren ohne Konto. Konto löschen: Elternbereich → Elternkonto → Konto löschen.
-- Freies Gespräch mit Myna (KI): standardmässig AUS. Einschalten nur im Elternbereich (hinter der Elternsperre): «Myna darf frei antworten (KI)». Fester Kinderschutz-Text (Kinder 4–10), Google-Sicherheitsfilter, eigener Wortfilter vor der Wiedergabe, max. 8 Minuten, keine Speicherung. Andere Sprachen und «Myna hört auf ihren Namen» sind eigene Eltern-Schalter. Externer Link «Infinite World» nur hinter der Elternsperre.
+- Freies Gespräch mit Myna (KI): standardmässig AUS. Einschalten nur im Elternbereich (hinter der Elternsperre): «Myna darf frei antworten (KI)». Myna ist eine KI-Lernhelferin (kein Begleiter). Verarbeitung über Microsoft Azure OpenAI in der EU. Fester Kinderschutz-Text (Kinder 4–10), Azure-Inhaltsfilter streng, Prüfung jeder Antwort vor der Wiedergabe, max. 8 Minuten pro Gespräch, Tageslimit pro Kind, keine Speicherung, Meldeweg im Elternbereich. Andere Sprachen und «Myna hört auf ihren Namen» sind eigene Eltern-Schalter. Externer Link «Infinite World» nur hinter der Elternsperre.
 - Zusammen spielen braucht zwei Geräte mit demselben Elternkonto oder Familien-Code.
 - Multiplatform (Apple 3.1.3(b)): Familien, die auf mynalingua.com abonniert haben, melden sich mit demselben Elternkonto an. Das Abo ist in der App ebenso per In-App-Kauf erhältlich; die App verlinkt nicht auf andere Kaufwege.
 - Test-Elternkonto für die Prüfung: (vor dem Einreichen anlegen und hier eintragen)

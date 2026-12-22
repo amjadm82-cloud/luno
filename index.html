@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="de">
 <head>
-<meta name="myna-version" content="1.0.1 · Stand 22.12.2026 22:04" data-stand="202612222204">
+<meta name="myna-version" content="1.0.1 · Stand 22.12.2026 23:31" data-stand="202612222331">
 <script>/* Neuer Stand auf dem Server? Dann Zwischenspeicher erneuern und einmal neu laden (nur Web, nicht in der App) */(function(){ try{ if(window.MYNA_STORE||location.protocol==="file:") return; var m=document.querySelector('meta[name="myna-version"]'), have=m&&m.getAttribute("data-stand"), b=/\/2\/?$/.test(location.pathname)?"../":"";
   fetch(b+"version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){ return r.ok?r.json():null; }).then(function(v){ if(!v||!have||!(v.stand>have)) return; var k="myna.reload."+v.stand; if(sessionStorage.getItem(k)) return; sessionStorage.setItem(k,"1");
     Promise.all([location.pathname,b+"index.html"].map(function(x){ return fetch(x,{cache:"reload"}).catch(function(){}); })).then(function(){ location.reload(); }); }).catch(function(){}); }catch(e){} })();</script>
@@ -352,7 +352,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
     <label for="p-lang">🌐 Sprache · Language</label>
     <select id="p-lang"><option value="de">Deutsch</option><option value="en">English</option></select>
     <label class="chk"><input type="checkbox" id="p-namen"> 🔤 Buchstabennamen zusätzlich zeigen</label>
-    <label class="chk"><input type="checkbox" id="p-gespraech"> 🐦 Myna spricht mit dem Kind</label><label class="chk"><input type="checkbox" id="p-ki"> 🤖 Myna darf frei antworten (KI, braucht Internet)</label><label class="chk"><input type="checkbox" id="p-kisprachen"> 🌍 Myna darf andere Sprachen beibringen (Arabisch, Englisch, Japanisch …)</label><label class="chk"><input type="checkbox" id="p-kiname"> 👂 Myna hört auf ihren Namen («Myna!»)</label><div class="hint">Freies Gespräch: Die Sprache des Kindes geht während des Gesprächs verschlüsselt an Google (Gemini), nichts wird gespeichert. Kinderschutz-Text, Google-Filter und eigener Wortfilter. Höchstens 8 Minuten pro Gespräch. Ohne Internet: feste Sätze.</div><label class="chk"><input type="checkbox" id="p-wunsch"> ⭐ Wunsch-Stern nach jedem richtig gesprochenen Wort</label>
+    <label class="chk"><input type="checkbox" id="p-gespraech"> 🐦 Myna spricht mit dem Kind</label><label class="chk"><input type="checkbox" id="p-ki"> 🤖 Myna darf frei antworten (KI, braucht Internet)</label><label class="chk"><input type="checkbox" id="p-kisprachen"> 🌍 Myna darf andere Sprachen beibringen (Arabisch, Englisch, Japanisch …)</label><label class="chk"><input type="checkbox" id="p-kiname"> 👂 Myna hört auf ihren Namen («Myna!»)</label><button type="button" class="hbtn ghost" id="p-kimelden">🚩 Problem mit einer Myna-Antwort melden</button><label for="p-kilimit">⏱️ Freies Reden pro Kind und Tag</label><select id="p-kilimit"><option value="0">0 Minuten (nur feste Sätze)</option><option value="10">10 Minuten</option><option value="20">20 Minuten</option><option value="30">30 Minuten</option><option value="45">45 Minuten</option><option value="60">60 Minuten</option></select><div class="hint">Freies Gespräch (nur mit Ihrer Zustimmung): Myna ist eine KI-Lernhelferin, kein Freund. Die Sprache des Kindes geht nur während des Gesprächs verschlüsselt an Microsoft Azure OpenAI in der EU (Schweden) – nicht zum Training, keine Speicherung bei uns. Ton wird nur gesendet, wenn das Kind spricht. Kinderschutz-Text, Azure-Inhaltsfilter (streng), eigene Prüfung vor jeder Antwort. Höchstens 8 Minuten pro Gespräch, Tageslimit einstellbar. Ohne Internet: feste Sätze.</div><label class="chk"><input type="checkbox" id="p-wunsch"> ⭐ Wunsch-Stern nach jedem richtig gesprochenen Wort</label>
     <label class="chk"><input type="checkbox" id="p-tilt"> 🏎️ Autorennen: Lenken durch Kippen des Tablets</label>
     <label for="p-volfx">🔊 Lautstärke Geräusche</label><input id="p-volfx" type="range" min="0" max="100" step="5">
     <label for="p-volvoice">🗣️ Lautstärke Myna-Stimme</label><input id="p-volvoice" type="range" min="0" max="100" step="5">
@@ -369,10 +369,10 @@ dialog p{margin:0 0 12px;color:#5a5296}
   </form>
 </dialog>
 
-<script src="js/native.js?v=202612222204"></script>
-<script src="i18n/i18n.js?v=202612222204"></script>
-<script src="js/lernplan.js?v=202612222204"></script><script src="js/laute.js?v=202612222204"></script><script src="js/pruef.js?v=202612222204"></script><script src="js/figur.js?v=202612222204"></script><script src="js/rennen.js?v=202612222204"></script><script src="js/laeufer.js?v=202612222204"></script>
-<script src="js/mundbild.js?v=202612222204"></script><script src="js/wunsch.js?v=202612222204"></script><script src="js/gespraech.js?v=202612222204"></script><script src="js/myna-live.js?v=202612222204"></script><script src="js/gegenden.js?v=202612222204"></script><script src="js/welt2.js?v=202612222204"></script><script src="js/pokale.js?v=202612222204"></script><script src="js/skate-real.js?v=202612222204"></script><script src="js/skate.js?v=202612222204"></script>
+<script src="js/native.js?v=202612222331"></script>
+<script src="i18n/i18n.js?v=202612222331"></script>
+<script src="js/lernplan.js?v=202612222331"></script><script src="js/laute.js?v=202612222331"></script><script src="js/pruef.js?v=202612222331"></script><script src="js/figur.js?v=202612222331"></script><script src="js/rennen.js?v=202612222331"></script><script src="js/laeufer.js?v=202612222331"></script>
+<script src="js/mundbild.js?v=202612222331"></script><script src="js/wunsch.js?v=202612222331"></script><script src="js/gespraech.js?v=202612222331"></script><script src="js/myna-gemini.js?v=202612222331"></script><script src="js/myna-live.js?v=202612222331"></script><script src="js/gegenden.js?v=202612222331"></script><script src="js/welt2.js?v=202612222331"></script><script src="js/pokale.js?v=202612222331"></script><script src="js/skate-real.js?v=202612222331"></script><script src="js/skate.js?v=202612222331"></script>
 <script>
 (async () => { await I18N.ready; const WL=window.WL, T=I18N.t, LANG=I18N.lang, GC=window.MYNA_GAME||{}, TAL=Object.assign({wortGesprochen:5,satzGesprochen:15,alphabetFertig:15,wortBaum:20},GC.taler||{});
   const $ = s => document.querySelector(s);
@@ -2503,14 +2503,16 @@ dialog p{margin:0 0 12px;color:#5a5296}
     async function mynaChat(){ if(!window.MynaTalk||S.talk||S.phase==="end"||(window.Wunsch&&Wunsch.busy)||S.chatOn) return; await MynaTalk.ready();
       if(!MynaTalk.on()){ bannerLocal("🐦 Myna-Gespräch ist im Elternbereich ausgeschaltet.",2.5); return; }
       if(window.MynaLive&&MynaLive.aktiv()){ MynaLive.stop("knopf"); return; }
-      /* Freies Gespräch (Gemini Live) – nur mit Eltern-Schalter und Internet; sonst feste Sätze wie bisher */
-      if(window.MynaLive){ await MynaLive.ready(); if(MynaLive.possible()){ S.chatOn=true; S.releaseInput&&S.releaseInput(); const b=$("#rg-myna"); b.classList.add("on"); stopSpeaking(); mynaFlap();
+      /* Freies Gespräch (Live: Azure OpenAI in der Store-Version, Gemini nur Web-Test) – nur mit Eltern-Schalter und Internet; sonst feste Sätze wie bisher */
+      let limitGesagt=false; const limitSagen=async()=>{ if(limitGesagt) return; limitGesagt=true; const t=MynaLive.limitSatz(LANG); stopSpeaking(); bannerLocal("🐦 "+t,3.5); sayChunk(t); S.lastLive="limit"; await Promise.race([speechDone(),new Promise(r=>setTimeout(r,3500))]); };
+      if(window.MynaLive){ await MynaLive.ready(); if(MynaLive.an()&&MynaLive.limitErreicht()) await limitSagen(); /* Tageslimit: freundlich sagen, danach feste Sätze/Spiele wie immer */
+        if(MynaLive.possible()){ S.chatOn=true; S.releaseInput&&S.releaseInput(); const b=$("#rg-myna"); b.classList.add("on"); stopSpeaking(); mynaFlap();
           const ok=await MynaLive.start({sprache:LANG,banner:t=>bannerLocal(t,4.5),sagen:t=>{ stopSpeaking(); sayChunk(t); },sprichtGerade:v=>{ app.classList.toggle("talking",v); if(v) mynaNod(); },
             aktion:(typ,w)=>{ if(typ==="ort"){ if(!goTo(w)) bannerLocal("🐦 "+(LANG==="en"?"That's coming soon!":"Das kommt bald!"),2.5); else S.lastChat="ziel:"+w; }
               else if(typ==="spiel"){ S.lastChat="spiel:"+w; if(w==="infiniteworld"){ openInfiniteWorld(); return; } if(w==="ryan") return; stop(); setTimeout(()=>startGame(w),200); }
               else if(typ==="sprache"){ S.lastChat="sprache:"+w; bannerLocal("🌍 "+w.toUpperCase(),2); } },
             ende:g=>{ S.chatOn=false; b.classList.remove("on"); app.classList.remove("talking"); S.lastLive=g; }});
-          if(ok){ S.lastChat="live"; return; } S.chatOn=false; b.classList.remove("on"); } }
+          if(ok===true){ S.lastChat="live"; return; } S.chatOn=false; b.classList.remove("on"); if(ok==="limit") await limitSagen(); } }
       S.chatOn=true; S.releaseInput&&S.releaseInput(); const b=$("#rg-myna"); b.classList.add("on"); stopSpeaking(); mynaFlap(); bannerLocal("🐦 "+MynaTalk.satz("zuhoeren"),8);
       try{ const heard=window.__mynaSay!=null?window.__mynaSay:await MynaTalk.listen(); if(!S.on) return;
         if(!heard){ const t=MynaTalk.satz("nichtGehoert"); bannerLocal("👂 "+t,2.5); sayChunk(t); return; }
@@ -3337,6 +3339,8 @@ dialog p{margin:0 0 12px;color:#5a5296}
     { const nm=$("#p-namen"); if(nm&&window.Laut){ nm.checked=Laut.namen(); nm.onchange=()=>Laut.setNamen(nm.checked); } }
     [["#p-volfx","luno.vol.fx",.8],["#p-volvoice","luno.vol.voice",1]].forEach(([id,k,d])=>{ const el=$(id); if(!el) return; let v=d; try{ const x=localStorage.getItem(k); if(x!=null) v=+x; }catch(e){} el.value=Math.round(v*100); el.oninput=()=>{ try{ localStorage.setItem(k,String(el.value/100)); }catch(e){} }; });
     { const gs=$("#p-gespraech"); if(gs){ try{ gs.checked=localStorage.getItem("luno.gespraech.aus")!=="1"; }catch(e){} gs.onchange=()=>{ try{ localStorage.setItem("luno.gespraech.aus",gs.checked?"0":"1"); }catch(e){} }; } }
+    { const mb=$("#p-kimelden"); if(mb) mb.onclick=()=>{ try{ const v=window.MynaLive?MynaLive.verlauf():[]; MynaLive.meldenEmail(v.map(x=>x.text).join(" | ")); }catch(e){} }; }
+    { const sl=$("#p-kilimit"); if(sl){ try{ const v=localStorage.getItem("luno.ki.limit"); sl.value=v==null||v===""?"30":v; }catch(e){} sl.onchange=()=>{ try{ localStorage.setItem("luno.ki.limit",sl.value); }catch(e){} }; } }
     [["#p-ki","luno.ki.an"],["#p-kisprachen","luno.ki.sprachen"],["#p-kiname","luno.ki.name"]].forEach(([id,k])=>{ const c=$(id); if(!c) return; try{ c.checked=localStorage.getItem(k)==="1"; }catch(e){} c.onchange=()=>{ try{ localStorage.setItem(k,c.checked?"1":"0"); if(k==="luno.ki.sprachen"&&!c.checked) localStorage.removeItem("luno.ki.lern"); }catch(e){} }; });
     { const ws=$("#p-wunsch"); if(ws){ try{ ws.checked=localStorage.getItem("luno.wunsch.aus")!=="1"; }catch(e){} ws.onchange=()=>{ try{ localStorage.setItem("luno.wunsch.aus",ws.checked?"0":"1"); }catch(e){} }; } }
     $("#p-name").value=cfg.name; $("#p-age").value=String(cfg.age||5); loadVoices(); }
@@ -3382,7 +3386,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
     b.onclick=()=>{ b.remove(); startRyan(); }; document.body.append(b); }
 })();
 </script>
-<script src="js/family.js?v=202612222204"></script><script src="js/meinefigur.js?v=202612222204"></script>
+<script src="js/family.js?v=202612222331"></script><script src="js/meinefigur.js?v=202612222331"></script>
 
 </body>
 </html>

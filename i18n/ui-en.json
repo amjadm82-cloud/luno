@@ -1087,8 +1087,14 @@
  "Myna darf frei antworten (KI, braucht Internet)": "Myna may answer freely (AI, needs internet)",
  "Myna darf andere Sprachen beibringen (Arabisch, Englisch, Japanisch …)": "Myna may teach other languages (Arabic, English, Japanese …)",
  "Myna hört auf ihren Namen («Myna!»)": "Myna listens for her name («Myna!»)",
- "Freies Gespräch: Die Sprache des Kindes geht während des Gesprächs verschlüsselt an Google (Gemini), nichts wird gespeichert. Kinderschutz-Text, Google-Filter und eigener Wortfilter. Höchstens 8 Minuten pro Gespräch. Ohne Internet: feste Sätze.": "Free conversation: the child's speech is sent encrypted to Google (Gemini) during the conversation, nothing is stored. Child-safety instruction, Google filters and our own word filter. At most 8 minutes per conversation. Offline: fixed sentences.",
  "Gefilterte Antworten bisher:": "Filtered answers so far:",
  "Infinite World": "Infinite World",
- "Ryans Stadt-Spiel: fahren, entdecken, Wörter lernen (Eltern öffnen es).": "Ryan's city game: drive, explore, learn words (parents open it)."
+ "Ryans Stadt-Spiel: fahren, entdecken, Wörter lernen (Eltern öffnen es).": "Ryan's city game: drive, explore, learn words (parents open it).",
+ "Freies Reden pro Kind und Tag": "Free talking per child per day",
+ "Heute schon geredet:": "Talked today:",
+ "Freies Gespräch (nur mit Ihrer Zustimmung): Myna ist eine KI-Lernhelferin, kein Freund. Die Sprache des Kindes geht nur während des Gesprächs verschlüsselt an Microsoft Azure OpenAI in der EU (Schweden) – nicht zum Training, keine Speicherung bei uns. Ton wird nur gesendet, wenn das Kind spricht. Kinderschutz-Text, Azure-Inhaltsfilter (streng), eigene Prüfung vor jeder Antwort. Höchstens 8 Minuten pro Gespräch, Tageslimit einstellbar. Ohne Internet: feste Sätze.": "Free conversation (only with your consent): Myna is an AI learning helper, not a friend. Your child's speech is sent encrypted to Microsoft Azure OpenAI in the EU (Sweden) only during the conversation – not used for training, not stored by us. Audio is only sent while your child speaks. Child-safety instruction, Azure content filter (strict) and our own check before every answer. At most 8 minutes per conversation, adjustable daily limit. Offline: fixed sentences.",
+ "Problem melden": "Report a problem",
+ "Letzte Myna-Antworten (nur auf diesem Gerät, 24 h):": "Latest Myna answers (only on this device, 24 h):",
+ "Gesperrt/gemeldet:": "Blocked/flagged:",
+ "Melden": "Report"
 }

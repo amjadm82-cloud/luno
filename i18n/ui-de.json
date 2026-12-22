@@ -1087,8 +1087,14 @@
  "Myna darf frei antworten (KI, braucht Internet)": "Myna darf frei antworten (KI, braucht Internet)",
  "Myna darf andere Sprachen beibringen (Arabisch, Englisch, Japanisch …)": "Myna darf andere Sprachen beibringen (Arabisch, Englisch, Japanisch …)",
  "Myna hört auf ihren Namen («Myna!»)": "Myna hört auf ihren Namen («Myna!»)",
- "Freies Gespräch: Die Sprache des Kindes geht während des Gesprächs verschlüsselt an Google (Gemini), nichts wird gespeichert. Kinderschutz-Text, Google-Filter und eigener Wortfilter. Höchstens 8 Minuten pro Gespräch. Ohne Internet: feste Sätze.": "Freies Gespräch: Die Sprache des Kindes geht während des Gesprächs verschlüsselt an Google (Gemini), nichts wird gespeichert. Kinderschutz-Text, Google-Filter und eigener Wortfilter. Höchstens 8 Minuten pro Gespräch. Ohne Internet: feste Sätze.",
  "Gefilterte Antworten bisher:": "Gefilterte Antworten bisher:",
  "Infinite World": "Infinite World",
- "Ryans Stadt-Spiel: fahren, entdecken, Wörter lernen (Eltern öffnen es).": "Ryans Stadt-Spiel: fahren, entdecken, Wörter lernen (Eltern öffnen es)."
+ "Ryans Stadt-Spiel: fahren, entdecken, Wörter lernen (Eltern öffnen es).": "Ryans Stadt-Spiel: fahren, entdecken, Wörter lernen (Eltern öffnen es).",
+ "Freies Reden pro Kind und Tag": "Freies Reden pro Kind und Tag",
+ "Heute schon geredet:": "Heute schon geredet:",
+ "Freies Gespräch (nur mit Ihrer Zustimmung): Myna ist eine KI-Lernhelferin, kein Freund. Die Sprache des Kindes geht nur während des Gesprächs verschlüsselt an Microsoft Azure OpenAI in der EU (Schweden) – nicht zum Training, keine Speicherung bei uns. Ton wird nur gesendet, wenn das Kind spricht. Kinderschutz-Text, Azure-Inhaltsfilter (streng), eigene Prüfung vor jeder Antwort. Höchstens 8 Minuten pro Gespräch, Tageslimit einstellbar. Ohne Internet: feste Sätze.": "Freies Gespräch (nur mit Ihrer Zustimmung): Myna ist eine KI-Lernhelferin, kein Freund. Die Sprache des Kindes geht nur während des Gesprächs verschlüsselt an Microsoft Azure OpenAI in der EU (Schweden) – nicht zum Training, keine Speicherung bei uns. Ton wird nur gesendet, wenn das Kind spricht. Kinderschutz-Text, Azure-Inhaltsfilter (streng), eigene Prüfung vor jeder Antwort. Höchstens 8 Minuten pro Gespräch, Tageslimit einstellbar. Ohne Internet: feste Sätze.",
+ "Problem melden": "Problem melden",
+ "Letzte Myna-Antworten (nur auf diesem Gerät, 24 h):": "Letzte Myna-Antworten (nur auf diesem Gerät, 24 h):",
+ "Gesperrt/gemeldet:": "Gesperrt/gemeldet:",
+ "Melden": "Melden"
 }

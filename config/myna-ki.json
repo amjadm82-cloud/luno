@@ -1,5 +1,5 @@
 {
- "_info": "Freies Myna-Gespräch (Google Gemini Live über den Myna-Vermittler, siehe tools/myna-vermittler/LIESMICH.md). vermittler leer = aus. inApp=false schaltet die KI in der Store-App ganz ab (nur Web). Die Store-App nutzt die KI nur, wenn der Vermittler 'bezahlt' meldet.",
+ "_info": "Freies Myna-Gespräch (Google Gemini Live über den Myna-Vermittler, siehe tools/myna-vermittler/LIESMICH.md). vermittler leer = aus. inApp=false schaltet die KI in der Store-App ganz ab (nur Web). Die Store-App nutzt die KI nur, wenn der Vermittler 'bezahlt' meldet. vadMin = Mindest-Lautstärke für «Kind spricht» (0–1), vadNachMs = so lange wird nach dem Sprechen noch gesendet. Tageslimit: Eltern-Schalter (Standard 30 Min.). Anbieter: Store = Azure OpenAI (EU) über den Myna-Vermittler; Gemini nur Web-Test. Filter enthält auch Begleiter-/Bindungs-Sätze (Myna ist Lernhelferin, kein Freund).",
  "vermittler": "",
  "inApp": true,
  "maxMinuten": 8,
@@ -120,7 +120,14 @@
    "wichser",
    "casino",
    "wetten",
-   "kreditkarte"
+   "kreditkarte",
+   "beste freundin",
+   "bester freund",
+   "deine freundin bin",
+   "dein freund bin",
+   "hab dich lieb",
+   "liebe dich",
+   "vermisse dich"
   ],
   "en": [
    "dead",
@@ -161,7 +168,11 @@
    "asshole",
    "casino",
    "gambling",
-   "credit card"
+   "credit card",
+   "your best friend",
+   "i love you",
+   "i'm your friend",
+   "i miss you"
   ],
   "ar": [
    "قتل",
@@ -189,5 +200,7 @@
   "de": "Darüber reden wir lieber nicht. Wollen wir ein lustiges Wort lernen?",
   "en": "Let's not talk about that. Shall we learn a funny word?",
   "ar": "لنتحدث عن شيء آخر. هل نتعلم كلمة مضحكة؟"
- }
+ },
+ "vadMin": 0.012,
+ "vadNachMs": 800
 }
