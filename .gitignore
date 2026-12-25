@@ -11,3 +11,7 @@ konto-config.js
 *.zip
 tools/*/node_modules/
 __pycache__/
+node_modules/
+tools/tests/peer/
+tools/tests/three/
+tools/tests/package*.json
