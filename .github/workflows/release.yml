@@ -2,8 +2,12 @@
 # Setzt die Version überall, baut iPhone (→ TestFlight) und Android (→ Google Play «Interner Test»),
 # aktualisiert mynalingua.com (falls site-upload/ geändert), setzt Tag vX.Y.Z und erstellt ein GitHub-Release.
 # Fehlt ein Secret, läuft alles trotzdem durch (Test-Build) – mit klarer Warnung. Anleitung: store/RELEASE.md
+# Automatisch: Ein Push auf main, dessen Commit-Nachricht «[release]» enthält (Bauauftrag fertig, alle Tests grün), startet den Release
+# von selbst (Version automatisch +0.0.1, oder «[release 1.2.3]» für eine bestimmte Version). Einreichen bei Apple/Google macht Amjad.
 name: Release
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       version:
@@ -21,6 +25,7 @@ concurrency: { group: release, cancel-in-progress: false }
 
 jobs:
   prepare:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[release')
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.v.outputs.version }}
@@ -32,8 +37,9 @@ jobs:
         with: { fetch-depth: 0 }
       - id: v
         name: Version bestimmen
-        env: { WANT: "${{ inputs.version }}" }
+        env: { WANT: "${{ inputs.version }}", MSG: "${{ github.event.head_commit.message }}" }
         run: |
+          if [ -z "$WANT" ]; then WANT=$(printf '%s' "$MSG" | grep -oE '\[release v?[0-9]+\.[0-9]+\.[0-9]+\]' | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1 || true); fi
           LAST=$(git tag -l 'v*' --sort=-v:refname | head -1)
           if [ -n "$WANT" ]; then V="${WANT#v}"
           elif [ -n "$LAST" ]; then IFS=. read MA MI PA <<< "${LAST#v}"; V="$MA.$MI.$((PA+1))"
@@ -184,14 +190,14 @@ jobs:
           packageName: com.medisonia.mynalingua
           releaseFiles: app/android/app/build/outputs/bundle/release/*.aab
           track: internal
-          status: ${{ inputs.play_status }}
+          status: ${{ inputs.play_status || vars.PLAY_STATUS || 'draft' }}
           releaseName: "${{ env.VERSION }} (${{ env.BUILD }})"
           whatsNewDirectory: whatsnew
       - name: Play-Status
         id: st
         run: |
           if [ "$HAS_KS" != "true" ] || [ "$HAS_PLAY" != "true" ]; then echo "::warning title=Android::PLAY_SERVICE_ACCOUNT_JSON oder Keystore fehlt – kein Upload zu Google Play"; echo "status=übersprungen (Secrets fehlen)" >> $GITHUB_OUTPUT
-          elif [ "${{ steps.up.outcome }}" = "success" ]; then echo "status=ok – Interner Test (${{ inputs.play_status }})" >> $GITHUB_OUTPUT
+          elif [ "${{ steps.up.outcome }}" = "success" ]; then echo "status=ok – Interner Test (${{ inputs.play_status || vars.PLAY_STATUS || 'draft' }})" >> $GITHUB_OUTPUT
           else echo "::error title=Android::Upload zu Google Play fehlgeschlagen (erster Upload? Dann AAB einmal manuell in der Play Console hochladen)"; echo "status=FEHLER" >> $GITHUB_OUTPUT; fi
 
   website:

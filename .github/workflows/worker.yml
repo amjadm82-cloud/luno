@@ -1,0 +1,30 @@
+# Myna-Vermittler (Cloudflare Worker «myna») automatisch veröffentlichen, sobald sich tools/myna-vermittler/worker.js ändert.
+# Braucht einmalig das GitHub-Secret CLOUDFLARE_API_TOKEN (Cloudflare → Profil → API-Tokens → Vorlage «Workers bearbeiten»)
+# und CLOUDFLARE_ACCOUNT_ID. Ohne Secret wird nur gewarnt. Variablen und Geheimnisse im Dashboard bleiben erhalten (keep_vars),
+# die KV-Bindung VERBRAUCH (Namespace «myna-verbrauch») wird jedes Mal automatisch gesucht und gesetzt.
+name: Worker
+on:
+  push:
+    branches: [main]
+    paths: ["tools/myna-vermittler/worker.js", ".github/workflows/worker.yml"]
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prüfen und veröffentlichen
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          node --input-type=module -e "import w from './tools/myna-vermittler/worker.js'; if(typeof w.fetch!=='function') process.exit(1)"
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::warning::CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID fehlen – Worker NICHT veröffentlicht (Code in tools/myna-vermittler/worker.js von Hand einfügen)."; exit 0; fi
+          cd tools/myna-vermittler
+          KV=$(npx -y wrangler@3 kv namespace list | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const l=JSON.parse(s.slice(s.indexOf('[')));const n=l.find(x=>x.title==='myna-verbrauch'||/myna-verbrauch/.test(x.title));process.stdout.write(n?n.id:'')})")
+          if [ -z "$KV" ]; then echo "::error::KV-Namespace «myna-verbrauch» nicht gefunden"; exit 1; fi
+          printf 'name = "myna"\nmain = "worker.js"\ncompatibility_date = "2026-12-01"\nkeep_vars = true\n\n[[kv_namespaces]]\nbinding = "VERBRAUCH"\nid = "%s"\n' "$KV" > wrangler.toml
+          npx -y wrangler@3 deploy
+          echo "### Worker «myna» veröffentlicht" >> $GITHUB_STEP_SUMMARY

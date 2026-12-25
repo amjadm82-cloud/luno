@@ -64,7 +64,7 @@
   /* Azure OpenAI (EU, Store-Version): gleiches Protokoll wie OpenAI, aber über das Relay des Myna-Vermittlers
      (Azure-Schlüssel und Sitzung bleiben im Worker; der Worker zählt Minuten/Tokens selbst und legt bei Limit auf). */
   TR.azure=Object.assign({},TR.openai,{ verbinden:t=>({url:t.url,protokolle:undefined}),
-    lesen(m){ if(m.type==="myna.ende") return [{ende:m.grund||"verbindung"}]; return TR.openai.lesen(m); } });
+    lesen(m){ if(m.type==="myna.ende") return [{ende:m.grund||"verbindung"}]; if(m.type==="myna.bereit"||m.type==="session.updated") return [{bereit:1}]; /* session.updated: älterer Worker ohne myna.bereit */ if(m.type==="session.created") return []; return TR.openai.lesen(m); } });
 
   /* ---------- Sitzung ---------- */
   let S=null;

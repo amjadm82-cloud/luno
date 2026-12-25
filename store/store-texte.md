@@ -1,7 +1,7 @@
 # MynaLingua – Store-Texte und Datenschutz-Angaben
 
 Anbieter: Medisonia GmbH, Im langen Loh 147A, 4054 Basel, UID CHE-492.098.227
-Bundle ID / Package: `com.medisonia.mynalingua` · Kategorie: Bildung · Apple: Kids, Altersgruppe **«5 und jünger»** · Google: **Familien**, Zielgruppen **«bis 5»** und **«6–8»** · Support: support@mynalingua.com
+Bundle ID / Package: `com.medisonia.mynalingua` · Kategorie: Bildung (Apple zusätzlich Spiele) · Apple: Altersfreigabe 4+, Made for Kids, Altersgruppe **«6–8»** · Google: **Familien**, Zielgruppen **«6–8»** und **«bis 5»** (die App ist ab 4 Jahren gemacht) · Support: support@mynalingua.com
 Datenschutz-URL: https://mynalingua.com/datenschutz.html (EN: en-datenschutz.html) · Elternkonto/Abo auf der Webseite: https://mynalingua.com/konto.html · Nutzungsbedingungen: https://mynalingua.com/nutzungsbedingungen.html (EN: en-nutzungsbedingungen.html) · Konto löschen: https://mynalingua.com/konto-loeschen.html
 
 ---
@@ -153,7 +153,7 @@ Tracking: **Nein** (keine Daten werden zum Tracking genutzt).
 
 Freundes-Familien: Spitzname, Tierbild und Spielfigur sind nur für Familien sichtbar, die BEIDE Eltern im Elternbereich bestätigt haben (Code 24 h, einmalig) – kein Chat, keine Texteingabe, keine Fremden, keine öffentliche Lobby.
 
-Kids-Kategorie: Altersgruppe **«5 und jünger»** (die App ist ab 4 Jahren gemacht). Keine Drittanbieter-Werbung oder -Analyse. Externe Links, Käufe und Konto nur hinter der Elternsperre.
+Kids-Kategorie: Made for Kids, Altersgruppe **«6–8»**, Altersfreigabe 4+ (die App ist ab 4 Jahren gemacht, Hauptzielgruppe 6–8). Keine Drittanbieter-Werbung oder -Analyse. Externe Links, Käufe und Konto nur hinter der Elternsperre.
 
 ## Google Play „Datensicherheit“
 
@@ -166,7 +166,7 @@ Kids-Kategorie: Altersgruppe **«5 und jünger»** (die App ist ab 4 Jahren gema
   - App-Aktivitäten → Sonstige nutzergenerierte Inhalte: Spitzname, Tierbild, Spielfigur, Spielstand (App-Funktionalität; Spitzname/Figur nur für von beiden Eltern bestätigte Freundes-Familien sichtbar)
 - Audio → Sprach- oder Tonaufnahmen: **erhoben, optional** (nur wenn die Eltern das freie KI-Gespräch einschalten), **nur flüchtig verarbeitet** (nicht gespeichert), Zweck App-Funktionalität, Verarbeitung durch Microsoft Azure (EU) als Auftragsverarbeiter
 - Nicht erhoben: Standort, Fotos, Kontakte, Geräte-IDs für Werbung, Absturz- und Nutzungsanalyse
-- Kategorie **Familien**; Zielgruppen **«bis 5»** und **«6–8»** (Familienrichtlinie), Teilnahme an „Lehrerempfehlung“ optional beantragen
+- Kategorie **Familien**; Zielgruppen **«6–8»** (Hauptzielgruppe) und **«bis 5»** (die App ist ab 4 Jahren gemacht; mit «bis 5» gelten die strengeren Familien-Regeln – erfüllt: keine Werbung, keine Analyse, Links/Käufe hinter Elternsperre) (Familienrichtlinie), Teilnahme an „Lehrerempfehlung“ optional beantragen
 
 ## Altersfreigabe (Fragebogen)
 

@@ -50,11 +50,13 @@ function systemText(appSprache, lern, frei) {
 }
 
 /* Sitzung im OpenAI/Azure-Format (GA). Keine Server-Sprecherkennung: die App sendet Ton nur, wenn das Kind spricht, und schliesst selbst ab. */
-function realtimeSitzung(env, system, modell) {
-  return { type: 'realtime', model: modell, instructions: system, output_modalities: ['audio'], max_output_tokens: +(env.MAX_TOKENS || 300),
+function realtimeSitzung(env, system, modell, azure) {
+  const s = { type: 'realtime', instructions: system, output_modalities: ['audio'], max_output_tokens: +(env.MAX_TOKENS || 300),
     audio: { input: { format: { type: 'audio/pcm', rate: 24000 }, transcription: { model: env.TRANSKRIPTION || 'gpt-4o-mini-transcribe' }, turn_detection: null },
              output: { format: { type: 'audio/pcm', rate: 24000 }, voice: env.STIMME_OPENAI || 'marin' } },
     tools: WERKZEUGE.map(w => ({ type: 'function', name: w.name, description: w.description, parameters: w.parameters })), tool_choice: 'auto' };
+  if (modell) s.model = modell; // bei Azure kommt das Deployment über die Adresse
+  return s;
 }
 
 const zaehler = new Map(), pruefZaehler = new Map();
@@ -137,18 +139,21 @@ async function relay(req, env, ctx) {
   const [client, server] = Object.values(new WebSocketPair()); server.accept();
   const st = { start: Date.now(), einSek: 0, ausSek: 0, tok: { tokEinA: 0, tokEinT: 0, tokAusA: 0, tokAusT: 0, tokCache: 0 }, gruss: false, zu: false };
   const maxMs = Math.min(rest * 1000, (+(env.MAX_MIN_GESPRAECH || 8)) * 60e3);
-  az.send(JSON.stringify({ type: 'session.update', session: realtimeSitzung(env, t.system, env.AZURE_DEPLOYMENT) }));
+  az.send(JSON.stringify({ type: 'session.update', session: realtimeSitzung(env, t.system, null, true) }));
+  st.warte = []; st.bereit = false; // App-Nachrichten erst weiterleiten, wenn Azure die Kinder-Sitzung bestätigt hat
   const schliessen = async grund => { if (st.zu) return; st.zu = true; clearTimeout(st.uhr);
     try { server.send(JSON.stringify({ type: 'myna.ende', grund })); } catch (e) {} try { server.close(1000, grund); } catch (e) {} try { az.close(1000, grund); } catch (e) {}
     await verbuchen(env, t.kind, { sekunden: (Date.now() - st.start) / 1000, ein: st.einSek, aus: st.ausSek, ...st.tok, gespraech: true }); };
   st.uhr = setTimeout(() => ctx.waitUntil(schliessen('limit')), maxMs);
-  server.addEventListener('message', ev => { let m; try { m = JSON.parse(ev.data); } catch (e) { return; } const f = appNachrichtFiltern(m, st); if (f) try { az.send(JSON.stringify(f)); } catch (e) {} });
+  server.addEventListener('message', ev => { let m; try { m = JSON.parse(ev.data); } catch (e) { return; } const f = appNachrichtFiltern(m, st); if (!f) return; if (!st.bereit) { if (st.warte.length < 200) st.warte.push(f); return; } try { az.send(JSON.stringify(f)); } catch (e) {} });
   az.addEventListener('message', ev => { const d = typeof ev.data === 'string' ? ev.data : ''; let m = null; try { m = JSON.parse(d); } catch (e) {}
     if (m && m.type === 'response.output_audio.delta' && m.delta) st.ausSek += m.delta.length * 3 / 4 / 48000;
     if (m && m.type === 'response.done') { const u = (m.response || {}).usage || {}, it = u.input_token_details || {}, ot = u.output_token_details || {};
       st.tok.tokEinA += +it.audio_tokens || 0; st.tok.tokEinT += Math.max(0, (+u.input_tokens || 0) - (+it.audio_tokens || 0)); st.tok.tokCache += +it.cached_tokens || 0;
       st.tok.tokAusA += +ot.audio_tokens || 0; st.tok.tokAusT += Math.max(0, (+u.output_tokens || 0) - (+ot.audio_tokens || 0)); }
-    if (m && (m.type === 'session.update' || m.type === 'session.updated') ) { /* nur Bestätigung weitergeben */ }
+    if (m && m.type === 'session.updated' && !st.bereit) { st.bereit = true; try { server.send(JSON.stringify({ type: 'myna.bereit' })); } catch (e) {} st.warte.splice(0).forEach(f => { try { az.send(JSON.stringify(f)); } catch (e) {} }); return; }
+    if (m && m.type === 'session.created') return; // «bereit» meldet erst session.updated (mit Kinder-Systemtext)
+    if (m && m.type === 'error' && !st.bereit) { ctx.waitUntil(schliessen('sitzung')); return; } // Kinder-Sitzung nicht übernommen → nie ohne Systemtext weiter
     try { server.send(d); } catch (e) {} });
   const zu = () => ctx.waitUntil(schliessen('verbindung'));
   server.addEventListener('close', zu); server.addEventListener('error', zu); az.addEventListener('close', zu); az.addEventListener('error', zu);
@@ -182,7 +187,8 @@ export default {
     if (z.length >= 40) return json({ fehler: 'zu_viele' }, 429); z.push(jetzt); zaehler.set(ip, z);
     let b = {}; try { b = JSON.parse((await req.text()).slice(0, 2000)); } catch (e) {}
     const appSprache = SPRACHEN[b.sprache] ? b.sprache : 'de', frei = b.frei === true, lern = frei && SPRACHEN[b.lern] ? b.lern : null;
-    const kind = kennung(b.kind), limitMin = Math.min(Math.max(0, +b.limitMin || 30), +(env.MAX_MIN_TAG || 60));
+    const kind = kennung(b.kind), limitMin = Math.min(Math.max(0, b.limitMin == null || b.limitMin === '' || isNaN(+b.limitMin) ? 30 : +b.limitMin), +(env.MAX_MIN_TAG || 60));
+    if (limitMin <= 0) return json({ fehler: 'limit', minuten: 0 }, 429);
     const schon = await heuteSek(env, kind); if (kind && env.VERBRAUCH && schon >= limitMin * 60) return json({ fehler: 'limit', minuten: Math.round(schon / 60) }, 429);
     const system = systemText(appSprache, lern, frei);
 
@@ -197,7 +203,7 @@ export default {
       const modell = env.MODELL_OPENAI || 'gpt-realtime-mini';
       const r = await fetch('https://api.openai.com/v1/realtime/client_secrets', { method: 'POST',
         headers: { 'content-type': 'application/json', authorization: 'Bearer ' + env.OPENAI_API_KEY, 'OpenAI-Safety-Identifier': await sha(kind || ip) },
-        body: JSON.stringify({ expires_after: { anchor: 'created_at', seconds: 600 }, session: realtimeSitzung(env, system, modell) }) });
+        body: JSON.stringify({ expires_after: { anchor: 'created_at', seconds: 600 }, session: realtimeSitzung(env, system, modell, false) }) });
       if (!r.ok) return json({ fehler: 'openai', status: r.status }, 502);
       const t = await r.json(); return json({ ticket: t.value, anbieter, modell, moderation: true, sprache: appSprache, lern });
     }

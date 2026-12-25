@@ -1,6 +1,6 @@
 {
- "_info": "Freies Myna-Gespräch (Google Gemini Live über den Myna-Vermittler, siehe tools/myna-vermittler/LIESMICH.md). vermittler leer = aus. inApp=false schaltet die KI in der Store-App ganz ab (nur Web). Die Store-App nutzt die KI nur, wenn der Vermittler 'bezahlt' meldet. vadMin = Mindest-Lautstärke für «Kind spricht» (0–1), vadNachMs = so lange wird nach dem Sprechen noch gesendet. Tageslimit: Eltern-Schalter (Standard 30 Min.). Anbieter: Store = Azure OpenAI (EU) über den Myna-Vermittler; Gemini nur Web-Test. Filter enthält auch Begleiter-/Bindungs-Sätze (Myna ist Lernhelferin, kein Freund).",
- "vermittler": "",
+ "_info": "Freies Myna-Gespräch (LIVE) über den Myna-Vermittler (Cloudflare Worker, tools/myna-vermittler/LIESMICH.md). Store-Version: Microsoft Azure OpenAI gpt-realtime-mini in der EU (Schweden), Verbindung über das Relay des Vermittlers (Schlüssel und Kinder-Sitzung nur im Worker). Gemini nur Web-Test zuhause, nie in der App. vermittler leer = aus. inApp=false schaltet die KI in der Store-App ganz ab (nur Web). vadMin = Mindest-Lautstärke für «Kind spricht» (0–1), vadNachMs = so lange wird nach dem Sprechen noch gesendet. Tageslimit: Eltern-Schalter (Standard 30 Min.), Obergrenze im Worker (MAX_MIN_TAG). Filter enthält auch Begleiter-/Bindungs-Sätze (Myna ist Lernhelferin, kein Freund).",
+ "vermittler": "https://myna.amjadm82.workers.dev",
  "inApp": true,
  "maxMinuten": 8,
  "stilleSekunden": 25,

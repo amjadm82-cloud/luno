@@ -12,7 +12,7 @@ module.exports=async H=>{ const p=H.p1, R={}, w=ms=>p.waitForTimeout(ms); const 
  await p.evaluate(()=>{ setInterval(()=>document.querySelectorAll('.mf-ov').forEach(e=>e.remove()),300); localStorage.setItem('luno.ki.an','1'); localStorage.setItem('luno.ki.limit','30'); MynaLive._setzeZeit(0);
   window.__spricht=false; window.__mynaMikro=n=>{ const a=new Float32Array(n); if(window.__spricht) for(let i=0;i<n;i++) a[i]=Math.sin(i/9)*.2; return a; };
   window.__wsAll=[];
-  window.__MynaWS=class{ constructor(u,pr){ this.url=u; this.pr=pr; this.readyState=0; window.__ws=this; window.__wsAll.push(this); this.sent=[]; setTimeout(()=>{ this.readyState=1; this.onopen&&this.onopen(); this.recv({type:'session.created',session:{}}); },50); }
+  window.__MynaWS=class{ constructor(u,pr){ this.url=u; this.pr=pr; this.readyState=0; window.__ws=this; window.__wsAll.push(this); this.sent=[]; setTimeout(()=>{ this.readyState=1; this.onopen&&this.onopen(); this.recv({type:'session.created',session:{}}); if(/\/live\?/.test(u)) this.recv({type:'myna.bereit'}); },50); }
     send(d){ const m=JSON.parse(d); this.sent.push(m); if(m.type==='response.create'&&!this.ersteAntwort){ this.ersteAntwort=1; this.antwort('Was willst du?'); } }
     recv(o){ this.onmessage&&this.onmessage({data:JSON.stringify(o)}); }
     antwort(text,{kind,spaet}={}){ const pcm=new Int16Array(12000); const a=new Uint8Array(pcm.buffer); let s=''; for(let i=0;i<a.length;i++) s+=String.fromCharCode(a[i]); const ton=btoa(s);
