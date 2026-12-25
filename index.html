@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="de">
 <head>
-<meta name="myna-version" content="1.0.2 · Stand 25.12.2026 12:36" data-stand="202612251236">
+<meta name="myna-version" content="1.0.2 · Stand 25.12.2026 12:44" data-stand="202612251244">
 <script>/* Neuer Stand auf dem Server? Dann Zwischenspeicher erneuern und einmal neu laden (nur Web, nicht in der App) */(function(){ try{ if(window.MYNA_STORE||location.protocol==="file:") return; var m=document.querySelector('meta[name="myna-version"]'), have=m&&m.getAttribute("data-stand"), b=/\/2\/?$/.test(location.pathname)?"../":"";
   fetch(b+"version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){ return r.ok?r.json():null; }).then(function(v){ if(!v||!have||!(v.stand>have)) return; var k="myna.reload."+v.stand; if(sessionStorage.getItem(k)) return; sessionStorage.setItem(k,"1");
     Promise.all([location.pathname,b+"index.html"].map(function(x){ return fetch(x,{cache:"reload"}).catch(function(){}); })).then(function(){ location.reload(); }); }).catch(function(){}); }catch(e){} })();</script>
@@ -224,7 +224,8 @@ dialog p{margin:0 0 12px;color:#5a5296}
  #rg .rg-left .rg-bars i{width:80px}#rg .rg-left .rg-hearts{max-width:150px}
 }
 #rg .rg-mini{position:absolute;left:calc(28px + 8px);bottom:210px;width:110px;height:110px;border-radius:50%;pointer-events:none;box-shadow:0 4px 0 #0004}
-@media (max-width:700px){ #rg .rg-mini{width:92px;height:92px;bottom:auto;top:auto;left:auto;right:10px;bottom:300px} }
+@media (max-width:700px){ #rg .rg-mini{width:84px;height:84px;top:auto;right:auto;left:12px;bottom:205px} }
+@media (max-width:420px){ #rg .rg-joy{width:124px;height:124px;left:16px;bottom:18px} #rg .rg-mini{bottom:160px;width:76px;height:76px} #rg .rg-btns{transform:scale(.86);transform-origin:right bottom} }
 @media (max-height:520px){ #rg .rg-mini{width:74px;height:74px;left:178px;right:auto;top:auto;bottom:12px} }
 #rg .rg-banner{top:58%;font-size:clamp(1rem,3vw,1.7rem);padding:10px 18px;max-width:min(86vw,560px)}
 #rg .rg-left .rg-taler{font-size:.95rem;padding:2px 9px;border-width:2px;max-width:200px;line-height:1.15}
@@ -423,10 +424,10 @@ dialog p{margin:0 0 12px;color:#5a5296}
   </form>
 </dialog>
 
-<script src="js/native.js?v=202612251236"></script>
-<script src="i18n/i18n.js?v=202612251236"></script>
-<script src="js/lernplan.js?v=202612251236"></script><script src="js/laute.js?v=202612251236"></script><script src="js/pruef.js?v=202612251236"></script><script src="js/hund-real.js?v=202612251236"></script><script src="js/figur.js?v=202612251236"></script><script src="js/rennen.js?v=202612251236"></script><script src="js/laeufer.js?v=202612251236"></script>
-<script src="js/mundbild.js?v=202612251236"></script><script src="js/wunsch.js?v=202612251236"></script><script src="js/gespraech.js?v=202612251236"></script><script src="js/myna-gemini.js?v=202612251236"></script><script src="js/myna-live.js?v=202612251236"></script><script src="js/gegenden.js?v=202612251236"></script><script src="js/welt2.js?v=202612251236"></script><script src="js/pokale.js?v=202612251236"></script><script src="js/skate-real.js?v=202612251236"></script><script src="js/skate.js?v=202612251236"></script>
+<script src="js/native.js?v=202612251244"></script>
+<script src="i18n/i18n.js?v=202612251244"></script>
+<script src="js/lernplan.js?v=202612251244"></script><script src="js/laute.js?v=202612251244"></script><script src="js/pruef.js?v=202612251244"></script><script src="js/hund-real.js?v=202612251244"></script><script src="js/figur.js?v=202612251244"></script><script src="js/rennen.js?v=202612251244"></script><script src="js/laeufer.js?v=202612251244"></script>
+<script src="js/mundbild.js?v=202612251244"></script><script src="js/wunsch.js?v=202612251244"></script><script src="js/gespraech.js?v=202612251244"></script><script src="js/myna-gemini.js?v=202612251244"></script><script src="js/myna-live.js?v=202612251244"></script><script src="js/gegenden.js?v=202612251244"></script><script src="js/welt2.js?v=202612251244"></script><script src="js/pokale.js?v=202612251244"></script><script src="js/skate-real.js?v=202612251244"></script><script src="js/skate.js?v=202612251244"></script>
 <script>
 (async () => { await I18N.ready; const WL=window.WL, T=I18N.t, LANG=I18N.lang, GC=window.MYNA_GAME||{}, TAL=Object.assign({wortGesprochen:5,satzGesprochen:15,alphabetFertig:15,wortBaum:20},GC.taler||{});
   const $ = s => document.querySelector(s);
@@ -553,7 +554,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
   function sayChunk(text, rate){ text=clean(text); if(!text) return; sq.push({text, audio:getAudio(text, rate)}); if(!sqRunning) runQueue(speechGen); }
   async function runQueue(gen){ sqRunning=true;
     while(sq.length && gen===speechGen){ const it=sq.shift(); const blob=await it.audio; if(gen!==speechGen) break;
-      try{ it.onstart?.(); }catch{} if(Array.isArray(blob)){ for(const b of blob){ if(gen!==speechGen) break; if(b&&b.tts){ if(!STORE) await speakBrowser(b.tts); /* App: einzelne fehlende Wörter auslassen statt Gerätestimme (sonst übernimmt sie die Audio-Session) */ } else await playBlob(b); } } else if(blob) await playBlob(blob); else await speakBrowser(it.text); try{ it.onend?.(); }catch{}
+      try{ it.onstart?.(); }catch{} if(Array.isArray(blob)){ for(const b of blob){ if(gen!==speechGen) break; if(b&&b.tts){ if(!STORE||anorm(b.tts)===anorm(cfg.name||"")) await speakBrowser(b.tts); /* Vorname des Kindes: Gerätestimme ok (Fallback über WebAudio schützt die Myna-Stimme) */ /* App: einzelne fehlende Wörter auslassen statt Gerätestimme (sonst übernimmt sie die Audio-Session) */ } else await playBlob(b); } } else if(blob) await playBlob(blob); else await speakBrowser(it.text); try{ it.onend?.(); }catch{}
       if(it.pause && gen===speechGen) await new Promise(r=>setTimeout(r,it.pause)); }
     sqRunning=false; if(!sq.length){ const w=sqWaiters; sqWaiters=[]; w.forEach(f=>f()); } }
   function speechDone(){ return (!sqRunning && !sq.length) ? Promise.resolve() : new Promise(r=>sqWaiters.push(r)); }
@@ -3277,7 +3278,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
       if(NET.role==="client"){ // Monster/Riese weich bewegen
         for(const m of S.monsters){ if(!m.tgt) continue; const p=m.g.position, k=Math.min(1,dt*10); p.x+=(m.tgt[0]-p.x)*k; p.y+=(m.tgt[1]-p.y)*k; p.z+=(m.tgt[2]-p.z)*k; m.g.rotation.y=m.tgt[3]; animThief(m,dt); }
         if(cGolem&&cGolem.tgt){ const g=cGolem.g.position; g.x+=(cGolem.tgt[0]-g.x)*Math.min(1,dt*10); g.z+=(cGolem.tgt[1]-g.z)*Math.min(1,dt*10); cGolem.g.rotation.y=cGolem.tgt[2]; } } }
-    S.net=NET; S.player=player; S.dbg={trees,treeSolid,siteSolid,carBlock,unstuck,freeAt,camera,scene,renderer,other:()=>other,spawnLetter}; S.setPhase=setPhase; S.resetMove=resetMove; S.superJump=superJump; S.jumpNow=()=>jump(); S.exitCarDbg=()=>exitCar(true); S.wishEarn=wishEarn; S.wishGrant=wishGrant; S.wishShop=wishShop; S.hurt=hurt; S.revive=revive; S.enterCar=enterCar; S.addCarDbg=(k,id,x,z,h)=>{ const c=addCar(k,id,x,z,h); carMesh(c,0); return c; }; S.updateChunks=updateChunks; S.sentOk=sentOk; S.levelUp=levelUp; S.castleUI=castleUI; S.shopUI=shopUI; S.addCarDbg=(k,x,z)=>{ const c=addCar(k,'dbg-'+k,x,z,0); carMesh(c,0); return c; }; S.VEH=VEH; S.wishEarn=wishEarn; S.wishHUD=wishHUD; S.eat=eat; S.SWEETS=SWEETS; S.buyCar=buyCar; S.feed=feed; S.earnTaler=earnTaler; S.spendTaler=spendTaler; S.spawnSign=spawnSign; S.onRoad=onRoad; S.isRoadCell=isRoadCell; S.SITES=SITES; S.spawnLetter=spawnLetter; S.chunks=chunks; S.exitCar=exitCar; S.nearCar=nearCar; S.addCar=addCar; S.carFree=carFree; S.askRound=askRound; S.addBonus=addBonus; S.shopUI=shopUI; S.help=help; S.talkOk=talkOk; S.micHelp=micHelp; S.setMic=setMic; S.talk=null; S.tapWorld=tapWorld; S.tryPlace=tryPlace; S.PLAN=PLAN; window.__rg=S;
+    S.net=NET; S.player=player; S.dbg={dog,trees,treeSolid,siteSolid,carBlock,unstuck,freeAt,camera,scene,renderer,other:()=>other,spawnLetter}; S.setPhase=setPhase; S.resetMove=resetMove; S.superJump=superJump; S.jumpNow=()=>jump(); S.exitCarDbg=()=>exitCar(true); S.wishEarn=wishEarn; S.wishGrant=wishGrant; S.wishShop=wishShop; S.hurt=hurt; S.revive=revive; S.enterCar=enterCar; S.addCarDbg=(k,id,x,z,h)=>{ const c=addCar(k,id,x,z,h); carMesh(c,0); return c; }; S.updateChunks=updateChunks; S.sentOk=sentOk; S.levelUp=levelUp; S.castleUI=castleUI; S.shopUI=shopUI; S.addCarDbg=(k,x,z)=>{ const c=addCar(k,'dbg-'+k,x,z,0); carMesh(c,0); return c; }; S.VEH=VEH; S.wishEarn=wishEarn; S.wishHUD=wishHUD; S.eat=eat; S.SWEETS=SWEETS; S.buyCar=buyCar; S.feed=feed; S.earnTaler=earnTaler; S.spendTaler=spendTaler; S.spawnSign=spawnSign; S.onRoad=onRoad; S.isRoadCell=isRoadCell; S.SITES=SITES; S.spawnLetter=spawnLetter; S.chunks=chunks; S.exitCar=exitCar; S.nearCar=nearCar; S.addCar=addCar; S.carFree=carFree; S.askRound=askRound; S.addBonus=addBonus; S.shopUI=shopUI; S.help=help; S.talkOk=talkOk; S.micHelp=micHelp; S.setMic=setMic; S.talk=null; S.tapWorld=tapWorld; S.tryPlace=tryPlace; S.PLAN=PLAN; window.__rg=S;
     try{ const tmp=Object.keys(mk).map(k=>{ const m=mk[k](); m.g.position.set(0,-40,0); scene.add(m.g); return m.g; }); const vis=[]; for(const gh of ghosts.values()) if(!gh.visible){ gh.visible=true; vis.push(gh); }
       renderer.compile(scene,camera); tmp.forEach(dropObj); vis.forEach(gh=>gh.visible=false); }catch(e){}
     S.owned.filter(t=>VEH[t]).forEach((t,i)=>{ const c=addCar(t,"own"+MYK+"-"+t,12+Math.floor(i/4)*5,6-(i%4)*5,0); carSafe(c,c.x,c.z); carMesh(c,0); });
@@ -3487,7 +3488,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
     b.onclick=()=>{ b.remove(); startRyan(); }; document.body.append(b); }
 })();
 </script>
-<script src="js/family.js?v=202612251236"></script><script src="js/meinefigur.js?v=202612251236"></script>
+<script src="js/family.js?v=202612251244"></script><script src="js/meinefigur.js?v=202612251244"></script>
 
 </body>
 </html>

@@ -21,6 +21,7 @@ on:
         default: draft
 permissions:
   contents: write
+  issues: write
 concurrency: { group: release, cancel-in-progress: false }
 
 jobs:
@@ -32,6 +33,9 @@ jobs:
       build: ${{ steps.v.outputs.build }}
       last_tag: ${{ steps.v.outputs.last_tag }}
       site_changed: ${{ steps.v.outputs.site_changed }}
+      store_texte: ${{ steps.v.outputs.store_texte }}
+      store_bilder: ${{ steps.v.outputs.store_bilder }}
+      store_grafik: ${{ steps.v.outputs.store_grafik }}
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
@@ -50,10 +54,42 @@ jobs:
           RUN=${{ github.run_number }}; MINB=8; B=$(( RUN > MINB ? RUN : MINB )); echo "build=$B" >> $GITHUB_OUTPUT
           echo "version=$V" >> $GITHUB_OUTPUT; echo "last_tag=$LAST" >> $GITHUB_OUTPUT
           if [ -z "$LAST" ] || ! git diff --quiet "$LAST" HEAD -- site-upload; then echo "site_changed=true" >> $GITHUB_OUTPUT; else echo "site_changed=false" >> $GITHUB_OUTPUT; fi
+          # Store-Einträge nur hochladen, was sich seit dem letzten Release geändert hat (Texte / Screenshots / Feature-Grafik+Icon)
+          ch(){ if [ -z "$LAST" ] || ! git diff --quiet "$LAST" HEAD -- "$@"; then echo true; else echo false; fi; }
+          echo "store_texte=$(ch store/store-texte.md)" >> $GITHUB_OUTPUT; echo "store_bilder=$(ch store/screenshots)" >> $GITHUB_OUTPUT; echo "store_grafik=$(ch store/feature-graphic-de.png store/feature-graphic-en.png store/icons/play-icon-512.png)" >> $GITHUB_OUTPUT
           echo "Version $V · Build $B · letzter Tag: ${LAST:-keiner}"
 
-  ios:
+  spieltest:
+    # Automatischer Spiel-Test (spielt wie ein Kind auf iPhone, iPhone SE, iPad, Android-Handy/-Tablet). Fehler → kein Build/Release.
     needs: prepare
+    runs-on: ubuntu-latest
+    outputs:
+      status: ${{ steps.t.outputs.status }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Test-Werkzeuge
+        working-directory: tools/tests
+        run: |
+          npm i -g playwright@1 >/dev/null && npx -y playwright install --with-deps chromium >/dev/null
+          (mkdir -p three && cd three && npm init -y >/dev/null && npm i three@0.128.0 --silent)
+          (mkdir -p peer && cd peer && npm init -y >/dev/null && npm i peer@1 --silent)
+      - id: t
+        name: Spielen und prüfen
+        working-directory: tools/tests
+        run: |
+          (cd ../.. && python3 -m http.server 8805 --bind 127.0.0.1 >/dev/null 2>&1 &)
+          node mockfb_srv.js >/dev/null 2>&1 & NODE_PATH=$PWD/peer/node_modules node peer-srv.js >/dev/null 2>&1 &
+          sleep 2
+          if NODE_PATH=$(npm root -g) node spieltest.js $RUNNER_TEMP/spieltest; then echo "status=✅ sauber" >> $GITHUB_OUTPUT; else echo "status=❌ Fehler gefunden" >> $GITHUB_OUTPUT; R=1; fi
+          cat $RUNNER_TEMP/spieltest/bericht.md >> $GITHUB_STEP_SUMMARY; exit ${R:-0}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "Spieltest-${{ needs.prepare.outputs.version }}", path: "${{ runner.temp }}/spieltest" }
+
+  ios:
+    needs: [prepare, spieltest]
     runs-on: macos-latest
     outputs:
       status: ${{ steps.up.outputs.status }}
@@ -109,8 +145,9 @@ jobs:
           xcodebuild -exportArchive -archivePath $RUNNER_TEMP/App.xcarchive -exportOptionsPlist $RUNNER_TEMP/export.plist -exportPath $RUNNER_TEMP/out $AUTH | tail -20
           ls $RUNNER_TEMP/out
       - id: up
-        name: Upload zu TestFlight (mit «Was ist neu»)
+        name: Upload zu TestFlight (mit «Was ist neu», Gruppe «Familie»)
         env:
+          TF_GRUPPE: ${{ vars.TESTFLIGHT_GRUPPE || 'Familie' }}
           ASC_KEY: ${{ secrets.ASC_API_KEY_P8 }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER: ${{ secrets.ASC_ISSUER_ID }}
@@ -127,14 +164,16 @@ jobs:
                 "en-US" => { whats_new: File.read(ENV["GITHUB_WORKSPACE"] + "/store/whats-new-en.txt") }
               },
               skip_waiting_for_build_processing: false,
-              distribute_external: false
+              distribute_external: false,
+              groups: [ENV["TF_GRUPPE"] || "Familie"],
+              notify_external_testers: false
             )
           end
           RUBY
           cd $RUNNER_TEMP/fl && if fastlane tf; then echo "status=ok – Build $BUILD in TestFlight" >> $GITHUB_OUTPUT; else echo "status=FEHLER" >> $GITHUB_OUTPUT; exit 1; fi
 
   android:
-    needs: prepare
+    needs: [prepare, spieltest]
     runs-on: ubuntu-latest
     outputs:
       status: ${{ steps.st.outputs.status }}
@@ -233,8 +272,103 @@ jobs:
           cd $RUNNER_TEMP/site && git config user.name "MynaLingua Release" && git config user.email "release@mynalingua.com"
           git add -A && if git diff --cached --quiet; then echo "status=keine Änderung" >> $GITHUB_OUTPUT; else git commit -qm "Webseite aus Release v${{ needs.prepare.outputs.version }}" && git push -q && echo "status=ok – aktualisiert" >> $GITHUB_OUTPUT; fi
 
+  stores:
+    # Store-Einträge vorbereiten – NIE einreichen/veröffentlichen (das macht Amjad):
+    #  Apple: App-Store-Version $VERSION anlegen bzw. offene Version umbenennen, Build eintragen, «Was ist neu», geänderte Texte/Screenshots.
+    #  Google: Produktions-Release als ENTWURF mit dem neuen AAB + Versionshinweise; geänderte Texte/Bilder. Datensicherheit, Zielgruppe,
+    #  Kategorie, Altersfreigabe, KI-Kennzeichnung bleiben unberührt (werden nie hochgeladen). Feature-Grafik/Icon nur, wenn geändert.
+    needs: [prepare, ios, android]
+    if: always() && needs.prepare.result == 'success'
+    runs-on: ubuntu-latest
+    outputs:
+      apple: ${{ steps.apple.outputs.status }}
+      google: ${{ steps.google.outputs.status }}
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+      BUILD: ${{ needs.prepare.outputs.build }}
+      HAS_ASC: ${{ secrets.ASC_API_KEY_P8 != '' && secrets.ASC_KEY_ID != '' && secrets.ASC_ISSUER_ID != '' }}
+      HAS_PLAY: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: ruby/setup-ruby@v1
+        with: { ruby-version: "3.3" }
+      - run: gem install fastlane -N --quiet
+      - name: Metadaten erzeugen
+        run: |
+          F=""; [ "${{ needs.prepare.outputs.store_texte }}" = "true" ] && F="$F --texte"; [ "${{ needs.prepare.outputs.store_bilder }}" = "true" ] && F="$F --bilder"; [ "${{ needs.prepare.outputs.store_grafik }}" = "true" ] && F="$F --grafik"
+          echo "Hochladen: «Was ist neu»$F"; node tools/store/metadata.mjs "$BUILD" "$RUNNER_TEMP/meta" $F
+      - id: apple
+        name: Apple – Version anlegen, Build eintragen (ohne Einreichen)
+        continue-on-error: true
+        env:
+          ASC_KEY: ${{ secrets.ASC_API_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+          IOS_OK: ${{ needs.ios.result }}
+        run: |
+          if [ "$HAS_ASC" != "true" ]; then echo "status=übersprungen (Secrets fehlen)" >> $GITHUB_OUTPUT; exit 0; fi
+          if [ "$IOS_OK" != "success" ]; then echo "status=übersprungen (iOS-Build fehlgeschlagen)" >> $GITHUB_OUTPUT; exit 0; fi
+          node -e '
+            let k=(process.env.ASC_KEY||"").trim().replace(/\\n/g,"\n").replace(/\r/g,"");
+            if(!/BEGIN PRIVATE KEY/.test(k)){ try{ const d=Buffer.from(k.replace(/\s+/g,""),"base64").toString("utf8"); if(/BEGIN PRIVATE KEY/.test(d)) k=d.trim(); }catch(e){} }
+            const body=k.replace(/-----(BEGIN|END) PRIVATE KEY-----/g,"").replace(/\s+/g,"");
+            const pem="-----BEGIN PRIVATE KEY-----\n"+body.match(/.{1,64}/g).join("\n")+"\n-----END PRIVATE KEY-----\n";
+            require("fs").writeFileSync(process.env.RUNNER_TEMP+"/asc.json",JSON.stringify({key_id:process.env.ASC_KEY_ID,issuer_id:process.env.ASC_ISSUER,key:pem,in_house:false}));'
+          mkdir -p $RUNNER_TEMP/fa/fastlane && cat > $RUNNER_TEMP/fa/fastlane/Fastfile <<'RUBY'
+          lane :store do
+            m = ENV["RUNNER_TEMP"] + "/meta"
+            deliver(
+              api_key_path: ENV["RUNNER_TEMP"] + "/asc.json",
+              app_identifier: "com.medisonia.mynalingua",
+              app_version: ENV["VERSION"],
+              build_number: ENV["BUILD"],
+              skip_binary_upload: true,
+              metadata_path: m + "/ios",
+              screenshots_path: m + "/screenshots",
+              skip_screenshots: !File.directory?(m + "/screenshots"),
+              overwrite_screenshots: true,
+              skip_app_version_update: false,
+              submit_for_review: false,
+              automatic_release: false,
+              force: true,
+              run_precheck_before_submit: false,
+              precheck_include_in_app_purchases: false,
+              ignore_language_directory_validation: true
+            )
+          end
+          RUBY
+          cd $RUNNER_TEMP/fa && if fastlane store 2>&1 | tee $RUNNER_TEMP/apple.log; test ${PIPESTATUS[0]} -eq 0; then echo "status=ok – Version $VERSION mit Build $BUILD vorbereitet (nicht eingereicht)" >> $GITHUB_OUTPUT
+          elif grep -qiE "cannot create a new version|another version|in review|waiting for review|not editable|ENTITY_ERROR.ATTRIBUTE.INVALID" $RUNNER_TEMP/apple.log; then echo "status=wartet – eine frühere Version ist noch in der Prüfung; Build $BUILD liegt in TestFlight. Beim nächsten Lauf (oder nach dem Entscheid) wird $VERSION angelegt." >> $GITHUB_OUTPUT
+          else echo "status=FEHLER – siehe Protokoll «Apple»" >> $GITHUB_OUTPUT; exit 1; fi
+      - id: google
+        name: Google – Produktions-Release als Entwurf + geänderte Texte/Bilder (ohne Veröffentlichen)
+        continue-on-error: true
+        env:
+          PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          AND_OK: ${{ needs.android.result }}
+        run: |
+          if [ "$HAS_PLAY" != "true" ]; then echo "status=übersprungen (Secret fehlt)" >> $GITHUB_OUTPUT; exit 0; fi
+          if [ "$AND_OK" != "success" ]; then echo "status=übersprungen (Android-Build fehlgeschlagen)" >> $GITHUB_OUTPUT; exit 0; fi
+          printf '%s' "$PLAY_JSON" > $RUNNER_TEMP/play.json
+          M=$RUNNER_TEMP/meta/android; TXT=true; IMG=true; SHOT=true
+          [ -f "$M/de-DE/title.txt" ] && TXT=false; ls $M/*/images/featureGraphic.png >/dev/null 2>&1 && IMG=false; ls -d $M/*/images/phoneScreenshots >/dev/null 2>&1 && SHOT=false
+          mkdir -p $RUNNER_TEMP/fg/fastlane && cat > $RUNNER_TEMP/fg/fastlane/Fastfile <<RUBY
+          lane :store do
+            supply(json_key: "$RUNNER_TEMP/play.json", package_name: "com.medisonia.mynalingua", metadata_path: "$M",
+              track: "internal", track_promote_to: "production", version_code: $BUILD, release_status: "draft",
+              skip_upload_aab: true, skip_upload_apk: true, skip_upload_changelogs: false,
+              skip_upload_metadata: $TXT, skip_upload_images: $IMG, skip_upload_screenshots: $SHOT,
+              changes_not_sent_for_review: true)
+          end
+          RUBY
+          cd $RUNNER_TEMP/fg && if fastlane store 2>&1 | tee $RUNNER_TEMP/google.log; test ${PIPESTATUS[0]} -eq 0; then echo "status=ok – Produktions-Entwurf $VERSION ($BUILD) vorbereitet (nicht veröffentlicht)" >> $GITHUB_OUTPUT
+          else echo "status=FEHLER – siehe Protokoll «Google»" >> $GITHUB_OUTPUT; exit 1; fi
+          rm -f $RUNNER_TEMP/play.json
+
   finish:
-    needs: [prepare, ios, android, website]
+    needs: [prepare, spieltest, ios, android, website, stores]
     if: always() && needs.prepare.result == 'success'
     runs-on: ubuntu-latest
     env:
@@ -270,12 +404,54 @@ jobs:
           {
             echo "## MynaLingua Release $VERSION"
             echo "| | |"; echo "|---|---|"
+            echo "| Spiel-Test | ${{ needs.spieltest.outputs.status || needs.spieltest.result }} |"
             echo "| Version | $VERSION |"
             echo "| Build-Nummer | $BUILD |"
             echo "| TestFlight | ${{ needs.ios.outputs.status || needs.ios.result }} |"
             echo "| Google Play | ${{ needs.android.outputs.status || needs.android.result }} |"
             echo "| Webseite | ${{ needs.website.outputs.status || needs.website.result }} |"
+            echo "| Apple App-Store-Version | ${{ needs.stores.outputs.apple || needs.stores.result }} |"
+            echo "| Google Produktion | ${{ needs.stores.outputs.google || needs.stores.result }} |"
             echo "| Tag | $( [ '${{ needs.ios.result }}' = success ] && [ '${{ needs.android.result }}' = success ] && echo "v$VERSION" || echo 'nicht gesetzt (Build fehlgeschlagen)') |"
             echo
-            echo "Danach: App Store Connect → Version $VERSION → Build $BUILD wählen → «Zur Prüfung einreichen». Play Console → Interner Test → «Release überprüfen» (bei draft) → Produktion. Siehe store/RELEASE.md."
+            echo "Einreichen (macht Amjad): App Store Connect → «Zur Prüfung hinzufügen» · Play Console → Produktion → «Änderungen zur Überprüfung senden»."
           } | tee -a $GITHUB_STEP_SUMMARY
+      - name: Mail-Text
+        if: always()
+        id: mail
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          RUN="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          {
+            echo "MynaLingua $VERSION (Build $BUILD) ist vorbereitet – bitte nur noch einreichen."
+            echo
+            echo "Spiel-Test: ${{ needs.spieltest.outputs.status || needs.spieltest.result }} (Bericht + Screenshots im Protokoll, Artefakt «Spieltest»)"
+            echo "TestFlight: ${{ needs.ios.outputs.status || needs.ios.result }}"
+            echo "Google Play intern: ${{ needs.android.outputs.status || needs.android.result }}"
+            echo "Apple App-Store-Version: ${{ needs.stores.outputs.apple || needs.stores.result }}"
+            echo "Google Produktion (Entwurf): ${{ needs.stores.outputs.google || needs.stores.result }}"
+            echo
+            echo "Was ist neu:"; cat store/whats-new-de.txt
+            echo
+            echo "Einreichen bei Apple: https://appstoreconnect.apple.com/apps/6840569119/distribution/ios/version/inflight"
+            echo "Einreichen bei Google: https://play.google.com/console/u/0/developers/5199589181515880895/app/4972000171287560825/tracks/production"
+            echo "Spiel-Test-Bericht und Protokoll: $RUN"
+          } > mail.txt; cat mail.txt
+      - name: Mail an Amjad (SMTP, falls eingerichtet)
+        if: always() && env.HAS_MAIL == 'true'
+        env: { HAS_MAIL: "${{ secrets.MAIL_PASSWORD != '' }}" }
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: ${{ secrets.MAIL_SERVER || 'smtp.gmail.com' }}
+          server_port: 465
+          secure: true
+          username: ${{ secrets.MAIL_USERNAME }}
+          password: ${{ secrets.MAIL_PASSWORD }}
+          from: MynaLingua Release <${{ secrets.MAIL_USERNAME }}>
+          to: amjadm82@gmail.com
+          subject: "MynaLingua ${{ env.VERSION }} (Build ${{ env.BUILD }}) – bereit zum Einreichen"
+          body: file://mail.txt
+      - name: Benachrichtigung über GitHub (ohne SMTP-Secret – GitHub schickt eine Mail an den Repo-Besitzer)
+        if: always() && env.HAS_MAIL != 'true'
+        env: { HAS_MAIL: "${{ secrets.MAIL_PASSWORD != '' }}", GH_TOKEN: "${{ github.token }}" }
+        run: gh issue create --title "MynaLingua $VERSION (Build $BUILD) – bereit zum Einreichen" --body-file mail.txt --assignee amjadm82-cloud || gh issue create --title "MynaLingua $VERSION (Build $BUILD) – bereit zum Einreichen" --body-file mail.txt || true

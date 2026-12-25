@@ -1,5 +1,39 @@
 {
  "_info": "Zusätzliche Myna-Sätze/Wörter für den Workflow «Audio» (Studio-Stimme), die im Code zusammengesetzt werden und sonst fehlen würden (z. B. Lese-Rallye: «Wo ist das M, wie Maus?»).",
- "de": ["wie", "Versuch es nochmal!", "Versuch es nochmal", "Für heute ist Schluss mit Plaudern, morgen wieder!", "Ich kann gerade nicht frei reden – frag mich etwas aus meiner Liste!", "Das klingt wichtig. Geh bitte jetzt zu Mama, Papa oder einem anderen Erwachsenen, dem du vertraust.", "Darüber reden wir lieber nicht. Wollen wir ein lustiges Wort lernen?", "Tschüss! Ruf mich, wenn du willst: sag einfach Myna!", "Los geht's!", "Was willst du?"],
- "en": ["like", "Try again!", "That's enough chatting for today – see you tomorrow!", "I can't talk freely right now – ask me something from my list!", "That sounds important. Please go to Mum or Dad or another grown-up you trust right now.", "Let's not talk about that. Shall we learn a funny word?", "Bye! Call me anytime: just say Myna!", "Let's go!", "What do you want?"]
+ "de": [
+  "wie",
+  "Versuch es nochmal!",
+  "Versuch es nochmal",
+  "Für heute ist Schluss mit Plaudern, morgen wieder!",
+  "Ich kann gerade nicht frei reden – frag mich etwas aus meiner Liste!",
+  "Das klingt wichtig. Geh bitte jetzt zu Mama, Papa oder einem anderen Erwachsenen, dem du vertraust.",
+  "Darüber reden wir lieber nicht. Wollen wir ein lustiges Wort lernen?",
+  "Tschüss! Ruf mich, wenn du willst: sag einfach Myna!",
+  "Los geht's!",
+  "Was willst du?",
+  "Buchstaben-Flug",
+  "Buchstaben-Karussell",
+  "Buchstaben-Rennen",
+  "Buchstabenflug",
+  "Buchstabenkarussell",
+  "Buchstabenrennen",
+  "Buchstaben",
+  "1",
+  "2",
+  "3"
+ ],
+ "en": [
+  "like",
+  "Try again!",
+  "That's enough chatting for today – see you tomorrow!",
+  "I can't talk freely right now – ask me something from my list!",
+  "That sounds important. Please go to Mum or Dad or another grown-up you trust right now.",
+  "Let's not talk about that. Shall we learn a funny word?",
+  "Bye! Call me anytime: just say Myna!",
+  "Let's go!",
+  "What do you want?",
+  "Letter Flight",
+  "Letter Carousel",
+  "Letter Race"
+ ]
 }
