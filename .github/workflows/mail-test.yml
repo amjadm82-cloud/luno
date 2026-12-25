@@ -1,0 +1,28 @@
+name: Mail-Test
+
+# Schickt eine Test-Mail mit denselben Einstellungen wie die Release-Meldung.
+on:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Test-Mail senden
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: ${{ secrets.MAIL_SERVER || 'smtp.gmail.com' }}
+          server_port: 465
+          secure: true
+          username: ${{ secrets.MAIL_USERNAME }}
+          password: ${{ secrets.MAIL_PASSWORD }}
+          from: MynaLingua Release <${{ secrets.MAIL_USERNAME }}>
+          to: amjadm82@gmail.com
+          subject: "MynaLingua – Test der Release-Mail"
+          body: |
+            Hallo Amjad,
+
+            das ist ein Test: Die Release-Mails von MynaLingua funktionieren.
+            Bei jeder neuen Version bekommst du ab jetzt hier eine Nachricht.
+
+            MynaLingua Release
