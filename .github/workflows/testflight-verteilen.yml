@@ -28,7 +28,7 @@ jobs:
             upload_to_testflight(
               api_key_path: ENV["RUNNER_TEMP"] + "/asc.json",
               app_identifier: "com.medisonia.mynalingua",
-              distribute_only: true,
+              distribute_only: true, app_platform: "ios",
               app_version: ENV["VERSION"], build_number: ENV["BUILD"],
               groups: [ENV["TF_GRUPPE"].to_s.empty? ? "Familie" : ENV["TF_GRUPPE"]],
               distribute_external: false, notify_external_testers: false,
