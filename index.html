@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="de">
 <head>
-<meta name="myna-version" content="1.0.4 · Stand 25.12.2026 19:03" data-stand="202612251903">
+<meta name="myna-version" content="1.0.4 · Stand 25.12.2026 20:29" data-stand="202612252029">
 <script>/* Neuer Stand auf dem Server? Dann Zwischenspeicher erneuern und einmal neu laden (nur Web, nicht in der App) */(function(){ try{ if(window.MYNA_STORE||location.protocol==="file:") return; var m=document.querySelector('meta[name="myna-version"]'), have=m&&m.getAttribute("data-stand"), b=/\/2\/?$/.test(location.pathname)?"../":"";
   fetch(b+"version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){ return r.ok?r.json():null; }).then(function(v){ if(!v||!have||!(v.stand>have)) return; var k="myna.reload."+v.stand; if(sessionStorage.getItem(k)) return; sessionStorage.setItem(k,"1");
     Promise.all([location.pathname,b+"index.html"].map(function(x){ return fetch(x,{cache:"reload"}).catch(function(){}); })).then(function(){ location.reload(); }); }).catch(function(){}); }catch(e){} })();</script>
@@ -425,10 +425,10 @@ dialog p{margin:0 0 12px;color:#5a5296}
   </form>
 </dialog>
 
-<script src="js/native.js?v=202612251903"></script>
-<script src="i18n/i18n.js?v=202612251903"></script>
-<script src="js/lernplan.js?v=202612251903"></script><script src="js/laute.js?v=202612251903"></script><script src="js/pruef.js?v=202612251903"></script><script src="js/hund-real.js?v=202612251903"></script><script src="js/figur.js?v=202612251903"></script><script src="js/modelle.js?v=202612251903"></script><script src="js/figur3d.js?v=202612251903"></script><script src="js/klang.js?v=202612251903"></script><script src="js/spass.js?v=202612251903"></script><script src="js/rennen.js?v=202612251903"></script><script src="js/laeufer.js?v=202612251903"></script>
-<script src="js/mundbild.js?v=202612251903"></script><script src="js/wunsch.js?v=202612251903"></script><script src="js/gespraech.js?v=202612251903"></script><script src="js/myna-gemini.js?v=202612251903"></script><script src="js/myna-live.js?v=202612251903"></script><script src="js/gegenden.js?v=202612251903"></script><script src="js/welt2.js?v=202612251903"></script><script src="js/pokale.js?v=202612251903"></script><script src="js/skate-real.js?v=202612251903"></script><script src="js/skate.js?v=202612251903"></script>
+<script src="js/native.js?v=202612252029"></script>
+<script src="i18n/i18n.js?v=202612252029"></script>
+<script src="js/lernplan.js?v=202612252029"></script><script src="js/laute.js?v=202612252029"></script><script src="js/pruef.js?v=202612252029"></script><script src="js/hund-real.js?v=202612252029"></script><script src="js/figur.js?v=202612252029"></script><script src="js/modelle.js?v=202612252029"></script><script src="js/figur3d.js?v=202612252029"></script><script src="js/klang.js?v=202612252029"></script><script src="js/spass.js?v=202612252029"></script><script src="js/rennen.js?v=202612252029"></script><script src="js/laeufer.js?v=202612252029"></script>
+<script src="js/mundbild.js?v=202612252029"></script><script src="js/wunsch.js?v=202612252029"></script><script src="js/gespraech.js?v=202612252029"></script><script src="js/myna-gemini.js?v=202612252029"></script><script src="js/myna-live.js?v=202612252029"></script><script src="js/gegenden.js?v=202612252029"></script><script src="js/welt2.js?v=202612252029"></script><script src="js/pokale.js?v=202612252029"></script><script src="js/skate-real.js?v=202612252029"></script><script src="js/skate.js?v=202612252029"></script>
 <script>
 (async () => { await I18N.ready; const WL=window.WL, T=I18N.t, LANG=I18N.lang, GC=window.MYNA_GAME||{}, TAL=Object.assign({wortGesprochen:5,satzGesprochen:15,alphabetFertig:15,wortBaum:20},GC.taler||{});
   const $ = s => document.querySelector(s);
@@ -2430,7 +2430,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
     function exitCar(quiet){ const c=S.drive; if(!c) return; S.drive=null; c.driver=null; c.spd=0; carHead(c,0); S.gas=S.brake=S.up=S.down=false; player.visible=true; S.vy=0; S.climb=null; S.airT=0; S.hangY=null;
       if((c.y||0)>.05){ c.y=0; c.vy=0; carSafe(c,c.x,c.z); carMesh(c,0); } /* in der Luft ausgestiegen: Flieger landet sicher am Boden */
       const sx=Math.cos(c.h), sz=-Math.sin(c.h), r=carCirc[c.type].r+.8; placeSafe(c.x+sx*r,c.z+sz*r); carUI(); if(!quiet) sfx("tick"); }
-    function carUI(){ const d=S.drive; if(typeof flyUI==="function") flyUI(); $("#rg-jump").className="rg-btn "+(d?"gas":"jump"); $("#rg-jump").innerHTML=d?"⏩<small>Gas</small>":"🦘<small>Springen</small>"; $("#rg-sword").className="rg-btn "+(d?"brake":"sword"); $("#rg-sword").innerHTML=d?"🛑<small>Bremse</small>":"⚔️<small>Schlagen</small>"; S.driveBtn=""; driveBtn(); }
+    function carUI(){ const d=S.drive; if(typeof flyUI==="function") flyUI(); $("#rg-jump").className="rg-btn "+(d?"gas":"jump"); $("#rg-jump").innerHTML=d?"⏩<small>Gas</small>":"🦘<small>Springen</small>"; $("#rg-sword").className="rg-btn "+(d?"brake":"sword"); $("#rg-sword").innerHTML=d?"🛑<small>Bremse</small>":"👋<small>Fangen</small>"; S.driveBtn=""; driveBtn(); }
     const rented=c=>S.rent&&c&&S.rent.id===c.id, pName=n=>typeof n==="string"?(NET.names.get(NET.keyP.get(n))||"Besitzer"):(NET.names.get(n)||("Spieler "+n));
     function rentCar(c){ if(!c||!foreign(c)) return; if(!spendTaler(RENT)){ bannerLocal("🔑 Das ist das Auto von "+pName(ownerOf(c))+".<br>Mieten kostet "+RENT+" 🪙 – sag Wörter, dann bekommst du Taler!",3.5); sfx("bad"); return; }
       S.rent={id:c.id,until:Date.now()+RENT_S*1000,owner:ownerOf(c)}; netSend({t:"rent",id:c.id,n:RENT,ty:c.type,to:S.rent.owner}); enterCar(c); bannerLocal("🔑 Gemietet für 1 Minute!<br><small>"+pName(S.rent.owner)+" bekommt deine "+RENT+" 🪙. Danach fährt das Auto zurück.</small>",3.5); }
@@ -2966,7 +2966,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
     function stop(){ S.on=false; S.talk=null; stopSpeaking(); zoomOff(); cancelAnimationFrame(S.raf); try{ NET.conn&&NET.conn.close(); NET.peer&&NET.peer.destroy(); }catch{} removeEventListener("keydown",kd); removeEventListener("keyup",ku); removeEventListener("pointerup",up,true); removeEventListener("pointercancel",up,true); try{ S.ovObs&&S.ovObs.disconnect(); }catch{} removeEventListener("resize",onResize); rgStop(); renderer.dispose(); root.remove(); }
     $("#rg-close").onclick=stop;
     function endScreen(win){ if(S.phase==="end") return; S.phase="end"; if(isHost()) netSend({t:"end",win}); const stars=win?(S.hearts>=9?3:S.hearts>=5?2:1):0; if(win) bank.add(S.words.length*10,1);
-      const d=document.createElement("div"); d.className="rg-end"; d.innerHTML=`<div class="st">${win?"🏆 "+"⭐".repeat(stars)+"☆".repeat(3-stars):"🌟"}</div><p>${win?(cfg.name||"Du")+" hat alle 4 Tage und Sternen-Nächte geschafft! 🌙":"Schön gespielt! (Tag "+(S.day+1)+" von 4)"}<br>📝 ${S.words.length} Wörter: ${S.words.map(cap).join(", ")||"–"}<br>⚔️ ${S.kills} Monster besiegt</p><div><button id="rg-again">Nochmal</button><button id="rg-quit">Zurück zu Myna</button></div>`;
+      const d=document.createElement("div"); d.className="rg-end"; d.innerHTML=`<div class="st">${win?"🏆 "+"⭐".repeat(stars)+"☆".repeat(3-stars):"🌟"}</div><p>${win?(cfg.name||"Du")+" hat alle 4 Tage und Sternen-Nächte geschafft! 🌙":"Schön gespielt! (Tag "+(S.day+1)+" von 4)"}<br>📝 ${S.words.length} Wörter: ${S.words.map(cap).join(", ")||"–"}</p><div><button id="rg-again">Nochmal</button><button id="rg-quit">Zurück zu Myna</button></div>`;
       root.append(d); $("#rg-again").onclick=()=>{ stop(); startRyan(); }; $("#rg-quit").onclick=stop;
       rgStop(); rgSay(win?"Juhu! Du hast alle vier Tage geschafft! Du bist ein echter Block-Held!":"Schön gespielt! Probier es gleich nochmal!");
       if(win){ for(let i=0;i<stars;i++) setTimeout(()=>celebrate(),i*300); for(const w of S.words){ const f="kann "+cap(w)+" buchstabieren"; if(!facts.includes(f)) facts.push(f); } if(facts.length>30) facts=facts.slice(-30); } }
@@ -3500,7 +3500,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
     b.onclick=()=>{ b.remove(); startRyan(); }; document.body.append(b); }
 })();
 </script>
-<script src="js/family.js?v=202612251903"></script><script src="js/meinefigur.js?v=202612251903"></script><script src="js/album.js?v=202612251903"></script>
+<script src="js/family.js?v=202612252029"></script><script src="js/meinefigur.js?v=202612252029"></script><script src="js/album.js?v=202612252029"></script>
 
 </body>
 </html>

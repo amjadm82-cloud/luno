@@ -40,7 +40,15 @@ const W=ms=>new Promise(r=>setTimeout(r,ms));
  for(const g of GER){ const name=g[0], E=B.geraete[name]={};
   // 1) Start + Elternbereich + Paywall (Store-Version)
   { const {ctx,p}=await neuerKontext(g,true); await p.goto('http://127.0.0.1:8805/?lang=de'); await W(1800);
+    await p.waitForSelector('#btn-fig',{timeout:8000}).catch(()=>{}); await W(1700);   /* Bild der Figur + Knöpfe «Meine Figur»/Album sind dann da */
     E.start=await zone(p); await shot(p,name+'-1-start'); if(E.start.length) fehl(name,'Start: Safe Area '+E.start.join(', '));
+    // 1.0.4: Startbildschirm – Sprechblase vollständig lesbar (Text nicht über der Figur), Figur passt in den Platz, Knöpfe antippbar
+    E.startBild=await p.evaluate(()=>{ const q=s=>document.querySelector(s), st=q('#stage'), bu=q('#bubble'); if(!st||!bu) return null;
+      const frei=sel=>{ const e=q(sel); if(!e) return null; const r=e.getBoundingClientRect(); const t=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2); return !!t&&(t===e||e.contains(t)); };
+      const g=document.createRange(); g.selectNodeContents(bu); const t=g.getBoundingClientRect(), r=bu.getBoundingClientRect();
+      return {text:t.bottom<=r.bottom-4&&t.top>=r.top+4,passt:st.scrollHeight<=st.clientHeight+2,figur:frei('#btn-fig'),album:frei('#btn-album'),mikro:frei('#mic')}; });
+    if(E.startBild){ if(!E.startBild.text) fehl(name,'Start: Text läuft aus der Sprechblase'); if(!E.startBild.passt) fehl(name,'Start: Figur und Sprechblase passen nicht in den Platz');
+      if(E.startBild.figur===false) fehl(name,'Start: Knopf «Meine Figur» verdeckt'); if(E.startBild.album===false) fehl(name,'Start: Album-Knopf verdeckt'); if(E.startBild.mikro===false) fehl(name,'Start: Mikrofon-Knopf verdeckt'); }
     try{ await p.evaluate(()=>MynaFamily.parentsArea()); await p.waitForSelector('.myna-ov',{timeout:8000}); await W(700); E.eltern=await zone(p); await shot(p,name+'-2-eltern'); if(E.eltern.length) fehl(name,'Elternbereich: '+E.eltern.join(', ')); }catch(e){ fehl(name,'Elternbereich öffnet nicht'); }
     try{ await p.evaluate(()=>document.querySelectorAll('.myna-ov').forEach(o=>o.remove())); await p.evaluate(()=>MynaFamily.paywall()); await p.waitForSelector('.myna-tier',{timeout:8000}); await W(500); E.paywall=await zone(p); await shot(p,name+'-3-paywall'); if(E.paywall.length) fehl(name,'Paywall: '+E.paywall.join(', ')); }catch(e){ fehl(name,'Paywall öffnet nicht'); }
     if(p.__err.length) fehl(name,'Konsole (Start/Eltern): '+p.__err.slice(0,3).join(' | ')); await ctx.close(); }
@@ -71,6 +79,10 @@ const W=ms=>new Promise(r=>setTimeout(r,ms));
       E.laufen=lauf; for(const k in lauf) if(lauf[k]<1.5) fehl(name,'steckt fest beim Laufen «'+k+'» ('+lauf[k]+' m in 3 s)');
       await W(2500); E.hund=await p.evaluate(()=>{ const S=window.__rg; const d=S.dbg.dog; return {an:!!S.dogOn,abstand:d?+Math.hypot(d.position.x-S.player.position.x,d.position.z-S.player.position.z).toFixed(1):null}; });
       if(!E.hund.an) fehl(name,'Hund-Schalter wirkt nicht'); else if(E.hund.abstand!=null&&E.hund.abstand>9) fehl(name,'Hund folgt nicht ('+E.hund.abstand+' m)');
+      // 1.0.4: nach dem Aussteigen aus einem Auto heisst der Knopf wieder «Fangen» (nie «Schlagen»/Schwert)
+      E.auto=await p.evaluate(async()=>{ const S=window.__rg, W=ms=>new Promise(r=>setTimeout(r,ms)), t=()=>document.querySelector('#rg-sword').textContent; if(!S.cars||!S.cars[0]||!S.enterCar||!S.exitCar) return null;
+        const vor=t(); S.enterCar(S.cars[0]); await W(900); const drin=t(), fuhr=!!S.drive; S.exitCar(true); await W(900); return {vor,drin,fuhr,danach:t()}; });
+      if(E.auto&&(!E.auto.fuhr||E.auto.danach!==E.auto.vor||/Schlagen|⚔/.test(E.auto.danach))) fehl(name,'Knopf nach dem Aussteigen aus dem Auto: '+JSON.stringify(E.auto));
       // Einkaufspause und danach weiterlaufen
       await p.evaluate(()=>window.__rg.setPhase('shop')); await W(2500); const s0=await p.evaluate(()=>{ const S=window.__rg; S.joy={x:0,y:-1}; return {x:S.player.position.x,z:S.player.position.z}; }); await W(3000);
       const s1=await p.evaluate(()=>{ const S=window.__rg; S.joy={x:0,y:0}; return {x:S.player.position.x,z:S.player.position.z}; }); E.einkauf=+Math.hypot(s1.x-s0.x,s1.z-s0.z).toFixed(1); await shot(p,name+'-5-einkaufspause');

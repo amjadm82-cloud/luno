@@ -7,11 +7,43 @@
   const hex=n=>"#"+(n>>>0).toString(16).padStart(6,"0");
   function three(){ if(window.THREE) return Promise.resolve(true); if(window.__threeP) return window.__threeP;
     return window.__threeP=new Promise(r=>{ const s=document.createElement("script"); s.src="vendor/three.min.js"; s.onload=()=>r(true); s.onerror=()=>r(false); document.head.append(s); }); }
+  /* Höhe der Bühne als CSS-Wert (--buehne): im Querformat wird die Figur nie höher als der freie Platz */
+  try{ const st=document.getElementById("stage"); if(st){ const setB=()=>{ try{ st.style.setProperty("--buehne",Math.max(90,st.clientHeight-12)+"px"); }catch(e){} };   /* 12 px Luft für das sanfte Schweben der Figur */
+      setB(); try{ new ResizeObserver(setB).observe(st); }catch(e){ addEventListener("resize",setB); } addEventListener("orientationchange",()=>setTimeout(setB,300)); } }catch(e){}
   const css=document.createElement("style"); css.textContent=`
   .figbtn{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);z-index:3;border:0;border-radius:18px;padding:8px 16px;font:900 1rem Nunito,sans-serif;background:#ffd36e;color:#2a2160;box-shadow:0 4px 0 #d9a93a;cursor:pointer;white-space:nowrap}
   .kidwrap{position:relative;order:1;flex:none;display:flex;flex-direction:column;align-items:center}
   img.kid3d{height:clamp(220px,52vh,440px);width:auto;max-width:45vw;animation:float 4s ease-in-out infinite;filter:drop-shadow(0 0 30px #ffd36e55);cursor:pointer}
   @media(max-width:600px){img.kid3d{height:min(36vh,300px);max-width:60vw}}
+  /* 1.0.4 – Startbildschirm passt auf jedes Gerät.
+     Handy hochkant: die Sprechblase wird nie gequetscht (der Text lief sonst über die Figur), die Figur passt sich dem freien Platz an,
+     «Meine Figur» und das Album bleiben sichtbar; auf kleinen Handys (iPhone SE) sind Spiele-Knöpfe und Mikrofon etwas kompakter. */
+  @media(max-width:700px) and (min-height:521px){
+    .stage:not(.drawing)>.bubble{flex-shrink:0;font-size:clamp(1rem,4.3vw,1.15rem);line-height:1.3;padding:11px 16px;border-radius:22px}
+    .stage:not(.drawing)>.kidwrap{flex:1 1 0;min-height:104px;max-height:min(36vh,300px)}
+    .stage:not(.drawing)>.kidwrap>img.kid3d{flex:1 1 0;min-height:0;height:auto;max-height:none;width:auto;max-width:60vw;object-fit:contain}
+    .stage:not(.drawing)>.kid{flex:1 1 0;min-height:104px;height:auto;max-height:clamp(170px,34vh,300px)} .stage:not(.drawing)>.kidwrap>.kid{flex:1 1 0;min-height:0;height:auto;max-height:none}   /* gezeichnete Ersatz-Figur (ohne 3D) genauso */
+  }
+  @media(max-width:430px){ #home-games{gap:10px 8px} #home-games .choice{padding:8px 12px;gap:8px} }   /* schmale Handys: weiterhin zwei Spiele pro Zeile (auch mit den längeren englischen Namen) */
+  @media(max-width:700px) and (min-height:521px) and (max-height:700px){ #home-games .choice{min-height:48px;padding:6px 12px} .controls .mic{width:78px;height:78px} }
+  /* Querformat: die Figur ist nie höher als die Bühne – sonst lag sie auf dem Handy quer über Kopfzeile und Spiele-Knöpfen.
+     --buehne (freie Höhe der Bühne in px) setzt das Skript unten; ohne den Wert bleibt alles wie bisher. */
+  @media(min-width:701px),(max-height:520px){ img.kid3d,.stage:not(.drawing)>.kid,.stage:not(.drawing)>.kidwrap>.kid{max-height:var(--buehne,100vh)} }
+  /* Handy quer (niedriger Bildschirm): Mikrofon neben den Spiele-Knöpfen, kleinere Sprechblase – so bleibt Platz für die Figur */
+  @media(max-height:520px) and (min-width:560px){
+    .controls{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:14px;row-gap:6px}
+    .controls>.choices{grid-column:1} .controls>.row{grid-column:2;grid-row:1 / span 2;width:auto} .controls>.note{grid-column:1 / -1;justify-self:center;min-height:0}
+    .stage:not(.drawing)>.bubble{font-size:1rem;line-height:1.3;padding:10px 16px}
+    .figbtn{padding:5px 12px;font-size:.9rem}
+    #home-games .choice{min-height:44px;padding:5px 12px;gap:8px} #home-games{gap:8px}
+  }
+  /* kleines Handy quer (z. B. iPhone SE, 667 px breit): auch hier Figur links, Sprechblase rechts */
+  @media(max-height:520px) and (min-width:560px) and (max-width:700px){
+    .stage:not(.drawing){flex-direction:row;justify-content:center;overflow:visible}
+    .stage:not(.drawing)>.bubble{order:2}
+    .stage:not(.drawing)>.bubble::after{left:-14px;top:50%;bottom:auto;margin-left:0;margin-top:-14px;border:14px solid transparent;border-right-color:var(--card);border-left:0}
+    img.kid3d{height:clamp(220px,52vh,440px);max-width:45vw}
+  }
   .happy img.kid3d{animation:hop .5s ease 2}.talking img.kid3d{animation:figTalk .5s ease-in-out infinite}@keyframes figTalk{50%{transform:translateY(-4px) rotate(-1deg)}}
   .mf-ov{position:fixed;inset:0;z-index:8500;background:#0b1640ee;display:flex;align-items:stretch;justify-content:center;padding:10px;font-family:Nunito,system-ui,sans-serif;color:#2a2160}
   .mf-box{position:relative;background:#fffdf5;border-radius:26px;width:100%;max-width:1100px;display:grid;grid-template-columns:minmax(260px,40%) 1fr;overflow:hidden}

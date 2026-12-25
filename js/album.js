@@ -10,6 +10,7 @@
   .albtn{position:absolute;right:calc(100% - 4px);top:42%;z-index:3;border:0;border-radius:18px;padding:8px 12px;font:900 .95rem Nunito,sans-serif;background:#5ee6c4;color:#123;box-shadow:0 4px 0 #2fb89a;cursor:pointer;white-space:nowrap}
   .albtn b{background:#fff;border-radius:10px;padding:0 6px;margin-left:4px}
   .albtn.re{right:auto!important;left:calc(100% - 4px);top:5%}
+  .albtn.eng{right:calc(100% - 10px);padding:7px 9px;font-size:.9rem} .albtn.eng .w{display:none} .albtn.re.eng{left:calc(100% - 22px)}
   @media (max-width:480px){ .albtn{right:calc(100% - 10px);padding:7px 9px;font-size:.9rem} .albtn .w{display:none} }
   .al-ov{position:fixed;inset:0;z-index:8800;background:#0b1640ee;display:flex;align-items:flex-start;justify-content:center;padding:12px;font-family:Nunito,sans-serif;overflow:auto;-webkit-overflow-scrolling:touch}
   .al-box{background:#fffdf5;border-radius:26px;padding:14px 16px 18px;max-width:820px;width:100%;color:#2a2160;box-shadow:0 12px 40px #0008;position:relative}
@@ -41,10 +42,15 @@
     d.querySelector(".al-x").onclick=zu; d.addEventListener("click",e=>{ if(e.target===d) zu(); const b=e.target.closest&&e.target.closest(".al-st"); if(!b) return; const en=alle.find(x=>x.id===b.dataset.id); if(!en) return; b.classList.remove("hop"); void b.offsetWidth; b.classList.add("hop"); sag(en.satz?en.w:cap(en.w)); });
     try{ window.Klang&&Klang.fx("hallo"); }catch(e){} }
   /* Knopf im Startbild (neben «Meine Figur») */
+  /* Sichere Ränder links/rechts in px (iPhone quer: Dynamic Island), aus --sal/--sar der Seite */
+  let RAND=null; const rand=()=>{ if(RAND&&RAND.w===innerWidth&&RAND.h===innerHeight) return RAND.v; try{ const d=document.createElement("div"); d.style.cssText="position:fixed;left:0;top:0;height:0;visibility:hidden;pointer-events:none;padding-left:var(--sal,0px);padding-right:var(--sar,0px)"; document.body.append(d); const c=getComputedStyle(d), v=[parseFloat(c.paddingLeft)||0,parseFloat(c.paddingRight)||0]; d.remove(); RAND={w:innerWidth,h:innerHeight,v}; return v; }catch(e){ return [0,0]; } };
   function knopf(){ const wrap=$(".kidwrap"); if(!wrap) return false; let b=$("#btn-album"); if(!b){ b=document.createElement("button"); b.className="albtn"; b.id="btn-album"; b.setAttribute("aria-label",T("Mein Wörter-Album")); b.onclick=e=>{ e.stopPropagation(); open(); }; wrap.append(b); }
     const z=zahl(), txt=`📒 <span class="w">${esc(T("Album"))}</span>`+(z.da?`<b>${z.da}</b>`:""); if(b.dataset.t!==txt){ b.dataset.t=txt; b.innerHTML=txt; }
     /* Platz: links neben der Figur; ist dort kein Platz (z. B. iPad hoch: Figur am linken Rand), rechts daneben */
-    try{ const w=wrap.getBoundingClientRect(), bw=b.offsetWidth||90; if(w.width>0) b.classList.toggle("re",w.left<bw+6&&innerWidth-w.right>bw+6); }catch(e){} return true; }
+    try{ const w=wrap.getBoundingClientRect(); if(w.width>0){ const [sl,sr]=rand(), L=w.left-sl, R=innerWidth-sr-w.right, quer=innerWidth>700&&innerHeight<=520;   /* Platz ohne die Bildschirm-Ränder (Notch, Dynamic Island) */
+        if(!b.classList.contains("eng")) b.dataset.voll=b.offsetWidth||90; const voll=+b.dataset.voll||90; let re=false, eng=false;
+        if(L>=voll+6){} else if(!quer&&R>=voll+6) re=true; else if(L>=46) eng=true; else if(R>=46){ re=true; eng=true; }
+        b.classList.toggle("re",re); b.classList.toggle("eng",eng); } }catch(e){} return true; }
   let n=0; const iv=setInterval(()=>{ n++; try{ knopf(); }catch(e){} if(n>4000) clearInterval(iv); },1500); addEventListener("resize",()=>{ try{ knopf(); }catch(e){} });
   addEventListener("myna-progress",()=>{ try{ knopf(); }catch(e){} });
   /* Neuer Sticker: Hinweis, sobald ein Wort zum ersten Mal richtig gesagt wurde */
