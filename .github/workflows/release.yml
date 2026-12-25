@@ -166,7 +166,9 @@ jobs:
               skip_waiting_for_build_processing: false,
               distribute_external: false,
               groups: [ENV["TF_GRUPPE"] || "Familie"],
-              notify_external_testers: false
+              notify_external_testers: false,
+              beta_app_description: "MynaLingua – Deutsch und Englisch spielerisch lernen (Kinder 4–8).",
+              beta_app_feedback_email: "amjadm82@gmail.com"
             )
           end
           RUBY

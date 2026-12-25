@@ -1,0 +1,41 @@
+name: TestFlight verteilen
+# Verteilt einen bereits hochgeladenen Build an die TestFlight-Gruppe (ohne neu zu bauen) – z. B. wenn nur die Verteilung fehlschlug.
+on:
+  workflow_dispatch:
+    inputs:
+      version: { description: "Version, z. B. 1.0.3", required: true }
+      build: { description: "Build-Nummer, z. B. 16", required: true }
+jobs:
+  verteilen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: ruby/setup-ruby@v1
+        with: { ruby-version: "3.3" }
+      - name: Verteilen
+        env:
+          ASC_KEY: ${{ secrets.ASC_API_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+          TF_GRUPPE: ${{ vars.TESTFLIGHT_GRUPPE }}
+          VERSION: ${{ inputs.version }}
+          BUILD: ${{ inputs.build }}
+        run: |
+          gem install fastlane --no-document >/dev/null
+          node -e 'const k=(process.env.ASC_KEY||"").trim().replace(/\\n/g,"\n").replace(/\r/g,"");require("fs").writeFileSync(process.env.RUNNER_TEMP+"/asc.json",JSON.stringify({key_id:process.env.ASC_KEY_ID,issuer_id:process.env.ASC_ISSUER,key:k,in_house:false}))'
+          mkdir -p $RUNNER_TEMP/fl/fastlane && cd $RUNNER_TEMP/fl
+          cat > fastlane/Fastfile <<'RUBY'
+          lane :verteilen do
+            upload_to_testflight(
+              api_key_path: ENV["RUNNER_TEMP"] + "/asc.json",
+              app_identifier: "com.medisonia.mynalingua",
+              distribute_only: true,
+              app_version: ENV["VERSION"], build_number: ENV["BUILD"],
+              groups: [ENV["TF_GRUPPE"].to_s.empty? ? "Familie" : ENV["TF_GRUPPE"]],
+              distribute_external: false, notify_external_testers: false,
+              beta_app_description: "MynaLingua – Deutsch und Englisch spielerisch lernen (Kinder 4–8).",
+              beta_app_feedback_email: "amjadm82@gmail.com"
+            )
+          end
+          RUBY
+          fastlane verteilen
+          echo "Build $VERSION ($BUILD) an TestFlight-Gruppe verteilt" >> $GITHUB_STEP_SUMMARY
