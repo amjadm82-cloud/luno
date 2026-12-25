@@ -168,6 +168,11 @@ jobs:
               groups: [ENV["TF_GRUPPE"] || "Familie"],
               notify_external_testers: false,
               beta_app_description: "MynaLingua – Deutsch und Englisch spielerisch lernen (Kinder 4–8).",
+              localized_app_info: {
+                "default" => { feedback_email: "amjadm82@gmail.com", description: "MynaLingua – Deutsch und Englisch spielerisch lernen (Kinder 4–8)." },
+                "de-DE" => { feedback_email: "amjadm82@gmail.com", description: "MynaLingua – Deutsch und Englisch spielerisch lernen (Kinder 4–8). Bitte alle Spiele, Block-Welt und Elternbereich testen." },
+                "en-US" => { feedback_email: "amjadm82@gmail.com", description: "MynaLingua – learn German and English through play (children 4–8)." }
+              },
               beta_app_feedback_email: "amjadm82@gmail.com"
             )
           end
