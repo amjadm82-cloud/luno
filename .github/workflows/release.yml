@@ -357,7 +357,7 @@ jobs:
           mkdir -p $RUNNER_TEMP/fg/fastlane && cat > $RUNNER_TEMP/fg/fastlane/Fastfile <<RUBY
           lane :store do
             supply(json_key: "$RUNNER_TEMP/play.json", package_name: "com.medisonia.mynalingua", metadata_path: "$M",
-              track: "internal", track_promote_to: "production", version_code: $BUILD, release_status: "draft",
+              track: "internal", track_promote_to: "production", track_promote_release_status: "draft", version_code: $BUILD, release_status: "draft",
               skip_upload_aab: true, skip_upload_apk: true, skip_upload_changelogs: false,
               skip_upload_metadata: $TXT, skip_upload_images: $IMG, skip_upload_screenshots: $SHOT,
               changes_not_sent_for_review: true)
