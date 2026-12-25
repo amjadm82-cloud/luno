@@ -36,3 +36,11 @@ Vorbereitung: `npm i playwright peerjs peer three@0.128` im Test-Ordner, Web-Ser
 | sMynaAzure.js (`node run.js sMynaAzure.js`) | Nachtrag 4/5: Azure-Relay, Begrüssung, VAD + commit/response.create, Ton erst nach Inhaltsprüfung (Kind + Myna), gesperrte Antwort nie abgespielt, Kind-Risiko → «Hol Mama/Papa», Begleiter-Sätze gesperrt, Worker-Limit, Store-App lehnt Gemini ab |
 | worker-test.mjs (`node tools/tests/worker-test.mjs`) | Vermittler ohne Netz: Azure-Ticket (kein Schlüssel in der Antwort), App bekommt nie Gemini, OpenAI-Reserve mit Safety-Identifier, Content Safety streng, Verbrauch/Limit/Übersicht, Relay: Sitzung nur vom Worker, session.update/Anweisungen der App verworfen, Tokens verbucht |
 | sAboPlattform.js (`node mockfb_srv.js &` dann `node sAboPlattform.js`) | Abo iOS + Android (22.12.): Android-IDs «abo:basisabo», Preise Monat/Jahr, Kauf Jahr, «Aktiv · Jährlich/Monatlich», Wechsel, Wiederherstellen, Premium nur über Entitlement «premium» |
+| spieltest.js (seit 1.0.4 erweitert) | zusätzlich je Gerät: neue Figur + Hund mit Skelett aktiv, gesuchter Buchstabe im Bild, falscher Buchstabe kostet nichts und bleibt da, Tagesziel-Anzeige, Musik läuft; Überlappung mit der Turbo-Anzeige |
+| figur/galerie.html (`http://127.0.0.1:8805/tools/tests/figur/galerie.html?modus=posen` · `alle` · `nah` · `extras` · `hund` · `hundnah` · `alt`) | Sicht-Prüfung der Figuren (alle 12, Posen: stehen, laufen, jubeln, sitzen, winken, tanzen, stolpern, greifen, blinzeln), Extras (Helm, Krone, Brille, Umhang) und des Hundes (laufen, sitzen, freuen); `window.__schritt(n,dt)` rechnet n Bilder weiter. `modus=alt` zeigt die bisherige Figur zum Vergleich |
+
+Hinweise 1.0.4:
+- `sStuck.js`: Buchstaben sind im Test nicht einsammelbar (sonst wird beim Test-Laufen ein Wort fertig, weil der gesuchte Buchstabe jetzt vor dem Kind erscheint).
+- `sNacht.js`: «falscher Buchstabe = 1 Stern weg» gilt nur noch mit `config/spiel.json → spass.an=false`; Standard ist: der Buchstabe hüpft weg, nichts geht verloren.
+- `sRace.js` startet noch über die alte Spieler-Auswahl (`[data-c="solo"]`) und läuft so nicht mehr durch – Rennen wurde für 1.0.4 von Hand geprüft (Start über `__rg.startRace()`).
+

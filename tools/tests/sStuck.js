@@ -2,7 +2,8 @@
 module.exports=async H=>{ const {p1}=H; const p=p1; const R={fails:[],runs:0};
  const tap=s=>p.evaluate(s=>{ const e=document.querySelector(s); if(!e) return false; e.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})); return true; },s);
  await p.waitForSelector('.rg-pick button[data-m="7"]',{timeout:40000}); await tap('.rg-pick button[data-m="7"]'); await p.waitForFunction(()=>window.__rg.phase==='day',null,{timeout:20000});
- await p.evaluate(()=>{ setInterval(()=>document.querySelectorAll('.mf-ov').forEach(e=>e.remove()),400); window.__rg.earnTaler(5000,'Test'); localStorage.setItem('luno.wunsch.aus','0'); });
+ await p.evaluate(()=>{ setInterval(()=>document.querySelectorAll('.mf-ov').forEach(e=>e.remove()),400); window.__rg.earnTaler(5000,'Test'); localStorage.setItem('luno.wunsch.aus','0');
+   /* 1.0.4: der gesuchte Buchstabe erscheint jetzt direkt vor dem Kind – damit beim Test-Laufen kein Wort «aus Versehen» fertig wird (Wunsch-Fenster), sind die Buchstaben hier nicht einsammelbar */ setInterval(()=>{ try{ for(const l of window.__rg.letters) l.sent=1; }catch(e){} },150); });
  // Ein Sprung muss gehen: am Boden → Knopf → steigt → landet wieder
  const jumpOk=async(tag)=>{ R.runs++; const ok=await p.evaluate(async()=>{ const S=window.__rg, pp=S.player.position; const st=()=>({y:+pp.y.toFixed(2),g:S.onGround,vy:+S.vy.toFixed(1),climb:!!S.climb,ko:!!S.ko,sleep:S.sleepT>0,paused:!!S.paused,drive:!!S.drive,phase:S.phase,last:Math.round(performance.now()-S.last)});
      const w=ms=>new Promise(r=>setTimeout(r,ms)); for(let i=0;i<60&&!S.onGround;i++) await w(100); if(!S.onGround) return {stuck:'nicht am Boden',s:st()};

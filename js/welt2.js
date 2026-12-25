@@ -27,7 +27,7 @@
   function sph(par,r,mat,x,y,z){ const m=new T.Mesh(new T.SphereGeometry(r,20,14),mat); m.position.set(x,y,z); m.castShadow=true; par.add(m); return m; }
   function plant(par,x,z,s){ s=s||1; const pot=cylm(par,.32*s,.24*s,.5*s,std(0xb5643c,{roughness:.8}),x,.25*s,z); const lm=std(0x2f9e57,{roughness:.7});
     for(let i=0;i<7;i++){ const l=sph(par,(.28+Math.random()*.12)*s,lm,x+rnd(-.25,.25)*s,(.75+Math.random()*.6)*s,z+rnd(-.25,.25)*s); l.scale.y=1.3; } return pot; }
-  function npc(par,x,z,ry,cfg){ try{ const f=A.Figur.build(T,Object.assign({fig:"b_forscher"},cfg||{})); f.g.position.set(x,0,z); f.g.rotation.y=ry||0; f.g.traverse(o=>{ if(o.isMesh) o.castShadow=true; }); par.add(f.g); return f; }catch(e){ return null; } }
+  function npc(par,x,z,ry,cfg){ try{ const f=A.Figur.build(T,Object.assign({fig:"b_forscher",texS:512},cfg||{})); /* Nebenfiguren: kleinere Textur */ f.g.position.set(x,0,z); f.g.rotation.y=ry||0; f.g.traverse(o=>{ if(o.isMesh) o.castShadow=true; }); par.add(f.g); return f; }catch(e){ return null; } }
   function textPlane(par,tex,w,h,x,y,z,ry){ const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tex,transparent:true})); m.position.set(x,y,z); m.rotation.y=ry||0; par.add(m); return m; }
 
   /* ---------- Raum-System ---------- */

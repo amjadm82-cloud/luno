@@ -1,0 +1,8 @@
+{
+  "name": "mynalingua-modelle",
+  "private": true,
+  "type": "module",
+  "description": "Wandelt die freien 3D-Modelle (CC0) in js/modelle.js um",
+  "scripts": { "build": "node build.mjs" },
+  "dependencies": { "@gltf-transform/core": "^3.10.1", "@gltf-transform/extensions": "^3.10.1", "draco3dgltf": "^1.5.7" }
+}

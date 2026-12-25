@@ -33,7 +33,7 @@ const W=ms=>new Promise(r=>setTimeout(r,ms));
      if(q.top<t-.5||q.bottom>H-u+.5||q.left<l-.5||q.right>W-r+.5) bad.push((el.id||el.className||el.tagName).toString().slice(0,24)+' @'+Math.round(q.top)+'/'+Math.round(q.left)); }
    return bad.slice(0,6); });
  // Überlappende Anzeigen in der Block-Welt (paarweise)
- const ueberlapp=p=>p.evaluate(()=>{ const sel=['#rg-word','.rg-time','#rg-taler','#rg-bars','#rg-info','#rg-hearts','#rg-dog','#rg-myna','#rg-unstuck','#rg-wish','#rg-help','#rg-close','#rg-mic','#rg-jump','#rg-sword','#rg-joy','#rg-minimap'];
+ const ueberlapp=p=>p.evaluate(()=>{ const sel=['#rg-word','.rg-time','#rg-taler','#rg-bars','#rg-info','#rg-hearts','#rg-dog','#rg-myna','#rg-unstuck','#rg-wish','#rg-help','#rg-close','#rg-mic','#rg-jump','#rg-sword','#rg-joy','#rg-minimap','#rg-boost'];
    const R=sel.map(s=>{ const e=document.querySelector(s); if(!e) return null; const c=getComputedStyle(e); if(c.display==='none'||c.visibility==='hidden'||e.hidden) return null; const q=e.getBoundingClientRect(); return q.width>2&&q.height>2?{s,q}:null; }).filter(Boolean);
    const out=[]; for(let i=0;i<R.length;i++) for(let j=i+1;j<R.length;j++){ const a=R[i].q,c=R[j].q; const ox=Math.min(a.right,c.right)-Math.max(a.left,c.left), oy=Math.min(a.bottom,c.bottom)-Math.max(a.top,c.top); if(ox>6&&oy>6) out.push(R[i].s+'×'+R[j].s); } return out; });
  const shot=(p,n)=>p.screenshot({path:`${OUT}/${n}.jpg`,type:'jpeg',quality:65});
@@ -55,8 +55,16 @@ const W=ms=>new Promise(r=>setTimeout(r,ms));
       E.buchstaben=await p.evaluate(()=>{ const S=window.__rg, pp=S.player.position, nd=S.word[S.idx]; const d=S.letters.map(l=>Math.hypot(l.m.position.x-pp.x,l.m.position.z-pp.z)); const g=S.letters.filter(l=>l.ch===nd).map(l=>Math.hypot(l.m.position.x-pp.x,l.m.position.z-pp.z));
         return {anzahl:S.letters.length,naechster:+Math.min(...d).toFixed(1),gesucht:nd,gesuchtDist:g.length?+Math.min(...g).toFixed(1):null}; });
       if(E.buchstaben.anzahl<10) fehl(name,'zu wenige Buchstaben: '+E.buchstaben.anzahl); if(E.buchstaben.gesuchtDist==null||E.buchstaben.gesuchtDist>14) fehl(name,'gesuchter Buchstabe zu weit weg: '+E.buchstaben.gesuchtDist);
+      // 1.0.4: neue Figur + Hund mit Skelett, gesuchter Buchstabe im Bild, falscher Buchstabe ohne Strafe, Tagesziel-Anzeige, Musik
+      E.neu=await p.evaluate(async()=>{ const S=window.__rg, W=ms=>new Promise(r=>setTimeout(r,ms)), cam=S.dbg.camera, nd=S.word[S.idx];
+        const imBild=()=>S.letters.some(l=>{ if(l.ch!==S.word[S.idx]) return false; const v=l.m.position.clone().project(cam); return v.z<1&&Math.abs(v.x)<.9&&Math.abs(v.y)<.9; });
+        const r={figur:!!(window.Figur3D&&Figur3D.ok()),hund:!!(window.Hund3D&&Hund3D.ok()),imBild:imBild(),ziel:!!document.querySelector('#rg-hearts.sp'),musik:window.Klang?Klang._dbg():null};
+        const f=S.letters.find(l=>l.ch!==nd&&l.by<2); if(f){ const n0=S.letters.length, w0=S.wrong, pp=S.player.position, alt={x:pp.x,z:pp.z}; pp.x=f.m.position.x; pp.z=f.m.position.z; await W(450); r.falsch={gezaehlt:S.wrong>w0,bleibt:S.letters.length>=n0&&S.letters.includes(f),pause:!!document.querySelector('.rg-ko')}; pp.x=alt.x; pp.z=alt.z; await W(900); }
+        r.imBildDanach=imBild(); return r; });
+      if(!E.neu.figur) fehl(name,'neue Figur (Skelett) nicht aktiv'); if(!E.neu.hund) fehl(name,'neuer Hund (Skelett) nicht aktiv'); if(!E.neu.imBild&&!E.neu.imBildDanach) fehl(name,'gesuchter Buchstabe nicht im Bild'); if(!E.neu.ziel) fehl(name,'Tagesziel-Anzeige fehlt');
+      if(E.neu.falsch&&(!E.neu.falsch.gezaehlt||!E.neu.falsch.bleibt||E.neu.falsch.pause)) fehl(name,'falscher Buchstabe: '+JSON.stringify(E.neu.falsch)); if(!E.neu.musik||!E.neu.musik.lied) fehl(name,'Musik läuft nicht: '+JSON.stringify(E.neu.musik));
       // Hund mitnehmen, in alle Richtungen laufen (Steckenbleiben?)
-      await p.evaluate(()=>document.querySelector('#rg-dog').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})));
+      await p.evaluate(()=>{ if(!window.__rg.dogOn) document.querySelector('#rg-dog').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})); }); /* 1.0.4: der Hund kommt von Anfang an mit */
       const lauf={}; for(const [n,x,y] of [['vor',0,-1],['rechts',1,0],['zurueck',0,1],['links',-1,0],['diagonal',.7,-.7]]){
         const a=await p.evaluate(([x,y])=>{ const S=window.__rg; S.joy={x,y}; return {x:S.player.position.x,z:S.player.position.z}; },[x,y]); await W(3000);
         const e=await p.evaluate(()=>{ const S=window.__rg; const q={x:S.player.position.x,z:S.player.position.z}; S.joy={x:0,y:0}; return q; }); lauf[n]=+Math.hypot(e.x-a.x,e.z-a.z).toFixed(1); await W(300); }

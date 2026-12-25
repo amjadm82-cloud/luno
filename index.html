@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="de">
 <head>
-<meta name="myna-version" content="1.0.2 · Stand 25.12.2026 12:44" data-stand="202612251244">
+<meta name="myna-version" content="1.0.4 · Stand 25.12.2026 18:21" data-stand="202612251821">
 <script>/* Neuer Stand auf dem Server? Dann Zwischenspeicher erneuern und einmal neu laden (nur Web, nicht in der App) */(function(){ try{ if(window.MYNA_STORE||location.protocol==="file:") return; var m=document.querySelector('meta[name="myna-version"]'), have=m&&m.getAttribute("data-stand"), b=/\/2\/?$/.test(location.pathname)?"../":"";
   fetch(b+"version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){ return r.ok?r.json():null; }).then(function(v){ if(!v||!have||!(v.stand>have)) return; var k="myna.reload."+v.stand; if(sessionStorage.getItem(k)) return; sessionStorage.setItem(k,"1");
     Promise.all([location.pathname,b+"index.html"].map(function(x){ return fetch(x,{cache:"reload"}).catch(function(){}); })).then(function(){ location.reload(); }); }).catch(function(){}); }catch(e){} })();</script>
@@ -409,7 +409,8 @@ dialog p{margin:0 0 12px;color:#5a5296}
     <label class="chk"><input type="checkbox" id="p-namen"> 🔤 Buchstabennamen zusätzlich zeigen</label>
     <label class="chk"><input type="checkbox" id="p-gespraech"> 🐦 Myna spricht mit dem Kind</label><label class="chk"><input type="checkbox" id="p-ki"> 🤖 Myna darf frei antworten (KI, braucht Internet)</label><label class="chk"><input type="checkbox" id="p-kisprachen"> 🌍 Myna darf andere Sprachen beibringen (Arabisch, Englisch, Japanisch …)</label><label class="chk"><input type="checkbox" id="p-kiname"> 👂 Myna hört auf ihren Namen («Myna!»)</label><button type="button" class="hbtn ghost" id="p-kimelden">🚩 Problem mit einer Myna-Antwort melden</button><label for="p-kilimit">⏱️ Freies Reden pro Kind und Tag</label><select id="p-kilimit"><option value="0">0 Minuten (nur feste Sätze)</option><option value="10">10 Minuten</option><option value="20">20 Minuten</option><option value="30">30 Minuten</option><option value="45">45 Minuten</option><option value="60">60 Minuten</option></select><div class="hint">Freies Gespräch (nur mit Ihrer Zustimmung): Myna ist eine KI-Lernhelferin, kein Freund. Die Sprache des Kindes geht nur während des Gesprächs verschlüsselt an Microsoft Azure OpenAI in der EU (Schweden) – nicht zum Training, keine Speicherung bei uns. Ton wird nur gesendet, wenn das Kind spricht. Kinderschutz-Text, Azure-Inhaltsfilter (streng), eigene Prüfung vor jeder Antwort. Höchstens 8 Minuten pro Gespräch, Tageslimit einstellbar. Ohne Internet: feste Sätze.</div><label class="chk"><input type="checkbox" id="p-wunsch"> ⭐ Wunsch-Stern nach jedem richtig gesprochenen Wort</label>
     <label class="chk"><input type="checkbox" id="p-tilt"> 🏎️ Autorennen: Lenken durch Kippen des Tablets</label>
-    <label for="p-volfx">🔊 Lautstärke Geräusche</label><input id="p-volfx" type="range" min="0" max="100" step="5">
+    <label class="chk"><input type="checkbox" id="p-musikan"> 🎵 Musik an</label><label for="p-volmusik">🎵 Lautstärke Musik</label><input id="p-volmusik" type="range" min="0" max="100" step="5">
+    <label class="chk"><input type="checkbox" id="p-fxan"> 🔊 Geräusche an</label><label for="p-volfx">🔊 Lautstärke Geräusche</label><input id="p-volfx" type="range" min="0" max="100" step="5">
     <label for="p-volvoice">🗣️ Lautstärke Myna-Stimme</label><input id="p-volvoice" type="range" min="0" max="100" step="5">
     <div class="hint">Myna spricht Laute («m», «s», «sch» – jeden Laut einmal) statt Buchstabennamen. Eingeschaltet steht der Name zusätzlich daneben (z. B. M «Emm»).</div>
     <h3>Kind</h3>
@@ -424,10 +425,10 @@ dialog p{margin:0 0 12px;color:#5a5296}
   </form>
 </dialog>
 
-<script src="js/native.js?v=202612251244"></script>
-<script src="i18n/i18n.js?v=202612251244"></script>
-<script src="js/lernplan.js?v=202612251244"></script><script src="js/laute.js?v=202612251244"></script><script src="js/pruef.js?v=202612251244"></script><script src="js/hund-real.js?v=202612251244"></script><script src="js/figur.js?v=202612251244"></script><script src="js/rennen.js?v=202612251244"></script><script src="js/laeufer.js?v=202612251244"></script>
-<script src="js/mundbild.js?v=202612251244"></script><script src="js/wunsch.js?v=202612251244"></script><script src="js/gespraech.js?v=202612251244"></script><script src="js/myna-gemini.js?v=202612251244"></script><script src="js/myna-live.js?v=202612251244"></script><script src="js/gegenden.js?v=202612251244"></script><script src="js/welt2.js?v=202612251244"></script><script src="js/pokale.js?v=202612251244"></script><script src="js/skate-real.js?v=202612251244"></script><script src="js/skate.js?v=202612251244"></script>
+<script src="js/native.js?v=202612251821"></script>
+<script src="i18n/i18n.js?v=202612251821"></script>
+<script src="js/lernplan.js?v=202612251821"></script><script src="js/laute.js?v=202612251821"></script><script src="js/pruef.js?v=202612251821"></script><script src="js/hund-real.js?v=202612251821"></script><script src="js/figur.js?v=202612251821"></script><script src="js/modelle.js?v=202612251821"></script><script src="js/figur3d.js?v=202612251821"></script><script src="js/klang.js?v=202612251821"></script><script src="js/spass.js?v=202612251821"></script><script src="js/rennen.js?v=202612251821"></script><script src="js/laeufer.js?v=202612251821"></script>
+<script src="js/mundbild.js?v=202612251821"></script><script src="js/wunsch.js?v=202612251821"></script><script src="js/gespraech.js?v=202612251821"></script><script src="js/myna-gemini.js?v=202612251821"></script><script src="js/myna-live.js?v=202612251821"></script><script src="js/gegenden.js?v=202612251821"></script><script src="js/welt2.js?v=202612251821"></script><script src="js/pokale.js?v=202612251821"></script><script src="js/skate-real.js?v=202612251821"></script><script src="js/skate.js?v=202612251821"></script>
 <script>
 (async () => { await I18N.ready; const WL=window.WL, T=I18N.t, LANG=I18N.lang, GC=window.MYNA_GAME||{}, TAL=Object.assign({wortGesprochen:5,satzGesprochen:15,alphabetFertig:15,wortBaum:20},GC.taler||{});
   const $ = s => document.querySelector(s);
@@ -446,7 +447,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
     try{ for(const k of Object.keys(localStorage)) if(/^luno\.(.+\.)?(facts|code|filler\.|ltr\d|emoji\.|mig\.)/.test(k)) localStorage.removeItem(k); }catch{} }
   /* Store-App (App Store / Google Play): nur eingebaute Lernspiele, kein KI-Chat, keine Schlüssel, Gerätestimme */
   const STORE = !!window.MYNA_STORE; if(STORE){ document.documentElement.classList.add("store"); }
-  window.__myna = { STORE, store };
+  window.__myna = { STORE, store, say:t=>{ stopSpeaking(); sayChunk(t); }, stop:()=>stopSpeaking() }; /* say/stop: für Zusatz-Module (Album) */
   let stars = store.get("stars", 0);
   let facts = []; /* nur für diese Sitzung (Wortideen), nichts wird gespeichert */
   let busy = false;
@@ -482,7 +483,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
       const a=i/10*Math.PI*2; s.style.setProperty("--x",Math.cos(a)*180+"px"); s.style.setProperty("--y",Math.sin(a)*140+"px"); burst.append(s); }
     chime();
   }
-  let actx=null;
+  let actx=null; window.__mynaCtx=()=>{ try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} return actx; }; /* gemeinsamer Ton-Kanal (Musik + Geräusche: js/klang.js) */
   function chime(){ try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); const n=actx.currentTime;
     [660,880,1320].forEach((f,i)=>{ const o=actx.createOscillator(), g=actx.createGain(); o.frequency.value=f; o.type="triangle";
       g.gain.setValueAtTime(.0001,n+i*.09); g.gain.exponentialRampToValueAtTime(.2,n+i*.09+.02); g.gain.exponentialRampToValueAtTime(.0001,n+i*.09+.25);
@@ -504,7 +505,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
     if(!voices.length){ const o=document.createElement("option"); o.value=""; o.textContent="Keine deutsche Stimme gefunden"; sel.append(o); }
     sel.value = voices.some(v=>v.name===cfg.voice) ? cfg.voice : (voices[0]?.name||""); }
   if(window.speechSynthesis){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
-  function talking(on){ app.classList.toggle("talking", on); }
+  function talking(on){ app.classList.toggle("talking", on); try{ window.Klang&&Klang.duck(on); }catch(e){} /* Sprache hat Vorrang: Musik wird leise */ }
   function stopSpeaking(){ speechGen++; sq=[]; sqRunning=false; const w=sqWaiters; sqWaiters=[]; w.forEach(f=>f()); try{ if(window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending||!STORE)) speechSynthesis.cancel(); }catch{} try{ player.pause(); }catch{} try{ speechSrc&&speechSrc.stop(); }catch{} speechSrc=null; talking(false); }
 
   function speakBrowser(text){ return new Promise(res=>{
@@ -619,8 +620,8 @@ dialog p{margin:0 0 12px;color:#5a5296}
   const fly={on:false}; window.__lunoFly=fly;
   const ALPHA="ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ".split("");
   /* Lautstärke (Elternbereich): Geräusche 0–1, Stimme 0–1 */
-  const VOL={fx:()=>{ try{ const v=localStorage.getItem("luno.vol.fx"); return v==null?.8:+v; }catch(e){ return .8; } }, voice:()=>{ try{ const v=localStorage.getItem("luno.vol.voice"); return v==null?1:+v; }catch(e){ return 1; } }}; window.MYNA_VOL=VOL;
-  function sfx(type){ try{ const mv=VOL.fx(); if(mv<=0.01) return; actx=actx||new (window.AudioContext||window.webkitAudioContext)(); const n=actx.currentTime;
+  const VOL={fx:()=>{ try{ if(localStorage.getItem("luno.fx.an")==="0") return 0; const v=localStorage.getItem("luno.vol.fx"); return v==null?.8:+v; }catch(e){ return .8; } }, voice:()=>{ try{ const v=localStorage.getItem("luno.vol.voice"); return v==null?1:+v; }catch(e){ return 1; } }}; window.MYNA_VOL=VOL;
+  function sfx(type){ try{ const mv=VOL.fx(); if(mv<=0.01) return; if(window.Klang&&Klang.fx(type)) return; /* neue Geräusche 1.0.4 */ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); const n=actx.currentTime;
     const tone=(f,t0,d,wave,vol,f2)=>{ const o=actx.createOscillator(), g=actx.createGain(); o.type=wave; o.frequency.setValueAtTime(f,n+t0);
       if(f2) o.frequency.exponentialRampToValueAtTime(f2,n+t0+d);
       g.gain.setValueAtTime(.0001,n+t0); g.gain.exponentialRampToValueAtTime(Math.max(.0002,vol*mv),n+t0+.02); g.gain.exponentialRampToValueAtTime(.0001,n+t0+d);
@@ -1883,7 +1884,8 @@ dialog p{margin:0 0 12px;color:#5a5296}
     let other=null; // Avatar des anderen Spielers
     // Hund
     const dog=new T.Group(); scene.add(dog); const dv={};
-    if(window.HundReal){ /* 1.0.3: realistischer Hund */ const H=HundReal.build(T,{fell:"#d9b26a"}); H.g.scale.setScalar(1.45); dog.add(H.g); dv.real=H; dv.tail=new T.Group(); dv.legs=[]; dog.position.set(2,0,3); }
+    if(window.Hund3D&&Hund3D.ok()){ /* 1.0.4: Shiba mit Skelett (freies CC0-Modell) */ const H=Hund3D.build(T,{mass:.5}); dog.add(H.g); dv.real=H; dv.tail=new T.Group(); dv.legs=[]; dog.position.set(2,0,3); }
+    else if(window.HundReal){ /* 1.0.3: realistischer Hund */ const H=HundReal.build(T,{fell:"#d9b26a"}); H.g.scale.setScalar(1.45); dog.add(H.g); dv.real=H; dv.tail=new T.Group(); dv.legs=[]; dog.position.set(2,0,3); }
     else {     part(.5,.4,.9,0xc8955a,0,.55,0,dog); part(.42,.4,.42,0xc8955a,0,.85,.55,dog); part(.12,.18,.08,0x6e4524,-.15,1.1,.5,dog); part(.12,.18,.08,0x6e4524,.15,1.1,.5,dog);
     part(.22,.16,.2,0xe8c39a,0,.78,.8,dog); part(.08,.06,.04,0x111111,0,.84,.9,dog); part(.06,.06,.02,0x111111,-.1,.92,.77,dog); part(.06,.06,.02,0x111111,.1,.92,.77,dog);
     dv.tail=pivot(dog,0,.7,-.45); part(.08,.08,.35,0xc8955a,0,.1,-.15,dv.tail).rotation.x=.6;
@@ -1905,7 +1907,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
     const rgSayL=w=>{ sayLetters(w); if(isHost()) netSend({t:"sayL",x:w}); };
     const rgStop=()=>{ stopSpeaking(); if(isHost()) netSend({t:"stop"}); };
     // HUD
-    const LIVES=11; const hearts=()=>{ $("#rg-hearts").innerHTML="⭐".repeat(Math.max(0,Math.min(LIVES,S.hearts)))+"🌑".repeat(Math.max(0,LIVES-S.hearts))+'<span class="lb">Mond-Sterne</span>'; };
+    const LIVES=11; const hearts=()=>{ if(window.Spass&&Spass.an()){ try{ Spass.hud(); return; }catch(e){} } $("#rg-hearts").innerHTML="⭐".repeat(Math.max(0,Math.min(LIVES,S.hearts)))+"🌑".repeat(Math.max(0,LIVES-S.hearts))+'<span class="lb">Mond-Sterne</span>'; };
     let bannerT=0; const bannerLocal=(txt,sec=3)=>{ const b=$("#rg-banner"); b.innerHTML=txt; b.style.opacity=1; bannerT=sec; };
     const banner=(txt,sec=3)=>{ bannerLocal(txt,sec); if(isHost()) netSend({t:"ui",b:txt,s:sec}); };
     const iconURL={}; for(const [k] of RG_PAL) iconURL[k]=tex[k].image.toDataURL();
@@ -2003,7 +2005,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
         else if(mode==="road"&&tries<30){ // an der Strasse entlang
           const ax=Math.random()<.5, rx=8+48*Math.round((cx0-8)/48), rz=12+48*Math.round((cz0-12)/48), along=(Math.random()-.5)*36, side=(Math.random()<.5?-1:1)*(Math.random()<.5?0:1);
           if(ax){ x=rx+side; z=cz0+along; } else { z=rz+side; x=cx0+along; } }
-        else { const a=Math.random()*Math.PI*2, r=(gesucht?3.5+Math.random()*4.5:3.5+Math.random()*8.5)*(tries>25?1.6:1); x=cx0+Math.cos(a)*r; z=cz0+Math.sin(a)*r; }
+        else { const imBlick=gesucht&&tries<28&&window.Spass&&Spass.an()&&!S.drive&&!S.room&&cx0===player.position.x; /* 1.0.4: gesuchter Laut erscheint vor dem Kind, im Bild */ const a=imBlick?Spass.sichtWinkel():Math.random()*Math.PI*2, r=(gesucht?(imBlick?4.2+Math.random()*3.6:3.5+Math.random()*4.5):3.5+Math.random()*8.5)*(tries>25&&!imBlick?1.6:1); x=cx0+Math.cos(a)*r; z=cz0+Math.sin(a)*r; }
         tries++; }while(tries<45 && (!inWorld(x,z,2) || Math.hypot(x-player.position.x,z-player.position.z)<3 || (otherNear()&&Math.hypot(x-other.position.x,z-other.position.z)<4) || (y<2&&trees.some(t=>Math.hypot(t.x-x,t.z-z)<1.4)) || (Math.abs(x)<5 && Math.abs(z)<5) || S.blocks.has(key(cell(x),0,cell(z))) || S.blocks.has(key(cell(x),Math.floor(y),cell(z))) || (y<2&&siteSolid.has(cell(x)+",0,"+cell(z))) || S.letters.some(l=>Math.hypot(l.m.position.x-x,l.m.position.z-z)<1.9&&Math.abs(l.by-y)<2)));
       return spawnLetterAt(ch,x,z,y,(S.lid=(S.lid||0)+1)); }
     const LMAT={}; const letterMat=ch=>LMAT[ch]||(LMAT[ch]=(()=>{ const tx=rgLetterTex(ch); return new T.MeshStandardMaterial({map:tx,emissiveMap:tx,roughness:.4,emissive:0xffffff,emissiveIntensity:.25}); })()); /* nachts leuchten die Buchstaben */
@@ -2028,9 +2030,9 @@ dialog p{margin:0 0 12px;color:#5a5296}
       while(S.letters.length<(((window.MYNA_GAME||{}).buchstaben||{}).anzahl||16)){ /* 1.0.3: viel mehr Buchstaben, nah beieinander */ let ch; if(Math.random()<.45){ ch=S.word[S.idx+1+Math.floor(Math.random()*Math.max(1,S.word.length-S.idx-1))]||nd; } else { do{ ch=ALPHA[Math.floor(Math.random()*26)]; }while(ch===nd); } spawnLetter(ch); } }
     function newWord(){ const le=window.Lern&&Lern.next("collect"); if(le){ S.word=le.w.toUpperCase(); S.emoji=le.bild; S.wordId=le.id; } else { if(!S.deck.length) S.deck=[...RG_WORDS].sort(()=>Math.random()-.5); const [w,e]=S.deck.pop(); S.word=w; S.emoji=e; } S.idx=0; S.findT=0; S.remN=0; clearLetters(); ensureLetters(); wordHUD(true);
       const w=S.word; rgStop(); rgSay("Neues Wort: "+cap(w)+"!"); rgSay(cap(w)+" … "+Lsay((window.Laut?Laut.unitAt(w,0):{k:w[0]}).k)+"."); }
-    function collect(l){ const nd=S.word[S.idx]; scene.remove(l.m); scene.remove(l.ring); S.letters=S.letters.filter(o=>o!==l);
-      if(l.ch===nd){ sfx("good"); S.idx++; S.findT=0; S.remN=0; wordHUD(true);
-        if(S.idx>=S.word.length){ earnTaler(TAL.alphabetFertig,"Wort fertig!"); if(isHost()) netSend({t:"taler",n:TAL.alphabetFertig,w:"Wort fertig!"}); S.budget+=26; S.wordsToday++; S.words.push(S.word); S.swordLvl++; setSword(); celebrate(); Figur.cheer(pv.fig); clearLetters(); /* Torjubel */
+    function collect(l){ const nd=S.word[S.idx]; if(l.ch!==nd&&window.Spass&&Spass.an()){ S.wrong++; Spass.falsch(l); return; } /* 1.0.4: falsche Buchstaben hüpfen weg und sagen ihren Laut – keine Strafe */ scene.remove(l.m); scene.remove(l.ring); S.letters=S.letters.filter(o=>o!==l);
+      if(l.ch===nd){ sfx("good"); if(window.Spass) Spass.richtig(l); S.idx++; S.findT=0; S.remN=0; wordHUD(true);
+        if(S.idx>=S.word.length){ earnTaler(TAL.alphabetFertig,"Wort fertig!"); if(isHost()) netSend({t:"taler",n:TAL.alphabetFertig,w:"Wort fertig!"}); S.budget+=26; S.wordsToday++; S.words.push(S.word); S.swordLvl++; setSword(); celebrate(); Figur.cheer(pv.fig); if(window.Spass) Spass.wortFertig(S.word); clearLetters(); /* Torjubel */
           banner("🎉 "+cap(S.word)+"! +26 Blöcke 🧱<br>🏮 Deine Laterne leuchtet heller!",3.5);
           rgStop(); rgSay("Super! "+cap(S.word)+"! Du bekommst sechsundzwanzig Blöcke, und deine Laterne leuchtet heller!");
           const done=S.word, did=S.wordId, em=S.emoji;
@@ -2126,7 +2128,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
       const SPR=Object.assign({normal:13,super:45,superSekunden:60,landeTempo:22},GC.sprung||{}), V=h=>Math.sqrt(2*30*Math.max(.5,h));
       const sky=()=>{ for(let d=1;d<=8;d++){ if(!freeAt(pp.x,pp.y+d,pp.z)||FOOT.some(([ox,oz])=>pSolid(cell(pp.x+ox),Math.floor(pp.y+1.85+d),cell(pp.z+oz)))) return false; } return true; };
       if(S.room) S.vy=V(1.2); else if(S.superT>0&&sky()){ S.vy=V(SPR.super); S.superFall=true; sfx("win"); } else S.vy=V(SPR.normal)*Math.min(1.25,BOOST[S.boost].j)*(S.jumpT>0?1.15:1);
-      S.onGround=false; sfx("tick"); }
+      S.onGround=false; sfx("sprung"); }
     /* «⬇️ Landen»: schnell nach unten, die letzten Meter sanft */
     function fastLand(){ if(!S.superFall||S.onGround) return; S.fastLand=true; if(S.vy>0) S.vy=0; sfx("tick"); }
     function superJump(sec){ const SPR=Object.assign({superSekunden:60},GC.sprung||{}); S.superT=Math.max(S.superT||0,sec||SPR.superSekunden); boostHUD(); bannerLocal(LANG==="en"?"🚀 Super jump! Press jump and fly up high!":"🚀 Super-Sprung! Drück Springen und flieg ganz hoch!",3); }
@@ -2469,8 +2471,8 @@ dialog p{margin:0 0 12px;color:#5a5296}
       const rr=root.getBoundingClientRect(); el.style.left=(rr.width/2-60)+"px"; el.style.top=(rr.height*.45)+"px"; root.append(el); let tr=$("#rg-taler").getBoundingClientRect(), tx=tr.left-rr.left-rr.width/2+80, ty=tr.top-rr.top-rr.height*.45;
       if(player.visible&&pv.myna){ const v=new T.Vector3(); pv.myna.g.getWorldPosition(v); v.project(camera); if(v.z<1){ tx=(v.x+1)/2*rr.width-rr.width/2+60-30; ty=(1-v.y)/2*rr.height-rr.height*.45-10; } mynaFlap(); } /* Münze fliegt zu Myna */
       requestAnimationFrame(()=>requestAnimationFrame(()=>{ el.style.transform=`translate(${tx}px,${ty}px) scale(.7)`; el.style.opacity=".3"; })); setTimeout(()=>el.remove(),1000);
-      try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); const t0=actx.currentTime; [988,1319,1568].forEach((f,i)=>{ const o=actx.createOscillator(), g=actx.createGain(); o.type="triangle"; o.frequency.value=f; g.gain.setValueAtTime(.0001,t0+i*.08); g.gain.exponentialRampToValueAtTime(.18,t0+i*.08+.02); g.gain.exponentialRampToValueAtTime(.0001,t0+i*.08+.25); o.connect(g); g.connect(actx.destination); o.start(t0+i*.08); o.stop(t0+i*.08+.3); }); }catch{} }
-    function spendTaler(n){ if(S.taler<n) return false; S.taler-=n; store.set(TALER_KEY,S.taler); talerHUD(); return true; }
+      sfx("sammeln"); /* Münz-Klang (beachtet die Lautstärke der Eltern) */ }
+    function spendTaler(n){ if(S.taler<n) return false; S.taler-=n; store.set(TALER_KEY,S.taler); talerHUD(); if(n>0) sfx("kauf"); return true; }
     talerHUD();
     // ---------- Läden: Mond-Markt und Auto-Laden (feste Gebäude an der Strasse) ----------
     const siteSolid=new Set(); S.food=100; S.drink=100; S.glowT=0; S.jumpT=0;
@@ -2910,6 +2912,9 @@ dialog p{margin:0 0 12px;color:#5a5296}
     if(window.Welt2) try{ Welt2.init({T,scene,S,player,store,root,ENV,Figur:window.Figur,lang:()=>LANG,name:()=>myName(),sfx,say:t=>{ stopSpeaking(); sayChunk(t); },banner:bannerLocal,earnTaler,spendTaler,celebrate,
       exitCar:()=>exitCar(true),releaseInput:()=>S.releaseInput&&S.releaseInput(),resetMove,solidBox,task:()=>pickTalk(),speakTask:t=>raceSpeak(t),pruef:o=>window.Pruef?Pruef.ask(o):Promise.resolve(false),
       VEH,mkCar,buyCar,spoken:()=>S.spoken||0,shopUI,startRace,netSend,owned:()=>S.owned,FOODS:()=>FOODS,eat,camera,hear:(t,ms)=>hearOnce(t,ms),talkOk:(t,alts)=>talkOk(t,alts),micOk:()=>!S.noMic&&canHear()&&S.mic==='ok',figCfg:()=>Figur.load(),lsay:k=>Lsay(k),cap,sayWord:t=>{ stopSpeaking(); sayChunk(t); },speechDone:()=>speechDone(),pv,netConnected:()=>NET.connected,otherName:()=>pName((NET.me===1?2:1)),trophy:(k,lvl)=>window.Pokale&&Pokale.add(k,lvl),startSkate,cheer:()=>{ try{ Figur.cheer(pv.fig); }catch(e){} }}); }catch(e){ console.error("Welt2",e); }
+    if(window.Spass) try{ Spass.init({T,scene,S,player,camera,store,root,pv,lang:()=>LANG,sfx,banner:bannerLocal,earnTaler,poof,drop:dropObj,fx:k=>wishFx(k),hund:()=>dv.real,hundPos:()=>dog.position,
+      frei:(x,z)=>inWorld(x,z,2)&&freeAt(x,0,z)&&!(Math.abs(x)<5&&Math.abs(z)<5)&&!trees.some(t=>Math.hypot(t.x-x,t.z-z)<1.4),sayQ:t=>sayChunk(t),solo:()=>!NET.connected,spawn:ch=>spawnLetter(ch,"free"),
+      sagFehler:ch=>{ rgStop(); rgSay("Hoppla! Das war ein "+Lsay(ch)+". Wir brauchen ein "+LwieW(S.word,S.idx)+".", .85); },sagLaut:ch=>{ rgStop(); rgSay(Lsay(ch)); }}); }catch(e){ console.error("Spass",e); }
     if(window.Gegenden) try{ Gegenden.init({T,scene,S,player,store,lang:()=>LANG,addSolid:(x,y,z)=>siteSolid.add(x+","+y+","+z),earnTaler,banner:bannerLocal,say:t=>{ stopSpeaking(); sayChunk(t); },sfx,bounce:v=>{ S.vy=v; S.onGround=false; }}); }catch(e){ console.error("Gegenden",e); }
     document.addEventListener("visibilitychange",()=>{ if(!S.on) return; if(document.hidden){ S.joy={x:0,y:0}; S.gas=false; } else { S.last=performance.now(); resetMove(); } });
     { const zielIv=setInterval(()=>{ if(!S.on){ clearInterval(zielIv); return; } if(window.__rgZiel&&S.phase==="day"&&!S.paused&&!S.talk){ const z=window.__rgZiel; window.__rgZiel=null; clearInterval(zielIv); if(!goTo(z)) bannerLocal("🐦 "+(LANG==="en"?"That's coming soon!":"Das kommt bald!"),2.5); } },500); }
@@ -2939,7 +2944,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
         if(push2){ hist.push({x:pp.x,z:pp.z}); if(hist.length>12){ const o=hist[hist.length-13]; if(Math.hypot(pp.x-o.x,pp.z-o.z)<1.2){ hist=[]; logEv("autohilfe","6 s kaum Bewegung"+(S.drive?" (Auto)":"")); if(S.drive) exitCar(true); S.autoHelp=true; helpMe("Automatische Hilfe (6 s kaum Bewegung)"); S.autoHelp=false; } } if(hist.length>40) hist.shift(); } else hist=[];
         if(push2&&hist.length>=6&&Math.hypot(pp.x-hist[hist.length-6].x,pp.z-hist[hist.length-6].z)<.8){ const sos=$("#rg-unstuck"); if(sos){ sos.classList.add("puls"); setTimeout(()=>sos.classList.remove("puls"),4000); } }
       }catch(e){} },500); }
-    S.dogOn=!!store.get("rg.dog",false); const dogBtn=()=>{ $("#rg-dog").textContent=S.dogOn?"🐶 folgt":"🐶 zu Hause"; }; dogBtn();
+    S.dogOn=!!store.get("rg.dog",true); /* 1.0.4: der Hund kommt von Anfang an mit */ const dogBtn=()=>{ $("#rg-dog").textContent=S.dogOn?"🐶 folgt":"🐶 zu Hause"; }; dogBtn();
     $("#rg-dog").onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); S.dogOn=!S.dogOn; store.set("rg.dog",S.dogOn); dogBtn(); bannerLocal(S.dogOn?"🐶 Der Hund kommt mit!":"🐶 Der Hund wartet zu Hause.",1.8); };
     $("#rg-help").onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); help(); };
     const onResize=()=>{ renderer.setSize(W(),H()); camera.aspect=W()/H(); camera.updateProjectionMatrix(); }; addEventListener("resize",onResize);
@@ -2988,7 +2993,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
       requestAnimationFrame(()=>requestAnimationFrame(()=>{ el.style.transform=`translate(${tr.left+tr.width/2-mr.left-50}px,${tr.top+tr.height/2-mr.top-20}px) scale(.8)`; el.style.opacity=".2"; }));
       setTimeout(()=>el.remove(),1000); sfx("good"); setTimeout(()=>sfx("tick"),180); const t=$("#rg-time"); t.style.transform="scale(1.15)"; setTimeout(()=>t.style.transform="",400); }
     // ---------- Ablauf: 4 Tage ----------
-    function setPhase(p){ S.phase=p; S.t=0; S.climb=null; if(p==="end"){ S.talk=null; }
+    function setPhase(p){ S.phase=p; S.t=0; S.climb=null; try{ root.dataset.phase=p; }catch(e){} if(p==="end"){ S.talk=null; }
       if(p==="day"){ S.wordsToday=0; S.hearts=LIVES; S.ko=false; S.koT=0; { const kd=root.querySelector(".rg-ko"); if(kd) kd.remove(); } hearts(); info(); buildUI(false); for(const m of S.monsters) dropObj(m.g); S.monsters=[]; for(const a of S.arrows) scene.remove(a.m); S.arrows=[]; if(S.golem){ dropObj(S.golem.g); S.golem=null; }
         banner("☀️ Tag "+(S.day+1)+" von 4 · ⏱️ "+S.roundMin+" Minuten<br>Finde Wörter! Jedes Wort = 26 Blöcke 🧱<br><small>Schau auch hinter die Bäume! 🌳</small>",4.5);
         setTimeout(()=>micHint(),5000); rgStop(); rgSay("Tag "+(S.day+1)+"! Du hast "+({3:"drei",5:"fünf",7:"sieben"}[S.roundMin]||S.roundMin)+" Minuten. Jedes Wort, das du richtig sagst, gibt dir zehn Sekunden extra! Finde so viele Wörter wie du kannst. Manche Buchstaben verstecken sich hinter den Bäumen. Jedes Wort gibt dir sechsundzwanzig Blöcke für dein Haus!"); setTimeout(()=>{ if(S.on&&S.phase==="day") newWord(); },300); }
@@ -3003,9 +3008,11 @@ dialog p{margin:0 0 12px;color:#5a5296}
       if(p==="shop"){ clearNight(); exitCar(true); placeSafe(0,9); banner("🛍️ Einkaufspause! (höchstens 10 Minuten)<br>🍎 Mond-Markt · 🚘 Autohaus · 🏰 Schloss",4.5); rgStop(); rgSay("Einkaufspause! Fahr zu den Läden und kauf dir etwas mit deinen Mond-Talern. Wenn du fertig bist, drück auf nächste Runde."); }
       $("#rg-next").hidden=!(p==="shop"&&!isClient()); }
     function clearNight(){ for(const m of S.monsters) dropObj(m.g); S.monsters=[]; for(const a of S.arrows) scene.remove(a.m); S.arrows=[]; if(S.golem){ dropObj(S.golem.g); S.golem=null; } clearLetters(); S.word=""; wordHUD(); buildUI(false); }
-    rgStop(); rgSay("Willkommen in deiner Block-Welt"+(cfg.name?", "+cfg.name:"")+"! Das Spiel dauert vier Tage. Am Tag sammelst du Wörter und bekommst Blöcke. Dann baust du selbst dein Haus. In der Sternen-Nacht leuchten die Buchstaben, und lustige Buchstaben-Diebe spielen mit dir. Lauf mit dem Kreis links und spring mit dem Känguru! Drück auf das Mikrofon und sag das Wort laut, dann wirst du super schnell!"); buildUI(false);
+    /* 1.0.4: Die lange Erklärung hört das Kind nur beim ersten Mal – danach geht es sofort los */
+    const introGesehen=!!store.get("rg.introGesehen",false); store.set("rg.introGesehen",true);
+    rgStop(); if(introGesehen) rgSay("Hallo! Los geht's!"); else rgSay("Willkommen in deiner Block-Welt"+(cfg.name?", "+cfg.name:"")+"! Das Spiel dauert vier Tage. Am Tag sammelst du Wörter und bekommst Blöcke. Dann baust du selbst dein Haus. In der Sternen-Nacht leuchten die Buchstaben, und lustige Buchstaben-Diebe spielen mit dir. Lauf mit dem Kreis links und spring mit dem Känguru! Drück auf das Mikrofon und sag das Wort laut, dann wirst du super schnell!"); buildUI(false);
     banner("🧱 Deine Block-Welt",3);
-    Promise.race([speechDone(), new Promise(r=>setTimeout(r,18000))]).then(()=>{ if(S.on && S.phase==="intro" && NET.role!=="client") askRound(); });
+    Promise.race([speechDone(), new Promise(r=>setTimeout(r,introGesehen?2200:18000))]).then(()=>{ if(S.on && S.phase==="intro" && NET.role!=="client") askRound(); });
     netStart();
     const tmpV=new T.Vector3();
     function showTime(tl,icon,r,total,dl){ const rs=Math.ceil(Math.max(0,r)), f=total?Math.max(0,Math.min(1,r/total)):1, cls=rs<=10&&S.phase!=="intro"?" red":rs<=30&&S.phase!=="intro"?" orange":"";
@@ -3035,7 +3042,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
       S.hvx=0; S.hvz=0;
       if(S.phase!=="end" && S.phase!=="intro" && !S.ko && !S.climb && !(S.sleepT>0) && !S.mini){ let mx=S.joy.x, mz=S.joy.y; if(keys["a"]||keys["arrowleft"]) mx=-1; if(keys["d"]||keys["arrowright"]) mx=1; if(keys["w"]||keys["arrowup"]) mz=-1; if(keys["s"]||keys["arrowdown"]) mz=1;
         if(keys["q"]) S.yaw+=dt*2; if(keys["e"]) S.yaw-=dt*2;
-        if(S.drive) S.carIn=[mx,mz]; const len=S.drive?0:Math.hypot(mx,mz); if(len>.12){ const sp=8*BOOST[S.boost].sp*Math.min(1,len), sx=Math.sin(S.yaw), cz=Math.cos(S.yaw); const vx=(-mz)*(-sx)+mx*cz, vz=(-mz)*(-cz)-mx*sx, vl=Math.hypot(vx,vz)||1;
+        if(S.drive) S.carIn=[mx,mz]; const len=S.drive?0:Math.hypot(mx,mz); if(len>.12){ S.stepT=(S.stepT||0)-dt*Math.min(1,len)*BOOST[S.boost].sp; if(S.stepT<=0&&S.onGround){ S.stepT=.29; sfx("schritt"); } const sp=8*BOOST[S.boost].sp*Math.min(1,len), sx=Math.sin(S.yaw), cz=Math.cos(S.yaw); const vx=(-mz)*(-sx)+mx*cz, vz=(-mz)*(-cz)-mx*sx, vl=Math.hypot(vx,vz)||1;
           S.hvx=vx/vl*sp; S.hvz=vz/vl*sp;
           S.faceYaw=Math.atan2(vx,vz); player.rotation.y=S.faceYaw; const w=Math.sin(now/70)*.8; pv.legL.rotation.x=w; pv.legR.rotation.x=-w; pv.armL.rotation.x=-w*.8; if(S.swing<=0) pv.armR.rotation.x=w*.8; }
         else { pv.legL.rotation.x*=.8; pv.legR.rotation.x*=.8; pv.armL.rotation.x*=.8; if(S.swing<=0) pv.armR.rotation.x*=.8; } }
@@ -3049,7 +3056,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
           if(S.hvz){ const nz=pp.z+S.hvz*h; if(freeAt(pp.x,pp.y,nz)){ if(bumpsOther(pp.x,pp.y,nz)) bump=true; else pp.z=nz; } }
           S.vy-=30*h; if(S.superFall){ const LT=(GC.sprung&&GC.sprung.landeTempo)||22, above=pp.y-floorAt(pp.x,pp.y,pp.z); const cap=S.fastLand?(above>5?60:8):LT; if(S.fastLand&&S.vy>0) S.vy=0; if(S.vy<-cap) S.vy=-cap; } let ny=pp.y+S.vy*h;
           if(S.room&&ny>S.room.H-2.15){ ny=S.room.H-2.15; if(S.vy>0) S.vy=0; }
-          if(S.vy<=0){ const fy=floorAt(pp.x,pp.y,pp.z); if(ny<=fy){ ny=fy; S.vy=0; S.onGround=true; S.superFall=false; S.fastLand=false; } else S.onGround=false; }
+          if(S.vy<=0){ const fy=floorAt(pp.x,pp.y,pp.z); if(ny<=fy){ if(!S.onGround&&S.vy<-4&&!S.drive) sfx("lande"); ny=fy; S.vy=0; S.onGround=true; S.superFall=false; S.fastLand=false; } else S.onGround=false; }
           else { const hy=Math.floor(ny+1.85); if(FOOT.some(([ox,oz])=>pSolid(cell(pp.x+ox),hy,cell(pp.z+oz)))||!freeAt(pp.x,ny,pp.z)){ S.vy=0; ny=pp.y; } S.onGround=false; } /* nach oben: nie in etwas hinein (auch Autos, Gebäude) */
           pp.y=ny; }
         if(bump && (S.bumpT||0)<=0){ S.bumpT=.7; sfx("tick"); S.bounce=.25; }
@@ -3089,7 +3096,8 @@ dialog p{margin:0 0 12px;color:#5a5296}
       if(dv.real){ const sp=Math.hypot(dog.position.x-dogP0.x,dog.position.z-dogP0.z)/Math.max(dt,1e-3); dv.real.update(dt,Math.min(1.5,sp/4)); }
       // Buchstaben
       for(const l of S.letters){ l.ph+=dt; l.m.position.y=l.by+Math.sin(l.ph*2)*.15; l.m.rotation.y+=dt*1.2; }
-      if(S.phase==="day"||S.phase==="night"){ const hit=S.letters.find(l=>!l.sent && (!S.drive||l.ch===S.word[S.idx]) && Math.hypot(l.m.position.x-pp.x,l.m.position.z-pp.z)<(S.drive?1.8:l.by>2?1.3:1) && Math.abs(l.by-(pp.y+.9))<1.5); if(hit){ if(isClient()){ hit.sent=1; netSend({t:"grab",i:hit.id}); } else collect(hit); } }
+      if(window.Spass) try{ Spass.tick(dt,now); }catch(e){ if(!S.spErr){ S.spErr=1; console.error("Spass",e); } }
+      if(S.phase==="day"||S.phase==="night"){ const hit=S.letters.find(l=>!l.sent && !l.hop && !(l.cool>now) && (!S.drive||l.ch===S.word[S.idx]) && Math.hypot(l.m.position.x-pp.x,l.m.position.z-pp.z)<(S.drive?1.8:l.by>2?1.3:1) && Math.abs(l.by-(pp.y+.9))<1.5); if(hit){ if(hit.ch!==S.word[S.idx]&&window.Spass&&Spass.an()){ S.wrong++; Spass.falsch(hit); } else if(isClient()){ hit.sent=1; netSend({t:"grab",i:hit.id}); } else collect(hit); } }
       // Blöcke wachsen (Bau-Animation)
       for(const b of S.blocks.values()){ if(b.grow<1){ if(b.delay>0){ b.delay-=dt; continue; } b.grow=Math.min(1,b.grow+dt*6); const s=b.grow; b.m.scale.set(s,s,s); } }
       // Dach durchsichtig, wenn Ryan drinnen ist
@@ -3106,8 +3114,11 @@ dialog p{margin:0 0 12px;color:#5a5296}
       netTick(dt,now);
       // Kamera
       { const lp=S.lastPP||{x:pp.x,z:pp.z}, sp=Math.hypot(pp.x-lp.x,pp.z-lp.z)/Math.max(dt,1e-3); S.lastPP={x:pp.x,z:pp.z}; S.camRun=(S.camRun||0)+((sp>2?1.5:0)-(S.camRun||0))*Math.min(1,dt*1.5); }
-      { let dist=S.room?S.room.cam:S.inside?11:12+Math.min(1.5,(S.camRun||0)); /* 1.0.3: höher und weiter weg, beim Laufen etwas weiter */ if(S.room) S.pitch=Math.min(S.pitch,.5); if(!S.inside){ const hx=pp.x, hy=pp.y+1.6, hz=pp.z, cs=Math.cos(S.pitch), sn=Math.sin(S.pitch); for(let d=.8;d<=dist;d+=.25){ const qx=hx+Math.sin(S.yaw)*cs*d, qy=hy+sn*d, qz=hz+Math.cos(S.yaw)*cs*d; const qk=key(cell(qx),Math.floor(qy),cell(qz)); if(treeSolid.has(qk)||siteSolid.has(qk)){ dist=Math.max(1.6,d-.5); break; } } }
-        const airY=S.drive?(S.drive.y||0):0; if(!S.room&&!S.inside) S.pitch=Math.max(S.pitch,.46); const pit=airY>1?Math.max(S.pitch,Math.min(.75,.25+airY*.04)):S.pitch; if(airY>1) dist+=Math.min(5,airY*.4); /* beim Fliegen von schräg oben schauen */
+      { let dist=S.room?S.room.cam:S.inside?11:12+Math.min(1.5,(S.camRun||0)); /* 1.0.3: höher und weiter weg, beim Laufen etwas weiter */ if(S.room) S.pitch=Math.min(S.pitch,.5); if(!S.inside){ const hx=pp.x, hy=pp.y+1.6, hz=pp.z, strahl=pt=>{ const cs=Math.cos(pt), sn=Math.sin(pt); for(let d=.8;d<=dist;d+=.25){ const qk=key(cell(hx+Math.sin(S.yaw)*cs*d),Math.floor(hy+sn*d),cell(hz+Math.cos(S.yaw)*cs*d)); if(treeSolid.has(qk)||siteSolid.has(qk)) return d; } return 0; };
+          /* 1.0.4: Steht ein Baum oder Haus im Weg, schaut die Kamera von weiter oben darüber (Überblick) – erst wenn das nicht geht, rückt sie näher */
+          let lift=0, treffer=strahl(S.pitch); if(treffer&&!S.room){ for(const l of [.25,.5,.75]){ if(S.pitch+l<=1.3&&!strahl(S.pitch+l)){ lift=l; treffer=0; break; } } }
+          S.camLift=(S.camLift||0)+(lift-(S.camLift||0))*Math.min(1,dt*3.5); if(treffer) dist=Math.max(1.6,treffer-.5); else if(S.camLift>.03&&lift===0){ const t2=strahl(S.pitch+S.camLift); if(t2) dist=Math.max(1.6,t2-.5); } } else S.camLift=0;
+        const airY=S.drive?(S.drive.y||0):0; if(!S.room&&!S.inside) S.pitch=Math.max(S.pitch,.46); const pit=airY>1?Math.max(S.pitch,Math.min(.75,.25+airY*.04)):S.pitch+(S.room?0:(S.camLift||0)); if(airY>1) dist+=Math.min(5,airY*.4); /* beim Fliegen von schräg oben schauen */
         const h=Math.sin(pit)*dist, r=Math.cos(pit)*dist; tmpV.set(pp.x+Math.sin(S.yaw)*r, pp.y+1.6+h, pp.z+Math.cos(S.yaw)*r); if(S.room){ const R=S.room; tmpV.x=Math.max(R.x-R.W/2+.35,Math.min(R.x+R.W/2-.35,tmpV.x)); tmpV.z=Math.max(R.z-R.D/2+.35,Math.min(R.z+R.D/2-.35,tmpV.z)); tmpV.y=Math.min(R.H-.35,tmpV.y); } if(S.mini&&S.mini.cam){ const mc=S.mini.cam; camera.position.lerp(mc.pos,S.camSnap?1:Math.min(1,dt*4)); S.camSnap=false; }
         else if(S.camSnap){ camera.position.copy(tmpV); S.camSnap=false; } else camera.position.lerp(tmpV,Math.min(1,dt*8)); if(S.shake>0){ camera.position.x+=(Math.random()-.5)*S.shake; camera.position.y+=(Math.random()-.5)*S.shake; S.shake=Math.max(0,S.shake-dt*.2); } if(S.mini&&S.mini.cam) camera.lookAt(S.mini.cam.look); else camera.lookAt(pp.x,pp.y+1.4,pp.z); }
       sun.position.set(pp.x+18,32,pp.z+12); sun.target.position.set(pp.x,0,pp.z);
@@ -3278,7 +3289,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
       if(NET.role==="client"){ // Monster/Riese weich bewegen
         for(const m of S.monsters){ if(!m.tgt) continue; const p=m.g.position, k=Math.min(1,dt*10); p.x+=(m.tgt[0]-p.x)*k; p.y+=(m.tgt[1]-p.y)*k; p.z+=(m.tgt[2]-p.z)*k; m.g.rotation.y=m.tgt[3]; animThief(m,dt); }
         if(cGolem&&cGolem.tgt){ const g=cGolem.g.position; g.x+=(cGolem.tgt[0]-g.x)*Math.min(1,dt*10); g.z+=(cGolem.tgt[1]-g.z)*Math.min(1,dt*10); cGolem.g.rotation.y=cGolem.tgt[2]; } } }
-    S.net=NET; S.player=player; S.dbg={dog,trees,treeSolid,siteSolid,carBlock,unstuck,freeAt,camera,scene,renderer,other:()=>other,spawnLetter}; S.setPhase=setPhase; S.resetMove=resetMove; S.superJump=superJump; S.jumpNow=()=>jump(); S.exitCarDbg=()=>exitCar(true); S.wishEarn=wishEarn; S.wishGrant=wishGrant; S.wishShop=wishShop; S.hurt=hurt; S.revive=revive; S.enterCar=enterCar; S.addCarDbg=(k,id,x,z,h)=>{ const c=addCar(k,id,x,z,h); carMesh(c,0); return c; }; S.updateChunks=updateChunks; S.sentOk=sentOk; S.levelUp=levelUp; S.castleUI=castleUI; S.shopUI=shopUI; S.addCarDbg=(k,x,z)=>{ const c=addCar(k,'dbg-'+k,x,z,0); carMesh(c,0); return c; }; S.VEH=VEH; S.wishEarn=wishEarn; S.wishHUD=wishHUD; S.eat=eat; S.SWEETS=SWEETS; S.buyCar=buyCar; S.feed=feed; S.earnTaler=earnTaler; S.spendTaler=spendTaler; S.spawnSign=spawnSign; S.onRoad=onRoad; S.isRoadCell=isRoadCell; S.SITES=SITES; S.spawnLetter=spawnLetter; S.chunks=chunks; S.exitCar=exitCar; S.nearCar=nearCar; S.addCar=addCar; S.carFree=carFree; S.askRound=askRound; S.addBonus=addBonus; S.shopUI=shopUI; S.help=help; S.talkOk=talkOk; S.micHelp=micHelp; S.setMic=setMic; S.talk=null; S.tapWorld=tapWorld; S.tryPlace=tryPlace; S.PLAN=PLAN; window.__rg=S;
+    S.net=NET; S.player=player; S.dbg={dog,trees,treeSolid,siteSolid,carBlock,unstuck,freeAt,camera,scene,renderer,other:()=>other,spawnLetter}; S.setPhase=setPhase; S.resetMove=resetMove; S.superJump=superJump; S.jumpNow=()=>jump(); S.exitCarDbg=()=>exitCar(true); S.wishEarn=wishEarn; S.wishGrant=wishGrant; S.wishFx=wishFx; S.wishShop=wishShop; S.hurt=hurt; S.revive=revive; S.enterCar=enterCar; S.addCarDbg=(k,id,x,z,h)=>{ const c=addCar(k,id,x,z,h); carMesh(c,0); return c; }; S.updateChunks=updateChunks; S.sentOk=sentOk; S.levelUp=levelUp; S.castleUI=castleUI; S.shopUI=shopUI; S.addCarDbg=(k,x,z)=>{ const c=addCar(k,'dbg-'+k,x,z,0); carMesh(c,0); return c; }; S.VEH=VEH; S.wishEarn=wishEarn; S.wishHUD=wishHUD; S.eat=eat; S.SWEETS=SWEETS; S.buyCar=buyCar; S.feed=feed; S.earnTaler=earnTaler; S.spendTaler=spendTaler; S.spawnSign=spawnSign; S.onRoad=onRoad; S.isRoadCell=isRoadCell; S.SITES=SITES; S.spawnLetter=spawnLetter; S.chunks=chunks; S.exitCar=exitCar; S.nearCar=nearCar; S.addCar=addCar; S.carFree=carFree; S.askRound=askRound; S.addBonus=addBonus; S.shopUI=shopUI; S.help=help; S.talkOk=talkOk; S.micHelp=micHelp; S.setMic=setMic; S.talk=null; S.tapWorld=tapWorld; S.tryPlace=tryPlace; S.PLAN=PLAN; window.__rg=S;
     try{ const tmp=Object.keys(mk).map(k=>{ const m=mk[k](); m.g.position.set(0,-40,0); scene.add(m.g); return m.g; }); const vis=[]; for(const gh of ghosts.values()) if(!gh.visible){ gh.visible=true; vis.push(gh); }
       renderer.compile(scene,camera); tmp.forEach(dropObj); vis.forEach(gh=>gh.visible=false); }catch(e){}
     S.owned.filter(t=>VEH[t]).forEach((t,i)=>{ const c=addCar(t,"own"+MYK+"-"+t,12+Math.floor(i/4)*5,6-(i%4)*5,0); carSafe(c,c.x,c.z); carMesh(c,0); });
@@ -3439,7 +3450,8 @@ dialog p{margin:0 0 12px;color:#5a5296}
   /* ---------- settings (ohne Schlüssel, ohne fremde Dienste) ---------- */
   function fillForm(){ { const tl=$("#p-tilt"); if(tl){ try{ tl.checked=localStorage.getItem("luno.race.tilt")==="1"; }catch(e){} tl.onchange=()=>{ try{ localStorage.setItem("luno.race.tilt",tl.checked?"1":"0"); }catch(e){} if(tl.checked&&window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission) DeviceOrientationEvent.requestPermission().catch(()=>{}); }; } }
     { const nm=$("#p-namen"); if(nm&&window.Laut){ nm.checked=Laut.namen(); nm.onchange=()=>Laut.setNamen(nm.checked); } }
-    [["#p-volfx","luno.vol.fx",.8],["#p-volvoice","luno.vol.voice",1]].forEach(([id,k,d])=>{ const el=$(id); if(!el) return; let v=d; try{ const x=localStorage.getItem(k); if(x!=null) v=+x; }catch(e){} el.value=Math.round(v*100); el.oninput=()=>{ try{ localStorage.setItem(k,String(el.value/100)); }catch(e){} }; });
+    [["#p-volfx","luno.vol.fx",.8],["#p-volvoice","luno.vol.voice",1],["#p-volmusik","luno.vol.musik",.5]].forEach(([id,k,d])=>{ const el=$(id); if(!el) return; let v=d; try{ const x=localStorage.getItem(k); if(x!=null) v=+x; }catch(e){} el.value=Math.round(v*100); el.oninput=()=>{ try{ localStorage.setItem(k,String(el.value/100)); window.Klang&&Klang.neu(); }catch(e){} }; });
+    [["#p-musikan","luno.musik.an"],["#p-fxan","luno.fx.an"]].forEach(([id,k])=>{ const el=$(id); if(!el) return; let an=true; try{ an=localStorage.getItem(k)!=="0"; }catch(e){} el.checked=an; el.onchange=()=>{ try{ localStorage.setItem(k,el.checked?"1":"0"); window.Klang&&Klang.neu(); }catch(e){} }; });
     { const gs=$("#p-gespraech"); if(gs){ try{ gs.checked=localStorage.getItem("luno.gespraech.aus")!=="1"; }catch(e){} gs.onchange=()=>{ try{ localStorage.setItem("luno.gespraech.aus",gs.checked?"0":"1"); }catch(e){} }; } }
     { const mb=$("#p-kimelden"); if(mb) mb.onclick=()=>{ try{ const v=window.MynaLive?MynaLive.verlauf():[]; MynaLive.meldenEmail(v.map(x=>x.text).join(" | ")); }catch(e){} }; }
     { const sl=$("#p-kilimit"); if(sl){ try{ const v=localStorage.getItem("luno.ki.limit"); sl.value=v==null||v===""?"30":v; }catch(e){} sl.onchange=()=>{ try{ localStorage.setItem("luno.ki.limit",sl.value); }catch(e){} }; } }
@@ -3488,7 +3500,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
     b.onclick=()=>{ b.remove(); startRyan(); }; document.body.append(b); }
 })();
 </script>
-<script src="js/family.js?v=202612251244"></script><script src="js/meinefigur.js?v=202612251244"></script>
+<script src="js/family.js?v=202612251821"></script><script src="js/meinefigur.js?v=202612251821"></script><script src="js/album.js?v=202612251821"></script>
 
 </body>
 </html>

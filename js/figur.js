@@ -47,7 +47,11 @@
     return Object.assign({},F,c,o,{F,g:F.g,face:FACES[F.face]||FACES.luno}); }
   const hexs=n=>"#"+(n>>>0).toString(16).padStart(6,"0");
 
-  function build(T,cfgIn){ const c=full(cfgIn), F=c.F, FC=c.face, boy=c.g==="b", g=new T.Group(), root=new T.Group(); g.add(root); const pv={}, J={root,swing:[]};
+  function build(T,cfgIn){ const c0=full(cfgIn);
+    /* 1.0.4: Figur mit echtem Skelett (js/figur3d.js). Fehlt das Modell oder geht etwas schief, kommt die bisherige Figur. */
+    if(window.Figur3D&&Figur3D.ok()&&!(cfgIn&&cfgIn.alt)){ try{ return Figur3D.build(T,c0); }catch(e){ console.warn("[Figur] neue Figur nicht möglich – bisherige Figur",e); } }
+    return buildAlt(T,c0); }
+  function buildAlt(T,c){ const F=c.F, FC=c.face, boy=c.g==="b", g=new T.Group(), root=new T.Group(); g.add(root); const pv={}, J={root,swing:[]};
     const M=(col,o)=>new T.MeshStandardMaterial(Object.assign({color:col,roughness:.62,metalness:0},o||{}));
     const skinC=SKINS[c.skin]!=null?SKINS[c.skin]:SKINS[1]; const skin=M(skinC,{roughness:.55}); skin.emissive=new T.Color(0x3a1408); skin.emissiveIntensity=.07;
     const skinD=M(new T.Color(skinC).multiplyScalar(.86).getHex(),{roughness:.6});
@@ -258,7 +262,8 @@
     f.blink-=dt; if(f.blink<=0){ f.bl=.14; f.blink=2.5+Math.random()*3.5; } if(f.bl>0) f.bl-=dt; const closed=f.bl>0?Math.sin(f.bl/.14*Math.PI):0;
     for(const e of J.eyes){ e.userData.lid.rotation.x=e.userData.open+closed*2.1; }
     /* Mund: sprechen bzw. jubeln */
-    const tk=!!o.talk, open=f.cheerT>0||(tk&&Math.sin(f.t*18)>-.2); J.mouthOpen.visible=open; J.smile.visible=!open; J.mouthOpen.scale.y=open&&tk?.7+Math.abs(Math.sin(f.t*14))*.5:1; }
+    const tk=!!o.talk, open=f.cheerT>0||(tk&&Math.sin(f.t*18)>-.2); J.mouthOpen.visible=open; J.smile.visible=!open; J.mouthOpen.scale.y=open&&tk?.7+Math.abs(Math.sin(f.t*14))*.5:1;
+    if(f.neu&&window.Figur3D) Figur3D.tick(f,dt,o); }
 
   /* Speichern pro Kinderprofil (gleicher Speicher wie der Spielstand → wird mit dem Elternkonto synchronisiert) */
   const KEY=()=>"rg.figur"+((window.__myna&&window.__myna.PK)?window.__myna.PK():"");
@@ -292,5 +297,6 @@
       const e=new T.Mesh(new T.SphereGeometry(.011,8,6),new T.MeshBasicMaterial({color:0xffffff})); e.position.set(s*.034,.105,.085); g.add(e); }
     const tl=new T.Mesh(new T.ConeGeometry(.043,.13,8),B); tl.rotation.x=-2.2; tl.position.set(0,-.025,-.13); g.add(tl); g.rotation.y=.3; return g; }
 
-  window.Figur={build,tick,cheer,load,save,has,snapshot,full,taler,spend,FIGS,LIST,EXTRAS,SKINS,HAIRS_B,HAIRS_M,HAIRS:HAIRS_B.concat(HAIRS_M),HAIRC,DEF,ALIAS};
+  const wave=(f,sec)=>{ if(window.Figur3D) Figur3D.wave(f,sec); }, dance=(f,sec)=>{ if(window.Figur3D) Figur3D.dance(f,sec); };
+  window.Figur={build,tick,cheer,wave,dance,load,save,has,snapshot,full,taler,spend,FIGS,LIST,EXTRAS,SKINS,HAIRS_B,HAIRS_M,HAIRS:HAIRS_B.concat(HAIRS_M),HAIRC,DEF,ALIAS};
 })();

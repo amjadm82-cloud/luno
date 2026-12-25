@@ -91,5 +91,33 @@
     "super": 45,
     "superSekunden": 60,
     "landeTempo": 22
+  },
+  "spass": {
+    "_info": "1.0.4 Spass-Paket (js/spass.js): Tagesziel (woerter → taler), Serie richtiger Buchstaben (serieAb → serieTaler), Lichtstrahl-Hilfe nach hilfeSek Sekunden (passt sich an: schnelle Kinder später, bei Fehlgriffen sofort), Geschenk in der Welt alle geschenkSek Sekunden (von–bis). an=false schaltet alles ab (dann gelten wieder die Mond-Sterne).",
+    "an": true,
+    "woerter": 5,
+    "taler": 25,
+    "serieAb": [
+      5,
+      10,
+      15,
+      20
+    ],
+    "serieTaler": [
+      3,
+      5,
+      8,
+      10
+    ],
+    "hilfeSek": 7,
+    "geschenkSek": [
+      70,
+      130
+    ],
+    "geschenkTaler": [
+      5,
+      8,
+      12
+    ]
   }
 }

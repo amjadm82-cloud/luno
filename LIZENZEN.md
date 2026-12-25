@@ -12,5 +12,19 @@ Stand 18.12.2026 (Nachtrag «Skate-Strasse + Skateshop super realistisch», Wuns
 | Skateshop innen: Backstein, Board-Halterungen, Spotlights, Kleiderständer, Kasse mit Bildschirm, Poster, Mini-Rampe | selbst gebaut, Poster-Motive selbst gezeichnet | eigenes Werk |
 | three.js (`vendor/three.min.js`) | three.js | MIT |
 
-Keine fremden 3D-Modelle und keine echten Marken oder Logos.
+## Nachtrag 25.12.2026 (Version 1.0.4): Figur und Hund mit Skelett, Musik und Geräusche
+
+| Teil | Herkunft | Lizenz |
+|---|---|---|
+| Spielfigur: Netz und Skelett «characterMedium» (alle Kinder-Figuren und Nebenfiguren) | Kenney, Paket «Animated Characters» (kenney.nl) – bezogen aus der CC0-Sammlung pmndrs/market-assets (`skater-male`), Kopie in `tools/modelle/quelle/kenney-animated-characters/` | CC0 1.0 (gemeinfrei, keine Namensnennung nötig) |
+| Hund: Shiba «Dogue» (Netz) | Reuben Sotomayor und Alejandro León (Spline) – bezogen aus pmndrs/market-assets (`dogue`), Kopie in `tools/modelle/quelle/spline-dogue/` | CC0 1.0 |
+| Kleidung, Gesichter, Haare und Motive der Figuren (Stern, Rakete, Herz, Rückennummer) | zur Laufzeit gemalt (`js/figur3d.js`); die Texturen der Vorlage werden NICHT verwendet | eigenes Werk (MynaLingua / Medisonia GmbH) |
+| Skelett des Hundes, Fell-Farben, alle Bewegungen von Figur und Hund (Laufen, Winken, Jubeln, Tanzen, Sitzen, Schwanzwedeln) | selbst gebaut (`tools/modelle/build.mjs`, `js/figur3d.js`) | eigenes Werk |
+| Musik (7 eigene Melodien) und alle Geräusche (Hüpfen, Schritte, Wuff, Jubel, Fanfare …) | im Code erzeugt (`js/klang.js`), eigene Kompositionen – keine Aufnahmen, keine bekannten Lieder | eigenes Werk |
+| Geschenk, Lichtstrahl, Konfetti | selbst gebaut | eigenes Werk |
+
+Umwandlung der Modelle: `cd tools/modelle && npm install && node build.mjs` → `js/modelle.js`.
+Weiterhin keine echten Marken, Logos oder Personen. Motive sind fröhlich – nichts Gruseliges (keine Totenköpfe, keine Waffen).
+
+Stand 18.12.2026: Keine fremden 3D-Modelle und keine echten Marken oder Logos.
 Fertige CC0-Modelle (Kenney, Quaternius, Poly Haven) waren beim Bauen nicht herunterladbar, weil die Seiten gesperrt waren. Kommen später solche Modelle dazu, werden sie hier mit Quelle und Lizenz (CC0) eingetragen.

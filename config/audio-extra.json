@@ -20,7 +20,15 @@
   "Buchstaben",
   "1",
   "2",
-  "3"
+  "3",
+  "Schau, dort leuchtet es!",
+  "Tagesziel geschafft! Super gemacht!",
+  "Ein Geschenk! Lauf hin!",
+  "Wow, eine Serie!",
+  "Wir brauchen ein",
+  "Das war ein",
+  "Hallo!",
+  "Hallo! Los geht's!"
  ],
  "en": [
   "like",
@@ -34,6 +42,14 @@
   "What do you want?",
   "Letter Flight",
   "Letter Carousel",
-  "Letter Race"
+  "Letter Race",
+  "Look, it's glowing over there!",
+  "Daily goal done! Well done!",
+  "A present! Run to it!",
+  "Wow, a streak!",
+  "We need a",
+  "That was a",
+  "Hello!",
+  "Hello! Let's go!"
  ]
 }

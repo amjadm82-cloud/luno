@@ -35,7 +35,7 @@ function codePhrases() { const out = new Set(); const files = ["index.html", ...
       for (; i < s.length && depth > 0 && i - m.index < 1200; i++) { const c = s[i];
         if (q) { if (c === "\\") { cur += s[++i]; continue; } if (c === q) { lits.push(cur); cur = ""; q = null; } else cur += c; continue; }
         if (c === '"' || c === "'" || c === "`") { q = c; continue; } if (c === "(") depth++; else if (c === ")") depth--; }
-      for (let l of lits) { if (m[1] && /^banner|^msg$/.test(m[1])) l = l.replace(/<br>|<small>|<\/small>|<b>|<\/b>/g, " ").replace(/<[^>]*>/g, " "); if (/\p{L}{2}/u.test(l) && !/[<>{}=;]|^\s*(https?:|audio\/|vendor\/|#|\.)/.test(l) && l.length < 1200) out.add(l.replace(/\$\{[^}]*\}/g, " ").trim()); } } }
+      for (let l of lits) { if (m[1] && /^banner|^msg$/.test(m[1])) l = l.replace(/<br>|<small>|<\/small>|<b>|<\/b>/g, " ").replace(/<[^>]*>/g, " "); if (/\p{L}{2}/u.test(l) && !/[<>{}=;]|^\s*(https?:|audio\/|vendor\/|#|\.[\w-])/.test(l) && l.length < 1200) out.add(l.replace(/\$\{[^}]*\}/g, " ").trim()); } } }
   return [...out]; }
 /* Sätze mit Platzhaltern: {n}/{max}/{left}… → Varianten mit Zahlen; {x}/{name}/{taler}… → in Teile getrennt (der Rest wird zur Laufzeit zusammengesetzt) */
 const NUMV = { left: [1, 2, 3, 4, 5], max: [250, 1000], gmax: [1000] };

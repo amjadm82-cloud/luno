@@ -1,6 +1,1 @@
-• Alles gut sichtbar: Anzeigen liegen nicht mehr unter der Statusleiste oder dem Home-Balken (iPhone, iPad, Android)
-• Lese-Rallye: Myna spricht die Buchstaben wieder zuverlässig vor
-• Block-Welt: mehr Buchstaben in der Nähe, grosses Suchwort, Minikarte, Kamera mit besserer Übersicht
-• Der Hund folgt dem Kind jetzt wirklich – und sieht echter aus
-• Wörter mit ä, ö, ü werden beim Sprechen besser erkannt
-• Kein Steckenbleiben mehr nach der Einkaufspause, flüssigeres Spielen auf älteren Geräten
+Neu in 1.0.4: Neue Figuren und ein süsser Hund, die sich weich bewegen – sie winken, jubeln und tanzen. Der gesuchte Buchstabe erscheint jetzt direkt vor dem Kind, ein Lichtstrahl hilft beim Finden, und falsche Buchstaben kosten nichts mehr. Dazu fröhliche Musik und lustige Geräusche (im Elternbereich getrennt abschaltbar), ein Tagesziel mit Schatz, Serien-Bonus, Geschenke und das neue Wörter-Album mit Stickern.
