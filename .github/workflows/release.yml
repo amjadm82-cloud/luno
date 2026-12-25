@@ -451,9 +451,9 @@ jobs:
           password: ${{ secrets.MAIL_PASSWORD }}
           from: MynaLingua Release <${{ secrets.MAIL_USERNAME }}>
           to: amjadm82@gmail.com
-          subject: "MynaLingua ${{ env.VERSION }} (Build ${{ env.BUILD }}) – bereit zum Einreichen"
+          subject: "MynaLingua ${{ env.VERSION }} (Build ${{ env.BUILD }}) – ${{ (needs.ios.result == 'success' && needs.android.result == 'success' && !contains(needs.stores.outputs.google, 'FEHLER')) && 'bereit zum Einreichen' || 'Release mit Problemen – siehe Text' }}"
           body: file://mail.txt
       - name: Benachrichtigung über GitHub (ohne SMTP-Secret – GitHub schickt eine Mail an den Repo-Besitzer)
         if: always() && env.HAS_MAIL != 'true'
-        env: { HAS_MAIL: "${{ secrets.MAIL_PASSWORD != '' }}", GH_TOKEN: "${{ github.token }}" }
-        run: gh issue create --title "MynaLingua $VERSION (Build $BUILD) – bereit zum Einreichen" --body-file mail.txt --assignee amjadm82-cloud || gh issue create --title "MynaLingua $VERSION (Build $BUILD) – bereit zum Einreichen" --body-file mail.txt || true
+        env: { HAS_MAIL: "${{ secrets.MAIL_PASSWORD != '' }}", GH_TOKEN: "${{ github.token }}", TITEL: "${{ (needs.ios.result == 'success' && needs.android.result == 'success' && !contains(needs.stores.outputs.google, 'FEHLER')) && 'bereit zum Einreichen' || 'Release mit Problemen – siehe Text' }}" }
+        run: gh issue create --title "MynaLingua $VERSION (Build $BUILD) – $TITEL" --body-file mail.txt --assignee amjadm82-cloud || gh issue create --title "MynaLingua $VERSION (Build $BUILD) – $TITEL" --body-file mail.txt || true
