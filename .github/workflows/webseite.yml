@@ -1,0 +1,40 @@
+# MynaLingua – Webseite automatisch live stellen
+# Läuft bei jeder Änderung in site-upload/ (oder dieser Datei) auf main und von Hand (Actions → «Webseite» → Run workflow).
+# Kopiert site-upload/ ins Repo amjadm82-cloud/mynalingua (GitHub Pages, mynalingua.com) und erzeugt konto-config.js aus den Secrets.
+# Braucht das Secret MYNA_SITE_TOKEN (fein-granular, nur Repo mynalingua, Contents: Lesen/Schreiben).
+name: Webseite
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['site-upload/**', '.github/workflows/webseite.yml']
+concurrency: { group: webseite, cancel-in-progress: false }
+
+jobs:
+  website:
+    runs-on: ubuntu-latest
+    env:
+      HAS_TOKEN: ${{ secrets.MYNA_SITE_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: mynalingua.com aktualisieren
+        env:
+          TOKEN: ${{ secrets.MYNA_SITE_TOKEN }}
+          FB: ${{ secrets.MYNA_FIREBASE_JSON }}
+          RC: ${{ secrets.MYNA_REVENUECAT_JSON }}
+          CFG: ${{ secrets.MYNA_CONFIG_JSON }}
+        run: |
+          if [ "$HAS_TOKEN" != "true" ]; then echo "::error title=Webseite::MYNA_SITE_TOKEN fehlt"; exit 1; fi
+          git clone -q "https://x-access-token:${TOKEN}@github.com/amjadm82-cloud/mynalingua.git" "$RUNNER_TEMP/site"
+          rsync -a --exclude LIESMICH.txt --exclude konto-config.js site-upload/ "$RUNNER_TEMP/site/"
+          node -e '
+            const P=v=>{try{return v?JSON.parse(v):null}catch(e){return null}}, base=P(process.env.CFG)||{};
+            const fb={...(base.firebase||{}),...(P(process.env.FB)||{})}, rc={...(base.revenuecat||{}),...(P(process.env.RC)||{})};
+            if(!fb.apiKey||!fb.appId){console.log("::warning title=Webseite::Firebase-Werte fehlen – konto-config.js bleibt unverändert");process.exit(0)}
+            const c={firebase:{apiKey:fb.apiKey,authDomain:fb.authDomain||"mynalingua-eeba3.firebaseapp.com",projectId:fb.projectId||"mynalingua-eeba3",appId:fb.appId},revenuecatWeb:rc.web||"",entitlement:"premium",
+              stufen:[{id:"familie",de:"MynaLingua Familie",en:"MynaLingua Family",kinder:2,geraete:2,monat:10,jahr:60}],google:true,apple:false};
+            require("fs").writeFileSync(process.env.RUNNER_TEMP+"/site/konto-config.js","/* MynaLingua Webseite – öffentliche Kennungen, erzeugt automatisch */\nwindow.MYNA_WEB="+JSON.stringify(c,null,1)+";\n");
+            console.log("konto-config.js erzeugt");'
+          cd "$RUNNER_TEMP/site" && git config user.name "MynaLingua Webseite" && git config user.email "release@mynalingua.com"
+          git add -A
+          if git diff --cached --quiet; then echo "Keine Änderung"; else git commit -qm "Webseite automatisch aus luno/site-upload (${GITHUB_SHA::7})" && git push -q && echo "Webseite aktualisiert"; fi
