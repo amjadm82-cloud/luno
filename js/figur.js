@@ -89,7 +89,9 @@
     pv.legL=J.hipL; pv.legR=J.hipR;
 
     /* ---------- Rumpf: Jungen V-Form mit breiteren Schultern ---------- */
-    const body=pivot(root,0,0,0); J.body=body;
+    /* 1.0.3: Rumpf dreht sich um die Hüfte (nicht um die Füsse) → beim Bücken/Greifen keine Lücke an der Hüfte; Becken-Füllstück schliesst die Hose */
+    const bodyP=pivot(root,0,HIP,0); const body=pivot(bodyP,0,-HIP,0); J.body=bodyP; J.bodyY=HIP;
+    pantsM.side=T.DoubleSide; const becken=sph(.185,pantsM,root,0,HIP+.035,0,1,.62,.8,20,14); becken.castShadow=false;
     const shorts=tube([[0,.78],[.15,.785],[.19,.83],[.2,.9],[.19,.97],[.175,1.01]],pantsM,body); shorts.scale.z=.78;
     const cv=document.createElement("canvas"); cv.width=512; cv.height=256; const x=cv.getContext("2d"); x.fillStyle=hexs(c.shirt); x.fillRect(0,0,512,256); const acc=hexs(c.acc);
     if(c.kind==="trikot"){ x.fillStyle=acc; x.fillRect(0,118,512,26); /* oranger Querstreifen wie beim ersten Luno */
@@ -102,7 +104,7 @@
     if(c.kind==="forscher"){ x.fillStyle="rgba(0,0,0,.14)"; x.fillRect(-46,96,40,40); x.fillRect(6,96,40,40); x.fillStyle="#6e5a3a"; x.fillRect(0,214,512,42); x.fillStyle="rgba(255,255,255,.25)"; x.fillRect(-4,0,8,214); x.fillRect(508,0,8,214); }
     if(c.kind==="ninja"){ x.fillStyle=acc; x.fillRect(0,40,512,30); x.fillStyle="#3a3d58"; x.beginPath(); x.moveTo(-80,256); x.lineTo(0,120); x.lineTo(80,256); x.fill(); x.beginPath(); x.moveTo(432,256); x.lineTo(512,120); x.lineTo(592,256); x.fill(); }
     if(c.kind==="ritter"){ x.fillStyle=acc; x.fillRect(0,40,512,10); x.fillRect(0,236,512,20); x.beginPath(); x.arc(0,140,44,0,7); x.fill(); x.beginPath(); x.arc(512,140,44,0,7); x.fill(); x.fillStyle=hexs(c.shirt); x.beginPath(); x.arc(16,128,40,0,7); x.fill(); x.beginPath(); x.arc(528,128,40,0,7); x.fill(); }
-    const shirtTex=new T.CanvasTexture(cv); shirtTex.anisotropy=4; const shirtTexM=M(0xffffff,{map:shirtTex,roughness:.72});
+    const shirtTex=new T.CanvasTexture(cv); shirtTex.anisotropy=4; const shirtTexM=M(0xffffff,{map:shirtTex,roughness:.72,side:T.DoubleSide});
     const W=boy?1:.92; /* Schulterbreite */
     const torso=tube([[.172,.95],[.176,1.0],[.168,1.07],[.178*W+.01,1.16],[.198*W+.012,1.26],[.21*W+.012,1.35],[.2*W+.01,1.42],[.15,1.475],[.07,1.5]],shirtTexM,body); torso.scale.z=.72;
     if(c.kind==="trikot"||c.kind==="forscher"){ const col=new T.Mesh(new T.TorusGeometry(.066,.017,8,24),accM); col.rotation.x=Math.PI/2; col.scale.y=.82; add(col,body,0,1.49,0); }
@@ -239,7 +241,7 @@
     J.footL.rotation.x=-J.kneeL.rotation.x*.35-hl*.2; J.footR.rotation.x=-J.kneeR.rotation.x*.35-hr*.2;
     const al=J.shL.rotation.x, ar=J.shR.rotation.x;
     const elFor=a=>-.3-Math.max(0,-a)*.7-move*.3; J.elL.rotation.x+=(elFor(al)-J.elL.rotation.x)*Math.min(1,dt*14); if(ar>-1.4) J.elR.rotation.x+=(elFor(ar)-J.elR.rotation.x)*Math.min(1,dt*14); else J.elR.rotation.x+=(-.1-J.elR.rotation.x)*Math.min(1,dt*14);
-    J.body.position.y=(move>.1?Math.abs(hl)*.045:Math.sin(f.t*2.2)*.006)-(o.air?.02:0);
+    J.body.position.y=(J.bodyY||0)+(move>.1?Math.abs(hl)*.018:Math.sin(f.t*2.2)*.004)-(o.air?.01:0);
     J.body.rotation.y=-hl*.18*(move>.1?1:0); J.body.rotation.x=move>.1?.08:0; J.head.rotation.y=hl*.12; J.head.rotation.z=Math.sin(f.t*1.3)*.02;
     if(J.cape) J.cape.rotation.x=.12+move*.5+Math.sin(f.t*6)*.04*(move>.1?1:.3);
     /* Haare wippen */

@@ -13,7 +13,7 @@
   img.kid3d{height:clamp(220px,52vh,440px);width:auto;max-width:45vw;animation:float 4s ease-in-out infinite;filter:drop-shadow(0 0 30px #ffd36e55);cursor:pointer}
   @media(max-width:600px){img.kid3d{height:min(36vh,300px);max-width:60vw}}
   .happy img.kid3d{animation:hop .5s ease 2}.talking img.kid3d{animation:figTalk .5s ease-in-out infinite}@keyframes figTalk{50%{transform:translateY(-4px) rotate(-1deg)}}
-  .mf-ov{position:fixed;inset:0;z-index:8500;background:#0b1640ee;display:flex;align-items:stretch;justify-content:center;padding:max(10px,env(safe-area-inset-top)) 10px 10px;font-family:Nunito,system-ui,sans-serif;color:#2a2160}
+  .mf-ov{position:fixed;inset:0;z-index:8500;background:#0b1640ee;display:flex;align-items:stretch;justify-content:center;padding:10px;font-family:Nunito,system-ui,sans-serif;color:#2a2160}
   .mf-box{position:relative;background:#fffdf5;border-radius:26px;width:100%;max-width:1100px;display:grid;grid-template-columns:minmax(260px,40%) 1fr;overflow:hidden}
   @media(max-width:760px){.mf-box{grid-template-columns:1fr;grid-template-rows:42vh 1fr}}
   .mf-prev{background:radial-gradient(circle at 50% 40%,#e9f6ff,#bfe3ff 60%,#9fd0f5);position:relative;display:flex;align-items:center;justify-content:center;min-height:0}

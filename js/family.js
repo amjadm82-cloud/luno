@@ -16,7 +16,7 @@
 
   /* ---------- Aussehen ---------- */
   const css=document.createElement("style"); css.textContent=`
-  .myna-ov{position:fixed;inset:0;z-index:9000;background:#0b1640e6;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:max(16px,env(safe-area-inset-top)) 14px 24px;font:700 1rem Nunito,system-ui,sans-serif;color:#2a2160;-webkit-user-select:none;user-select:none}
+  .myna-ov{position:fixed;inset:0;z-index:9000;background:#0b1640e6;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:16px 14px 24px;font:700 1rem Nunito,system-ui,sans-serif;color:#2a2160;-webkit-user-select:none;user-select:none}
   .myna-box{position:relative;background:#fffdf5;border-radius:26px;padding:18px 18px 20px;width:100%;max-width:560px;margin:auto 0;box-shadow:0 10px 40px #0006}
   .myna-box h2{margin:0 44px 6px 0;font:900 1.5rem Nunito,sans-serif}.myna-box h3{margin:18px 0 6px;font:900 1.1rem Nunito,sans-serif}
   .myna-box p,.myna-box .hint{margin:4px 0;font-size:.92rem;font-weight:600;color:#4a4380}.myna-box .hint{font-size:.82rem;opacity:.85}

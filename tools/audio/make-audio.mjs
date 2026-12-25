@@ -48,6 +48,7 @@ function wishPhrases() { try { const w = JSON.parse(rd("config/wuensche.json"));
 
 function collect(lang) { const T = i18n(lang), W = JSON.parse(rd(`i18n/words-${lang}.json`)), items = new Map();
   const add = (text, kind, opts = {}) => { text = clean(lang, text); if (!text || !/\p{L}/u.test(text)) return; const k = anorm(text); if (!k || items.has(k)) return; items.set(k, { text, kind, ...opts }); };
+  try { const X = JSON.parse(rd("config/audio-extra.json")); for (const t of (X[lang] || [])) add(t, "myna"); } catch {} // Zusatz-Sätze (z. B. Lese-Rallye «wie»)
   const E = (W.LERNPLAN && W.LERNPLAN.eintraege) || [];
   for (const e of E) { if (e.stufe === 0) continue; add(e.w, e.satz ? "satz" : "wort", { satz: !!e.satz }); if (e.satz) pieces(e.w).forEach(p => add(p, "satz", { satz: true })); }
   for (const w of [...(W.WORDS_SHORT || []), ...(W.WORDS_LONG || [])]) add(w, "wort");

@@ -14,7 +14,7 @@
     let PR=Math.min(2,devicePixelRatio||1); R.setPixelRatio(PR); R.shadowMap.enabled=false;
     const sc=new T.Scene(); sc.background=new T.Color(0x1d2466); sc.fog=new T.Fog(0x1d2466,40,120); const cam=new T.PerspectiveCamera(64,1,.1,300);
     sc.add(new T.HemisphereLight(0xc9d8ff,0x3a2f7a,.95)); const sun=new T.DirectionalLight(0xffffff,.7); sun.position.set(10,20,-10); sc.add(sun);
-    const size=()=>{ R.setSize(innerWidth,innerHeight,false); cam.aspect=innerWidth/innerHeight; cam.updateProjectionMatrix(); }; size(); addEventListener("resize",size);
+    const size=()=>{ const sw=d.clientWidth||innerWidth, sh=d.clientHeight||innerHeight; R.setSize(sw,sh,false); cam.aspect=sw/sh; cam.updateProjectionMatrix(); }; /* Safe Area: Fläche ohne Statusleiste/Home-Indikator */ size(); addEventListener("resize",size);
     /* Himmel: Sterne, Mond, Planeten */
     { const g=new T.BufferGeometry(), a=[]; for(let i=0;i<900;i++){ const th=Math.random()*Math.PI*2, ph=Math.random()*1.3, r=200; a.push(Math.cos(th)*Math.cos(ph)*r,Math.sin(ph)*r-20,Math.sin(th)*Math.cos(ph)*r); } g.setAttribute("position",new T.Float32BufferAttribute(a,3)); const st=new T.Points(g,new T.PointsMaterial({color:0xffffff,size:1.5,sizeAttenuation:false})); sc.add(st); A_sky=st; }
     var A_sky; const moon=new T.Mesh(new T.SphereGeometry(18,24,18),new T.MeshBasicMaterial({color:0xfff4c2})); sc.add(moon); const planet=new T.Mesh(new T.SphereGeometry(9,20,14),new T.MeshStandardMaterial({color:0xff9a76,roughness:.6})); sc.add(planet);

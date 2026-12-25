@@ -9,18 +9,18 @@
   const css=document.createElement("style"); css.textContent=`
   .rc{position:fixed;inset:0;z-index:7000;background:#0b1640;font-family:Nunito,system-ui,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
   .rc canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-  .rc .hud{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;padding:max(8px,env(safe-area-inset-top)) 10px 0;pointer-events:none}
+  .rc .hud{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;padding:8px 10px 0;pointer-events:none}
   .rc .pill{background:#0009;border-radius:16px;padding:6px 12px;font:900 1.05rem Nunito,sans-serif;margin:2px}
   .rc .word{display:flex;gap:4px;align-items:center;background:#0009;border-radius:16px;padding:6px 10px}.word .mdots{display:flex;align-items:center;gap:6px;font-size:1rem;color:#ffd36e;margin-left:6px}.word .mdots span.dots{background:none!important;padding:0!important;border:0!important;opacity:1!important;color:#ffd36e;letter-spacing:2px;font-size:1.1rem}.rc .word b{font-size:1.8rem}
   .rc .word span{min-width:30px;height:40px;border-radius:9px;border:3px solid #ffffff40;color:#ffffff70;font:900 1.5rem/34px Nunito,sans-serif;text-align:center}
   .rc .word span.got{background:#ffd36e;border-color:#ffd36e;color:#2a2160}.rc .word span.next{background:#5ee6c4;border-color:#5ee6c4;color:#2a2160}
-  .rc .ctl{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:flex-end;padding:0 14px max(14px,env(safe-area-inset-bottom));pointer-events:none}
+  .rc .ctl{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:flex-end;padding:0 14px 14px;pointer-events:none}
   .rc .ctl button{pointer-events:auto;border:0;border-radius:50%;width:clamp(78px,14vw,112px);height:clamp(78px,14vw,112px);font:900 2.4rem sans-serif;background:#ffffffd8;color:#2a2160;box-shadow:0 6px 0 #0004;touch-action:none}
   .rc .ctl .lr{display:flex;gap:14px}.rc .ctl button.on{transform:translateY(3px);background:#5ee6c4}
   .rc .ctl .mic{background:#ffd36e;font-size:2rem;display:flex;flex-direction:column;align-items:center;justify-content:center}.rc .ctl .mic small{font:900 .8rem Nunito,sans-serif}
   .rc .big{position:absolute;left:0;right:0;top:34%;text-align:center;font:900 clamp(3rem,14vw,8rem) Nunito,sans-serif;text-shadow:0 6px 0 #0005;pointer-events:none}
   .rc .msg{position:absolute;left:50%;top:20%;transform:translateX(-50%);background:#fffdf5ee;color:#2a2160;border-radius:20px;padding:10px 18px;font:900 clamp(1rem,3vw,1.4rem) Nunito,sans-serif;text-align:center;pointer-events:none;opacity:0;transition:opacity .3s;max-width:86vw}
-  .rc .x{position:absolute;right:10px;top:max(10px,env(safe-area-inset-top));width:46px;height:46px;border-radius:50%;border:0;background:#ff4d6d;color:#fff;font:900 1.3rem sans-serif;z-index:3}
+  .rc .x{position:absolute;right:10px;top:10px;width:46px;height:46px;border-radius:50%;border:0;background:#ff4d6d;color:#fff;font:900 1.3rem sans-serif;z-index:3}
   .rc .panel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#0b1640cc;z-index:4;padding:14px}
   .rc .panel .box{background:#fffdf5;color:#2a2160;border-radius:26px;padding:18px;max-width:760px;width:100%;text-align:center;max-height:92vh;overflow:auto}
   .rc .cars{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:10px 0}
@@ -108,7 +108,7 @@
     const TH=TRACKS[o.track]||TRACKS.stadt; const sc=new T.Scene(); sc.background=new T.Color(TH.sky); sc.fog=new T.Fog(TH.sky,TH.night?70:90,TH.night?220:260);
     const cam=new T.PerspectiveCamera(62,1,.1,600); sc.add(new T.HemisphereLight(TH.night?0x8fa8ff:0xffffff,0x6f8f5a,TH.night?.45:.75)); const sun=new T.DirectionalLight(TH.night?0xc9d8ff:0xffffff,TH.night?.45:.9); sun.position.set(40,80,30); sun.castShadow=true; sun.shadow.mapSize.set(1024,1024); const shc=sun.shadow.camera; shc.left=shc.bottom=-40; shc.right=shc.top=40; sc.add(sun); sc.add(sun.target);
     const TR=track(T,TH); buildWorld(T,sc,TR,TH);
-    const size=()=>{ const w=innerWidth,h=innerHeight; R.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); }; size(); addEventListener("resize",size);
+    const size=()=>{ const w=(d&&d.clientWidth)||innerWidth,h=(d&&d.clientHeight)||innerHeight; R.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); }; size(); addEventListener("resize",size);
     const msgEl=$("[data-msg]",d); let msgT=0; const msg=(t,sec)=>{ msgEl.innerHTML=t; msgEl.style.opacity=1; msgT=sec||2.2; };
     const big=$("[data-big]",d);
     /* Autos */

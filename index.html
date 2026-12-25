@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="de">
 <head>
-<meta name="myna-version" content="1.0.1 · Stand 25.12.2026 10:01" data-stand="202612251001">
+<meta name="myna-version" content="1.0.2 · Stand 25.12.2026 12:36" data-stand="202612251236">
 <script>/* Neuer Stand auf dem Server? Dann Zwischenspeicher erneuern und einmal neu laden (nur Web, nicht in der App) */(function(){ try{ if(window.MYNA_STORE||location.protocol==="file:") return; var m=document.querySelector('meta[name="myna-version"]'), have=m&&m.getAttribute("data-stand"), b=/\/2\/?$/.test(location.pathname)?"../":"";
   fetch(b+"version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){ return r.ok?r.json():null; }).then(function(v){ if(!v||!have||!(v.stand>have)) return; var k="myna.reload."+v.stand; if(sessionStorage.getItem(k)) return; sessionStorage.setItem(k,"1");
     Promise.all([location.pathname,b+"index.html"].map(function(x){ return fetch(x,{cache:"reload"}).catch(function(){}); })).then(function(){ location.reload(); }); }).catch(function(){}); }catch(e){} })();</script>
@@ -21,12 +21,22 @@
   color-scheme:dark;
 }
 html,body{height:100%}
+/* ===== Safe Area (Statusleiste, Notch/Dynamic Island, Kamera-Ausschnitt, Home-Indikator) – iOS env(), Android: von Capacitor SystemBars eingespeiste --safe-area-inset-* ===== */
+:root{--sat:var(--safe-area-inset-top,env(safe-area-inset-top,0px));--sab:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px));--sal:var(--safe-area-inset-left,env(safe-area-inset-left,0px));--sar:var(--safe-area-inset-right,env(safe-area-inset-right,0px))}
+html{background:#141a3d}
+.app{padding-top:calc(10px + var(--sat))!important;padding-bottom:calc(14px + var(--sab))!important;padding-left:calc(16px + var(--sal))!important;padding-right:calc(16px + var(--sar))!important}
+/* Vollbild-Ebenen (Spiele, Block-Welt, Myna-Lauf, Rennen, Elternbereich, Paywall, Fenster) beginnen unter der Statusleiste und enden über dem Home-Indikator */
+#rg,.fly,.rc,.myna-ov,.mf-ov,.pk-ov,.pf-ov,.ws-ov,.safe-full{top:var(--sat)!important;bottom:var(--sab)!important;left:var(--sal)!important;right:var(--sar)!important;width:auto!important;height:auto!important;inset:var(--sat) var(--sar) var(--sab) var(--sal)!important}
+/* Feste, undurchsichtige Streifen hinter Statusleiste / Home-Indikator / seitlichen Ausschnitten – darunter scrollt nichts sichtbar durch */
+.safe-schild{position:fixed;z-index:2147483646;pointer-events:none;background:#141a3d}
+#safe-o{left:0;right:0;top:0;height:var(--sat)}#safe-u{left:0;right:0;bottom:0;height:var(--sab)}#safe-l{left:0;top:0;bottom:0;width:var(--sal)}#safe-r{right:0;top:0;bottom:0;width:var(--sar)}
+
 body{background:radial-gradient(120% 90% at 50% 0%,var(--sky2),var(--sky) 70%);color:var(--ink);font-family:var(--body);overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none}
 #stars{position:fixed;inset:0;width:100%;height:100%;z-index:0}
 .planet{position:fixed;right:-8vmin;bottom:18vh;width:34vmin;height:34vmin;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffb59a,#e2607d 55%,#6b2a7a);box-shadow:0 0 60px #e2607d55;z-index:0}
 .planet::after{content:"";position:absolute;left:-18%;top:44%;width:136%;height:14%;border-radius:50%;border:3px solid #ffd36e88;transform:rotate(-14deg)}
 .app{position:relative;z-index:1;height:100%;display:grid;grid-template-rows:auto 1fr auto;padding-inline:16px;padding-block:10px 14px;box-sizing:border-box;max-width:1100px;margin:0 auto}
-header{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;position:relative;z-index:3}
 .pill{display:flex;align-items:center;gap:6px;background:#ffffff18;border:2px solid #ffffff22;border-radius:999px;padding:6px 14px;font:800 1.05rem var(--body);color:var(--ink)}
 .pill b{color:var(--glow);font-variant-numeric:tabular-nums;font-size:1.25rem}
 .spacer{flex:1}
@@ -78,7 +88,7 @@ details[open]{display:grid;gap:8px}
 .field input[type=range]{padding:0}
 .fly{position:fixed;inset:0;z-index:50;background:#0b1030;touch-action:none;user-select:none}
 .fly canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.fly-hud{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;pointer-events:none}
+.fly-hud{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:12px;padding:10px 16px;pointer-events:none}
 .fly-word{display:flex;gap:6px;flex-wrap:wrap;flex:1;min-width:0}
 .fly-hear{flex:none;border:0;border-radius:16px;background:#ffd36e;color:#2a2160;font:900 1.3rem sans-serif;height:clamp(42px,7vw,62px);padding:0 10px;box-shadow:0 4px 0 #d9a93a;cursor:pointer}
 .fly-word span{width:clamp(34px,6vw,54px);height:clamp(42px,7vw,62px);border-radius:12px;display:grid;place-items:center;font:800 clamp(1.4rem,3.6vw,2.2rem) var(--display);background:#141a3dcc;color:#ffffff88;border:3px dashed #ffffff66}
@@ -132,9 +142,9 @@ details[open]{display:grid;gap:8px}
 .fly-oops{position:absolute;left:50%;top:55%;transform:translate(-50%,-50%);background:#ff4d6d;color:#fff;border-radius:24px;padding:14px 26px;font:400 clamp(1.4rem,4vw,2.4rem) var(--display);text-align:center;box-shadow:0 8px 0 #0005;pointer-events:none;animation:pop .3s ease}
 .fly.hurt::after{content:"";position:absolute;inset:0;background:#ff003355;pointer-events:none;animation:flash .5s ease forwards}
 @keyframes flash{to{opacity:0}}
-.fly-brake{position:absolute;left:calc(16px + env(safe-area-inset-left,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));width:clamp(96px,16vw,140px);height:clamp(96px,16vw,140px);border-radius:28px;background:#d7263d;color:#fff;font:800 clamp(1rem,2.4vw,1.3rem) var(--body);display:grid;place-items:center;align-content:center;gap:2px;box-shadow:0 8px 0 #8f1222;touch-action:none;user-select:none;-webkit-user-select:none}
+.fly-brake{position:absolute;left:16px;bottom:18px;width:clamp(96px,16vw,140px);height:clamp(96px,16vw,140px);border-radius:28px;background:#d7263d;color:#fff;font:800 clamp(1rem,2.4vw,1.3rem) var(--body);display:grid;place-items:center;align-content:center;gap:2px;box-shadow:0 8px 0 #8f1222;touch-action:none;user-select:none;-webkit-user-select:none}
 .fly-brake span{font-size:clamp(2rem,5vw,2.8rem);line-height:1}
-.fly-jump{left:auto;right:calc(16px + env(safe-area-inset-right,0px));background:#f2b705;color:#2a2160;box-shadow:0 8px 0 #a77d00}
+.fly-jump{left:auto;right:16px;background:#f2b705;color:#2a2160;box-shadow:0 8px 0 #a77d00}
 .fly-jump:active{transform:translateY(6px);box-shadow:0 2px 0 #a77d00}
 .fly-brake.on{transform:translateY(6px);box-shadow:0 2px 0 #8f1222;background:#b01e31}
 .fly-time{font:800 1.3rem var(--body);color:var(--ink);font-variant-numeric:tabular-nums;background:#141a3dcc;border-radius:999px;padding:6px 14px}
@@ -183,15 +193,59 @@ dialog p{margin:0 0 12px;color:#5a5296}
 .check input{width:22px;height:22px}
 .dlgbtns{display:flex;gap:10px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
 .dlgbtns .hbtn.ghost{color:var(--cardInk);border-color:#d9d0ff}
-@media (max-width:700px){.stage{flex-direction:column}.bubble{order:0}.bubble::after{left:50%;top:auto;bottom:-14px;margin-left:-14px;border:14px solid transparent;border-top-color:var(--card);border-bottom:0}.kid{height:clamp(170px,34vh,300px);max-width:70vw}}
+@media (max-width:700px){.stage{flex-direction:column;justify-content:safe center;overflow-y:auto;overflow-x:hidden}.bubble{order:0}.bubble::after{left:50%;top:auto;bottom:-14px;margin-left:-14px;border:14px solid transparent;border-top-color:var(--card);border-bottom:0}.kid{height:clamp(170px,34vh,300px);max-width:70vw}}
 @media (max-height:560px){.kid{height:clamp(150px,44vh,260px)}.mic{width:74px;height:74px}.choice{min-height:48px;padding:6px 14px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 
+#rg-unstuck.puls{animation:sosPuls .6s ease-in-out infinite}@keyframes sosPuls{50%{transform:scale(1.12);box-shadow:0 0 0 6px #fff8}}
 #rg-unstuck.rg-sos{height:auto;min-height:52px;font-size:1.05rem;padding:10px 16px;background:#ff5d73;color:#fff;border:3px solid #fff;box-shadow:0 4px 0 #0004;font-weight:900}
+
+/* ===== Block-Welt HUD 1.0.3: Raster statt fester Positionen (Handy hoch/quer, Tablet), Suchwort gross und frei ===== */
+#rg .rg-top{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-areas:"left word right";align-items:start;gap:8px;padding:8px 10px}
+#rg .rg-word{grid-area:word;justify-self:center;max-width:none;flex-wrap:nowrap;padding:8px 14px;background:#000c;border:3px solid #5ee6c4;box-shadow:0 4px 0 #0005}
+#rg .rg-word span{min-width:46px;height:58px;font-size:2.3rem;line-height:52px}
+#rg .rg-word span.next{transform:scale(1.18);margin:0 4px;animation:rgNext 1.1s ease-in-out infinite}
+@keyframes rgNext{50%{box-shadow:0 0 22px #5ee6c4,0 0 0 4px #fff}}
+#rg .rg-left{grid-area:left;display:flex;flex-direction:column;gap:6px;align-items:flex-start;pointer-events:none;min-width:0}
+#rg .rg-left>*{position:static!important;transform:none!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;margin:0!important;max-width:100%}
+#rg .rg-left .rg-mid{align-items:flex-start}
+#rg .rg-left .rg-time{min-width:0;font-size:1rem;padding:3px 10px 5px;border-width:2px}
+#rg .rg-left .rg-time .rg-tbig{font-size:1.2rem}
+#rg .rg-left .rg-hearts{font-size:.8rem;max-width:190px;line-height:1.3}
+#rg .rg-left .rg-info{font-size:.85rem;padding:4px 10px;display:flex;flex-wrap:wrap;gap:4px}
+#rg .rg-left .rg-tools{flex-direction:row;gap:6px;pointer-events:auto}
+#rg .rg-right{grid-area:right;justify-self:end;flex-wrap:wrap;justify-content:flex-end;max-width:100%}
+#rg .rg-right .rg-dogbtn{margin-top:0}
+@media (max-width:700px){
+ #rg .rg-top{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"word word" "left right";gap:6px;padding:6px 8px}
+ #rg .rg-word{max-width:100%;padding:6px 10px}#rg .rg-word span{min-width:34px;height:46px;font-size:1.75rem;line-height:40px}
+ #rg .rg-right{flex-direction:column;align-items:flex-end;flex-wrap:nowrap}
+ #rg .rg-right .rg-dogbtn{height:38px;font-size:.78rem;padding:0 9px}#rg .rg-right .rg-help{width:50px;height:50px;font-size:1.2rem}
+ #rg .rg-left .rg-bars i{width:80px}#rg .rg-left .rg-hearts{max-width:150px}
+}
+#rg .rg-mini{position:absolute;left:calc(28px + 8px);bottom:210px;width:110px;height:110px;border-radius:50%;pointer-events:none;box-shadow:0 4px 0 #0004}
+@media (max-width:700px){ #rg .rg-mini{width:92px;height:92px;bottom:auto;top:auto;left:auto;right:10px;bottom:300px} }
+@media (max-height:520px){ #rg .rg-mini{width:74px;height:74px;left:178px;right:auto;top:auto;bottom:12px} }
+#rg .rg-banner{top:58%;font-size:clamp(1rem,3vw,1.7rem);padding:10px 18px;max-width:min(86vw,560px)}
+#rg .rg-left .rg-taler{font-size:.95rem;padding:2px 9px;border-width:2px;max-width:200px;line-height:1.15}
+@media (max-width:700px){ #rg .rg-michint{right:auto;left:50%;transform:translateX(-50%);bottom:240px;max-width:72vw;font-size:.9rem} #rg .rg-left .rg-taler{max-width:150px;font-size:.8rem} }
+@media (max-height:520px){
+ #rg .rg-word span{min-width:30px;height:40px;font-size:1.5rem;line-height:34px}#rg .rg-word{padding:4px 10px}
+ #rg .rg-left{gap:3px}#rg .rg-left .rg-hearts,#rg .rg-left .rg-info{display:none}#rg .rg-left .rg-time{font-size:.85rem;padding:2px 8px}#rg .rg-left .rg-time .rg-tbig{font-size:1rem}#rg .rg-left .rg-taler{max-width:170px;font-size:.75rem}#rg .rg-left .rg-bars i{width:70px;height:9px}
+ #rg .rg-banner{top:62%}#rg .rg-michint{bottom:150px}
+ #rg .rg-right .rg-dogbtn{height:34px;font-size:.72rem}
+}
 </style>
 
 </head>
 <body>
+<div class="safe-schild" id="safe-o"></div><div class="safe-schild" id="safe-u"></div><div class="safe-schild" id="safe-l"></div><div class="safe-schild" id="safe-r"></div>
+<script>/* Safe Area: jede Vollbild-Ebene, die zur Laufzeit an <body> gehängt wird, bekommt «safe-full» (rückt unter die Statusleiste) */
+(function(){ const AUS={"safe-o":1,"safe-u":1,"safe-l":1,"safe-r":1,"stars":1,"ver-tag":1};
+  function pruefe(){ const W=innerWidth,H=innerHeight; for(const el of document.body.children){ if(el.classList.contains("safe-full")||AUS[el.id]||el.tagName==="SCRIPT") continue;
+    const cs=getComputedStyle(el); if(cs.position!=="fixed"||cs.display==="none") continue; const r=el.getBoundingClientRect();
+    if(r.width>=W*0.95&&r.height>=H*0.9&&r.top<=1&&r.left<=1&&!el.classList.contains("app")) el.classList.add("safe-full"); } }
+  new MutationObserver(()=>requestAnimationFrame(pruefe)).observe(document.documentElement,{childList:true,subtree:false}); document.addEventListener("DOMContentLoaded",()=>{ new MutationObserver(()=>requestAnimationFrame(pruefe)).observe(document.body,{childList:true,attributes:true,subtree:false,attributeFilter:["class","style","hidden"]}); pruefe(); }); setInterval(pruefe,700); window.__safePruefe=pruefe; })();</script>
 <canvas id="stars" aria-hidden="true"></canvas>
 <div class="planet" aria-hidden="true"></div>
 
@@ -206,7 +260,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
     <button class="hbtn ghost" id="btn-parents">Eltern</button>
   </header>
 
-  <div id="ver-tag" translate="no" style="position:fixed;left:8px;bottom:calc(4px + env(safe-area-inset-bottom));font:700 11px Nunito,sans-serif;color:#fff;opacity:.55;z-index:5;pointer-events:none"></div>
+  <div id="ver-tag" translate="no" style="position:fixed;left:calc(8px + var(--sal));bottom:calc(4px + var(--sab));font:700 11px Nunito,sans-serif;color:#fff;opacity:.55;z-index:5;pointer-events:none"></div>
   <script>try{ (function(){ var m=document.querySelector('meta[name="myna-version"]'); document.getElementById("ver-tag").textContent="v "+(m?m.content:"?")+(window.MYNA_STORE?" · App":" · Web"); })(); }catch(e){}</script>
   <main class="stage" id="stage">
     <div class="bubble" id="bubble" aria-live="polite">Hallo, ich bin Myna – ich spreche alles nach! Drück auf den gelben Knopf und sag mir Hallo!</div>
@@ -369,10 +423,10 @@ dialog p{margin:0 0 12px;color:#5a5296}
   </form>
 </dialog>
 
-<script src="js/native.js?v=202612251001"></script>
-<script src="i18n/i18n.js?v=202612251001"></script>
-<script src="js/lernplan.js?v=202612251001"></script><script src="js/laute.js?v=202612251001"></script><script src="js/pruef.js?v=202612251001"></script><script src="js/figur.js?v=202612251001"></script><script src="js/rennen.js?v=202612251001"></script><script src="js/laeufer.js?v=202612251001"></script>
-<script src="js/mundbild.js?v=202612251001"></script><script src="js/wunsch.js?v=202612251001"></script><script src="js/gespraech.js?v=202612251001"></script><script src="js/myna-gemini.js?v=202612251001"></script><script src="js/myna-live.js?v=202612251001"></script><script src="js/gegenden.js?v=202612251001"></script><script src="js/welt2.js?v=202612251001"></script><script src="js/pokale.js?v=202612251001"></script><script src="js/skate-real.js?v=202612251001"></script><script src="js/skate.js?v=202612251001"></script>
+<script src="js/native.js?v=202612251236"></script>
+<script src="i18n/i18n.js?v=202612251236"></script>
+<script src="js/lernplan.js?v=202612251236"></script><script src="js/laute.js?v=202612251236"></script><script src="js/pruef.js?v=202612251236"></script><script src="js/hund-real.js?v=202612251236"></script><script src="js/figur.js?v=202612251236"></script><script src="js/rennen.js?v=202612251236"></script><script src="js/laeufer.js?v=202612251236"></script>
+<script src="js/mundbild.js?v=202612251236"></script><script src="js/wunsch.js?v=202612251236"></script><script src="js/gespraech.js?v=202612251236"></script><script src="js/myna-gemini.js?v=202612251236"></script><script src="js/myna-live.js?v=202612251236"></script><script src="js/gegenden.js?v=202612251236"></script><script src="js/welt2.js?v=202612251236"></script><script src="js/pokale.js?v=202612251236"></script><script src="js/skate-real.js?v=202612251236"></script><script src="js/skate.js?v=202612251236"></script>
 <script>
 (async () => { await I18N.ready; const WL=window.WL, T=I18N.t, LANG=I18N.lang, GC=window.MYNA_GAME||{}, TAL=Object.assign({wortGesprochen:5,satzGesprochen:15,alphabetFertig:15,wortBaum:20},GC.taler||{});
   const $ = s => document.querySelector(s);
@@ -435,6 +489,11 @@ dialog p{margin:0 0 12px;color:#5a5296}
 
   /* ---------- voice out ---------- */
   const player = new Audio(); let voices=[];
+  /* Ton freischalten: bei jeder Berührung AudioContext fortsetzen und das <audio>-Element einmal mit Stille «entsperren» (iOS WKWebView) */
+  { const STILLE="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA="; let frei=false;
+    const entsperren=()=>{ try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); if(actx.state!=="running") actx.resume().catch(()=>{}); }catch(e){}
+      if(frei||sqRunning) return; try{ player.muted=true; player.src=STILLE; const pr=player.play(); if(pr&&pr.then) pr.then(()=>{ frei=true; player.pause(); player.muted=false; }).catch(()=>{ player.muted=false; }); else player.muted=false; }catch(e){ player.muted=false; } };
+    addEventListener("pointerdown",entsperren,true); addEventListener("touchend",entsperren,true); window.__mynaTonFrei=()=>frei; }
   const clean = t => { t=T(t).replace(/[\u{1F300}-\u{1FAFF}☀-➿️]/gu,""); if(LANG==="de") t=t.replace(/\bMyna\b/g,"Maina"); return t.trim(); };
   function rankVoice(v){ const n=v.name.toLowerCase(); let s=0;
     if(/neural|natural|premium|enhanced|online/.test(n)) s+=3; if(/google/.test(n)) s+=2; if(v.lang===I18N.speechLang()) s+=1; if(v.localService===false) s+=1; return s; }
@@ -445,7 +504,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
     sel.value = voices.some(v=>v.name===cfg.voice) ? cfg.voice : (voices[0]?.name||""); }
   if(window.speechSynthesis){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
   function talking(on){ app.classList.toggle("talking", on); }
-  function stopSpeaking(){ speechGen++; sq=[]; sqRunning=false; const w=sqWaiters; sqWaiters=[]; w.forEach(f=>f()); try{ speechSynthesis.cancel(); }catch{} try{ player.pause(); }catch{} talking(false); }
+  function stopSpeaking(){ speechGen++; sq=[]; sqRunning=false; const w=sqWaiters; sqWaiters=[]; w.forEach(f=>f()); try{ if(window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending||!STORE)) speechSynthesis.cancel(); }catch{} try{ player.pause(); }catch{} try{ speechSrc&&speechSrc.stop(); }catch{} speechSrc=null; talking(false); }
 
   function speakBrowser(text){ return new Promise(res=>{
     if(!window.speechSynthesis){ res(); return; }
@@ -457,10 +516,19 @@ dialog p{margin:0 0 12px;color:#5a5296}
     }catch{ res(); } }); }
   /* speech queue: sentences are fetched in parallel and played in order */
   let speechGen=0, sq=[], sqRunning=false, sqWaiters=[];
-  function playBlob(blob){ return new Promise(res=>{ const url=URL.createObjectURL(blob); player.src=url; try{ player.volume=Math.max(0,Math.min(1,+(localStorage.getItem('luno.vol.voice')??1))); }catch(e){}
+  /* iOS/Android: Sprachausgabe robust – kann das <audio>-Element nicht abspielen (Autoplay-Sperre, Audio-Session von der Gerätestimme
+     übernommen), spielt Myna über denselben AudioContext wie die Effekt-Töne (der läuft nachweislich). */
+  let speechSrc=null; const speechVol=()=>{ try{ return Math.max(0,Math.min(1,+(localStorage.getItem('luno.vol.voice')??1))); }catch(e){ return 1; } };
+  function playViaCtx(blob){ return new Promise(async res=>{ let fertig=false; const ende=()=>{ if(fertig) return; fertig=true; speechSrc=null; talking(false); res(); };
+    try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); if(actx.state!=="running") await actx.resume().catch(()=>{});
+      const buf=await new Promise((ok,no)=>{ blob.arrayBuffer().then(ab=>{ const pr=actx.decodeAudioData(ab,ok,no); if(pr&&pr.then) pr.then(ok,no); }).catch(no); });
+      const src=actx.createBufferSource(), g=actx.createGain(); g.gain.value=speechVol(); src.buffer=buf; src.connect(g); g.connect(actx.destination);
+      src.onended=ende; speechSrc=src; talking(true); src.start(); setTimeout(ende,(buf.duration+1.5)*1000); window.__mynaSpeechVia="webaudio"; }
+    catch(e){ console.warn("[Myna-Stimme] WebAudio fehlgeschlagen",e); ende(); } }); }
+  function playBlob(blob){ if(!(blob instanceof Blob)) return Promise.resolve(); if(window.__mynaSpeechVia==="webaudio-immer") return playViaCtx(blob); return new Promise(res=>{ const url=URL.createObjectURL(blob); player.src=url; try{ player.volume=Math.max(0,Math.min(1,+(localStorage.getItem('luno.vol.voice')??1))); }catch(e){}
     const rate=1; player.preservesPitch=false; player.mozPreservesPitch=false; player.webkitPreservesPitch=false; player.playbackRate=rate; player.defaultPlaybackRate=rate;
     player.onplay=()=>talking(true); player.onended=player.onerror=()=>{ talking(false); URL.revokeObjectURL(url); res(); };
-    player.play().catch(()=>{ talking(false); res(); }); }); }
+    player.play().then(()=>{ window.__mynaSpeechVia="audio"; }).catch(err=>{ console.warn("[Myna-Stimme] <audio> blockiert – WebAudio",err&&err.name); URL.revokeObjectURL(url); playViaCtx(blob).then(res); }); }); }
   /* Vorab erzeugte Audiodateien in Studio-Qualität (audio/manifest-<sprache>.json, erzeugt mit tools/audio): IMMER zuerst die Datei.
      Gerätestimme nur als Notfall, wenn eine Datei fehlt – dann Eintrag im Log (window.MYNA_TTS_MISSING, console.warn «[Myna-Stimme] fehlt»). */
   let AUDIO={}; const audioReady=fetch("audio/manifest-"+LANG+".json").then(r=>r.ok?r.json():{}).then(m=>{ AUDIO=m||{}; }).catch(()=>{});
@@ -485,7 +553,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
   function sayChunk(text, rate){ text=clean(text); if(!text) return; sq.push({text, audio:getAudio(text, rate)}); if(!sqRunning) runQueue(speechGen); }
   async function runQueue(gen){ sqRunning=true;
     while(sq.length && gen===speechGen){ const it=sq.shift(); const blob=await it.audio; if(gen!==speechGen) break;
-      try{ it.onstart?.(); }catch{} if(Array.isArray(blob)){ for(const b of blob){ if(gen!==speechGen) break; if(b&&b.tts) await speakBrowser(b.tts); else await playBlob(b); } } else if(blob) await playBlob(blob); else await speakBrowser(it.text); try{ it.onend?.(); }catch{}
+      try{ it.onstart?.(); }catch{} if(Array.isArray(blob)){ for(const b of blob){ if(gen!==speechGen) break; if(b&&b.tts){ if(!STORE) await speakBrowser(b.tts); /* App: einzelne fehlende Wörter auslassen statt Gerätestimme (sonst übernimmt sie die Audio-Session) */ } else await playBlob(b); } } else if(blob) await playBlob(blob); else await speakBrowser(it.text); try{ it.onend?.(); }catch{}
       if(it.pause && gen===speechGen) await new Promise(r=>setTimeout(r,it.pause)); }
     sqRunning=false; if(!sq.length){ const w=sqWaiters; sqWaiters=[]; w.forEach(f=>f()); } }
   function speechDone(){ return (!sqRunning && !sq.length) ? Promise.resolve() : new Promise(r=>sqWaiters.push(r)); }
@@ -1713,9 +1781,12 @@ dialog p{margin:0 0 12px;color:#5a5296}
       <div class="rg-tools"><button class="rg-tool on" id="rg-t-build">🧱 Bauen</button><button class="rg-tool" id="rg-t-dig">⛏️ Abbauen</button><button class="rg-tool" id="rg-t-plan">📐 Bauplan</button></div>
       <button class="rg-done" id="rg-done" hidden>✅ Fertig – die Nacht kann kommen</button>
       <div class="rg-pal" id="rg-pal"></div>
-      <div class="rg-info" id="rg-info"></div>`;
+      <div class="rg-info" id="rg-info"></div><canvas class="rg-mini" id="rg-minimap" width="240" height="240" aria-label="Karte"></canvas>`;
+    /* HUD-Layout (1.0.3): eine linke Spalte statt fester top-Werte → nichts überlappt mehr; Suchwort gross oben in der Mitte */
+    { const top=root.querySelector(".rg-top"), L=document.createElement("div"); L.className="rg-left"; L.id="rg-left"; top.append(L);
+      [".rg-mid","#rg-taler","#rg-bars","#rg-info",".rg-tools"].forEach(sel=>{ const e=root.querySelector(sel); if(e) L.append(e); }); }
     const T=THREE, W=()=>root.clientWidth, H=()=>root.clientHeight;
-    const renderer=new T.WebGLRenderer({antialias:true}); renderer.setPixelRatio(Math.min(2,devicePixelRatio)); renderer.setSize(W(),H()); renderer.shadowMap.enabled=true; renderer.shadowMap.type=T.PCFSoftShadowMap;
+    const KLEIN=Math.min(screen.width,screen.height)<500; /* Handy: von Anfang an leichter rendern (1.0.3) */ const renderer=new T.WebGLRenderer({antialias:!KLEIN,powerPreference:"high-performance"}); renderer.setPixelRatio(Math.min(KLEIN?1.5:2,devicePixelRatio)); renderer.setSize(W(),H()); renderer.shadowMap.enabled=true; renderer.shadowMap.type=T.PCFSoftShadowMap;
     root.prepend(renderer.domElement);
     const scene=new T.Scene(); const DAY=new T.Color("#8fd0ff"), DUSK=new T.Color("#f08a5d"), NIGHT=new T.Color("#1a2352"); scene.background=DAY.clone(); scene.fog=new T.Fog(DAY.clone(),24,54);
     const torch=new T.PointLight(0xffb060,0,18,1.5); torch.position.set(0,2.6,0); scene.add(torch);
@@ -1811,10 +1882,11 @@ dialog p{margin:0 0 12px;color:#5a5296}
     let other=null; // Avatar des anderen Spielers
     // Hund
     const dog=new T.Group(); scene.add(dog); const dv={};
-    part(.5,.4,.9,0xc8955a,0,.55,0,dog); part(.42,.4,.42,0xc8955a,0,.85,.55,dog); part(.12,.18,.08,0x6e4524,-.15,1.1,.5,dog); part(.12,.18,.08,0x6e4524,.15,1.1,.5,dog);
+    if(window.HundReal){ /* 1.0.3: realistischer Hund */ const H=HundReal.build(T,{fell:"#d9b26a"}); H.g.scale.setScalar(1.45); dog.add(H.g); dv.real=H; dv.tail=new T.Group(); dv.legs=[]; dog.position.set(2,0,3); }
+    else {     part(.5,.4,.9,0xc8955a,0,.55,0,dog); part(.42,.4,.42,0xc8955a,0,.85,.55,dog); part(.12,.18,.08,0x6e4524,-.15,1.1,.5,dog); part(.12,.18,.08,0x6e4524,.15,1.1,.5,dog);
     part(.22,.16,.2,0xe8c39a,0,.78,.8,dog); part(.08,.06,.04,0x111111,0,.84,.9,dog); part(.06,.06,.02,0x111111,-.1,.92,.77,dog); part(.06,.06,.02,0x111111,.1,.92,.77,dog);
     dv.tail=pivot(dog,0,.7,-.45); part(.08,.08,.35,0xc8955a,0,.1,-.15,dv.tail).rotation.x=.6;
-    dv.legs=[[-.16,.3],[.16,.3],[-.16,-.3],[.16,-.3]].map(([x,z])=>part(.12,.35,.12,0xb5814a,x,.18,z,dog)); dog.position.set(2,0,3);
+    dv.legs=[[-.16,.3],[.16,.3],[-.16,-.3],[.16,-.3]].map(([x,z])=>part(.12,.35,.12,0xb5814a,x,.18,z,dog)); dog.position.set(2,0,3); }
     // Zustand
     const S={phase:"intro", t:0, day:0, dayLen:300, duskLen:10, nightLen:60, hearts:11, idx:0, word:"", letters:[], wordsToday:0, words:[], swordLvl:0, blocks:new Map(), houseKeys:[], monsters:[], arrows:[], golem:null,
       yaw:Math.PI, pitch:.55, joy:{x:0,y:0}, hurtT:0, swing:0, vy:0, onGround:true, raf:0, last:performance.now(), on:true, wrong:0, faceYaw:0, deck:[...RG_WORDS].sort(()=>Math.random()-.5), budget:0, spawnT:0, kills:0, bonus:0, roundMin:5, tool:"build", sel:"diamond", plan:false, buildLen:120};
@@ -1923,15 +1995,15 @@ dialog p{margin:0 0 12px;color:#5a5296}
     // Mittelpunkt: einer der Spieler (Buchstaben erscheinen dort, wo gespielt wird)
     function letterCenter(){ if(S.room&&S.roomBack) return [S.roomBack.x,S.roomBack.z]; const pp=player.position; if(otherNear()&&Math.random()<.5) return [other.position.x,other.position.z]; return [pp.x,pp.z]; }
     function spawnLetter(ch,mode){ let x,z,y=1,tries=0; const [cx0,cz0]=letterCenter(); const nearT=trees.filter(t=>{ const d=Math.hypot(t.x-cx0,t.z-cz0); return d>5&&d<22; });
-      const r0=Math.random(); mode=mode||(nearT.length&&r0<.18?"top":nearT.length&&r0<.45?"hide":r0<.75?"road":"free");
+      const r0=Math.random(); const gesucht=ch===S.word[S.idx]; mode=mode||(gesucht?"free":nearT.length&&r0<.06?"top":nearT.length&&r0<.14?"hide":r0<.32?"road":"free"); /* gesuchter Laut immer frei und nah */
       do{ y=1;
         if(mode==="top"&&tries<20){ const t=nearT[Math.floor(Math.random()*nearT.length)]; x=t.x; z=t.z; y=7.7; }
         else if(mode==="hide"&&tries<25){ const t=nearT[Math.floor(Math.random()*nearT.length)], a=Math.random()*Math.PI*2, r=1.5+Math.random()*.8; x=t.x+Math.cos(a)*r; z=t.z+Math.sin(a)*r; }
         else if(mode==="road"&&tries<30){ // an der Strasse entlang
           const ax=Math.random()<.5, rx=8+48*Math.round((cx0-8)/48), rz=12+48*Math.round((cz0-12)/48), along=(Math.random()-.5)*36, side=(Math.random()<.5?-1:1)*(Math.random()<.5?0:1);
           if(ax){ x=rx+side; z=cz0+along; } else { z=rz+side; x=cx0+along; } }
-        else { const a=Math.random()*Math.PI*2, r=5+Math.random()*16; x=cx0+Math.cos(a)*r; z=cz0+Math.sin(a)*r; }
-        tries++; }while(tries<45 && (!inWorld(x,z,2) || Math.hypot(x-player.position.x,z-player.position.z)<4 || (otherNear()&&Math.hypot(x-other.position.x,z-other.position.z)<4) || (y<2&&trees.some(t=>Math.hypot(t.x-x,t.z-z)<1.4)) || (Math.abs(x)<5 && Math.abs(z)<5) || S.blocks.has(key(cell(x),0,cell(z))) || S.blocks.has(key(cell(x),Math.floor(y),cell(z))) || (y<2&&siteSolid.has(cell(x)+",0,"+cell(z))) || S.letters.some(l=>Math.hypot(l.m.position.x-x,l.m.position.z-z)<2.5&&Math.abs(l.by-y)<2)));
+        else { const a=Math.random()*Math.PI*2, r=(gesucht?3.5+Math.random()*4.5:3.5+Math.random()*8.5)*(tries>25?1.6:1); x=cx0+Math.cos(a)*r; z=cz0+Math.sin(a)*r; }
+        tries++; }while(tries<45 && (!inWorld(x,z,2) || Math.hypot(x-player.position.x,z-player.position.z)<3 || (otherNear()&&Math.hypot(x-other.position.x,z-other.position.z)<4) || (y<2&&trees.some(t=>Math.hypot(t.x-x,t.z-z)<1.4)) || (Math.abs(x)<5 && Math.abs(z)<5) || S.blocks.has(key(cell(x),0,cell(z))) || S.blocks.has(key(cell(x),Math.floor(y),cell(z))) || (y<2&&siteSolid.has(cell(x)+",0,"+cell(z))) || S.letters.some(l=>Math.hypot(l.m.position.x-x,l.m.position.z-z)<1.9&&Math.abs(l.by-y)<2)));
       return spawnLetterAt(ch,x,z,y,(S.lid=(S.lid||0)+1)); }
     const LMAT={}; const letterMat=ch=>LMAT[ch]||(LMAT[ch]=(()=>{ const tx=rgLetterTex(ch); return new T.MeshStandardMaterial({map:tx,emissiveMap:tx,roughness:.4,emissive:0xffffff,emissiveIntensity:.25}); })()); /* nachts leuchten die Buchstaben */
     // ---------- Wort-Bäume: ein Wort hängt oben im Baum – hinaufspringen und laut sagen ----------
@@ -1952,7 +2024,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
       if(!S.talk && pp.y>5.5 && Math.hypot(pp.x-sg.x,pp.z-sg.z)<1.8 && (S.signAsk||0)<performance.now()){ S.signAsk=performance.now()+6000; S.forceTalk={text:sg.w,id:S.signId,letter:false,emoji:sg.e,sign:true}; talk(true); } }
     function clearLetters(){ for(const l of S.letters){ scene.remove(l.m); scene.remove(l.ring); } S.letters=[]; }
     function ensureLetters(){ const nd=S.word[S.idx]; if(!nd) return; if(!S.letters.some(l=>l.ch===nd)&&!S.monsters.some(m=>m.carry===nd)) spawnLetter(nd);
-      while(S.letters.length<7){ let ch; if(Math.random()<.45){ ch=S.word[S.idx+1+Math.floor(Math.random()*Math.max(1,S.word.length-S.idx-1))]||nd; } else { do{ ch=ALPHA[Math.floor(Math.random()*26)]; }while(ch===nd); } spawnLetter(ch); } }
+      while(S.letters.length<(((window.MYNA_GAME||{}).buchstaben||{}).anzahl||16)){ /* 1.0.3: viel mehr Buchstaben, nah beieinander */ let ch; if(Math.random()<.45){ ch=S.word[S.idx+1+Math.floor(Math.random()*Math.max(1,S.word.length-S.idx-1))]||nd; } else { do{ ch=ALPHA[Math.floor(Math.random()*26)]; }while(ch===nd); } spawnLetter(ch); } }
     function newWord(){ const le=window.Lern&&Lern.next("collect"); if(le){ S.word=le.w.toUpperCase(); S.emoji=le.bild; S.wordId=le.id; } else { if(!S.deck.length) S.deck=[...RG_WORDS].sort(()=>Math.random()-.5); const [w,e]=S.deck.pop(); S.word=w; S.emoji=e; } S.idx=0; S.findT=0; S.remN=0; clearLetters(); ensureLetters(); wordHUD(true);
       const w=S.word; rgStop(); rgSay("Neues Wort: "+cap(w)+"!"); rgSay(cap(w)+" … "+Lsay((window.Laut?Laut.unitAt(w,0):{k:w[0]}).k)+"."); }
     function collect(l){ const nd=S.word[S.idx]; scene.remove(l.m); scene.remove(l.ring); S.letters=S.letters.filter(o=>o!==l);
@@ -2647,13 +2719,16 @@ dialog p{margin:0 0 12px;color:#5a5296}
     // ---------- Sprech-Boost & Wort-Zauber gegen Bosse ----------
     const BOOST=[{n:"",sp:1,j:1},{n:"Schnell!",sp:1.3,j:1.15},{n:"Sehr schnell!",sp:1.65,j:1.3},{n:"SUPER SCHNELL!",sp:2,j:1.5}], BOOST_T=12; S.boost=0; S.boostT=0;
     const LV=WL.LETTER_HEAR;
-    const nrm=t=>String(t||"").toLowerCase().replace(/ß/g,"ss").replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
+    const nrm=t=>String(t||"").normalize("NFC").toLowerCase().replace(/ß/g,"ss").replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
+    const phon=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/ae/g,"e").replace(/oe/g,"o").replace(/ue/g,"u").replace(/ss|ß/g,"s").replace(/dt|th/g,"t").replace(/ph/g,"f").replace(/[^a-z ]/g," ").replace(/(.)\1+/g,"$1").replace(/\b(der|die|das|ein|eine|den|dem|ich|sage|sag|ist|the|a|an)\b/g," ").replace(/\s+/g," ").trim().replace(/a/g,"e");
     function talkOk(t,alts){ if(!alts||!alts.length) return false; if(t.sentence) return sentOk(t.text,alts);
       for(const a of alts){ const all=nrm(a); if(!all) continue; const toks=all.split(" "), joined=all.replace(/ /g,"");
         if(t.letter){ const L=t.text.toUpperCase(); const vs=[...(LV[L]||[L.toLowerCase()]),DE_LETTER[L]||"",...(window.Laut?Laut.hear(L):[])].map(nrm).filter(Boolean); const wie=(DE_WIE&&DE_WIE[L])?nrm(String(DE_WIE[L])):""; if(wie) vs.push(...wie.split(" ").filter(w=>w.length>2));
           if(toks.some(g=>vs.some(v=>g===v||(v.length>=3&&lrLev(g,v)<=1)))||vs.includes(joined)) return true; }
         else { const w=nrm(t.text), tol=w.length<=4?1:w.length<=7?2:3;
           if(toks.some(g=>g===w||(g.length>=2&&lrLev(g,w)<=tol))||lrLev(joined,w)<=tol) return true;
+          /* 1.0.3: Umlaute/Aussprache-Varianten tolerant (Mädchen ≈ Maedchen ≈ Madchen ≈ Medchen ≈ Mätchen), auch mit Artikel davor */
+          { const pw=phon(t.text), pj=phon(a), ptoks=pj.split(" "); if(pw.length>=3&&(ptoks.some(g=>g===pw||lrLev(g,pw)<=(pw.length<=4?0:pw.length<=7?1:2))||pj.replace(/ /g,"").includes(pw))) return true; }
           for(let i=0;i<toks.length-1;i++) if(lrLev(toks[i]+toks[i+1],w)<=tol) return true; } }
       return false; }
     // ---------- Level 2: kurze Sätze (nach 20 richtig gesprochenen Wörtern) ----------
@@ -2775,8 +2850,13 @@ dialog p{margin:0 0 12px;color:#5a5296}
     function bossHUD(dt){ return;  S.bossT=(S.bossT||0)-dt; if(S.bossT>0) return; S.bossT=.25; const bs=S.monsters.filter(m=>m.boss&&!m.dead);
       const txt=bs.map(m=>(m.fly?"🌙 Mond-Drache ":"👻 Schattenwächter ")+"💜".repeat(Math.max(0,Math.ceil(m.hp)))+"🤍".repeat(Math.max(0,(m.maxhp||0)-Math.ceil(m.hp)))).join("<br>"); const el=$("#rg-boss"); if(el.dataset.t!==txt){ el.dataset.t=txt; el.innerHTML=txt; el.hidden=!txt; } }
     // Tablet zu langsam? Dann automatisch Auflösung und Schatten reduzieren
-    function adaptQuality(rdt){ const P=S.perf||(S.perf={acc:0,n:0,lvl:0}); P.acc+=rdt; P.n++; if(P.acc<2) return; const avg=P.acc/P.n; P.acc=0; P.n=0;
-      if(avg>.034 && P.lvl<2){ P.lvl++; if(P.lvl===1&&renderer.getPixelRatio()>1){ renderer.setPixelRatio(1); renderer.setSize(W(),H()); } else { P.lvl=2; sun.shadow.mapSize.set(512,512); if(sun.shadow.map){ sun.shadow.map.dispose(); sun.shadow.map=null; } } } }
+    /* 1.0.3: Bildrate messen (window.__rgFps) und stufenweise leichter: Auflösung → kleinere Schatten → keine Schatten → Auflösung 0.85 */
+    function adaptQuality(rdt){ const P=S.perf||(S.perf={acc:0,n:0,lvl:0}); P.acc+=rdt; P.n++; if(P.acc<2) return; const avg=P.acc/P.n; P.acc=0; P.n=0; window.__rgFps=Math.round(1/avg); window.__rgQual=P.lvl;
+      if(avg>.034 && P.lvl<4){ P.lvl++;
+        if(P.lvl===1){ if(renderer.getPixelRatio()>1){ renderer.setPixelRatio(1); renderer.setSize(W(),H()); } else P.lvl=2; }
+        if(P.lvl===2){ sun.shadow.mapSize.set(512,512); if(sun.shadow.map){ sun.shadow.map.dispose(); sun.shadow.map=null; } }
+        else if(P.lvl===3){ renderer.shadowMap.enabled=false; sun.castShadow=false; scene.traverse(o=>{ if(o.material){ const ms=Array.isArray(o.material)?o.material:[o.material]; ms.forEach(m=>m.needsUpdate=true); } }); }
+        else if(P.lvl===4){ renderer.setPixelRatio(.85); renderer.setSize(W(),H()); } } }
     // Steuerung
     const joy=$("#rg-joy"), knob=$("#rg-knob"); let joyId=null, camId=null, camLast=null; const jr=()=>joy.getBoundingClientRect();
     root.addEventListener("pointerdown",e=>{ if(e.target.closest(".rg-btn,.rg-close,.rg-end,.rg-help,.rg-micask,.rg-mhelp,.rg-drive,.rg-pick,.rg-shop,.rg-next,.rg-dogbtn,.rg-ko,.rg-noblk")) return; const r=jr(), cx=r.left+r.width/2, cy=r.top+r.height/2;
@@ -2844,7 +2924,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
       bannerLocal(LANG==="en"?"👍 All good again – you can walk and jump!":"👍 Alles wieder gut – du kannst laufen und springen!",2.2); sfx("tick"); }
     $("#rg-unstuck").onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); helpMe("Knopf «Ich stecke fest»"); };
     /* Wächter jede halbe Sekunde: Pause ohne Mini-Spiel, Steckenbleiben mit gedrücktem Joystick, «Landen»-Knopf */
-    { let pauseT=0, stuckT=0, last=null;
+    { let pauseT=0, stuckT=0, last=null, hist=[];
       setInterval(()=>{ try{ if(!root.isConnected) return; const pp=player.position;
         const anyWin=!!document.querySelector(".rg-shop,.ws-ov,.pf-ov,.rc,dialog[open]");
         const mini=(window.Skate&&Skate.active())||(window.Rennen&&Rennen.active())||(window.Wunsch&&Wunsch.busy)||!!S.mini;
@@ -2853,6 +2933,10 @@ dialog p{margin:0 0 12px;color:#5a5296}
         const push=Math.hypot(S.joy.x||0,S.joy.y||0)>.35&&!S.paused&&!mini&&!anyWin&&!S.drive&&!S.climb&&S.phase!=="end"&&!(S.sleepT>0)&&!S.ko;
         if(push&&last&&Math.hypot(pp.x-last.x,pp.z-last.z)+Math.abs(pp.y-last.y)<.25){ stuckT+=.5; if(stuckT>=4){ stuckT=0; logEv("autohilfe","4 s Joystick ohne Bewegung"); S.autoHelp=true; helpMe("Automatische Hilfe (4 s fest)"); S.autoHelp=false; } }
         else { stuckT=0; last={x:pp.x,y:pp.y,z:pp.z}; }
+        /* 1.0.3: auch «Rutschen an einer unsichtbaren Wand» und festgefahrenes Auto erkennen – 6 s Joystick, aber kaum vom Fleck */
+        const push2=Math.hypot(S.joy.x||0,S.joy.y||0)>.35&&!S.paused&&!mini&&!anyWin&&!S.climb&&S.phase!=="end"&&!(S.sleepT>0)&&!S.ko;
+        if(push2){ hist.push({x:pp.x,z:pp.z}); if(hist.length>12){ const o=hist[hist.length-13]; if(Math.hypot(pp.x-o.x,pp.z-o.z)<1.2){ hist=[]; logEv("autohilfe","6 s kaum Bewegung"+(S.drive?" (Auto)":"")); if(S.drive) exitCar(true); S.autoHelp=true; helpMe("Automatische Hilfe (6 s kaum Bewegung)"); S.autoHelp=false; } } if(hist.length>40) hist.shift(); } else hist=[];
+        if(push2&&hist.length>=6&&Math.hypot(pp.x-hist[hist.length-6].x,pp.z-hist[hist.length-6].z)<.8){ const sos=$("#rg-unstuck"); if(sos){ sos.classList.add("puls"); setTimeout(()=>sos.classList.remove("puls"),4000); } }
       }catch(e){} },500); }
     S.dogOn=!!store.get("rg.dog",false); const dogBtn=()=>{ $("#rg-dog").textContent=S.dogOn?"🐶 folgt":"🐶 zu Hause"; }; dogBtn();
     $("#rg-dog").onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); S.dogOn=!S.dogOn; store.set("rg.dog",S.dogOn); dogBtn(); bannerLocal(S.dogOn?"🐶 Der Hund kommt mit!":"🐶 Der Hund wartet zu Hause.",1.8); };
@@ -2980,12 +3064,28 @@ dialog p{margin:0 0 12px;color:#5a5296}
       S.dbT=(S.dbT||0)-dt; if(S.dbT<=0){ S.dbT=.15; driveBtn(); siteBtn(); noBlocks(); }
       tickTreats(dt); tickBars(rdt); if(castleG&&castleG.userData.crown) castleG.userData.crown.rotation.y+=dt;
       // Buchstaben, die weit weg sind (Spieler ist weggefahren), wandern zu den Spielern
-      S.lfT=(S.lfT||0)-dt; if(S.lfT<=0 && !S.room && (S.phase==="day"||S.phase==="night") && !isClient() && S.word){ S.lfT=2; const far=S.letters.filter(l=>Math.hypot(l.m.position.x-pp.x,l.m.position.z-pp.z)>42 && !(otherNear()&&Math.hypot(l.m.position.x-other.position.x,l.m.position.z-other.position.z)<=42));
+      S.lfT=(S.lfT||0)-dt; if(S.lfT<=0 && !S.room && (S.phase==="day"||S.phase==="night") && !isClient() && S.word){ S.lfT=2; const far=S.letters.filter(l=>Math.hypot(l.m.position.x-pp.x,l.m.position.z-pp.z)>26 && !(otherNear()&&Math.hypot(l.m.position.x-other.position.x,l.m.position.z-other.position.z)<=26));
         if(far.length){ for(const l of far){ scene.remove(l.m); scene.remove(l.ring); } S.letters=S.letters.filter(l=>!far.includes(l)); ensureLetters(); } }
       wishTick(dt);
       // Hund (optional: folgt nur, wenn eingeschaltet; sonst wartet er zu Hause)
+      const dogP0={x:dog.position.x,z:dog.position.z};
       if(!S.dogOn){ const hx=2, hz=5.5, dx=hx-dog.position.x, dz=hz-dog.position.z, d=Math.hypot(dx,dz); if(d>20){ dog.position.set(hx,0,hz); } else if(d>.3){ const s=Math.min(d,4*dt); dog.position.x+=dx/d*s; dog.position.z+=dz/d*s; dog.rotation.y=Math.atan2(dx,dz); } else { dog.rotation.y=0; dv.legs.forEach(l=>l.rotation.x*=.8); } dv.tail.rotation.y=Math.sin(now/300)*.5; }
-      else { const dx=pp.x-dog.position.x, dz=pp.z-dog.position.z, d=Math.hypot(dx,dz); if(d>2.2){ const s=Math.min(d-2,7*dt); const nx=dog.position.x+dx/d*s, nz=dog.position.z+dz/d*s; if(mFree(nx,nz)||d>8){ dog.position.x=nx; dog.position.z=nz; } dog.rotation.y=Math.atan2(dx,dz); dv.legs.forEach((l,i)=>l.rotation.x=Math.sin(now/70+(i%2)*3)*.6); } else dv.legs.forEach(l=>l.rotation.x*=.8); dv.tail.rotation.y=Math.sin(now/90)*.8; }
+      else { const dx=pp.x-dog.position.x, dz=pp.z-dog.position.z, d=Math.hypot(dx,dz); if(d>2.2){ const s=Math.min(d-2,(d>6?10:7)*dt); const nx=dog.position.x+dx/d*s, nz=dog.position.z+dz/d*s;
+          /* Hund folgt zuverlässig: frei → laufen; Hindernis → seitlich ausweichen; hängt er > 1.2 s fest oder ist er weit weg → hinter das Kind springen */
+          let moved=false; if(mFree(nx,nz)){ dog.position.x=nx; dog.position.z=nz; moved=true; } else if(mFree(nx,dog.position.z)){ dog.position.x=nx; moved=true; } else if(mFree(dog.position.x,nz)){ dog.position.z=nz; moved=true; }
+          S.dogStuck=moved?0:(S.dogStuck||0)+dt; if(S.dogStuck>1.2||d>16){ const yaw=(player&&player.rotation)?player.rotation.y:0; let tx=pp.x-Math.sin(yaw)*2.2, tz=pp.z-Math.cos(yaw)*2.2; if(!mFree(tx,tz)){ tx=pp.x+1.6; tz=pp.z; } dog.position.set(tx,0,tz); S.dogStuck=0; }
+          dog.rotation.y=Math.atan2(dx,dz); dv.legs.forEach((l,i)=>l.rotation.x=Math.sin(now/70+(i%2)*3)*.6); } else dv.legs.forEach(l=>l.rotation.x*=.8); dv.tail.rotation.y=Math.sin(now/90)*.8; }
+      // Übersichtskarte (Minimap): Blickrichtung oben, gesuchter Laut grün, andere Buchstaben gelb, Haus, Läden, Hund
+      S.mmT=(S.mmT||0)-dt; if(S.mmT<=0){ S.mmT=.2; const cv=document.getElementById("rg-minimap"); if(cv&&cv.offsetParent){ const g=cv.getContext("2d"), Wm=cv.width, R=30, k=Wm/2/R, cy=Math.cos(S.yaw), sy=Math.sin(S.yaw);
+          const P=(x,z)=>{ const dx=x-pp.x, dz=z-pp.z; const rx=dx*cy-dz*sy, rz=dx*sy+dz*cy; return [Wm/2+rx*k, Wm/2+rz*k]; };
+          g.clearRect(0,0,Wm,Wm); g.save(); g.beginPath(); g.arc(Wm/2,Wm/2,Wm/2-2,0,7); g.clip(); g.fillStyle="#2f7d3dcc"; g.fillRect(0,0,Wm,Wm);
+          const dot=(x,z,r,c,t)=>{ const [a,b]=P(x,z); if(Math.hypot(a-Wm/2,b-Wm/2)>Wm/2-6) return; g.fillStyle=c; g.beginPath(); g.arc(a,b,r,0,7); g.fill(); if(t){ g.fillStyle="#2a2160"; g.font="900 "+(r*1.5)+"px Nunito,sans-serif"; g.textAlign="center"; g.textBaseline="middle"; g.fillText(t,a,b+1); } };
+          try{ for(const id in DOORS){ const d=DOORS[id]; dot(d[0],d[1],7,"#c9b6ff"); } }catch(e){}
+          dot(0,0,10,"#ffd36e","🏠"); if(typeof dog!=="undefined"&&dog) dot(dog.position.x,dog.position.z,6,"#b5793f");
+          const nd=S.word&&S.word[S.idx]; for(const l of S.letters){ const ok=l.ch===nd; dot(l.m.position.x,l.m.position.z,ok?11:7,ok?"#5ee6c4":"#fff07a",l.ch); }
+          g.restore(); g.fillStyle="#fff"; g.beginPath(); g.moveTo(Wm/2,Wm/2-12); g.lineTo(Wm/2-9,Wm/2+9); g.lineTo(Wm/2+9,Wm/2+9); g.closePath(); g.fill(); g.strokeStyle="#2a2160"; g.lineWidth=3; g.stroke();
+          g.strokeStyle="#ffffffcc"; g.lineWidth=4; g.beginPath(); g.arc(Wm/2,Wm/2,Wm/2-2,0,7); g.stroke(); } }
+      if(dv.real){ const sp=Math.hypot(dog.position.x-dogP0.x,dog.position.z-dogP0.z)/Math.max(dt,1e-3); dv.real.update(dt,Math.min(1.5,sp/4)); }
       // Buchstaben
       for(const l of S.letters){ l.ph+=dt; l.m.position.y=l.by+Math.sin(l.ph*2)*.15; l.m.rotation.y+=dt*1.2; }
       if(S.phase==="day"||S.phase==="night"){ const hit=S.letters.find(l=>!l.sent && (!S.drive||l.ch===S.word[S.idx]) && Math.hypot(l.m.position.x-pp.x,l.m.position.z-pp.z)<(S.drive?1.8:l.by>2?1.3:1) && Math.abs(l.by-(pp.y+.9))<1.5); if(hit){ if(isClient()){ hit.sent=1; netSend({t:"grab",i:hit.id}); } else collect(hit); } }
@@ -3004,8 +3104,9 @@ dialog p{margin:0 0 12px;color:#5a5296}
       for(const f of (S.fx||[])){ f.t+=dt; const s=1+f.t*6; f.m.scale.set(s,s,s); f.m.material.opacity=Math.max(0,.9-f.t*2); if(f.t>.5){ scene.remove(f.m); f.m.material.dispose(); } } S.fx=(S.fx||[]).filter(f=>f.t<=.5);
       netTick(dt,now);
       // Kamera
-      { let dist=S.room?S.room.cam:S.inside?11:8; if(S.room) S.pitch=Math.min(S.pitch,.5); if(!S.inside){ const hx=pp.x, hy=pp.y+1.6, hz=pp.z, cs=Math.cos(S.pitch), sn=Math.sin(S.pitch); for(let d=.8;d<=dist;d+=.25){ const qx=hx+Math.sin(S.yaw)*cs*d, qy=hy+sn*d, qz=hz+Math.cos(S.yaw)*cs*d; const qk=key(cell(qx),Math.floor(qy),cell(qz)); if(treeSolid.has(qk)||siteSolid.has(qk)){ dist=Math.max(1.6,d-.5); break; } } }
-        const airY=S.drive?(S.drive.y||0):0, pit=airY>1?Math.max(S.pitch,Math.min(.75,.25+airY*.04)):S.pitch; if(airY>1) dist+=Math.min(5,airY*.4); /* beim Fliegen von schräg oben schauen */
+      { const lp=S.lastPP||{x:pp.x,z:pp.z}, sp=Math.hypot(pp.x-lp.x,pp.z-lp.z)/Math.max(dt,1e-3); S.lastPP={x:pp.x,z:pp.z}; S.camRun=(S.camRun||0)+((sp>2?1.5:0)-(S.camRun||0))*Math.min(1,dt*1.5); }
+      { let dist=S.room?S.room.cam:S.inside?11:12+Math.min(1.5,(S.camRun||0)); /* 1.0.3: höher und weiter weg, beim Laufen etwas weiter */ if(S.room) S.pitch=Math.min(S.pitch,.5); if(!S.inside){ const hx=pp.x, hy=pp.y+1.6, hz=pp.z, cs=Math.cos(S.pitch), sn=Math.sin(S.pitch); for(let d=.8;d<=dist;d+=.25){ const qx=hx+Math.sin(S.yaw)*cs*d, qy=hy+sn*d, qz=hz+Math.cos(S.yaw)*cs*d; const qk=key(cell(qx),Math.floor(qy),cell(qz)); if(treeSolid.has(qk)||siteSolid.has(qk)){ dist=Math.max(1.6,d-.5); break; } } }
+        const airY=S.drive?(S.drive.y||0):0; if(!S.room&&!S.inside) S.pitch=Math.max(S.pitch,.46); const pit=airY>1?Math.max(S.pitch,Math.min(.75,.25+airY*.04)):S.pitch; if(airY>1) dist+=Math.min(5,airY*.4); /* beim Fliegen von schräg oben schauen */
         const h=Math.sin(pit)*dist, r=Math.cos(pit)*dist; tmpV.set(pp.x+Math.sin(S.yaw)*r, pp.y+1.6+h, pp.z+Math.cos(S.yaw)*r); if(S.room){ const R=S.room; tmpV.x=Math.max(R.x-R.W/2+.35,Math.min(R.x+R.W/2-.35,tmpV.x)); tmpV.z=Math.max(R.z-R.D/2+.35,Math.min(R.z+R.D/2-.35,tmpV.z)); tmpV.y=Math.min(R.H-.35,tmpV.y); } if(S.mini&&S.mini.cam){ const mc=S.mini.cam; camera.position.lerp(mc.pos,S.camSnap?1:Math.min(1,dt*4)); S.camSnap=false; }
         else if(S.camSnap){ camera.position.copy(tmpV); S.camSnap=false; } else camera.position.lerp(tmpV,Math.min(1,dt*8)); if(S.shake>0){ camera.position.x+=(Math.random()-.5)*S.shake; camera.position.y+=(Math.random()-.5)*S.shake; S.shake=Math.max(0,S.shake-dt*.2); } if(S.mini&&S.mini.cam) camera.lookAt(S.mini.cam.look); else camera.lookAt(pp.x,pp.y+1.4,pp.z); }
       sun.position.set(pp.x+18,32,pp.z+12); sun.target.position.set(pp.x,0,pp.z);
@@ -3386,7 +3487,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
     b.onclick=()=>{ b.remove(); startRyan(); }; document.body.append(b); }
 })();
 </script>
-<script src="js/family.js?v=202612251001"></script><script src="js/meinefigur.js?v=202612251001"></script>
+<script src="js/family.js?v=202612251236"></script><script src="js/meinefigur.js?v=202612251236"></script>
 
 </body>
 </html>
