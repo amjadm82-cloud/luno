@@ -1,5 +1,6 @@
-• Myna can now talk freely with your child – only if a parent turns it on in the parent area (with child-safety filter)
-• Call «Myna!»: Myna asks «What do you want?» and takes your child there
-• Learn new languages with Myna (parent switch)
-• Realistic skate street and skate shop, Myna bank, football, animal duel, maths race
-• One subscription «MynaLingua Family»: 2 children, 2 devices, 7 days free
+• Everything visible: nothing hides under the status bar or home indicator anymore (iPhone, iPad, Android)
+• Reading rally: Myna reliably says the letters again
+• Block world: more letters nearby, big search word, mini map, better camera view
+• The dog really follows your child now – and looks more real
+• Better recognition of spoken words
+• No more getting stuck after the shopping break, smoother play on older devices
