@@ -28,7 +28,10 @@
   "Wir brauchen ein",
   "Das war ein",
   "Hallo!",
-  "Hallo! Los geht's!"
+  "Hallo! Los geht's!",
+  "Ich kann dich gerade nicht hören. Versuch es gleich nochmal!",
+  "Ich kann dich gerade nicht hören. Wir tippen stattdessen!",
+  "Hol bitte Mama oder Papa. Dieses Gerät kann gerade nicht zuhören."
  ],
  "en": [
   "like",
@@ -50,6 +53,9 @@
   "We need a",
   "That was a",
   "Hello!",
-  "Hello! Let's go!"
+  "Hello! Let's go!",
+  "I can't hear you right now. Try again in a moment!",
+  "I can't hear you right now. Let's tap instead!",
+  "Please get Mum or Dad. This device can't listen right now."
  ]
 }

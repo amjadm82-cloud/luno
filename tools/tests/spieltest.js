@@ -63,13 +63,13 @@ const W=ms=>new Promise(r=>setTimeout(r,ms));
       E.buchstaben=await p.evaluate(()=>{ const S=window.__rg, pp=S.player.position, nd=S.word[S.idx]; const d=S.letters.map(l=>Math.hypot(l.m.position.x-pp.x,l.m.position.z-pp.z)); const g=S.letters.filter(l=>l.ch===nd).map(l=>Math.hypot(l.m.position.x-pp.x,l.m.position.z-pp.z));
         return {anzahl:S.letters.length,naechster:+Math.min(...d).toFixed(1),gesucht:nd,gesuchtDist:g.length?+Math.min(...g).toFixed(1):null}; });
       if(E.buchstaben.anzahl<10) fehl(name,'zu wenige Buchstaben: '+E.buchstaben.anzahl); if(E.buchstaben.gesuchtDist==null||E.buchstaben.gesuchtDist>14) fehl(name,'gesuchter Buchstabe zu weit weg: '+E.buchstaben.gesuchtDist);
-      // 1.0.4: neue Figur + Hund mit Skelett, gesuchter Buchstabe im Bild, falscher Buchstabe ohne Strafe, Tagesziel-Anzeige, Musik
+      // 1.0.5: runde Figur wie in 1.0.3 + Hund mit Skelett (1.0.4), gesuchter Buchstabe im Bild, falscher Buchstabe ohne Strafe, Tagesziel-Anzeige, Musik
       E.neu=await p.evaluate(async()=>{ const S=window.__rg, W=ms=>new Promise(r=>setTimeout(r,ms)), cam=S.dbg.camera, nd=S.word[S.idx];
         const imBild=()=>S.letters.some(l=>{ if(l.ch!==S.word[S.idx]) return false; const v=l.m.position.clone().project(cam); return v.z<1&&Math.abs(v.x)<.9&&Math.abs(v.y)<.9; });
-        const r={figur:!!(window.Figur3D&&Figur3D.ok()),hund:!!(window.Hund3D&&Hund3D.ok()),imBild:imBild(),ziel:!!document.querySelector('#rg-hearts.sp'),musik:window.Klang?Klang._dbg():null};
+        const r={figur:!!(S.dbg.fig&&S.dbg.fig()&&!S.dbg.fig().neu),hund:!!(window.Hund3D&&Hund3D.ok()),imBild:imBild(),ziel:!!document.querySelector('#rg-hearts.sp'),musik:window.Klang?Klang._dbg():null};
         const f=S.letters.find(l=>l.ch!==nd&&l.by<2); if(f){ const n0=S.letters.length, w0=S.wrong, pp=S.player.position, alt={x:pp.x,z:pp.z}; pp.x=f.m.position.x; pp.z=f.m.position.z; await W(450); r.falsch={gezaehlt:S.wrong>w0,bleibt:S.letters.length>=n0&&S.letters.includes(f),pause:!!document.querySelector('.rg-ko')}; pp.x=alt.x; pp.z=alt.z; await W(900); }
         r.imBildDanach=imBild(); return r; });
-      if(!E.neu.figur) fehl(name,'neue Figur (Skelett) nicht aktiv'); if(!E.neu.hund) fehl(name,'neuer Hund (Skelett) nicht aktiv'); if(!E.neu.imBild&&!E.neu.imBildDanach) fehl(name,'gesuchter Buchstabe nicht im Bild'); if(!E.neu.ziel) fehl(name,'Tagesziel-Anzeige fehlt');
+      if(!E.neu.figur) fehl(name,'Figur ist nicht die runde Figur aus 1.0.3 (Ryans Wunsch, 1.0.5)'); if(!E.neu.hund) fehl(name,'neuer Hund (Skelett) nicht aktiv'); if(!E.neu.imBild&&!E.neu.imBildDanach) fehl(name,'gesuchter Buchstabe nicht im Bild'); if(!E.neu.ziel) fehl(name,'Tagesziel-Anzeige fehlt');
       if(E.neu.falsch&&(!E.neu.falsch.gezaehlt||!E.neu.falsch.bleibt||E.neu.falsch.pause)) fehl(name,'falscher Buchstabe: '+JSON.stringify(E.neu.falsch)); if(!E.neu.musik||!E.neu.musik.lied) fehl(name,'Musik läuft nicht: '+JSON.stringify(E.neu.musik));
       // Hund mitnehmen, in alle Richtungen laufen (Steckenbleiben?)
       await p.evaluate(()=>{ if(!window.__rg.dogOn) document.querySelector('#rg-dog').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})); }); /* 1.0.4: der Hund kommt von Anfang an mit */
@@ -83,6 +83,25 @@ const W=ms=>new Promise(r=>setTimeout(r,ms));
       E.auto=await p.evaluate(async()=>{ const S=window.__rg, W=ms=>new Promise(r=>setTimeout(r,ms)), t=()=>document.querySelector('#rg-sword').textContent; if(!S.cars||!S.cars[0]||!S.enterCar||!S.exitCar) return null;
         const vor=t(); S.enterCar(S.cars[0]); await W(900); const drin=t(), fuhr=!!S.drive; S.exitCar(true); await W(900); return {vor,drin,fuhr,danach:t()}; });
       if(E.auto&&(!E.auto.fuhr||E.auto.danach!==E.auto.vor||/Schlagen|⚔/.test(E.auto.danach))) fehl(name,'Knopf nach dem Aussteigen aus dem Auto: '+JSON.stringify(E.auto));
+      // 1.0.5: Kamera in Gebäuden (Ryan) – in jedem Laden in der Mitte und mit der Wand im Rücken der Kamera: Kamera im Raum, Figur ganz im Bild, gut sichtbar, nicht von der Decke senkrecht herab
+      E.kamera=await p.evaluate(async()=>{ const S=window.__rg, W=ms=>new Promise(r=>setTimeout(r,ms)), T=THREE, cam=S.dbg.camera, out={}; if(!window.Welt2||!Welt2.rooms) return null;
+        const weg=()=>document.querySelectorAll('.ws-ov,.rg-shop,.pf-ov,.mf-ov').forEach(e=>e.remove());
+        const mess=()=>{ const pp=S.player.position, R=S.room, f=new T.Vector3(pp.x,pp.y,pp.z).project(cam), h=new T.Vector3(pp.x,pp.y+1.7,pp.z).project(cam), c=cam.position;
+          return {anteil:+(Math.abs(h.y-f.y)/2*100).toFixed(1),imBild:f.z<1&&Math.abs(f.x)<1&&Math.abs(h.y)<1.03&&Math.abs(f.y)<1.03,imRaum:!!R&&Math.abs(c.x-R.x)<=R.W/2&&Math.abs(c.z-R.z)<=R.D/2&&c.y<=R.H&&c.y>=0,horiz:+Math.hypot(c.x-pp.x,c.z-pp.z).toFixed(1)}; };
+        const hin=(lx,lz)=>{ const R=S.room; for(let r=0;r<=4;r+=.4) for(let a=0;a<6.3;a+=.5){ const x=R.x+lx+Math.cos(a)*r, z=R.z+lz+Math.sin(a)*r; if(R.free(x,0,z)){ S.player.position.set(x,0,z); S.vy=0; S.onGround=true; S.yaw=0; S.joy={x:0,y:0}; return true; } } return false; };
+        for(const id of Object.keys(Welt2.rooms)){ if(id==='stadion'||id==='duell') continue; Welt2.enter(id); await W(2700); weg(); if(!S.room){ out[id]={fehler:'nicht betreten'}; continue; } const R=S.room, o=out[id]={};
+          if(hin(0,0)){ await W(2000); o.mitte=mess(); } if(hin(2.5,R.D/2-1.2)){ await W(2800); o.wand=mess(); }
+          Welt2.leave(true); await W(1700); weg(); }
+        return out; });
+      if(E.kamera) for(const [id,o] of Object.entries(E.kamera)){ if(o.fehler){ fehl(name,'Kamera im Gebäude «'+id+'»: '+o.fehler); continue; }
+        for(const ort of ['mitte','wand']){ const m=o[ort]; if(!m) continue; const wo='Kamera im Gebäude «'+id+'» ('+(ort==='mitte'?'Mitte':'an der Wand')+')';
+          if(!m.imRaum) fehl(name,wo+': Kamera steht ausserhalb des Raums'); if(!m.imBild) fehl(name,wo+': Figur nicht ganz im Bild'); if(m.anteil<12) fehl(name,wo+': Figur zu klein ('+m.anteil+' % der Bildhöhe)'); if(m.anteil>48) fehl(name,wo+': Figur zu gross ('+m.anteil+' %)'); if(m.horiz<1.5) fehl(name,wo+': Kamera schaut senkrecht von oben'); } }
+      // 1.0.5: rund ums Zuhause steht kein unsichtbares Hindernis (früher lagen die festen Zellen der 5 Gegenden am Welt-Ursprung)
+      E.ursprung=await p.evaluate(()=>{ /* Platz rund ums Zuhause (ohne die Läden an der Strasse): hier stand bis 1.0.4 der unsichtbare Berg der Gegenden */ const S=window.__rg, st=S.dbg.siteSolid; let n=0; for(let x=-8;x<=8;x++) for(let z=-12;z<=12;z++) for(let y=0;y<=15;y++) if(st.has(x+','+y+','+z)) n++; return n; });
+      if(E.ursprung>0) fehl(name,'unsichtbare Hindernisse rund ums Zuhause: '+E.ursprung+' feste Zellen');
+      // 1.0.5: Mikrofon-Wächter und Ruhe fürs Mikrofon sind geladen (die Abläufe prüft sMikro.js)
+      E.mikro=await p.evaluate(()=>({waechter:!!(window.Mikro&&Mikro.fertig&&Mikro.bericht),ruhe:!!(window.Klang&&Klang.ruhe&&Klang.ruhig),sr:!!(window.SpeechRecognition&&SpeechRecognition.__mikro)||!window.SpeechRecognition}));
+      if(!E.mikro.waechter||!E.mikro.ruhe||!E.mikro.sr) fehl(name,'Mikrofon-Wächter nicht geladen: '+JSON.stringify(E.mikro));
       // Einkaufspause und danach weiterlaufen
       await p.evaluate(()=>window.__rg.setPhase('shop')); await W(2500); const s0=await p.evaluate(()=>{ const S=window.__rg; S.joy={x:0,y:-1}; return {x:S.player.position.x,z:S.player.position.z}; }); await W(3000);
       const s1=await p.evaluate(()=>{ const S=window.__rg; S.joy={x:0,y:0}; return {x:S.player.position.x,z:S.player.position.z}; }); E.einkauf=+Math.hypot(s1.x-s0.x,s1.z-s0.z).toFixed(1); await shot(p,name+'-5-einkaufspause');

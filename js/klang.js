@@ -1,14 +1,25 @@
 /* MynaLingua 1.0.4 – Musik und Geräusche (alles selbst erzeugt, keine fremden Lieder oder Aufnahmen, läuft offline)
    • Musik: eigene kurze, fröhliche Melodien pro Ort – Start, Block-Welt (Tag), Bauzeit, Sternen-Nacht, Läden, Rennen/Lauf, Mini-Spiele.
      Ruhig im Hintergrund, wechselt automatisch mit dem Ort. Jede zweite Runde pausiert die Melodie (nur Begleitung) – so nervt sie nicht.
-   • Vorrang für Sprache: Spricht Myna, wird die Musik leise. Hört das Mikrofon zu, ist die Musik ganz still (bessere Erkennung).
+   • Vorrang für Sprache: Spricht Myna, wird die Musik leise.
+   • Ruhe fürs Mikrofon (1.0.5): Solange das Kind dran ist (Sprechen-Knopf, Myna-Knopf, Wunsch, freies Gespräch), ist der ganze
+     Ton-Kanal angehalten – keine Musik, keine Geräusche, nichts läuft im Hintergrund weiter. In 1.0.4 wurde die Musik nur leise
+     gedreht, der Ton-Kanal lief weiter (Schritte, Geräusche) – auf iPad/iPhone teilen sich Wiedergabe und Mikrofon aber eine
+     Ton-Sitzung, das Zuhören konnte dadurch sofort wieder abbrechen. Klang.ruhe(name, an, maxMs) · Klang.ruhig() · Klang.still()
    • Geräusche: Hüpfen, Landen, Schritte, Einsammeln, Kaufen, Jubel, Fanfare, freundliches Hunde-Wuff, Boing, Geschenk.
    • Eltern: Musik und Geräusche getrennt an/aus und in der Lautstärke (luno.musik.an, luno.vol.musik, luno.fx.an, luno.vol.fx).
-   Klang.fx(name) · Klang.musik(name|null) · Klang.duck(an) · Klang.mic(an) · Klang.neu() (Einstellungen neu lesen) */
+   Klang.fx(name) · Klang.musik(name|null) · Klang.duck(an) · Klang.wach(an) («Myna» rufen hört mit: Musik leise) · Klang.neu() (Einstellungen neu lesen) */
 (function(){
   const LS=(k,d)=>{ try{ const v=localStorage.getItem(k); return v==null?d:v; }catch(e){ return d; } };
   const volM=()=>LS("luno.musik.an","1")==="0"?0:Math.max(0,Math.min(1,+LS("luno.vol.musik",.5))), volF=()=>LS("luno.fx.an","1")==="0"?0:Math.max(0,Math.min(1,+LS("luno.vol.fx",.8)));
-  let ctx=null, mg=null, noiseBuf=null, lied=null, wunsch=null, schritt=0, naechste=0, runde=0, timer=null, duckAn=false, micAn=false, micBis=0, leiseBis=0, sichtbar=true;
+  let ctx=null, mg=null, noiseBuf=null, lied=null, wunsch=null, schritt=0, naechste=0, runde=0, timer=null, duckAn=false, wachAn=false, leiseBis=0, sichtbar=true;
+  /* ---- Ruhe fürs Mikrofon: wer zuhört, hält den Ton-Kanal an (mit Ablaufzeit, damit nie etwas für immer stumm bleibt) ---- */
+  const halter=new Map(); const da=()=>{ try{ return ctx||(window.__mynaCtxDa?window.__mynaCtxDa():null); }catch(e){ return ctx; } };
+  function ruhig(){ if(!halter.size) return false; const t=performance.now(); for(const [k,bis] of halter) if(t>bis) halter.delete(k); return halter.size>0; }
+  function anhalten(){ try{ const c=da(); if(c&&c.state==="running") c.suspend().catch(()=>{}); }catch(e){} }
+  function weiter(){ try{ if(ruhig()||!sichtbar) return; const c=da(); if(c&&(c.state==="suspended"||c.state==="interrupted")) c.resume().catch(()=>{}); }catch(e){} }
+  function ruhe(name,an,maxMs){ name=String(name); if(an){ halter.set(name,performance.now()+(maxMs>0?maxMs:20000)); anhalten(); } else if(halter.delete(name)&&!ruhig()) setTimeout(weiter,160); }
+  const still=()=>new Promise(res=>{ let n=0; (function w(){ const c=da(); if(!c||c.state!=="running"||!ruhig()||n++>14) return res(); anhalten(); setTimeout(w,20); })(); });
   const C=()=>{ try{ if(!ctx){ ctx=window.__mynaCtx?window.__mynaCtx():new (window.AudioContext||window.webkitAudioContext)(); } return ctx; }catch(e){ return null; } };
   const nz=()=>{ if(noiseBuf) return noiseBuf; const c=C(), b=c.createBuffer(1,c.sampleRate,c.sampleRate), d=b.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; return (noiseBuf=b); };
   const hz=m=>440*Math.pow(2,(m-69)/12);
@@ -21,7 +32,7 @@
 
   /* ================= Geräusche ================= */
   const PENTA=[523.25,587.33,659.25,783.99,880,1046.5,1174.7];
-  function fx(name){ const v=volF(); if(v<=.01) return true; const c=C(); if(!c) return false; const d=c.destination, n=c.currentTime+.005, T=(f,t,dd,o)=>ton(d,f,n+t,dd,Object.assign({},o,{v:(o&&o.v||.1)*v})), R=(t,dd,o)=>rausch(d,n+t,dd,Object.assign({},o,{v:(o&&o.v||.05)*v}));
+  function fx(name){ if(ruhig()) return true; /* das Mikrofon hört zu: kein Geräusch (sonst käme alles auf einmal, wenn der Ton weiterläuft) */ const v=volF(); if(v<=.01) return true; const c=C(); if(!c) return false; const d=c.destination, n=c.currentTime+.005, T=(f,t,dd,o)=>ton(d,f,n+t,dd,Object.assign({},o,{v:(o&&o.v||.1)*v})), R=(t,dd,o)=>rausch(d,n+t,dd,Object.assign({},o,{v:(o&&o.v||.05)*v}));
     const m=/^plink(\d)$/.exec(name);
     if(m){ const f=PENTA[Math.min(6,Math.max(0,+m[1]-1))]; T(f,0,.26,{w:"triangle",v:.16}); T(f*2,.0,.16,{w:"sine",v:.05}); }
     else if(name==="boing"){ T(190,0,.32,{w:"sine",v:.2,f2:520,fd:.11}); T(520,.11,.22,{w:"sine",v:.14,f2:270,fd:.2}); }
@@ -57,10 +68,11 @@
     if(k===0){ for(const n of A.slice(1)) ton(mg,hz(n),t,d*7.6,{w:"sine",v:.022,a:.25}); }                                       /* weicher Teppich */
     if(L.bass&&(k===0||(k===4&&L.bass>1))) ton(mg,hz(A[0]),t,d*(L.bass>1?3.2:6),{w:"triangle",v:.1,a:.01,lp:500}); if(L.bass>1&&k===3) ton(mg,hz(A[0]+7),t,d*.9,{w:"triangle",v:.06,lp:500});
     if(L.schlag){ if(L.schlag>=1&&k%2===1) rausch(mg,t,.04,{typ:"highpass",f:6500,v:.018}); if(L.schlag>=2&&(k===2||k===6)) rausch(mg,t,.05,{f:1800,q:2,v:.03}); if(L.schlag>=3&&k%4===0) ton(mg,120,t,.1,{w:"sine",v:.1,f2:55,fd:.09}); } }
-  function ziel(){ const u=volM(); if(u<=.01||!sichtbar) return 0; if(micAn&&performance.now()<micBis) return 0; return u*.6*(duckAn||performance.now()<leiseBis?.2:1); }
-  function takt(){ const c=C(); if(!c) return; if(micAn&&performance.now()>=micBis) micAn=false;
+  function ziel(){ const u=volM(); if(u<=.01||!sichtbar) return 0; return u*.6*(duckAn||wachAn||performance.now()<leiseBis?.2:1); }
+  function takt(){ const c=C(); if(!c) return;
+    if(ruhig()){ if(c.state==="running") c.suspend().catch(()=>{}); return; }                      /* Ruhe fürs Mikrofon: Ton-Kanal bleibt angehalten */
     if(wunsch!==lied&&mg){ lied=wunsch; schritt=0; runde=0; naechste=0; }
-    if(c.state!=="running"){ if(!micAn&&sichtbar&&volM()>.01&&(c.state==="suspended"||c.state==="interrupted")) c.resume().catch(()=>{}); return; }
+    if(c.state!=="running"){ if(sichtbar&&(volM()>.01||volF()>.01)&&(c.state==="suspended"||c.state==="interrupted")) c.resume().catch(()=>{}); return; }
     if(!mg){ mg=c.createGain(); mg.gain.value=0; mg.connect(c.destination); }
     mg.gain.setTargetAtTime(ziel(),c.currentTime,.09);
     const L=lied&&LIEDER[lied]; if(!L||volM()<=.01||!sichtbar) return; const d=60/L.bpm/2; if(naechste<c.currentTime) naechste=c.currentTime+.06;
@@ -72,10 +84,10 @@
   addEventListener("pointerdown",()=>{ start(); },true); addEventListener("keydown",()=>{ start(); },true);
   document.addEventListener("visibilitychange",()=>{ sichtbar=!document.hidden; try{ if(mg&&ctx) mg.gain.setTargetAtTime(ziel(),ctx.currentTime,.05); }catch(e){} });
   const duck=an=>{ duckAn=!!an; if(!an) leiseBis=performance.now()+350; try{ if(mg&&ctx) mg.gain.setTargetAtTime(ziel(),ctx.currentTime,.07); }catch(e){} };
-  const mic=an=>{ micAn=!!an; micBis=performance.now()+12000; try{ if(mg&&ctx) mg.gain.setTargetAtTime(ziel(),ctx.currentTime,an?.02:.25); }catch(e){} };
-  /* Mikrofon: sobald die Spracherkennung startet, schweigt die Musik */
-  try{ const SRc=window.SpeechRecognition||window.webkitSpeechRecognition; if(SRc&&SRc.prototype&&!SRc.prototype.__klang){ const p=SRc.prototype; p.__klang=1;
-      for(const [k,an] of [["start",true],["stop",false],["abort",false]]){ const alt=p[k]; if(typeof alt!=="function") continue; p[k]=function(){ try{ mic(an); }catch(e){} return alt.apply(this,arguments); }; } } }catch(e){}
-  window.Klang={fx,musik:n=>{ window.__klangFest=n===undefined?undefined:n; },duck,mic,neu:()=>{ try{ if(mg&&ctx) mg.gain.setTargetAtTime(ziel(),ctx.currentTime,.05); }catch(e){} },ort,lieder:()=>Object.keys(LIEDER),
-    _dbg:()=>({lied,schritt,runde,laut:mg?+mg.gain.value.toFixed(3):null,zustand:ctx?ctx.state:null,ziel:+ziel().toFixed(3)})};
+  /* «Myna» rufen hört im Hintergrund mit: Musik nur leise (kein Anhalten – das Kind spielt ja weiter) */
+  const wach=an=>{ wachAn=!!an; try{ if(mg&&ctx) mg.gain.setTargetAtTime(ziel(),ctx.currentTime,.1); }catch(e){} };
+  /* Wer zuhört, meldet sich über js/mikro.js (Klang.ruhe) – dort ist geregelt, wer wann dran ist. Klang.mic bleibt für alte Aufrufe. */
+  const mic=an=>ruhe("mic",an,12000);
+  window.Klang={fx,musik:n=>{ window.__klangFest=n===undefined?undefined:n; },duck,mic,ruhe,ruhig,still,wach,neu:()=>{ try{ if(mg&&ctx) mg.gain.setTargetAtTime(ziel(),ctx.currentTime,.05); }catch(e){} },ort,lieder:()=>Object.keys(LIEDER),
+    _dbg:()=>({lied,schritt,runde,laut:mg?+mg.gain.value.toFixed(3):null,zustand:ctx?ctx.state:null,ziel:+ziel().toFixed(3),ruhig:ruhig(),halter:[...halter.keys()]})};
 })();

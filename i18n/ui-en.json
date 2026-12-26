@@ -1115,5 +1115,20 @@
  "Tippe einen Sticker an – Myna sagt das Wort.": "Tap a sticker – Myna says the word.",
  "Neuer Sticker": "New sticker",
  "Hallo! Los geht's!": "Hello! Let's go!",
- "Schliessen": "Close"
+ "Schliessen": "Close",
+ "Ich kann dich gerade nicht hören. Versuch es gleich nochmal!": "I can't hear you right now. Try again in a moment!",
+ "Ich kann dich gerade nicht hören. Wir tippen stattdessen!": "I can't hear you right now. Let's tap instead!",
+ "Hol bitte Mama oder Papa. Dieses Gerät kann gerade nicht zuhören.": "Please get Mum or Dad. This device can't listen right now.",
+ "Ich brauche Internet, um dich zu hören.": "I need the internet to hear you.",
+ "Dieses Gerät kann gerade nicht zuhören.": "This device can't listen right now.",
+ "Kein Internet": "No internet",
+ "👨‍👩‍👦 Für Mama und Papa: Spracherkennung einschalten": "👨‍👩‍👦 For Mum and Dad: turn on speech recognition",
+ "Das Mikrofon ist gesperrt. Mama oder Papa: Einstellungen → MynaLingua → Mikrofon und Spracherkennung erlauben.": "The microphone is blocked. Mum or Dad: Settings → MynaLingua → allow Microphone and Speech Recognition.",
+ "Allgemein → Tastatur": "General → Keyboard",
+ "Diktierfunktion aktivieren": "Enable Dictation",
+ "Aktivieren und aktualisieren": "Enable and update",
+ "Mit Bildschirmzeit: Einstellungen → Bildschirmzeit → Beschränkungen → Erlaubte Apps → «Siri & Diktieren» einschalten. Internet einschalten.": "With Screen Time: Settings → Screen Time → Content & Privacy Restrictions → Allowed Apps → turn on “Siri & Dictation”. Turn on the internet.",
+ "Internet einschalten.": "Turn on the internet.",
+ "Macht es nur «ding» und hört nicht zu? Dann braucht auch die Google-App das Mikrofon:": "Does it only go “ding” and not listen? Then the Google app needs the microphone too:",
+ "Mikrofon: Zulassen": "Microphone: Allow"
 }

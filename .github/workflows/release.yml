@@ -82,8 +82,13 @@ jobs:
           (cd ../.. && python3 -m http.server 8805 --bind 127.0.0.1 >/dev/null 2>&1 &)
           node mockfb_srv.js >/dev/null 2>&1 & NODE_PATH=$PWD/peer/node_modules node peer-srv.js >/dev/null 2>&1 &
           sleep 2
-          if NODE_PATH=$(npm root -g) node spieltest.js $RUNNER_TEMP/spieltest; then echo "status=✅ sauber" >> $GITHUB_OUTPUT; else echo "status=❌ Fehler gefunden" >> $GITHUB_OUTPUT; R=1; fi
-          cat $RUNNER_TEMP/spieltest/bericht.md >> $GITHUB_STEP_SUMMARY; exit ${R:-0}
+          if NODE_PATH=$(npm root -g) node spieltest.js $RUNNER_TEMP/spieltest; then ST="✅ sauber"; else ST="❌ Fehler gefunden"; R=1; fi
+          cat $RUNNER_TEMP/spieltest/bericht.md >> $GITHUB_STEP_SUMMARY
+          # 1.0.5: Mikrofon (Sprechen-/Myna-Knopf, Geräte-Spracherkennung, freies Gespräch) – nachgebildet, siehe tools/tests/sMikro.js
+          if NODE_PATH=$(npm root -g) node sMikro.js > $RUNNER_TEMP/spieltest/mikrofon.txt 2>&1; then MI="✅"; else MI="❌"; R=1; fi
+          { echo; echo "### Mikrofon-Test $MI"; echo '```'; grep -E "✅|❌|^[ABC]  " $RUNNER_TEMP/spieltest/mikrofon.txt | cut -c1-220; echo '```'; } >> $GITHUB_STEP_SUMMARY
+          if [ -z "$R" ]; then echo "status=✅ sauber" >> $GITHUB_OUTPUT; else echo "status=❌ Fehler gefunden (Spiel-Test: $ST · Mikrofon: $MI)" >> $GITHUB_OUTPUT; fi
+          exit ${R:-0}
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "Spieltest-${{ needs.prepare.outputs.version }}", path: "${{ runner.temp }}/spieltest" }

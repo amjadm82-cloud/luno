@@ -40,7 +40,7 @@
     return fill(L(f.antwort),v); }
   /* Gerät hört einmal zu (max. 8 s), Text wird sofort mit der Liste verglichen und verworfen */
   function listen(){ return new Promise(res=>{ const SR=window.SpeechRecognition||window.webkitSpeechRecognition; if(!SR) return res(null); let r, done=false, alts=[]; const fin=v=>{ if(done) return; done=true; try{ r.abort(); }catch(e){} res(v); };
-    try{ r=new SR(); }catch(e){ return res(null); } r.lang=EN()?"en-GB":"de-DE"; r.interimResults=false; r.maxAlternatives=3; r.continuous=false;
+    try{ window.__mikroQuelle=window.__mikroQuelle||"myna"; r=new SR(); }catch(e){ return res(null); } r.lang=EN()?"en-GB":"de-DE"; r.interimResults=false; r.maxAlternatives=3; r.continuous=false;
     r.onresult=e=>{ for(const x of e.results) for(const y of x) alts.push(y.transcript); fin(alts.join(" ")); }; r.onerror=()=>fin(alts.length?alts.join(" "):null); r.onend=()=>fin(alts.length?alts.join(" "):null);
     try{ r.start(); }catch(e){ fin(null); } setTimeout(()=>fin(alts.length?alts.join(" "):null),8000); }); }
   const startSatz=name=>fill(L(name?C.start:C.startOhneName),{name});

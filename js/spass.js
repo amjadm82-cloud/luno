@@ -39,7 +39,7 @@
       for(let i=0;i<(n||44);i++) h+=`<i style="left:${rnd(0,100).toFixed(1)}%;background:${pick(F)};--dx:${rnd(-70,70).toFixed(0)}px;--r:${rnd(-900,900).toFixed(0)}deg;animation-duration:${rnd(1.3,2.4).toFixed(2)}s;animation-delay:${rnd(0,.35).toFixed(2)}s"></i>`;
       d.innerHTML=h; A.root.append(d); setTimeout(()=>d.remove(),3000); }catch(e){} }
   const fig=()=>A.pv&&A.pv.fig, hund=()=>{ try{ return A.hund&&A.hund(); }catch(e){ return null; } };
-  function jubel(gross){ const f=fig(), F=window.Figur; try{ if(f&&F){ if(gross&&F.dance) F.dance(f,2.6); else if(Math.random()<.4&&F.dance&&f.neu) F.dance(f,1.6); else F.cheer(f); } }catch(e){} const h=hund(); if(h&&h.freu){ h.freu(gross?2.4:1.4); if(gross||Math.random()<.5) setTimeout(()=>{ try{ A.sfx("wuff"); }catch(e){} },520); } }
+  function jubel(gross){ const f=fig(), F=window.Figur; try{ if(f&&F){ if(gross&&F.dance) F.dance(f,2.6); else if(Math.random()<.4&&F.dance) F.dance(f,1.6); else F.cheer(f); } }catch(e){} const h=hund(); if(h&&h.freu){ h.freu(gross?2.4:1.4); if(gross||Math.random()<.5) setTimeout(()=>{ try{ A.sfx("wuff"); }catch(e){} },520); } }
   /* ---------- gesuchter Buchstabe: im Blickfeld erscheinen ---------- */
   function sichtWinkel(){ const fx=-Math.sin(S.yaw), fz=-Math.cos(S.yaw), a0=Math.atan2(fz,fx), asp=Math.min(1.6,innerWidth/Math.max(1,innerHeight)); return a0+(Math.random()-.5)*Math.min(.9,.25+asp*.42); }
   /* ---------- Lichtstrahl + Pfeil über dem gesuchten Buchstaben ---------- */

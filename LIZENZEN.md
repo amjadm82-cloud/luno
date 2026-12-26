@@ -26,5 +26,13 @@ Stand 18.12.2026 (Nachtrag «Skate-Strasse + Skateshop super realistisch», Wuns
 Umwandlung der Modelle: `cd tools/modelle && npm install && node build.mjs` → `js/modelle.js`.
 Weiterhin keine echten Marken, Logos oder Personen. Motive sind fröhlich – nichts Gruseliges (keine Totenköpfe, keine Waffen).
 
+## Nachtrag 26.12.2026 (Version 1.0.5): wieder die eigene runde Figur
+
+| Teil | Herkunft | Lizenz |
+|---|---|---|
+| Spielfigur (Spieler, Nebenfiguren, Läufer, Rennen, Skate, «Meine Figur») | wieder die eigene, aus Grundformen gebaute Figur von 1.0.3 (`js/figur.js`, rundes Gesicht) – Wunsch Ryan | eigenes Werk (MynaLingua / Medisonia GmbH) |
+| Kenney-Netz «characterMedium» | liegt weiter im Paket (`js/modelle.js`), wird aber NICHT mehr angezeigt – nur noch hinter dem Entwickler-Schalter `window.MYNA_FIGUR_NEU=true` | CC0 1.0 |
+| Hund (Netz «Dogue», eigenes Skelett und Bewegungen), Musik und Geräusche | unverändert wie in 1.0.4 | CC0 1.0 bzw. eigenes Werk |
+
 Stand 18.12.2026: Keine fremden 3D-Modelle und keine echten Marken oder Logos.
 Fertige CC0-Modelle (Kenney, Quaternius, Poly Haven) waren beim Bauen nicht herunterladbar, weil die Seiten gesperrt waren. Kommen später solche Modelle dazu, werden sie hier mit Quelle und Lizenz (CC0) eingetragen.

@@ -27,19 +27,19 @@
   function sph(par,r,mat,x,y,z){ const m=new T.Mesh(new T.SphereGeometry(r,20,14),mat); m.position.set(x,y,z); m.castShadow=true; par.add(m); return m; }
   function plant(par,x,z,s){ s=s||1; const pot=cylm(par,.32*s,.24*s,.5*s,std(0xb5643c,{roughness:.8}),x,.25*s,z); const lm=std(0x2f9e57,{roughness:.7});
     for(let i=0;i<7;i++){ const l=sph(par,(.28+Math.random()*.12)*s,lm,x+rnd(-.25,.25)*s,(.75+Math.random()*.6)*s,z+rnd(-.25,.25)*s); l.scale.y=1.3; } return pot; }
-  function npc(par,x,z,ry,cfg){ try{ const f=A.Figur.build(T,Object.assign({fig:"b_forscher",texS:512},cfg||{})); /* Nebenfiguren: kleinere Textur */ f.g.position.set(x,0,z); f.g.rotation.y=ry||0; f.g.traverse(o=>{ if(o.isMesh) o.castShadow=true; }); par.add(f.g); return f; }catch(e){ return null; } }
+  function npc(par,x,z,ry,cfg){ try{ const f=A.Figur.build(T,Object.assign({fig:"b_forscher",texS:512},cfg||{})); /* Nebenfiguren: kleinere Textur */ f.g.position.set(x,0,z); f.g.rotation.y=ry||0; f.g.userData.figur=1; /* 1.0.5: Figuren bleiben für die Raum-Kamera immer ganz (kein durchsichtiger Bauch) */ f.g.traverse(o=>{ if(o.isMesh) o.castShadow=true; }); par.add(f.g); return f; }catch(e){ return null; } }
   function textPlane(par,tex,w,h,x,y,z,ry){ const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tex,transparent:true})); m.position.set(x,y,z); m.rotation.y=ry||0; par.add(m); return m; }
 
   /* ---------- Raum-System ---------- */
   function makeRoom(id,spec){ const R={id,W:spec.W,D:spec.D,H:spec.H||4.8,x:1400+(roomN++)*120,z:0,solids:[],spots:[],npcs:[],ticks:[],cam:spec.cam||6.2,title:spec.title};
     const g=new T.Group(); g.position.set(R.x,0,R.z); g.visible=false; A.scene.add(g); R.g=g; const {W,D,H}=R;
-    const fl=new T.Mesh(new T.PlaneGeometry(W,D),spec.floor||std(0xdddddd)); fl.rotation.x=-Math.PI/2; fl.position.y=.025; fl.receiveShadow=true; g.add(fl);
-    const wm=spec.wall||std(0xf2efe8,{roughness:.9}); const wall=(w,x,z,ry)=>{ const m=new T.Mesh(new T.PlaneGeometry(w,H),wm); m.position.set(x,H/2,z); m.rotation.y=ry; m.receiveShadow=true; m.castShadow=true; g.add(m); return m; };
+    const fl=new T.Mesh(new T.PlaneGeometry(W,D),spec.floor||std(0xdddddd)); fl.rotation.x=-Math.PI/2; fl.position.y=.025; fl.receiveShadow=true; fl.userData.huelle=1; g.add(fl);
+    const wm=spec.wall||std(0xf2efe8,{roughness:.9}); const wall=(w,x,z,ry)=>{ const m=new T.Mesh(new T.PlaneGeometry(w,H),wm); m.position.set(x,H/2,z); m.rotation.y=ry; m.receiveShadow=true; m.castShadow=true; m.userData.huelle=1; /* Raumhülle: die Kamera rechnet Wände selbst (index.html raumFrei) */ g.add(m); return m; };
     wall(W,0,-D/2,0); wall(D,-W/2,0,Math.PI/2); wall(D,W/2,0,-Math.PI/2); const dw=2.6; wall((W-dw)/2,-(W+dw)/4,D/2,Math.PI); wall((W-dw)/2,(W+dw)/4,D/2,Math.PI);
-    const lintel=new T.Mesh(new T.PlaneGeometry(dw,H-3),wm); lintel.position.set(0,3+(H-3)/2,D/2); lintel.rotation.y=Math.PI; g.add(lintel);
+    const lintel=new T.Mesh(new T.PlaneGeometry(dw,H-3),wm); lintel.position.set(0,3+(H-3)/2,D/2); lintel.rotation.y=Math.PI; lintel.userData.huelle=1; g.add(lintel);
     /* Ausgangstür mit Glas, Licht draussen */ const glass=new T.MeshStandardMaterial({color:0xbfe6ff,transparent:true,opacity:.45,roughness:.05,metalness:.4}); box(g,dw,3,.08,glass,0,1.5,D/2+.05,{noShadow:true});
-    const out=new T.Mesh(new T.PlaneGeometry(dw,3),new T.MeshBasicMaterial({color:0xcfeeff})); out.position.set(0,1.5,D/2+.12); out.rotation.y=Math.PI; g.add(out);
-    const ce=new T.Mesh(new T.PlaneGeometry(W,D),spec.ceil||std(0xffffff,{roughness:1})); ce.rotation.x=Math.PI/2; ce.position.y=H; ce.castShadow=true; g.add(ce);
+    const out=new T.Mesh(new T.PlaneGeometry(dw,3),new T.MeshBasicMaterial({color:0xcfeeff})); out.position.set(0,1.5,D/2+.12); out.rotation.y=Math.PI; out.userData.huelle=1; g.add(out);
+    const ce=new T.Mesh(new T.PlaneGeometry(W,D),spec.ceil||std(0xffffff,{roughness:1})); ce.rotation.x=Math.PI/2; ce.position.y=H; ce.castShadow=true; ce.userData.huelle=1; g.add(ce);
     const base=std(spec.trim||0xcfc6b8); for(const [w,x,z,ry] of [[W,0,-D/2+.03,0],[D,-W/2+.03,0,Math.PI/2],[D,W/2-.03,0,-Math.PI/2]]){ const b=new T.Mesh(new T.BoxGeometry(w,.18,.05),base); b.position.set(x,.09,z); b.rotation.y=ry; g.add(b); }
     /* Licht: warme Deckenlampen + Grundhelligkeit */ const amb=new T.HemisphereLight(0xfffaf0,0x6a5a4a,.35); g.add(amb);
     const nl=spec.lights||[[-W/4,-D/4],[W/4,-D/4],[0,D/4]]; for(const [lx,lz] of nl){ const p=new T.PointLight(0xfff1dc,.6,Math.max(W,D)*1.2,1.6); p.position.set(lx,H-.4,lz); g.add(p);
@@ -52,7 +52,22 @@
   const local=(R,lx,lz)=>[R.x+lx,R.z+lz];
 
   function fade(fn){ if(!fadeEl){ fadeEl=document.createElement("div"); fadeEl.style.cssText="position:fixed;inset:0;background:#0b1024;opacity:0;pointer-events:none;transition:opacity .28s;z-index:60"; document.body.append(fadeEl); }
-    fadeEl.style.opacity="1"; setTimeout(()=>{ try{ fn(); }catch(e){ console.error(e); } setTimeout(()=>{ fadeEl.style.opacity="0"; },120); },300); }
+    /* 1.0.5: Der Kamera-Wechsel (rein/raus) passiert immer im Dunkeln:
+       1. dunkel blenden und erst umschalten, wenn das Bild wirklich dunkel ist – auf sehr langsamen Geräten wird die Blende hart geschlossen;
+       2. wieder hell, sobald zwei Bilder mit der neuen Kamera gezeichnet sind (spätestens nach 0,5 s);
+       3. eine ältere Blende kann eine neue nicht mehr aufhellen (fadeNr), und nach 4 s wird es in jedem Fall wieder hell. */
+    const nr=++fadeNr, t0=performance.now(); let auf=false;
+    const hell=()=>{ if(auf||nr!==fadeNr) return; auf=true; fadeEl.style.transition="opacity .28s"; fadeEl.style.opacity="0"; };
+    fadeEl.style.transition="opacity .28s"; fadeEl.style.opacity="1"; setTimeout(hell,4000);
+    let war=false; const um=()=>{ if(war) return; war=true; try{ fn(); }catch(e){ console.error(e); }   /* fn läuft immer genau einmal */
+      try{ requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(hell,70))); }catch(e){} setTimeout(hell,500); };
+    const los=()=>{ let o=1; try{ o=+getComputedStyle(fadeEl).opacity; }catch(e){}
+      if(o>=.97) return um(); if(performance.now()-t0<700){ setTimeout(los,40); return; }
+      /* sehr langsames Gerät: hart schliessen, ein Bild abwarten, dann umschalten */
+      fadeEl.style.transition="none"; fadeEl.style.opacity="1"; try{ void fadeEl.offsetWidth; }catch(e){}
+      let dran=false; const go=()=>{ if(dran) return; dran=true; um(); }; try{ requestAnimationFrame(()=>requestAnimationFrame(go)); }catch(e){} setTimeout(go,450); };
+    setTimeout(los,300); }
+  let fadeNr=0;
   /* Rein: Tür geht auf, Figur läuft hinein, dann steht sie im Raum */
   function enter(id){ const R=ROOMS[id], E=EXT[id]; if(!R||A.S.room||busy) return; busy=true; busyAt=Date.now(); const S=A.S, pp=A.player.position; if(S.drive) A.exitCar();
     A.releaseInput(); if(E&&E.door) E.door.open=1; A.sfx("tick");

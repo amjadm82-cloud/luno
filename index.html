@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="de">
 <head>
-<meta name="myna-version" content="1.0.4 · Stand 25.12.2026 20:29" data-stand="202612252029">
+<meta name="myna-version" content="1.0.5 · Stand 26.12.2026 02:25" data-stand="202612260225">
 <script>/* Neuer Stand auf dem Server? Dann Zwischenspeicher erneuern und einmal neu laden (nur Web, nicht in der App) */(function(){ try{ if(window.MYNA_STORE||location.protocol==="file:") return; var m=document.querySelector('meta[name="myna-version"]'), have=m&&m.getAttribute("data-stand"), b=/\/2\/?$/.test(location.pathname)?"../":"";
   fetch(b+"version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){ return r.ok?r.json():null; }).then(function(v){ if(!v||!have||!(v.stand>have)) return; var k="myna.reload."+v.stand; if(sessionStorage.getItem(k)) return; sessionStorage.setItem(k,"1");
     Promise.all([location.pathname,b+"index.html"].map(function(x){ return fetch(x,{cache:"reload"}).catch(function(){}); })).then(function(){ location.reload(); }); }).catch(function(){}); }catch(e){} })();</script>
@@ -425,10 +425,10 @@ dialog p{margin:0 0 12px;color:#5a5296}
   </form>
 </dialog>
 
-<script src="js/native.js?v=202612252029"></script>
-<script src="i18n/i18n.js?v=202612252029"></script>
-<script src="js/lernplan.js?v=202612252029"></script><script src="js/laute.js?v=202612252029"></script><script src="js/pruef.js?v=202612252029"></script><script src="js/hund-real.js?v=202612252029"></script><script src="js/figur.js?v=202612252029"></script><script src="js/modelle.js?v=202612252029"></script><script src="js/figur3d.js?v=202612252029"></script><script src="js/klang.js?v=202612252029"></script><script src="js/spass.js?v=202612252029"></script><script src="js/rennen.js?v=202612252029"></script><script src="js/laeufer.js?v=202612252029"></script>
-<script src="js/mundbild.js?v=202612252029"></script><script src="js/wunsch.js?v=202612252029"></script><script src="js/gespraech.js?v=202612252029"></script><script src="js/myna-gemini.js?v=202612252029"></script><script src="js/myna-live.js?v=202612252029"></script><script src="js/gegenden.js?v=202612252029"></script><script src="js/welt2.js?v=202612252029"></script><script src="js/pokale.js?v=202612252029"></script><script src="js/skate-real.js?v=202612252029"></script><script src="js/skate.js?v=202612252029"></script>
+<script src="js/native.js?v=202612260225"></script><script src="js/mikro.js?v=202612260225"></script>
+<script src="i18n/i18n.js?v=202612260225"></script>
+<script src="js/lernplan.js?v=202612260225"></script><script src="js/laute.js?v=202612260225"></script><script src="js/pruef.js?v=202612260225"></script><script src="js/hund-real.js?v=202612260225"></script><script src="js/figur.js?v=202612260225"></script><script src="js/modelle.js?v=202612260225"></script><script src="js/figur3d.js?v=202612260225"></script><script src="js/klang.js?v=202612260225"></script><script src="js/spass.js?v=202612260225"></script><script src="js/rennen.js?v=202612260225"></script><script src="js/laeufer.js?v=202612260225"></script>
+<script src="js/mundbild.js?v=202612260225"></script><script src="js/wunsch.js?v=202612260225"></script><script src="js/gespraech.js?v=202612260225"></script><script src="js/myna-gemini.js?v=202612260225"></script><script src="js/myna-live.js?v=202612260225"></script><script src="js/gegenden.js?v=202612260225"></script><script src="js/welt2.js?v=202612260225"></script><script src="js/pokale.js?v=202612260225"></script><script src="js/skate-real.js?v=202612260225"></script><script src="js/skate.js?v=202612260225"></script>
 <script>
 (async () => { await I18N.ready; const WL=window.WL, T=I18N.t, LANG=I18N.lang, GC=window.MYNA_GAME||{}, TAL=Object.assign({wortGesprochen:5,satzGesprochen:15,alphabetFertig:15,wortBaum:20},GC.taler||{});
   const $ = s => document.querySelector(s);
@@ -484,7 +484,8 @@ dialog p{margin:0 0 12px;color:#5a5296}
     chime();
   }
   let actx=null; window.__mynaCtx=()=>{ try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} return actx; }; /* gemeinsamer Ton-Kanal (Musik + Geräusche: js/klang.js) */
-  function chime(){ try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); const n=actx.currentTime;
+  window.__mynaCtxDa=()=>actx; const tonRuht=()=>{ try{ return !!(window.Klang&&Klang.ruhig&&Klang.ruhig()); }catch(e){ return false; } }; /* Ruhe fürs Mikrofon (1.0.5): solange das Kind dran ist, läuft kein Ton */
+  function chime(){ if(tonRuht()) return; try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); const n=actx.currentTime;
     [660,880,1320].forEach((f,i)=>{ const o=actx.createOscillator(), g=actx.createGain(); o.frequency.value=f; o.type="triangle";
       g.gain.setValueAtTime(.0001,n+i*.09); g.gain.exponentialRampToValueAtTime(.2,n+i*.09+.02); g.gain.exponentialRampToValueAtTime(.0001,n+i*.09+.25);
       o.connect(g).connect(actx.destination); o.start(n+i*.09); o.stop(n+i*.09+.3); }); }catch{} }
@@ -493,7 +494,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
   const player = new Audio(); let voices=[];
   /* Ton freischalten: bei jeder Berührung AudioContext fortsetzen und das <audio>-Element einmal mit Stille «entsperren» (iOS WKWebView) */
   { const STILLE="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA="; let frei=false;
-    const entsperren=()=>{ try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); if(actx.state!=="running") actx.resume().catch(()=>{}); }catch(e){}
+    const entsperren=()=>{ try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); if(actx.state!=="running"&&!tonRuht()) actx.resume().catch(()=>{}); }catch(e){}
       if(frei||sqRunning) return; try{ player.muted=true; player.src=STILLE; const pr=player.play(); if(pr&&pr.then) pr.then(()=>{ frei=true; player.pause(); player.muted=false; }).catch(()=>{ player.muted=false; }); else player.muted=false; }catch(e){ player.muted=false; } };
     addEventListener("pointerdown",entsperren,true); addEventListener("touchend",entsperren,true); window.__mynaTonFrei=()=>frei; }
   const clean = t => { t=T(t).replace(/[\u{1F300}-\u{1FAFF}☀-➿️]/gu,""); if(LANG==="de") t=t.replace(/\bMyna\b/g,"Maina"); return t.trim(); };
@@ -552,7 +553,8 @@ dialog p{margin:0 0 12px;color:#5a5296}
     if(parts.length&&unk<=2&&parts.some(x=>typeof x==="string")){ const out=await Promise.all(parts.map(x=>typeof x==="string"?fetchA(x):Promise.resolve(x))); out.forEach((b,i)=>{ if(!b||b.tts) logMissing(b&&b.tts||String(parts[i])); }); return out.map((b,i)=>b||{tts:""}); }
     logMissing(text); return null; }); }
   function logMissing(text,file){ const t=String(text).trim(); if(!t||MISSING.some(m=>m.text===t)) return; MISSING.push({text:t,file:file||null,lang:LANG}); if(MISSING.length>500) MISSING.shift(); console.warn("[Myna-Stimme] fehlt – Gerätestimme:",t); }
-  function sayChunk(text, rate){ text=clean(text); if(!text) return; sq.push({text, audio:getAudio(text, rate)}); if(!sqRunning) runQueue(speechGen); }
+  window.__mynaStill=()=>{ try{ if(sqRunning||sq.length||!player.paused||speechSrc) stopSpeaking(); }catch(e){} };
+  function sayChunk(text, rate){ if(window.Mikro&&Mikro.hoertZu()) return; /* das Kind ist dran (Mikrofon offen): Myna redet nicht dazwischen */ text=clean(text); if(!text) return; sq.push({text, audio:getAudio(text, rate)}); if(!sqRunning) runQueue(speechGen); }
   async function runQueue(gen){ sqRunning=true;
     while(sq.length && gen===speechGen){ const it=sq.shift(); const blob=await it.audio; if(gen!==speechGen) break;
       try{ it.onstart?.(); }catch{} if(Array.isArray(blob)){ for(const b of blob){ if(gen!==speechGen) break; if(b&&b.tts){ if(!STORE||anorm(b.tts)===anorm(cfg.name||"")) await speakBrowser(b.tts); /* Vorname des Kindes: Gerätestimme ok (Fallback über WebAudio schützt die Myna-Stimme) */ /* App: einzelne fehlende Wörter auslassen statt Gerätestimme (sonst übernimmt sie die Audio-Session) */ } else await playBlob(b); } } else if(blob) await playBlob(blob); else await speakBrowser(it.text); try{ it.onend?.(); }catch{}
@@ -564,7 +566,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
   /* ---------- voice in ---------- */
   const SR = window.SpeechRecognition||window.webkitSpeechRecognition; let rec=null, listening=false, mediaRec=null;
   function setListening(on){ listening=on; $("#mic").classList.toggle("on",on); app.classList.toggle("listening",on); }
-  function micBlocked(){ note("Das Mikrofon ist gesperrt. Bitte in Chrome beim Schloss-Symbol neben der Adresse das Mikrofon erlauben."); }
+  function micBlocked(){ note(STORE?"Das Mikrofon ist gesperrt. Mama oder Papa: Einstellungen → MynaLingua → Mikrofon und Spracherkennung erlauben.":"Das Mikrofon ist gesperrt. Bitte in Chrome beim Schloss-Symbol neben der Adresse das Mikrofon erlauben."); }
   function listen(){
     if(busy) return;
     if(listening){ rec?.stop(); if(mediaRec?.state==="recording") mediaRec.stop(); return; }
@@ -573,11 +575,13 @@ dialog p{margin:0 0 12px;color:#5a5296}
     note("Spracheingabe braucht Google Chrome. Tippe sonst auf eine Antwort.");
   }
   function listenSR(){
-    rec=new SR(); rec.lang=I18N.speechLang(); rec.interimResults=true; rec.maxAlternatives=1; rec.continuous=false;
+    window.__mikroQuelle="start"; rec=new SR(); rec.lang=I18N.speechLang(); rec.interimResults=true; rec.maxAlternatives=1; rec.continuous=false;
     let finalText="", blocked=false;
     rec.onstart=()=>{ setListening(true); note("Ich höre zu …"); };
     rec.onresult=e=>{ finalText=[...e.results].map(r=>r[0].transcript).join(" "); note("„"+finalText+"“"); };
     rec.onerror=e=>{ if(e.error==="not-allowed"||e.error==="service-not-allowed"){ blocked=true; micBlocked(); }
+      else if(e.error==="network"){ blocked=true; note(T("Ich brauche Internet, um dich zu hören.")); }
+      else if(/service-unavailable|language-not-supported|audio-capture|failed/.test(e.error)){ blocked=true; note(T("Ich kann dich gerade nicht hören. Versuch es gleich nochmal!")); }
       else note(T("Ich hab dich nicht gehört, nochmal?")); };
     const micTO=setTimeout(()=>{ if(listening){ try{ rec.stop(); }catch{} if(!finalText.trim()) note(T("Ich hab dich nicht gehört, nochmal?")); } },8000);
     rec.onend=()=>{ clearTimeout(micTO); setListening(false); if(finalText.trim()){ note(""); send(finalText.trim()); } else if(!blocked && !$("#note").textContent) note(""); };
@@ -621,7 +625,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
   const ALPHA="ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ".split("");
   /* Lautstärke (Elternbereich): Geräusche 0–1, Stimme 0–1 */
   const VOL={fx:()=>{ try{ if(localStorage.getItem("luno.fx.an")==="0") return 0; const v=localStorage.getItem("luno.vol.fx"); return v==null?.8:+v; }catch(e){ return .8; } }, voice:()=>{ try{ const v=localStorage.getItem("luno.vol.voice"); return v==null?1:+v; }catch(e){ return 1; } }}; window.MYNA_VOL=VOL;
-  function sfx(type){ try{ const mv=VOL.fx(); if(mv<=0.01) return; if(window.Klang&&Klang.fx(type)) return; /* neue Geräusche 1.0.4 */ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); const n=actx.currentTime;
+  function sfx(type){ try{ if(tonRuht()) return; const mv=VOL.fx(); if(mv<=0.01) return; if(window.Klang&&Klang.fx(type)) return; /* neue Geräusche 1.0.4 */ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); const n=actx.currentTime;
     const tone=(f,t0,d,wave,vol,f2)=>{ const o=actx.createOscillator(), g=actx.createGain(); o.type=wave; o.frequency.setValueAtTime(f,n+t0);
       if(f2) o.frequency.exponentialRampToValueAtTime(f2,n+t0+d);
       g.gain.setValueAtTime(.0001,n+t0); g.gain.exponentialRampToValueAtTime(Math.max(.0002,vol*mv),n+t0+.02); g.gain.exponentialRampToValueAtTime(.0001,n+t0+d);
@@ -1804,7 +1808,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
       planks:new T.MeshLambertMaterial({map:tex.planks}), door:new T.MeshLambertMaterial({map:tex.door}),
       glass:new T.MeshLambertMaterial({map:tex.glass,transparent:true,opacity:.75,depthWrite:false}),
       stone:new T.MeshLambertMaterial({map:tex.stone}), roof:new T.MeshLambertMaterial({map:tex.roof})};
-    const fadeMat={}; for(const k in blockMat){ fadeMat[k]=blockMat[k].clone(); fadeMat[k].transparent=true; fadeMat[k].opacity=.18; fadeMat[k].depthWrite=false; }
+    const fadeMat={}; for(const k in blockMat){ fadeMat[k]=blockMat[k].clone(); fadeMat[k].transparent=true; fadeMat[k].opacity=.18; fadeMat[k].depthWrite=false; } const dachMat={}; for(const k in blockMat){ dachMat[k]=blockMat[k].clone(); dachMat[k].transparent=true; dachMat[k].opacity=.07; dachMat[k].depthWrite=false; } /* 1.0.5: Dach über der Figur fast unsichtbar – klarer Blick ins Haus */
     const box=(()=>{ const gm=new T.BoxGeometry(1,1,1,4,4,4), pa=gm.attributes.position, v=new T.Vector3(), r=.12; // weiche, abgerundete Kanten
       for(let i=0;i<pa.count;i++){ v.fromBufferAttribute(pa,i); const cx=Math.max(-.5+r,Math.min(.5-r,v.x)), cy=Math.max(-.5+r,Math.min(.5-r,v.y)), cz=Math.max(-.5+r,Math.min(.5-r,v.z)); const d=new T.Vector3(v.x-cx,v.y-cy,v.z-cz); if(d.lengthSq()>1e-8){ d.setLength(r); pa.setXYZ(i,cx+d.x,cy+d.y,cz+d.z); } }
       gm.computeVertexNormals(); return gm; })();
@@ -2575,22 +2579,44 @@ dialog p{margin:0 0 12px;color:#5a5296}
     function guideTo(id){ const d=DOORS[id]; if(!d) return false; if(S.guide){ scene.remove(S.guide.m); S.guide=null; }
       const m=new T.Group(); const mat=new T.MeshBasicMaterial({color:0xffd36e}); const cone=new T.Mesh(new T.ConeGeometry(.35,.9,12),mat); cone.rotation.x=Math.PI/2; cone.position.z=.45; m.add(cone); const sh=new T.Mesh(new T.CylinderGeometry(.12,.12,.8,8),mat); sh.rotation.x=Math.PI/2; sh.position.z=-.3; m.add(sh); scene.add(m);
       const g=S.guide={m,t:Math.max(15,Math.hypot(player.position.x-d[0],player.position.z-d[1])/2.5)}; S.wfx.push(dt=>{ if(S.guide!==g) return false; g.t-=dt; const pp=player.position; m.position.set(pp.x,pp.y+2.9+Math.sin(performance.now()/200)*.12,pp.z); m.lookAt(d[0],pp.y+2.9,d[1]); if(g.t<=0||Math.hypot(pp.x-d[0],pp.z-d[1])<3.5){ scene.remove(m); S.guide=null; return false; } }); return true; }
-    async function mynaChat(){ if(!window.MynaTalk||S.talk||S.phase==="end"||(window.Wunsch&&Wunsch.busy)||S.chatOn) return; await MynaTalk.ready();
-      if(!MynaTalk.on()){ bannerLocal("🐦 Myna-Gespräch ist im Elternbereich ausgeschaltet.",2.5); return; }
-      if(window.MynaLive&&MynaLive.aktiv()){ MynaLive.stop("knopf"); return; }
-      /* Freies Gespräch (Live: Azure OpenAI in der Store-Version, Gemini nur Web-Test) – nur mit Eltern-Schalter und Internet; sonst feste Sätze wie bisher */
-      let limitGesagt=false; const limitSagen=async()=>{ if(limitGesagt) return; limitGesagt=true; const t=MynaLive.limitSatz(LANG); stopSpeaking(); bannerLocal("🐦 "+t,3.5); sayChunk(t); S.lastLive="limit"; await Promise.race([speechDone(),new Promise(r=>setTimeout(r,3500))]); };
-      if(window.MynaLive){ await MynaLive.ready(); if(MynaLive.an()&&MynaLive.limitErreicht()) await limitSagen(); /* Tageslimit: freundlich sagen, danach feste Sätze/Spiele wie immer */
-        if(MynaLive.possible()){ S.chatOn=true; S.releaseInput&&S.releaseInput(); const b=$("#rg-myna"); b.classList.add("on"); stopSpeaking(); mynaFlap();
-          const ok=await MynaLive.start({sprache:LANG,banner:t=>bannerLocal(t,4.5),sagen:t=>{ stopSpeaking(); sayChunk(t); },sprichtGerade:v=>{ app.classList.toggle("talking",v); if(v) mynaNod(); },
-            aktion:(typ,w)=>{ if(typ==="ort"){ if(!goTo(w)) bannerLocal("🐦 "+(LANG==="en"?"That's coming soon!":"Das kommt bald!"),2.5); else S.lastChat="ziel:"+w; }
-              else if(typ==="spiel"){ S.lastChat="spiel:"+w; if(w==="infiniteworld"){ openInfiniteWorld(); return; } if(w==="ryan") return; stop(); setTimeout(()=>startGame(w),200); }
-              else if(typ==="sprache"){ S.lastChat="sprache:"+w; bannerLocal("🌍 "+w.toUpperCase(),2); } },
-            ende:g=>{ S.chatOn=false; b.classList.remove("on"); app.classList.remove("talking"); S.lastLive=g; if(g==="sitzung"||g==="verbindung") bannerLocal("🐦 "+(LANG==="en"?"I can't talk freely right now – ask me something from my list!":"Ich kann gerade nicht frei reden – frag mich etwas aus meiner Liste!"),3); }});
-          if(ok===true){ S.lastChat="live"; return; } S.chatOn=false; b.classList.remove("on"); if(ok==="limit") await limitSagen(); } }
-      S.chatOn=true; S.releaseInput&&S.releaseInput(); const b=$("#rg-myna"); b.classList.add("on"); stopSpeaking(); mynaFlap(); bannerLocal("🐦 "+MynaTalk.satz("zuhoeren"),8);
-      try{ const heard=window.__mynaSay!=null?window.__mynaSay:await MynaTalk.listen(); if(!S.on) return;
-        if(!heard){ const t=MynaTalk.satz("nichtGehoert"); bannerLocal("👂 "+t,2.5); sayChunk(t); return; }
+    /* Mit Myna reden (Knopf «🐦 Myna» oder «Myna» rufen). Antippen = Start; den leuchtenden Knopf nochmal antippen = fertig.
+       1.0.5: bricht nicht mehr still ab – jeder Grund (Mikrofon gesperrt, kein Mikrofon, Gerät kann nicht zuhören, kein Internet,
+       freies Gespräch gerade nicht möglich, Tageslimit) wird dem Kind freundlich gesagt und steht im Fehlerbericht der Eltern. */
+    const NICHT_FREI=()=>LANG==="en"?"I can't talk freely right now – ask me something from my list!":"Ich kann gerade nicht frei reden – frag mich etwas aus meiner Liste!";
+    function mynaPanne(pn){ const art=pn.art||"panne"; S.lastMic=art; logEv("mikro","myna "+(pn.fehler||art)); const wieder=()=>mynaChat(true);
+      if(art==="gesperrt"||art==="keinmikro"||art==="dienst"){ bannerLocal("",.01); if(art!=="dienst") setMic("bad"); return micHelp(art==="gesperrt"?"denied":art==="keinmikro"?"nodevice":"dienst",wieder); }
+      const m="Ich kann dich gerade nicht hören. Versuch es gleich nochmal!"; bannerLocal((art==="netz"?"📶 ":"🎤 ")+m+(art==="netz"?"<br><small>Kein Internet</small>":""),3.5); stopSpeaking(); sayChunk(m); }
+    async function mynaChat(vomTippen){ if(!window.MynaTalk||S.phase==="end"||(window.Wunsch&&Wunsch.busy)) return;
+      if(window.MynaLive&&MynaLive.aktiv()){ if(vomTippen){ MynaLive.stop("knopf"); bannerLocal("🐦 👋",1.2); } return; }                    /* nochmal antippen: Gespräch beenden */
+      if(S.chatOn){ if(vomTippen&&S.chatHoert&&window.Mikro){ S.chatStopp=true; Mikro.fertig(); } return; }                                   /* nochmal antippen: jetzt auswerten */
+      if(S.talk) return;
+      const b=$("#rg-myna"); S.chatOn=true; S.chatHoert=false; S.chatStopp=false; let live=false;                                             /* sofort merken: ein Doppel-Tippen startet nichts zweimal */
+      try{ await MynaTalk.ready(); if(!S.on) return;
+        if(!MynaTalk.on()){ bannerLocal("🐦 Myna-Gespräch ist im Elternbereich ausgeschaltet.",2.5); return; }
+        b.classList.add("on"); S.releaseInput&&S.releaseInput(); stopSpeaking(); mynaFlap(); window.Mikro&&Mikro.vergiss();
+        /* Freies Gespräch (Live: Azure OpenAI in der Store-Version, Gemini nur Web-Test) – nur mit Eltern-Schalter und Internet; sonst feste Sätze wie bisher */
+        let limitGesagt=false; const limitSagen=async()=>{ if(limitGesagt) return; limitGesagt=true; const t=MynaLive.limitSatz(LANG); stopSpeaking(); bannerLocal("🐦 "+t,3.5); sayChunk(t); S.lastLive="limit"; await Promise.race([speechDone(),new Promise(r=>setTimeout(r,3500))]); };
+        if(window.MynaLive){ await MynaLive.ready(); if(MynaLive.an()&&MynaLive.limitErreicht()) await limitSagen(); /* Tageslimit: freundlich sagen, danach feste Sätze/Spiele wie immer */
+          if(MynaLive.possible()){
+            const ok=await MynaLive.start({sprache:LANG,banner:t=>bannerLocal(t,4.5),sagen:t=>{ stopSpeaking(); sayChunk(t); },sprichtGerade:v=>{ app.classList.toggle("talking",v); if(v) mynaNod(); },
+              aktion:(typ,w)=>{ if(typ==="ort"){ if(!goTo(w)) bannerLocal("🐦 "+(LANG==="en"?"That's coming soon!":"Das kommt bald!"),2.5); else S.lastChat="ziel:"+w; }
+                else if(typ==="spiel"){ S.lastChat="spiel:"+w; if(w==="infiniteworld"){ openInfiniteWorld(); return; } if(w==="ryan") return; stop(); setTimeout(()=>startGame(w),200); }
+                else if(typ==="sprache"){ S.lastChat="sprache:"+w; bannerLocal("🌍 "+w.toUpperCase(),2); } },
+              ende:g=>{ S.chatOn=false; S.chatHoert=false; b.classList.remove("on"); app.classList.remove("talking"); S.lastLive=g; if(g==="sitzung"||g==="verbindung"||g==="mikrofon"||g==="ticket"||g==="ton") bannerLocal("🐦 "+NICHT_FREI(),3); }});
+            if(!S.on) return;
+            if(ok===true){ S.lastChat="live"; live=true; return; }                                                                            /* läuft – der Knopf leuchtet, bis das Gespräch endet */
+            if(ok){ S.lastLive=ok; logEv("mikro","live "+ok); }
+            if(ok==="limit") await limitSagen();
+            else if(ok==="mikrofon-gesperrt") return mynaPanne({art:"gesperrt",fehler:ok});
+            else if(ok==="mikrofon-fehlt") return mynaPanne({art:"keinmikro",fehler:ok});
+            else if(ok){ bannerLocal("🐦 "+NICHT_FREI(),2.6); await new Promise(r=>setTimeout(r,1500)); if(!S.on) return; }                  /* Ticket/Verbindung/Ton: Myna sagt es, dann geht es mit den festen Sätzen weiter */
+          } }
+        if(S.chatStopp) return;
+        bannerLocal("🐦 "+MynaTalk.satz("zuhoeren"),8); S.chatHoert=true; window.__mikroQuelle="myna";
+        const heard=window.__mynaSay!=null?window.__mynaSay:await MynaTalk.listen(); S.chatHoert=false; if(!S.on) return;
+        if(!heard){ const pn=window.Mikro&&Mikro.panne(5000); if(pn) return mynaPanne(pn);
+          if(S.chatStopp){ bannerLocal("🐦 👍",1); return; }                                                                                  /* Kind hat selbst beendet, ohne etwas zu sagen: kein «nicht gehört» */
+          const t=MynaTalk.satz("nichtGehoert"); bannerLocal("👂 "+t,2.5); sayChunk(t); return; }
         const m=MynaTalk.understand(heard,"welt"); S.lastChat=m.typ+":"+(m.z?m.z.id:m.f?m.f.id:""); mynaNod();
         const ctx={name:myName(),taler:S.taler,welt:true};
         if(m.typ==="frage"){ const id=m.f.id;
@@ -2603,7 +2629,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
         else if(m.typ==="frage"){ const id=m.f.id;
           if(id==="wo"&&ctx.hatOrt) guideTo(m.ort); if(id==="hilfe") setTimeout(help,1200); if(id==="nochmal"&&ctx.wort&&S.word) setTimeout(sayWordSound,1600);
           if(id==="wunsch"&&window.Wunsch) setTimeout(()=>Wunsch.panel(),1500); } }
-      finally{ S.chatOn=false; b.classList.remove("on"); } }
+      finally{ if(!live){ S.chatOn=false; S.chatHoert=false; b.classList.remove("on"); } } }
     S.mynaChat=mynaChat; S.guideTo=guideTo;
     function mynaNod(){ if(pv.myna) pv.myna.nod=.9; } function mynaFlap(){ if(pv.myna) pv.myna.flap=.7; }
     function tickMyna(v,dt,talking){ if(!v) return; const t=performance.now()/1000; v.nod=Math.max(0,v.nod-dt); v.flap=Math.max(0,v.flap-dt);
@@ -2759,8 +2785,8 @@ dialog p{margin:0 0 12px;color:#5a5296}
     function hearOnce(t,ms){ return new Promise(res=>{
       const viaAI=()=>res({err:"none"});
       if(!SR) return viaAI();
-      let r; try{ r=new SR(); }catch{ return viaAI(); } r.lang=I18N.speechLang(); r.interimResults=true; r.maxAlternatives=5; window.__srHint=t&&t.text; r.continuous=false;
-      let alts=[], done=false; const fin=v=>{ if(done) return; done=true; try{ r.abort(); }catch{} res(v); };
+      window.__mikroQuelle="sprechen"; let r; try{ r=new SR(); }catch{ return viaAI(); } r.lang=I18N.speechLang(); r.interimResults=true; r.maxAlternatives=5; window.__srHint=t&&t.text; r.continuous=false;
+      let alts=[], done=false; const fin=v=>{ if(done) return; done=true; if(t) t.hoert=false; try{ r.abort(); }catch{} res(v); }; if(t) t.hoert=true;
       r.onresult=e=>{ alts=[]; for(const x of e.results) for(const y of x) alts.push(y.transcript); if(talkOk(t,alts)||e.results[e.results.length-1].isFinal) fin({alts}); };
       r.onstart=()=>setMic("ok");
       r.onerror=e=>{ if(e.error==="not-allowed"||e.error==="service-not-allowed") setMic("bad"); fin({alts,err:e.error}); }; r.onend=()=>fin({alts});
@@ -2778,22 +2804,27 @@ dialog p{margin:0 0 12px;color:#5a5296}
     // Hinweis bei Belohnungs-Momenten
     function micHint(txt){ const h=$("#rg-michint"), b=$("#rg-mic"); if(!h) return; h.textContent=txt||"🎤 Sag das Wort und du wirst schneller!"; h.hidden=false; b.classList.remove("hint"); void b.offsetWidth; b.classList.add("hint"); clearTimeout(S.mhT); S.mhT=setTimeout(()=>{ h.hidden=true; b.classList.remove("hint"); },4500); }
     // Eltern-Hilfe (mit einfachen Schritten und Bildern)
-    function micHelp(kind){ if(root.querySelector(".rg-mhelp")) return; const ua=navigator.userAgent, ios=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1), android=/Android/.test(ua), badBrowser=/SamsungBrowser|Firefox|FxiOS/.test(ua);
+    function micHelp(kind,nochmal){ if(root.querySelector(".rg-mhelp")) return; S.lastMic=kind; const ua=navigator.userAgent, ios=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1), android=/Android/.test(ua), badBrowser=/SamsungBrowser|Firefox|FxiOS/.test(ua);
       const steps=a=>'<div class="steps">'+a.map(([e,t],i)=>(i?'<span class="ar">➜</span>':'')+'<div class="mh-st"><b>'+e+'</b>'+t+'</div>').join("")+'</div>';
       const andr='<h3>🤖 Android / Samsung-Tablet (Chrome)</h3>'+steps([["⚙️","Einstellungen"],["📱","Apps"],["🌐","Chrome"],["🔐","Berechtigungen"],["🎤","Mikrofon"],["✅","Zulassen"]])
-        +'<p style="margin:8px 0 4px">Dann in Chrome:</p>'+steps([["🔒","Schloss neben der Adresse"],["🎤","Mikrofon"],["✅","Zulassen"],["🔄","Neu laden"]]);
+        +'<p style="margin:8px 0 4px">Dann in Chrome:</p>'+steps([["🔒","Schloss neben der Adresse"],["🎤","Mikrofon"],["✅","Zulassen"],["🔄","Neu laden"]])
+        +'<p style="margin:8px 0 4px">Macht es nur «ding» und hört nicht zu? Dann braucht auch die Google-App das Mikrofon:</p>'+steps([["⚙️","Einstellungen"],["📱","Apps"],["🔎","Google"],["🔐","Berechtigungen"],["🎤","Mikrofon: Zulassen"]]);
       const iosT='<h3>🍎 iPad / iPhone (Safari)</h3>'+steps([["⚙️","Einstellungen"],["🧭","Safari"],["🎤","Mikrofon"],["✅","Erlauben"],["🔄","Seite neu laden"]])
         +'<p style="margin:8px 0 4px">Oder direkt in Safari:</p>'+steps([["ᴀA","Links in der Adressleiste"],["⚙️","Website-Einstellungen"],["🎤","Mikrofon: Erlauben"]]);
       const desk='<h3>💻 Computer (Chrome / Edge / Safari)</h3>'+steps([["🔒","Schloss neben der Adresse"],["🎤","Mikrofon"],["✅","Zulassen"],["🔄","Neu laden"]]);
       const NAT=window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(), napp=NAT&&Capacitor.getPlatform()==="ios"?'<h3>🍎 iPad / iPhone</h3>'+steps([["⚙️","Einstellungen"],["🐦","MynaLingua"],["🎤","Mikrofon"],["🗣️","Spracherkennung"],["✅","Einschalten"]]):'<h3>🤖 Android</h3>'+steps([["⚙️","Einstellungen"],["📱","Apps"],["🐦","MynaLingua"],["🔐","Berechtigungen"],["🎤","Mikrofon"],["✅","Zulassen"]]);
-      const first=NAT?napp:ios?iosT:android?andr:desk, rest=NAT?"":[iosT,andr,desk].filter(x=>x!==first).join("");
-      const why=kind==="none"?"Dieser Browser kann nicht zuhören.":kind==="nodevice"?"Es wurde kein Mikrofon gefunden.":"Das Mikrofon ist gesperrt.";
-      const d=document.createElement("div"); d.className="rg-mhelp"; d.innerHTML='<div class="box"><button class="rg-xbtn" aria-label="Schliessen">✕</button><h2>👨‍👩‍👦 Für Mama und Papa: Mikrofon erlauben</h2><div class="mh-kid">🙂 Hol bitte Mama oder Papa! '+why+'</div>'
-        +first+(!NAT&&(badBrowser||kind==="none")?'<div class="warn">💡 Bitte <b>Chrome</b> (Android/Samsung) oder <b>Safari</b> (iPad/iPhone) benutzen – nicht Samsung Internet oder Firefox.</div>':'')
+      /* «dienst»: die Spracherkennung des Geräts ist ausgeschaltet oder fehlt (kein Erlaubnis-Problem) */
+      const dienstT=NAT&&Capacitor.getPlatform()==="ios"?'<h3>🍎 iPad / iPhone</h3>'+steps([["⚙️","Einstellungen"],["⌨️","Allgemein → Tastatur"],["🎙️","Diktierfunktion aktivieren"]])+'<p style="margin:8px 0 4px">Mit Bildschirmzeit: Einstellungen → Bildschirmzeit → Beschränkungen → Erlaubte Apps → «Siri & Diktieren» einschalten. Internet einschalten.</p>'
+        :NAT?'<h3>🤖 Android</h3>'+steps([["⚙️","Einstellungen"],["📱","Apps"],["🗣️","Speech Recognition & Synthesis (Google)"],["✅","Aktivieren und aktualisieren"]])+'<p style="margin:8px 0 4px">Internet einschalten.</p>'
+        :'<p style="margin:8px 0 4px">Bitte <b>Chrome</b> (Android/Samsung) oder <b>Safari</b> (iPad/iPhone) benutzen und das Internet einschalten.</p>';
+      const first=kind==="dienst"?dienstT:NAT?napp:ios?iosT:android?andr:desk, rest=NAT||kind==="dienst"?"":[iosT,andr,desk].filter(x=>x!==first).join("");
+      const why=kind==="none"?"Dieser Browser kann nicht zuhören.":kind==="nodevice"?"Es wurde kein Mikrofon gefunden.":kind==="dienst"?"Dieses Gerät kann gerade nicht zuhören.":"Das Mikrofon ist gesperrt.";
+      const d=document.createElement("div"); d.className="rg-mhelp"; d.innerHTML='<div class="box"><button class="rg-xbtn" aria-label="Schliessen">✕</button><h2>'+(kind==="dienst"?"👨‍👩‍👦 Für Mama und Papa: Spracherkennung einschalten":"👨‍👩‍👦 Für Mama und Papa: Mikrofon erlauben")+'</h2><div class="mh-kid">🙂 Hol bitte Mama oder Papa! '+why+'</div>'
+        +first+(!NAT&&kind!=="dienst"&&(badBrowser||kind==="none")?'<div class="warn">💡 Bitte <b>Chrome</b> (Android/Samsung) oder <b>Safari</b> (iPad/iPhone) benutzen – nicht Samsung Internet oder Firefox.</div>':'')
         +(rest?'<details><summary>Andere Geräte</summary>'+rest+'</details>':'')
         +'<div class="bt"><button class="a">🎤 Nochmal versuchen</button>'+(NAT?'':'<button class="b">🔄 Seite neu laden</button>')+'<button class="c">▶️ Ohne Mikrofon weiterspielen</button></div></div>';
-      root.append(d); stopSpeaking(); sayChunk("Hol bitte Mama oder Papa. Sie können das Mikrofon erlauben.");
-      d.querySelector(".a").onpointerdown=e=>{ e.stopPropagation(); d.remove(); S.talk=null; showTalk(null); talk(true); };
+      root.append(d); stopSpeaking(); sayChunk(kind==="dienst"?"Hol bitte Mama oder Papa. Dieses Gerät kann gerade nicht zuhören.":"Hol bitte Mama oder Papa. Sie können das Mikrofon erlauben.");
+      d.querySelector(".a").onpointerdown=e=>{ e.stopPropagation(); d.remove(); if(nochmal) nochmal(); else { S.talk=null; showTalk(null); talk(true); } };
       { const bb=d.querySelector(".b"); if(bb) bb.onpointerdown=e=>{ e.stopPropagation(); location.reload(); }; }
       d.querySelector(".c").onpointerdown=e=>{ e.stopPropagation(); d.remove(); S.noMic=true; }; }
     // Jedes Tippen fragt das Mikrofon neu an (so kann der Browser wieder um Erlaubnis bitten)
@@ -2801,26 +2832,36 @@ dialog p{margin:0 0 12px;color:#5a5296}
       if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)) return SR?"ok":"none";
       if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()){ if(!store.get("rg.mic",0)&&!(await micIntro())) return "later"; store.set("rg.mic",1); setMic("ok"); return "ok"; } /* App: Erlaubnis fragt die Spracherkennung selbst */
       let perm=null; try{ perm=(await navigator.permissions.query({name:"microphone"})).state; }catch{}
-      if(perm!=="granted" && !store.get("rg.mic",0) && !(await micIntro())) return "later";
+      if(perm==="granted"){ setMic("ok"); store.set("rg.mic",1); return "ok"; }
+      if(!store.get("rg.mic",0) && !(await micIntro())) return "later";
       try{ const st=await navigator.mediaDevices.getUserMedia({audio:true}); st.getTracks().forEach(x=>x.stop()); setMic("ok"); store.set("rg.mic",1); return "ok"; }
       catch(e){ setMic("bad"); return e&&e.name==="NotFoundError"?"nodevice":"denied"; } }
     async function pruefTalk(t){ showTalk(null); stopSpeaking();
       const ok=await Pruef.ask({root,t,say:x=>{ stopSpeaking(); sayChunk(t.letter&&x===t.text?Lsay(x):x); },onMic:()=>{ S.noMic=false; S.talk=null; talk(true); }});
       if(ok===null||S.talk!==t) return; if(ok) talkWin(t); else { S.talk=null; lernResult(t,false); mynaNod(); } }
+    /* Das Zuhören hat nicht geklappt (kein «nichts gehört», sondern eine Panne): freundlich sagen statt still abbrechen.
+       Kann das Gerät gar nicht zuhören (oder zweimal hintereinander nicht), geht es mit Tipp-Aufgaben weiter – dort führt 🎤 zurück zum Mikrofon. */
+    function sprechPanne(t,err){ const art=window.Mikro?Mikro.art(err):"panne"; S.lastMic=art; S.micPannen=(S.micPannen||0)+1; logEv("mikro",err);
+      if(art==="panne"&&S.micPannen<2){ S.talk=null; showTalk(null); const m="Ich kann dich gerade nicht hören. Versuch es gleich nochmal!"; bannerLocal("🎤 "+m,3.2); stopSpeaking(); sayChunk(m); return; }
+      showTalk(t,"say"); const m="Ich kann dich gerade nicht hören. Wir tippen stattdessen!"; bannerLocal((art==="netz"?"📶 ":"🎤 ")+m+(art==="netz"?"<br><small>Kein Internet</small>":""),3.2); S.noMic=true; S.micPannen=0; stopSpeaking(); sayChunk(m);
+      return Promise.race([speechDone(),new Promise(r=>setTimeout(r,3200))]).then(()=>{ if(S.on&&S.talk===t) return pruefTalk(t); }); }
     async function talk(fromTap){ if(S.phase==="end"||S.phase==="intro"||S.ko) return;
-      if(S.talk){ if(S.talk.wait&&fromTap){ S.talk.wait(); } return; }
+      if(S.talk){ if(fromTap){ if(S.talk.wait) S.talk.wait(); else if(S.talk.hoert&&window.Mikro) Mikro.fertig(); /* leuchtender Knopf nochmal angetippt: jetzt auswerten */ } return; }
       if(S.noMic){ const t=pickTalk(); S.talk=t; return pruefTalk(t); } /* ohne Mikrofon: prüfbare Aufgabe statt Selbstbestätigung */
       if(!canHear()){ setMic("none"); if(!S.noMic){ micHelp("none"); return; } }
       else { const m=await ensureMic(); if(m==="later") return; if(m!=="ok"){ micHelp(m); return; } }
       const t=pickTalk(); S.talk=t; showTalk(t,"say"); stopSpeaking(); sayChunk("Sag:"); sayChunk(talkSay(t)+"!");
-      await Promise.race([speechDone(), new Promise(r=>setTimeout(r,3500))]); await new Promise(r=>setTimeout(r,150));
+      await Promise.race([speechDone(), new Promise(r=>setTimeout(r,t.sentence?5500:3500))]); await new Promise(r=>setTimeout(r,150));
       if(!canHear()){ return pruefTalk(t); } // ohne Spracherkennung: prüfbare Aufgabe, Punkte nur bei richtiger Lösung
       for(let tries=0;tries<2;tries++){ if(!S.on||S.talk!==t) return; showTalk(t,"listen"); let r=await hearOnce(t,t.sentence?9000:6000);
+        if(r.err==="not-allowed"&&STORE){ setMic("bad"); S.talk=null; showTalk(null); micHelp("denied"); return; } /* App: die Erlaubnis fehlt wirklich – «nochmal tippen» hilft nicht */
+        if(/^(failed|network|service-unavailable|language-not-supported)$/.test(r.err||"")){ if(S.talk!==t) return; return sprechPanne(t,r.err); } /* 1.0.5: nicht still abbrechen */
         if(r.err==="not-allowed"||r.err==="start"){ // iPad: Mikrofon nur direkt nach dem Tippen
           showTalk(t,"tap"); await new Promise(ok=>{ t.wait=ok; setTimeout(ok,8000); }); t.wait=null; if(S.talk!==t) return; showTalk(t,"listen"); r=await hearOnce(t,6000);
-          if(r.err==="not-allowed"||r.err==="service-not-allowed"){ setMic("bad"); S.talk=null; showTalk(null); micHelp("denied"); return; } }
+          if(r.err==="not-allowed"||r.err==="service-not-allowed"){ setMic("bad"); S.talk=null; showTalk(null); micHelp("denied"); return; }
+          if(/^(failed|network|service-unavailable|language-not-supported)$/.test(r.err||"")){ if(S.talk!==t) return; return sprechPanne(t,r.err); } }
         if(r.err==="service-not-allowed"||r.err==="audio-capture"){ setMic("bad"); S.talk=null; showTalk(null); micHelp(r.err==="audio-capture"?"nodevice":"denied"); return; }
-        if(S.talk!==t) return;
+        if(S.talk!==t) return; S.micPannen=0;
         if(talkOk(t,r.alts)){ talkWin(t); return; }
         if(tries===0){ showTalk(t,"again"); const heardNothing=!(r.alts&&r.alts.some(x=>String(x||"").trim())); if(heardNothing){ bannerLocal("👂 Ich hab dich nicht gehört, nochmal?",2.2); sayChunk("Ich hab dich nicht gehört, nochmal? "+talkSay(t)+"!"); } else sayChunk("Fast! Nochmal: "+talkSay(t)+"!"); await Promise.race([speechDone(), new Promise(r=>setTimeout(r,2600))]); await new Promise(r=>setTimeout(r,150)); } }
       if(S.talk===t&&window.Mundbild&&!t.afterClip){ const k=Mundbild.fehler(t); if(k){ await new Promise(r=>clipFor(t,k,r)); if(S.talk===t){ t.afterClip=true; S.talk=null; showTalk(null); S.forceTalk=t; talk(true); return; } } }
@@ -2866,7 +2907,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
       if(Math.hypot(e.clientX-cx,e.clientY-cy)<r.width*.85 && joyId===null){ joyId=e.pointerId; moveJoy(e); } else if(camId===null){ camId=e.pointerId; camLast={x:e.clientX,y:e.clientY}; camStart={x:e.clientX,y:e.clientY,t:performance.now()}; } });
     let camStart=null;
     const moveJoy=e=>{ const r=jr(), cx=r.left+r.width/2, cy=r.top+r.height/2; let dx=e.clientX-cx, dy=e.clientY-cy; const d=Math.hypot(dx,dy), mx=r.width/2; if(d>mx){ dx*=mx/d; dy*=mx/d; } knob.style.transform=`translate(${dx}px,${dy}px)`; S.joy={x:dx/mx,y:dy/mx}; };
-    root.addEventListener("pointermove",e=>{ if(e.pointerId===joyId) moveJoy(e); else if(e.pointerId===camId){ S.yaw-=(e.clientX-camLast.x)*.008; S.pitch=Math.max(.15,Math.min(1.3,S.pitch+(e.clientY-camLast.y)*.005)); camLast={x:e.clientX,y:e.clientY}; } });
+    root.addEventListener("pointermove",e=>{ if(e.pointerId===joyId) moveJoy(e); else if(e.pointerId===camId){ S.camHandBis=performance.now()+1500; /* Kind dreht die Kamera selbst: Dreh-Hilfe wartet */ S.yaw-=(e.clientX-camLast.x)*.008; S.pitch=Math.max(.15,Math.min(1.3,S.pitch+(e.clientY-camLast.y)*.005)); camLast={x:e.clientX,y:e.clientY}; } });
     const up=e=>{ if(e.pointerId===joyId){ joyId=null; S.joy={x:0,y:0}; knob.style.transform=""; } if(e.pointerId===camId){ camId=null; if(camStart && Math.hypot(e.clientX-camStart.x,e.clientY-camStart.y)<14 && performance.now()-camStart.t<450 && (S.phase==="build"||S.phase==="night")) tapWorld(e.clientX,e.clientY); camStart=null; } };
     /* Loslassen überall abfangen (auch über Fenstern, die an document.body hängen) – sonst bleibt der Joystick «gedrückt» und die Figur hängt */
     addEventListener("pointerup",up,true); addEventListener("pointercancel",up,true); addEventListener("blur",()=>S.releaseInput&&S.releaseInput());
@@ -2904,7 +2945,11 @@ dialog p{margin:0 0 12px;color:#5a5296}
     $("#rg-site").onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); const id=e.currentTarget.dataset.id; if(window.Welt2&&Welt2.rooms&&Welt2.rooms[id]) Welt2.open(id); else if(id==="castle") castleUI(); else if(id==="race") startRace(); else if(id&&window.Welt2&&Welt2.has(id)) Welt2.open(id); else if(id) shopUI(id); };
     $("#rg-next").onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); if(S.phase==="shop"&&!isClient()) askRound(); };
     $("#rg-drive").onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); if(S.drive) exitCar(); else { const c=nearCar(); if(foreign(c)&&!rented(c)) rentCar(c); else enterCar(c); } };
-    $("#rg-mic").onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); talk(true); };
+    /* Sprechen/Myna: sofort beim Antippen (auch wenn das Kind den Knopf hält und gleich losredet) – nochmal antippen = fertig.
+       In Safari auf iPad/iPhone (Web-Link) erst beim Loslassen: dort darf das Mikrofon nur aus einer echten Berührung heraus starten. */
+    const IOSWEB=!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())&&(/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1));
+    const tippKnopf=(el,fn)=>{ if(IOSWEB&&!window.__tippSofort){ el.onpointerdown=e=>{ e.stopPropagation(); }; el.onclick=e=>{ e.stopPropagation(); e.preventDefault(); fn(); }; } else el.onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); fn(); }; };
+    tippKnopf($("#rg-mic"),()=>talk(true));
     if(window.Wunsch){ Wunsch.init({store:{get:(k,d)=>store.get(k,d),set:(k,v)=>store.set(k,v)}, say:t=>{ stopSpeaking(); sayChunk(t); }, stopSay:stopSpeaking, sfx, banner:bannerLocal, shop:wishShop, grant:wishGrant,
         pause:on=>{ if(on){ if(!NET.connected){ S.paused=true; S.wishPaused=true; } } else { if(S.wishPaused||S.paused&&!(window.Rennen&&Rennen.active())){ S.paused=false; S.last=performance.now(); } S.wishPaused=false; resetMove(); } }, noMic:()=>!!S.noMic||!canHear()||S.mic==="bad"||S.mic==="none", onOffen:wishHUD});
       setTimeout(wishHUD,400); $("#rg-wish").onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); S.releaseInput&&S.releaseInput(); Wunsch.panel(); }; if(store.get("rg.hase",false)) makeBunny();
@@ -2918,7 +2963,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
     if(window.Gegenden) try{ Gegenden.init({T,scene,S,player,store,lang:()=>LANG,addSolid:(x,y,z)=>siteSolid.add(x+","+y+","+z),earnTaler,banner:bannerLocal,say:t=>{ stopSpeaking(); sayChunk(t); },sfx,bounce:v=>{ S.vy=v; S.onGround=false; }}); }catch(e){ console.error("Gegenden",e); }
     document.addEventListener("visibilitychange",()=>{ if(!S.on) return; if(document.hidden){ S.joy={x:0,y:0}; S.gas=false; } else { S.last=performance.now(); resetMove(); } });
     { const zielIv=setInterval(()=>{ if(!S.on){ clearInterval(zielIv); return; } if(window.__rgZiel&&S.phase==="day"&&!S.paused&&!S.talk){ const z=window.__rgZiel; window.__rgZiel=null; clearInterval(zielIv); if(!goTo(z)) bannerLocal("🐦 "+(LANG==="en"?"That's coming soon!":"Das kommt bald!"),2.5); } },500); }
-    $("#rg-myna").onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); mynaChat(); };
+    tippKnopf($("#rg-myna"),()=>mynaChat(true));
     /* «Myna» rufen: nur im Leerlauf der Welt, nur mit Eltern-Schalter «Myna hört auf ihren Namen» */
     if(window.MynaWake&&window.MynaLive){ let gestartet=false; const wakeIv=setInterval(()=>{ if(!S.on){ clearInterval(wakeIv); MynaWake.stop(); return; }
         const frei=MynaLive.nameAn()&&MynaTalk&&MynaTalk.on()&&!S.talk&&!S.chatOn&&!S.paused&&S.phase!=="end"&&!(window.Wunsch&&Wunsch.busy)&&!document.querySelector("dialog[open]")&&!root.querySelector(".rg-shop")&&!(window.Skate&&Skate.active())&&!(window.Rennen&&Rennen.active());
@@ -3015,6 +3060,76 @@ dialog p{margin:0 0 12px;color:#5a5296}
     Promise.race([speechDone(), new Promise(r=>setTimeout(r,introGesehen?2200:18000))]).then(()=>{ if(S.on && S.phase==="intro" && NET.role!=="client") askRound(); });
     netStart();
     const tmpV=new T.Vector3();
+    /* ===== 1.0.5 – Kamera in Gebäuden (Ryan): immer nah hinter und leicht über der Figur =====
+       Ursache des alten Fehlers: In Läden galt ein fester Abstand (6–9 m) ohne Rücksicht auf Autos, Regale und Theken – die Kamera stand oft
+       hinter oder IN einem Hindernis. An der Wand wurden nur x und z festgehalten, die Höhe blieb: die Kamera schaute senkrecht von der Decke.
+       Im selbst gebauten Haus war der Abstand fest 11 m und die Hindernis-Prüfung ganz abgeschaltet (Kamera weit draussen, Figur winzig).
+       Jetzt: In Läden hängt die Kamera an einem Federarm hinter der Figur (siehe unten) – sie bleibt immer im Raum, Möbel davor werden durchsichtig.
+       Im eigenen Haus (meist nur 5×5 Blöcke) schaut sie aus 6 m schräg von oben, Dach und Wand davor werden durchsichtig. */
+    const kamRay=new T.Raycaster(), kamA=new T.Vector3(), kamU=new T.Vector3(), kamB=new T.Vector3(), kamBox=new T.Box3(), kamSz=new T.Vector3();
+    /* ---- Raum-Kamera (1.0.5) – Federarm: ruhig und vorhersehbar, immer im Raum ----
+       Die Blickrichtung (S.yaw) gehört dem Kind – die Kamera dreht die Steuerung nie von selbst.
+       1. Wunsch: Abstand R.cam hinter der Figur, etwas von oben (wie draussen).
+       2. Wand oder Decke im Weg → der Arm wird kürzer, die Kamera bleibt IMMER im Raum. Unter 4 m schaut sie steiler von oben, so bleibt Abstand.
+       3. Reicht auch das nicht (Figur näher als etwa 2,7 m an der Wand, die hinter der Kamera liegt), schwenkt NUR die Kamera seitlich an der Wand
+          entlang (S.camOff, so wenig wie nötig) und kommt von selbst zurück, sobald wieder Platz ist. Wer dabei eine Richtung hält, läuft geradeaus
+          weiter (siehe Lauf-Richtung unten) – erst eine neue Richtung gilt für die neue Ansicht.
+       4. Möbel, Autos, Pflanzen, Schalter zwischen Kamera und Figur (oder direkt um die Kamera) werden durchsichtig – die Kamera springt nicht nach vorn. */
+    function raumHindernisse(R){ const jetzt=performance.now(); if(R.kamObj&&jetzt<R.kamObjBis&&!S.camSnap) return R.kamObj; const L=[], B=[], NO=[], NB=[]; R.g.updateMatrixWorld(true);
+      const sichtbar=o=>{ for(let q=o;q&&q!==R.g;q=q.parent) if(!q.visible||q.userData.figur) return false; return true; };   /* versteckte Teile und Figuren (Verkäufer) zählen nicht als Hindernis */
+      R.g.traverse(o=>{ if(!o.isMesh||!o.geometry||o.isSprite||!sichtbar(o)) return; const z=o.userData.dz, m=z?z.orig:o.material; if(!m) return;
+        if(Array.isArray(m)){ if(!m.length||m.some(x=>!x)||m.every(x=>x.transparent&&x.opacity<.9)) return; } else if(m.transparent&&m.opacity<.9) return;   /* auch Teile mit mehreren Materialien (Bretter, Regale mit Bild-Seite) */
+        if(o.userData.huelle) return;                                               /* Boden, Wände, Decke, Türlicht: rechnet wandFrei */
+        if(o.isInstancedMesh) return; if(!o.geometry.boundingBox) o.geometry.computeBoundingBox(); kamBox.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld); kamBox.getSize(kamSz);
+        NO.push(o); NB.push(kamBox.clone());                                        /* ALLES (auch Kleinkram wie Rollen, Preisschilder, Lampen): direkt vor der Linse würde es riesig – siehe raumDurchsicht */
+        if(Math.max(kamSz.x,kamSz.y,kamSz.z)<.5||kamBox.max.y<.6||kamBox.min.y>R.H-.7) return;   /* Kleinkram, flache Podeste, Deckenlampen: verdecken aus der Ferne nichts */
+        L.push(o); kamBox.min.x-=1.2; kamBox.max.x+=1.2; kamBox.min.z-=1.2; kamBox.max.z+=1.2; kamBox.min.y-=.3; kamBox.max.y+=.6; B.push(kamBox.clone()); });   /* Kasten mit Rand: steht die Kamera so nah dran, füllt das Ding sonst das halbe Bild */
+      R.kamObj=L; R.kamBoxen=B; R.kamNahO=NO; R.kamNahB=NB; R.kamObjBis=jetzt+2500; return L; }
+    /* freie Strecke vom Kopf der Figur in Kamera-Richtung (Gierwinkel yaw, Neigung p) bis Wand oder Decke – genau gerechnet, mit 35 cm Abstand */
+    function wandFrei(R,ax,ay,az,yaw,p,dMax){ const cp=Math.cos(p), sp=Math.sin(p), ux=Math.sin(yaw)*cp, uz=Math.cos(yaw)*cp, m=.35; let f=dMax;
+      if(ux>1e-4) f=Math.min(f,(R.x+R.W/2-m-ax)/ux); else if(ux<-1e-4) f=Math.min(f,(R.x-R.W/2+m-ax)/ux);
+      if(uz>1e-4) f=Math.min(f,(R.z+R.D/2-m-az)/uz); else if(uz<-1e-4) f=Math.min(f,(R.z-R.D/2+m-az)/uz);
+      if(sp>1e-4) f=Math.min(f,(R.H-m-ay)/sp); return Math.max(0,f); }
+    const KAM_ZIEL=4.0, KAM_PMAX=.8;
+    /* Arm in einer Richtung: so flach wie gewünscht; fehlt Platz, die flachste Neigung, die 4 m schafft – sonst die mit dem meisten Platz */
+    function raumArm(R,ax,ay,az,yaw,p0,dW,steilOk){ let d=wandFrei(R,ax,ay,az,yaw,p0,dW), p=p0; if(d>=KAM_ZIEL) return {d,p};
+      for(let q=p0+.1;q<=KAM_PMAX+1e-6;q+=.1){ const dd=wandFrei(R,ax,ay,az,yaw,q,dW); if(dd>d+.1){ d=dd; p=q; if(d>=KAM_ZIEL) break; } }
+      if(steilOk&&d<2.6) for(let q=KAM_PMAX+.13;q<=1.46;q+=.13){ const dd=wandFrei(R,ax,ay,az,yaw,q,dW); if(dd>d+.05){ d=dd; p=q; if(d>=2.6) break; } }   /* ganz eng (nur kurz, während die Kamera schwenkt): lieber von oben als hautnah */
+      return {d,p}; }
+    function raumKamera(R,pp,dt){ const ax=pp.x, ay=pp.y+1.6, az=pp.z, dW=7.5, p0=Math.max(.4,Math.min(.75,S.pitch)); let off=S.camOff||0; if(S.camK&&S.camK.R!==R) off=0;
+      const e0=raumArm(R,ax,ay,az,S.yaw,p0,dW,false); let ziel=0;
+      if(e0.d<(Math.abs(off)>.02?KAM_ZIEL:3.6)){ /* seitlich schwenken: kleinster Winkel mit genug Platz; die Seite wird nur gewechselt, wenn die andere deutlich näher liegt */
+        const vz=Math.abs(off)>.05?Math.sign(off):(S.camOffSeite||1); let kp=0, ko=0;
+        for(let k=1;k<=16&&!kp;k++) if(raumArm(R,ax,ay,az,S.yaw+vz*k*.14,p0,dW,false).d>=KAM_ZIEL) kp=k;
+        for(let k=1;k<=16&&!ko;k++) if(raumArm(R,ax,ay,az,S.yaw-vz*k*.14,p0,dW,false).d>=KAM_ZIEL) ko=k;
+        ziel=kp&&(!ko||kp<=ko+3)?vz*kp*.14:ko?-vz*ko*.14:off; }
+      off=ziel;                                                                    /* kein Schwenk über Zwischenwinkel (dort wäre kein Platz): die Kamera GLEITET auf geradem Weg zum neuen Platz (weiches Nachführen unten) */
+      S.camOff=off; if(Math.abs(off)>.05) S.camOffSeite=Math.sign(off);
+      const e=raumArm(R,ax,ay,az,S.yaw+off,p0,dW,true); e.R=R; e.off=off; return (S.camK=e); }
+    /* Durchsicht: was zwischen Kamera und Figur steht (oder die Kamera umschliesst), wird weich durchsichtig und danach wieder fest */
+    const durchAkt=new Set(); let durchSoll=new Set(), durchN=0, durchRaum=null;
+    const dzKlon=x=>{ const c=x.clone(); c.transparent=true; c.depthWrite=false; return c; };
+    const dzAuf=o=>{ const orig=o.material, mat=Array.isArray(orig)?orig.map(dzKlon):dzKlon(orig); o.userData.dz={orig,mat,a:1}; o.material=mat; durchAkt.add(o); };
+    const dzSetz=(z,a)=>{ if(Array.isArray(z.mat)){ for(const m of z.mat) m.opacity=a; } else z.mat.opacity=a; };
+    const dzZu=o=>{ const z=o.userData.dz; if(!z) return; o.material=z.orig; try{ if(Array.isArray(z.mat)) z.mat.forEach(m=>m.dispose()); else z.mat.dispose(); }catch(e){} o.userData.dz=null; };
+    function durchsichtAus(){ for(const o of durchAkt) dzZu(o); durchAkt.clear(); durchSoll=new Set(); durchRaum=null; }
+    function raumDurchsicht(R,pp,dt){ if(durchRaum!==R){ durchsichtAus(); durchRaum=R; }
+      if(!(durchN++%3)||S.camSnap){ const L=raumHindernisse(R), B=R.kamBoxen||[], neu=new Set(); kamA.copy(camera.position);
+        const qx=pp.z-kamA.z, qz=-(pp.x-kamA.x), ql=Math.hypot(qx,qz)||1;                                         /* quer zur Blickrichtung */
+        for(const [hh,seit] of [[1.25,0],[.55,0],[1,.9],[1,-.9]]){ kamB.set(pp.x+qx/ql*seit,pp.y+hh,pp.z+qz/ql*seit); kamU.copy(kamB).sub(kamA); const len=kamU.length(); if(len<.9) continue; kamU.multiplyScalar(1/len); kamRay.set(kamA,kamU); kamRay.near=.02; kamRay.far=len-(seit?1:.4); for(const h of kamRay.intersectObjects(seit?L:(R.kamNahO||L),false)) neu.add(h.object); }   /* genau auf der Linie zur Figur (Brust, Beine) zählt auch Kleinkram, daneben nur Grosses */
+        /* dicht an der Linse oder im Gang direkt vor ihr (bis 3,2 m Richtung Figur) und hoch genug, um im Bild zu stehen → auch durchsichtig */
+        const gx=pp.x-kamA.x, gz=pp.z-kamA.z, gl=Math.hypot(gx,gz)||1, gw=Math.min(3.2,gl*.8)/gl, ex=gx*gw, ez=gz*gw;
+        for(let i=0;i<L.length;i++){ const bx=B[i]; if(!bx) continue; if(bx.containsPoint(kamA)){ neu.add(L[i]); continue; } if(bx.max.y-.6<kamA.y-2.2) continue;
+          let t0=0, t1=1, ok=true;
+          if(Math.abs(ex)<1e-6){ if(kamA.x<bx.min.x||kamA.x>bx.max.x) ok=false; } else { let a=(bx.min.x-kamA.x)/ex, c=(bx.max.x-kamA.x)/ex; if(a>c){ const h=a; a=c; c=h; } t0=Math.max(t0,a); t1=Math.min(t1,c); if(t0>t1) ok=false; }
+          if(ok){ if(Math.abs(ez)<1e-6){ if(kamA.z<bx.min.z||kamA.z>bx.max.z) ok=false; } else { let a=(bx.min.z-kamA.z)/ez, c=(bx.max.z-kamA.z)/ez; if(a>c){ const h=a; a=c; c=h; } t0=Math.max(t0,a); t1=Math.min(t1,c); if(t0>t1) ok=false; } }
+          if(ok) neu.add(L[i]); }
+        /* alles, was näher als 1,3 m an der Linse ist (auch kleine Teile: Rollen, Achsen, Schilder, Lampen), wäre riesig im Bild → durchsichtig */
+        const NO=R.kamNahO||[], NB=R.kamNahB||[]; for(let i=0;i<NO.length;i++){ if(NB[i].distanceToPoint(kamA)<1.3) neu.add(NO[i]); }
+        durchSoll=neu; }
+      for(const o of durchSoll){ if(!o.userData.dz) dzAuf(o); }
+      for(const o of durchAkt){ const z=o.userData.dz; if(!z){ durchAkt.delete(o); continue; } const soll=durchSoll.has(o)?.14:1; z.a+=(soll-z.a)*Math.min(1,dt*(soll<1?14:7)); dzSetz(z,z.a); if(soll===1&&z.a>.97){ dzZu(o); durchAkt.delete(o); } } }
+    const kamWeich=(d,p,dt)=>{ if(S.camSnap||S.camD==null||!isFinite(S.camD)||!isFinite(S.camP)){ S.camD=d; S.camP=p; return; } S.camD+=(d-S.camD)*Math.min(1,dt*(d<S.camD?12:3.5)); S.camP+=(p-S.camP)*Math.min(1,dt*9); };
     function showTime(tl,icon,r,total,dl){ const rs=Math.ceil(Math.max(0,r)), f=total?Math.max(0,Math.min(1,r/total)):1, cls=rs<=10&&S.phase!=="intro"?" red":rs<=30&&S.phase!=="intro"?" orange":"";
       if(tl.className!=="rg-time"+cls) tl.className="rg-time"+cls;
       const key=icon+rs+"|"+Math.round(f*200)+dl; if(tl.dataset.k===key) return; tl.dataset.k=key;
@@ -3041,11 +3156,15 @@ dialog p{margin:0 0 12px;color:#5a5296}
       S.chT=(S.chT||0)-dt; if(S.chT<=0){ S.chT=.25; updateChunks(pp.x,pp.z); } // Welt vor der Kollision laden, damit nie ein Baum im Spieler erscheint
       S.hvx=0; S.hvz=0;
       if(S.phase!=="end" && S.phase!=="intro" && !S.ko && !S.climb && !(S.sleepT>0) && !S.mini){ let mx=S.joy.x, mz=S.joy.y; if(keys["a"]||keys["arrowleft"]) mx=-1; if(keys["d"]||keys["arrowright"]) mx=1; if(keys["w"]||keys["arrowup"]) mz=-1; if(keys["s"]||keys["arrowdown"]) mz=1;
-        if(keys["q"]) S.yaw+=dt*2; if(keys["e"]) S.yaw-=dt*2;
-        if(S.drive) S.carIn=[mx,mz]; const len=S.drive?0:Math.hypot(mx,mz); if(len>.12){ S.stepT=(S.stepT||0)-dt*Math.min(1,len)*BOOST[S.boost].sp; if(S.stepT<=0&&S.onGround){ S.stepT=.29; sfx("schritt"); } const sp=8*BOOST[S.boost].sp*Math.min(1,len), sx=Math.sin(S.yaw), cz=Math.cos(S.yaw); const vx=(-mz)*(-sx)+mx*cz, vz=(-mz)*(-cz)-mx*sx, vl=Math.hypot(vx,vz)||1;
+        if(keys["q"]){ S.yaw+=dt*2; S.camHandBis=performance.now()+1500; } if(keys["e"]){ S.yaw-=dt*2; S.camHandBis=performance.now()+1500; }
+        if(S.drive) S.carIn=[mx,mz]; const len=S.drive?0:Math.hypot(mx,mz); if(len>.12){ S.stepT=(S.stepT||0)-dt*Math.min(1,len)*BOOST[S.boost].sp; if(S.stepT<=0&&S.onGround){ S.stepT=.29; sfx("schritt"); } const sp=8*BOOST[S.boost].sp*Math.min(1,len);
+          /* Lauf-Richtung im Laden: «unten» für den Daumen ist «unten» im Bild – der Kamera-Schwenk (S.camOff) zählt mit. Solange der Daumen eine Richtung HÄLT,
+             bleibt sie in der Welt gleich, auch wenn die Kamera gerade schwenkt (sonst liefe die Figur im Bogen und käme nie bei der Tür an). */
+          if(S.room){ const a=Math.atan2(mx,mz); let da=S.eingRef==null?9:Math.abs(a-S.eingRef); if(da>Math.PI) da=2*Math.PI-da; if(da>.4){ S.eingOff=S.camOff||0; S.eingRef=a; } } else { S.eingOff=0; S.eingRef=null; }
+          const ey=S.yaw+(S.eingOff||0), sx=Math.sin(ey), cz=Math.cos(ey); const vx=(-mz)*(-sx)+mx*cz, vz=(-mz)*(-cz)-mx*sx, vl=Math.hypot(vx,vz)||1;
           S.hvx=vx/vl*sp; S.hvz=vz/vl*sp;
           S.faceYaw=Math.atan2(vx,vz); player.rotation.y=S.faceYaw; const w=Math.sin(now/70)*.8; pv.legL.rotation.x=w; pv.legR.rotation.x=-w; pv.armL.rotation.x=-w*.8; if(S.swing<=0) pv.armR.rotation.x=w*.8; }
-        else { pv.legL.rotation.x*=.8; pv.legR.rotation.x*=.8; pv.armL.rotation.x*=.8; if(S.swing<=0) pv.armR.rotation.x*=.8; } }
+        else { S.eingRef=null; pv.legL.rotation.x*=.8; pv.legR.rotation.x*=.8; pv.armL.rotation.x*=.8; if(S.swing<=0) pv.armR.rotation.x*=.8; } }
       if(S.drive){ if(S.phase==="end"||S.ko) S.carIn=[0,0]; driveTick(Math.min(pdt,.25)); }
       else if(S.climb){ const c=S.climb, cdt=pdt; c.ph+=cdt; if(c.ph<.7){ pp.y=Math.min(7.6,pp.y+cdt*12); const k=Math.min(1,cdt*3); pp.x+=(c.t.x-pp.x)*k*.5; pp.z+=(c.t.z-pp.z)*k*.5; } else { const k=Math.min(1,cdt*10); pp.x+=(c.t.x-pp.x)*k; pp.z+=(c.t.z-pp.z)*k; pp.y=Math.max(7,pp.y-cdt*4); if(Math.hypot(c.t.x-pp.x,c.t.z-pp.z)<.05&&pp.y<=7){ pp.set(c.t.x,7,c.t.z); S.climb=null; S.onGround=true; S.vy=0; } }
         pv.armL.rotation.x=-2.6+Math.sin(now/60)*.5; pv.armR.rotation.x=-2.6-Math.sin(now/60)*.5; }
@@ -3103,7 +3222,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
       // Dach durchsichtig, wenn Ryan drinnen ist
       S.fadeT=(S.fadeT||0)-dt; let inside=S.inside; if(S.fadeT<=0){ S.fadeT=.2; inside=S.inside=coveredAbove(); const cp=camera.position, hx=pp.x, hy=pp.y+1.4, hz=pp.z, sx=cp.x-hx, sy=cp.y-hy, sz=cp.z-hz, sl=sx*sx+sy*sy+sz*sz||1;
           for(const b of S.blocks.values()){ const bx=b.x-hx, by=b.y+.5-hy, bz=b.z-hz, t=Math.max(0,Math.min(1,(bx*sx+by*sy+bz*sz)/sl)), dd=Math.hypot(bx-sx*t,by-sy*t,bz-sz*t);
-            const f=(inside && b.y>=pp.y+2.2) || (t>.08 && dd<.95); const want=f?fadeMat[b.k]:blockMat[b.k]; if(b.m.material!==want) b.m.material=want; } }
+            const dach=inside && b.y>=pp.y+2.2, f=dach || (t>.08 && dd<(inside?1.45:.95));   /* 1.0.5: im Haus breiter, die Figur ist nie verdeckt */ const want=dach?dachMat[b.k]:f?fadeMat[b.k]:blockMat[b.k]; if(b.m.material!==want) b.m.material=want; } }
       // Buchstaben-Diebe (freundlich)
       if(!isClient()) for(const m of S.monsters){ if(!m.dead) tickThief(m,dt); }
       // Eisen-Riese (Helfer)
@@ -3114,13 +3233,20 @@ dialog p{margin:0 0 12px;color:#5a5296}
       netTick(dt,now);
       // Kamera
       { const lp=S.lastPP||{x:pp.x,z:pp.z}, sp=Math.hypot(pp.x-lp.x,pp.z-lp.z)/Math.max(dt,1e-3); S.lastPP={x:pp.x,z:pp.z}; S.camRun=(S.camRun||0)+((sp>2?1.5:0)-(S.camRun||0))*Math.min(1,dt*1.5); }
-      { let dist=S.room?S.room.cam:S.inside?11:12+Math.min(1.5,(S.camRun||0)); /* 1.0.3: höher und weiter weg, beim Laufen etwas weiter */ if(S.room) S.pitch=Math.min(S.pitch,.5); if(!S.inside){ const hx=pp.x, hy=pp.y+1.6, hz=pp.z, strahl=pt=>{ const cs=Math.cos(pt), sn=Math.sin(pt); for(let d=.8;d<=dist;d+=.25){ const qk=key(cell(hx+Math.sin(S.yaw)*cs*d),Math.floor(hy+sn*d),cell(hz+Math.cos(S.yaw)*cs*d)); if(treeSolid.has(qk)||siteSolid.has(qk)) return d; } return 0; };
+      { let zd, zp; const airY=S.drive?(S.drive.y||0):0, fest=!!(S.mini&&S.mini.cam);
+        if(S.room){ S.camLift=0; S.pitch=Math.max(fest?.15:.4,Math.min(fest?.6:.75,S.pitch)); if(fest){ zd=S.room.cam; zp=S.pitch; S.camOff=0; if(durchAkt.size) durchsichtAus(); } else { const K=raumKamera(S.room,pp,dt); zd=K.d; zp=K.p; } }   /* Laden: Federarm, Kamera bleibt im Raum */
+        else if(S.inside){ S.camLift=0; S.camOff=0; zd=5.6; zp=Math.max(S.pitch,.72); }                                                    /* eigenes Haus: nah, schräg von oben; Dach/Wand davor durchsichtig */
+        else { let dist=12+Math.min(1.5,(S.camRun||0)); /* 1.0.3: höher und weiter weg, beim Laufen etwas weiter */ const hx=pp.x, hy=pp.y+1.6, hz=pp.z, strahl=pt=>{ const cs=Math.cos(pt), sn=Math.sin(pt); for(let d=.8;d<=dist;d+=.25){ const qk=key(cell(hx+Math.sin(S.yaw)*cs*d),Math.floor(hy+sn*d),cell(hz+Math.cos(S.yaw)*cs*d)); if(treeSolid.has(qk)||siteSolid.has(qk)) return d; } return 0; };
           /* 1.0.4: Steht ein Baum oder Haus im Weg, schaut die Kamera von weiter oben darüber (Überblick) – erst wenn das nicht geht, rückt sie näher */
-          let lift=0, treffer=strahl(S.pitch); if(treffer&&!S.room){ for(const l of [.25,.5,.75]){ if(S.pitch+l<=1.3&&!strahl(S.pitch+l)){ lift=l; treffer=0; break; } } }
-          S.camLift=(S.camLift||0)+(lift-(S.camLift||0))*Math.min(1,dt*3.5); if(treffer) dist=Math.max(1.6,treffer-.5); else if(S.camLift>.03&&lift===0){ const t2=strahl(S.pitch+S.camLift); if(t2) dist=Math.max(1.6,t2-.5); } } else S.camLift=0;
-        const airY=S.drive?(S.drive.y||0):0; if(!S.room&&!S.inside) S.pitch=Math.max(S.pitch,.46); const pit=airY>1?Math.max(S.pitch,Math.min(.75,.25+airY*.04)):S.pitch+(S.room?0:(S.camLift||0)); if(airY>1) dist+=Math.min(5,airY*.4); /* beim Fliegen von schräg oben schauen */
-        const h=Math.sin(pit)*dist, r=Math.cos(pit)*dist; tmpV.set(pp.x+Math.sin(S.yaw)*r, pp.y+1.6+h, pp.z+Math.cos(S.yaw)*r); if(S.room){ const R=S.room; tmpV.x=Math.max(R.x-R.W/2+.35,Math.min(R.x+R.W/2-.35,tmpV.x)); tmpV.z=Math.max(R.z-R.D/2+.35,Math.min(R.z+R.D/2-.35,tmpV.z)); tmpV.y=Math.min(R.H-.35,tmpV.y); } if(S.mini&&S.mini.cam){ const mc=S.mini.cam; camera.position.lerp(mc.pos,S.camSnap?1:Math.min(1,dt*4)); S.camSnap=false; }
-        else if(S.camSnap){ camera.position.copy(tmpV); S.camSnap=false; } else camera.position.lerp(tmpV,Math.min(1,dt*8)); if(S.shake>0){ camera.position.x+=(Math.random()-.5)*S.shake; camera.position.y+=(Math.random()-.5)*S.shake; S.shake=Math.max(0,S.shake-dt*.2); } if(S.mini&&S.mini.cam) camera.lookAt(S.mini.cam.look); else camera.lookAt(pp.x,pp.y+1.4,pp.z); }
+          let lift=0, treffer=strahl(S.pitch); if(treffer){ for(const l of [.25,.5,.75]){ if(S.pitch+l<=1.3&&!strahl(S.pitch+l)){ lift=l; treffer=0; break; } } }
+          S.camLift=(S.camLift||0)+(lift-(S.camLift||0))*Math.min(1,dt*3.5); if(treffer) dist=Math.max(1.6,treffer-.5); else if(S.camLift>.03&&lift===0){ const t2=strahl(S.pitch+S.camLift); if(t2) dist=Math.max(1.6,t2-.5); }
+          S.pitch=Math.max(S.pitch,.46); zp=airY>1?Math.max(S.pitch,Math.min(.75,.25+airY*.04)):S.pitch+(S.camLift||0); if(airY>1) dist+=Math.min(5,airY*.4); /* beim Fliegen von schräg oben schauen */ zd=dist; }
+        if(!S.room){ S.camOff=0; if(durchAkt.size) durchsichtAus(); }
+        kamWeich(zd,zp,dt); const dist=S.camD, pit=S.camP, nah=S.room&&!fest?Math.max(0,Math.min(1,(3.2-dist)/2.2)):0, kyaw=S.yaw+(S.room&&!fest?(S.camOff||0):0);   /* weich umschalten beim Betreten/Verlassen */
+        const h=Math.sin(pit)*dist, r=Math.cos(pit)*dist; tmpV.set(pp.x+Math.sin(kyaw)*r, pp.y+1.6+h, pp.z+Math.cos(kyaw)*r); if(S.room){ const R=S.room; tmpV.x=Math.max(R.x-R.W/2+.2,Math.min(R.x+R.W/2-.2,tmpV.x)); tmpV.z=Math.max(R.z-R.D/2+.2,Math.min(R.z+R.D/2-.2,tmpV.z)); tmpV.y=Math.min(R.H-.2,tmpV.y); } if(fest){ const mc=S.mini.cam; camera.position.lerp(mc.pos,S.camSnap?1:Math.min(1,dt*4)); S.camSnap=false; }
+        else if(S.camSnap){ camera.position.copy(tmpV); S.camSnap=false; } else camera.position.lerp(tmpV,Math.min(1,dt*8)); if(S.shake>0){ camera.position.x+=(Math.random()-.5)*S.shake; camera.position.y+=(Math.random()-.5)*S.shake; S.shake=Math.max(0,S.shake-dt*.2); } if(fest) camera.lookAt(S.mini.cam.look); else camera.lookAt(pp.x-Math.sin(kyaw)*.9*nah,pp.y+1.4-.5*nah,pp.z-Math.cos(kyaw)*.9*nah); /* nah an der Wand: Blick etwas nach vorn in den Raum – Figur und Raum bleiben im Bild */
+        if(S.room&&!fest){ raumDurchsicht(S.room,pp,dt); const dk=Math.hypot(dog.position.x-camera.position.x,dog.position.z-camera.position.z); if(dog.visible){ if(dk<1.5) dog.visible=false; } else if(dk>2.1) dog.visible=true; }   /* Hund direkt vor der Linse: kurz ausblenden */
+        else if(!dog.visible) dog.visible=true; }
       sun.position.set(pp.x+18,32,pp.z+12); sun.target.position.set(pp.x,0,pp.z);
       ground.position.x=Math.round(pp.x/2.5)*2.5; ground.position.z=Math.round(pp.z/2.5)*2.5; stars.position.set(pp.x,0,pp.z); sunBall.position.set(pp.x+40,45,pp.z-55); moon.position.set(pp.x-40,42,pp.z-55);
       for(const c of clouds){ c.position.x+=dt*.8; if(c.position.x-pp.x>45) c.position.x-=90; if(c.position.x-pp.x<-45) c.position.x+=90; if(c.position.z-pp.z>45) c.position.z-=90; if(c.position.z-pp.z<-45) c.position.z+=90; }
@@ -3289,7 +3415,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
       if(NET.role==="client"){ // Monster/Riese weich bewegen
         for(const m of S.monsters){ if(!m.tgt) continue; const p=m.g.position, k=Math.min(1,dt*10); p.x+=(m.tgt[0]-p.x)*k; p.y+=(m.tgt[1]-p.y)*k; p.z+=(m.tgt[2]-p.z)*k; m.g.rotation.y=m.tgt[3]; animThief(m,dt); }
         if(cGolem&&cGolem.tgt){ const g=cGolem.g.position; g.x+=(cGolem.tgt[0]-g.x)*Math.min(1,dt*10); g.z+=(cGolem.tgt[1]-g.z)*Math.min(1,dt*10); cGolem.g.rotation.y=cGolem.tgt[2]; } } }
-    S.net=NET; S.player=player; S.dbg={dog,trees,treeSolid,siteSolid,carBlock,unstuck,freeAt,camera,scene,renderer,other:()=>other,spawnLetter}; S.setPhase=setPhase; S.resetMove=resetMove; S.superJump=superJump; S.jumpNow=()=>jump(); S.exitCarDbg=()=>exitCar(true); S.wishEarn=wishEarn; S.wishGrant=wishGrant; S.wishFx=wishFx; S.wishShop=wishShop; S.hurt=hurt; S.revive=revive; S.enterCar=enterCar; S.addCarDbg=(k,id,x,z,h)=>{ const c=addCar(k,id,x,z,h); carMesh(c,0); return c; }; S.updateChunks=updateChunks; S.sentOk=sentOk; S.levelUp=levelUp; S.castleUI=castleUI; S.shopUI=shopUI; S.addCarDbg=(k,x,z)=>{ const c=addCar(k,'dbg-'+k,x,z,0); carMesh(c,0); return c; }; S.VEH=VEH; S.wishEarn=wishEarn; S.wishHUD=wishHUD; S.eat=eat; S.SWEETS=SWEETS; S.buyCar=buyCar; S.feed=feed; S.earnTaler=earnTaler; S.spendTaler=spendTaler; S.spawnSign=spawnSign; S.onRoad=onRoad; S.isRoadCell=isRoadCell; S.SITES=SITES; S.spawnLetter=spawnLetter; S.chunks=chunks; S.exitCar=exitCar; S.nearCar=nearCar; S.addCar=addCar; S.carFree=carFree; S.askRound=askRound; S.addBonus=addBonus; S.shopUI=shopUI; S.help=help; S.talkOk=talkOk; S.micHelp=micHelp; S.setMic=setMic; S.talk=null; S.tapWorld=tapWorld; S.tryPlace=tryPlace; S.PLAN=PLAN; window.__rg=S;
+    S.net=NET; S.player=player; S.dbg={dog,trees,treeSolid,siteSolid,carBlock,unstuck,freeAt,camera,scene,renderer,other:()=>other,spawnLetter,kam:{raumHindernisse,raumKamera,wandFrei,raumArm,durch:()=>durchAkt.size},fig:()=>pv.fig,sag:t=>sayChunk(t)}; S.setPhase=setPhase; S.resetMove=resetMove; S.superJump=superJump; S.jumpNow=()=>jump(); S.exitCarDbg=()=>exitCar(true); S.wishEarn=wishEarn; S.wishGrant=wishGrant; S.wishFx=wishFx; S.wishShop=wishShop; S.hurt=hurt; S.revive=revive; S.enterCar=enterCar; S.addCarDbg=(k,id,x,z,h)=>{ const c=addCar(k,id,x,z,h); carMesh(c,0); return c; }; S.updateChunks=updateChunks; S.sentOk=sentOk; S.levelUp=levelUp; S.castleUI=castleUI; S.shopUI=shopUI; S.addCarDbg=(k,x,z)=>{ const c=addCar(k,'dbg-'+k,x,z,0); carMesh(c,0); return c; }; S.VEH=VEH; S.wishEarn=wishEarn; S.wishHUD=wishHUD; S.eat=eat; S.SWEETS=SWEETS; S.buyCar=buyCar; S.feed=feed; S.earnTaler=earnTaler; S.spendTaler=spendTaler; S.spawnSign=spawnSign; S.onRoad=onRoad; S.isRoadCell=isRoadCell; S.SITES=SITES; S.spawnLetter=spawnLetter; S.chunks=chunks; S.exitCar=exitCar; S.nearCar=nearCar; S.addCar=addCar; S.carFree=carFree; S.askRound=askRound; S.addBonus=addBonus; S.shopUI=shopUI; S.help=help; S.talkOk=talkOk; S.micHelp=micHelp; S.setMic=setMic; S.talk=null; S.tapWorld=tapWorld; S.tryPlace=tryPlace; S.PLAN=PLAN; window.__rg=S;
     try{ const tmp=Object.keys(mk).map(k=>{ const m=mk[k](); m.g.position.set(0,-40,0); scene.add(m.g); return m.g; }); const vis=[]; for(const gh of ghosts.values()) if(!gh.visible){ gh.visible=true; vis.push(gh); }
       renderer.compile(scene,camera); tmp.forEach(dropObj); vis.forEach(gh=>gh.visible=false); }catch(e){}
     S.owned.filter(t=>VEH[t]).forEach((t,i)=>{ const c=addCar(t,"own"+MYK+"-"+t,12+Math.floor(i/4)*5,6-(i%4)*5,0); carSafe(c,c.x,c.z); carMesh(c,0); });
@@ -3486,7 +3612,8 @@ dialog p{margin:0 0 12px;color:#5a5296}
   $("#btn-parents").onclick=()=>{ fillForm(); try{ const m=document.querySelector('meta[name="myna-version"]'); $("#p-version").textContent="ℹ️ Version "+(m?m.content:"?")+(window.MYNA_STORE?" · App":" · Web"); }catch(e){} $("#dlg-parents").showModal(); };
     /* Fehlerbericht: Version + letzte 50 Ereignisse (lokal, keine Personendaten ausser Ort im Spiel) in die Zwischenablage */
     $("#p-log").onclick=async()=>{ const m=document.querySelector('meta[name="myna-version"]'); let L=[]; try{ L=(window.MYNA_LOG&&MYNA_LOG())||[]; }catch(e){}
-      const txt="MynaLingua Fehlerbericht\nVersion: "+(m?m.content:"?")+(window.MYNA_STORE?" (App)":" (Web)")+"\nGerät: "+navigator.userAgent+"\nBildschirm: "+innerWidth+"×"+innerHeight+"\nEreignisse ("+L.length+"):\n"+L.map(e=>[e.t,e.k,e.w,"x="+e.x+" y="+e.y+" z="+e.z,e.room?"Raum "+e.room:"",e.p?"pausiert":""].filter(Boolean).join(" · ")).join("\n");
+      const txt="MynaLingua Fehlerbericht\nVersion: "+(m?m.content:"?")+(window.MYNA_STORE?" (App)":" (Web)")+"\nGerät: "+navigator.userAgent+"\nBildschirm: "+innerWidth+"×"+innerHeight+"\nEreignisse ("+L.length+"):\n"+L.map(e=>[e.t,e.k,e.w,"x="+e.x+" y="+e.y+" z="+e.z,e.room?"Raum "+e.room:"",e.p?"pausiert":""].filter(Boolean).join(" · ")).join("\n")
+        +(window.Mikro?"\n\n"+Mikro.bericht():"")+(window.MynaLive&&window.__mynaLetzte?"\nLetztes freies Gespräch: "+JSON.stringify(window.__mynaLetzte):"");
       let ok=false; try{ await navigator.clipboard.writeText(txt); ok=true; }catch(e){ try{ const ta=document.createElement("textarea"); ta.value=txt; document.body.append(ta); ta.select(); ok=document.execCommand("copy"); ta.remove(); }catch(_){} }
       $("#p-log-ok").textContent=ok?(LANG==="en"?"✅ Copied – paste it into a message.":"✅ Kopiert – in eine Nachricht einfügen."):(LANG==="en"?"Could not copy.":"Kopieren ging nicht."); };
   $("#kid-pill").onclick=()=>$("#btn-parents").click();
@@ -3500,7 +3627,7 @@ dialog p{margin:0 0 12px;color:#5a5296}
     b.onclick=()=>{ b.remove(); startRyan(); }; document.body.append(b); }
 })();
 </script>
-<script src="js/family.js?v=202612252029"></script><script src="js/meinefigur.js?v=202612252029"></script><script src="js/album.js?v=202612252029"></script>
+<script src="js/family.js?v=202612260225"></script><script src="js/meinefigur.js?v=202612260225"></script><script src="js/album.js?v=202612260225"></script>
 
 </body>
 </html>

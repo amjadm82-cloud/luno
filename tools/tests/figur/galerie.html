@@ -1,8 +1,8 @@
 <!doctype html><meta charset="utf-8"><title>Figuren-Galerie (Test)</title><style>body{margin:0;background:#bfe3ff}canvas{display:block}</style><body>
 <script src="../../../vendor/three.min.js"></script><script src="../../../js/figur.js"></script><script src="../../../js/modelle.js"></script><script src="../../../js/figur3d.js"></script>
 <script>
-/* Test-Seite: zeigt Figuren und Hund in verschiedenen Posen. ?modus=posen|alle|hund|alt&fig=b_fussball */
-const Q=new URLSearchParams(location.search), modus=Q.get("modus")||"posen", T=THREE; if(modus==="alt"||Q.get("alt")) window.MYNA_FIGUR_ALT=1;
+/* Test-Seite: zeigt Figuren und Hund in verschiedenen Posen. ?modus=posen|alle|nah|extras|hund|hundnah&fig=b_fussball · &neu=1 = Figur mit Skelett (1.0.4) · &ruhig=1 = alle stehen still (Bildvergleich) */
+const Q=new URLSearchParams(location.search), modus=Q.get("modus")||"posen", T=THREE; if(modus==="neu"||Q.get("neu")) window.MYNA_FIGUR_NEU=true; /* seit 1.0.5 ist die runde Figur aus 1.0.3 Standard; ?neu=1 zeigt zum Vergleich die Figur mit Skelett */
 const W=innerWidth,H=innerHeight, r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); r.setSize(W,H); r.shadowMap.enabled=true; document.body.append(r.domElement);
 const sc=new T.Scene(); sc.background=new T.Color(0xbfe3ff); sc.add(new T.HemisphereLight(0xffffff,0x8fbf6a,.75)); const d=new T.DirectionalLight(0xffffff,.9); d.position.set(4,8,6); d.castShadow=true; d.shadow.camera.left=-12; d.shadow.camera.right=12; d.shadow.camera.top=8; d.shadow.camera.bottom=-8; d.shadow.mapSize.set(2048,2048); sc.add(d);
 const gr=new T.Mesh(new T.PlaneGeometry(60,30),new T.MeshStandardMaterial({color:0x8fd47a})); gr.rotation.x=-Math.PI/2; gr.receiveShadow=true; sc.add(gr);
@@ -10,7 +10,7 @@ const figs=[]; const mk=(cfg,x,z,ry,pose)=>{ const f=Figur.build(T,cfg); f.g.pos
 const POSE={ steh:f=>{}, lauf1:f=>{ f.J.hipL.rotation.x=.7; f.J.hipR.rotation.x=-.7; f.J.shL.rotation.x=-.7; f.J.shR.rotation.x=.7; }, lauf2:f=>{ f.J.hipL.rotation.x=-.7; f.J.hipR.rotation.x=.7; f.J.shL.rotation.x=.7; f.J.shR.rotation.x=-.7; },
   jubel:f=>{ Figur.cheer(f); f.cheerT=.9; }, blinzel:f=>{ f.bl=5; f.blink=99; }, mund:f=>{ f.cheerT=.02; f.J.mouthOpen.visible=true; }, sitz:f=>{ f.sit=true; }, winken:f=>{ Figur.wave&&Figur.wave(f); f.waveT=1.2; }, tanz:f=>{ Figur.dance&&Figur.dance(f); f.danceT=1.3; }, stolper:f=>{ f.stumble=.5; }, greifen:f=>{ f.J.shR.rotation.x=-1.4; f.J.elR.rotation.x=-.6; f.J.body.rotation.x=.3; } };
 const fig=Q.get("fig")||"b_fussball"; let cam;
-if(modus==="alle"){ const L=Object.keys(Figur.FIGS); L.forEach((k,i)=>mk({fig:k},(i%6-2.5)*1.9,i<6?1.2:-2.4,0,i%3===1?"winken":"steh")); cam=[0,5.2,10.5,0,.9,-.6,36]; }
+if(modus==="alle"){ const L=Object.keys(Figur.FIGS); L.forEach((k,i)=>mk({fig:k},(i%6-2.5)*1.9,i<6?1.2:-2.4,0,Q.get("ruhig")?"steh":i%3===1?"winken":"steh")); cam=[0,5.2,10.5,0,.9,-.6,36]; }
 else if(modus==="hund"){ window.DOG=[0,1,2].map(i=>{ const h=Hund3D.build(T); h.g.position.set((i-1)*1.7,0,0); h.g.rotation.y=[.9,-.5,2.4][i]; sc.add(h.g); return h; }); mk({fig},-3.4,0,.5,"steh"); cam=[0,1.5,5.6,0,.5,0,36]; }
 else if(modus==="hundnah"){ window.DOG=[0,1,2,3].map(i=>{ const h=Hund3D.build(T,{mass:.8}); h.g.position.set((i-1.5)*2.4,0,0); h.g.rotation.y=[Math.PI/2,Math.PI/2,.7,-.6][i]; sc.add(h.g); return h; }); window.DOG[3].freu(9); cam=[0,1.6,7.4,0,.75,0,36]; }
 else if(modus==="nah"){ mk({fig},-.75,0,.35,Q.get("p1")||"steh"); mk({fig:Q.get("fig2")||"m_fussball"},.75,0,-.35,Q.get("p2")||"winken"); cam=[0,1.55,3.3,0,1.3,0,34]; }

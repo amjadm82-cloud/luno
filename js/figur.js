@@ -48,8 +48,9 @@
   const hexs=n=>"#"+(n>>>0).toString(16).padStart(6,"0");
 
   function build(T,cfgIn){ const c0=full(cfgIn);
-    /* 1.0.4: Figur mit echtem Skelett (js/figur3d.js). Fehlt das Modell oder geht etwas schief, kommt die bisherige Figur. */
-    if(window.Figur3D&&Figur3D.ok()&&!(cfgIn&&cfgIn.alt)){ try{ return Figur3D.build(T,c0); }catch(e){ console.warn("[Figur] neue Figur nicht möglich – bisherige Figur",e); } }
+    /* 1.0.5 (Ryans Wunsch): wieder die Figur aus 1.0.3 – runder Kopf, gleicher Körper, gleiche Proportionen, gleicher Stil (buildAlt, unverändert).
+       Die Figur mit Skelett aus 1.0.4 (js/figur3d.js) bleibt abgeschaltet im Code; nur zum Vergleich: window.MYNA_FIGUR_NEU=true. */
+    if(window.MYNA_FIGUR_NEU===true&&window.Figur3D&&Figur3D.ok()&&!(cfgIn&&cfgIn.alt)){ try{ return Figur3D.build(T,c0); }catch(e){ console.warn("[Figur] Figur mit Skelett nicht möglich – bisherige Figur",e); } }
     return buildAlt(T,c0); }
   function buildAlt(T,c){ const F=c.F, FC=c.face, boy=c.g==="b", g=new T.Group(), root=new T.Group(); g.add(root); const pv={}, J={root,swing:[]};
     const M=(col,o)=>new T.MeshStandardMaterial(Object.assign({color:col,roughness:.62,metalness:0},o||{}));
@@ -263,6 +264,9 @@
     for(const e of J.eyes){ e.userData.lid.rotation.x=e.userData.open+closed*2.1; }
     /* Mund: sprechen bzw. jubeln */
     const tk=!!o.talk, open=f.cheerT>0||(tk&&Math.sin(f.t*18)>-.2); J.mouthOpen.visible=open; J.smile.visible=!open; J.mouthOpen.scale.y=open&&tk?.7+Math.abs(Math.sin(f.t*14))*.5:1;
+    /* Winken und Tanzen (seit 1.0.4; seit 1.0.5 für jede Figur – sie bewegen dieselben Gelenke wie Laufen und Jubeln) */
+    if(f.waveT>0){ f.waveT-=dt; const k=Math.max(0,Math.min(1,f.waveT*4,(f.waveD-f.waveT)*5)); J.shR.rotation.z=(2.55+Math.sin(f.t*11)*.28)*k+.1*(1-k); J.shR.rotation.x*=1-k; J.elR.rotation.x=-.25-.5*k; J.head.rotation.z=.12*k; }
+    if(f.danceT>0){ f.danceT-=dt; const k=Math.max(0,Math.min(1,f.danceT*3,(f.danceD-f.danceT)*4)), s=Math.sin(f.t*9); J.root.position.y=Math.abs(s)*.1*k; J.body.rotation.y=s*.35*k; J.shL.rotation.z=(-1.4-s*.9)*k-.1*(1-k); J.shR.rotation.z=(1.4-s*.9)*k+.1*(1-k); J.shL.rotation.x*=1-k; J.shR.rotation.x*=1-k; J.hipL.rotation.x=Math.max(0,s)*-.5*k; J.hipR.rotation.x=Math.max(0,-s)*-.5*k; J.head.rotation.z=s*.15*k; }
     if(f.neu&&window.Figur3D) Figur3D.tick(f,dt,o); }
 
   /* Speichern pro Kinderprofil (gleicher Speicher wie der Spielstand → wird mit dem Elternkonto synchronisiert) */
@@ -297,6 +301,6 @@
       const e=new T.Mesh(new T.SphereGeometry(.011,8,6),new T.MeshBasicMaterial({color:0xffffff})); e.position.set(s*.034,.105,.085); g.add(e); }
     const tl=new T.Mesh(new T.ConeGeometry(.043,.13,8),B); tl.rotation.x=-2.2; tl.position.set(0,-.025,-.13); g.add(tl); g.rotation.y=.3; return g; }
 
-  const wave=(f,sec)=>{ if(window.Figur3D) Figur3D.wave(f,sec); }, dance=(f,sec)=>{ if(window.Figur3D) Figur3D.dance(f,sec); };
+  const wave=(f,sec)=>{ if(f){ f.waveD=f.waveT=sec||2.2; } }, dance=(f,sec)=>{ if(f){ f.danceD=f.danceT=sec||2.4; } };
   window.Figur={build,tick,cheer,wave,dance,load,save,has,snapshot,full,taler,spend,FIGS,LIST,EXTRAS,SKINS,HAIRS_B,HAIRS_M,HAIRS:HAIRS_B.concat(HAIRS_M),HAIRC,DEF,ALIAS};
 })();

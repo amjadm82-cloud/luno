@@ -179,11 +179,10 @@
 
   /* Zusätzliche Bewegungen (Winken, Tanzen) und Gesicht; die Grund-Bewegungen macht weiter Figur.tick */
   function tick(f,dt,o){ const J=f.J; o=o||{};
-    if(f.waveT>0){ f.waveT-=dt; const k=Math.max(0,Math.min(1,f.waveT*4,(f.waveD-f.waveT)*5)); J.shR.rotation.z=(2.55+Math.sin(f.t*11)*.28)*k+.1*(1-k); J.shR.rotation.x*=1-k; J.elR.rotation.x=-.25-.5*k; J.head.rotation.z=.12*k; }
-    if(f.danceT>0){ f.danceT-=dt; const k=Math.max(0,Math.min(1,f.danceT*3,(f.danceD-f.danceT)*4)), s=Math.sin(f.t*9); J.root.position.y=Math.abs(s)*.1*k; J.body.rotation.y=s*.35*k; J.shL.rotation.z=(-1.4-s*.9)*k-.1*(1-k); J.shR.rotation.z=(1.4-s*.9)*k+.1*(1-k); J.shL.rotation.x*=1-k; J.shR.rotation.x*=1-k; J.hipL.rotation.x=Math.max(0,s)*-.5*k; J.hipR.rotation.x=Math.max(0,-s)*-.5*k; J.head.rotation.z=s*.15*k; }
+    /* Winken und Tanzen rechnet seit 1.0.5 Figur.tick für alle Figuren (js/figur.js) */
     const closed=f.bl>0; for(const e of J.eyes) if(e.lid) e.lid.visible=closed; }
-  const wave=(f,sec)=>{ if(f&&f.neu){ f.waveD=f.waveT=sec||2.2; } }, dance=(f,sec)=>{ if(f&&f.neu){ f.danceD=f.danceT=sec||2.4; } };
-  const ok=()=>{ try{ return !!(MOD()&&MOD().kind&&window.THREE&&window.Figur&&!window.MYNA_FIGUR_ALT); }catch(e){ return false; } };
+  const wave=(f,sec)=>{ if(window.Figur) Figur.wave(f,sec); }, dance=(f,sec)=>{ if(window.Figur) Figur.dance(f,sec); };
+  const ok=()=>{ try{ return !!(MOD()&&MOD().kind&&window.THREE&&window.Figur); }catch(e){ return false; } };
   window.Figur3D={ok,build,tick,sync,wave,dance,textur};
 
   /* ================= Hund (Shiba) ================= */
@@ -202,5 +201,5 @@
       const ohr=(lauf?Math.abs(s)*.25:Math.max(0,Math.sin(t*1.7))*.12)+(fr?.2:0); b.ohrL.rotation.z=-ohr; b.ohrR.rotation.z=ohr; b.ohrL.rotation.x=b.ohrR.rotation.x=-ohr*.6; };
     H.mesh.onBeforeRender=()=>{ H.holder.updateMatrixWorld(true); H.mesh.skeleton.update(); };
     update(0,0); return {g,legs:[],tail:b.schwanz,update,freu:(sec)=>{ freuT=sec||1.6; },sitz:an=>{ sitzen=!!an; },neu:true,H}; }
-  window.Hund3D={ok:()=>{ try{ return !!(MOD()&&MOD().hund&&window.THREE&&!window.MYNA_FIGUR_ALT); }catch(e){ return false; } },build:hund};
+  window.Hund3D={ok:()=>{ try{ return !!(MOD()&&MOD().hund&&window.THREE&&!window.MYNA_HUND_ALT); }catch(e){ return false; } },build:hund};
 })();

@@ -1,6 +1,6 @@
 {
   "name": "mynalingua-app",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "private": true,
   "description": "MynaLingua – App für iOS und Android (Capacitor), gleiche Code-Basis wie die Web-Version",
   "scripts": {

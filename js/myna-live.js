@@ -77,19 +77,43 @@
     if(native()&&j.anbieter!=="azure"&&j.anbieter!=="openai") throw new Error("Store-App: nie Gemini"); if(!TR[j.anbieter]) throw new Error("Anbieter fehlt: "+j.anbieter);
     return j; }
 
+  const mlog=(was,info)=>{ try{ window.Mikro&&Mikro.merke("live",was,info); }catch(e){} };
+  /* Mikrofon holen. Der Grund eines Fehlschlags wird gemeldet statt verschluckt (vorher: Knopf ging still wieder aus).
+     Ist das Mikrofon gerade noch belegt (z. B. hört die Spracherkennung noch einen Moment), wird kurz gewartet und nochmal versucht. */
+  async function holeMikro(){ const voll={audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}}; let einfach=false;
+    for(let i=0;i<3;i++){ try{ return {mic:await navigator.mediaDevices.getUserMedia(einfach?{audio:true}:voll)}; }
+      catch(e){ const n=String((e&&e.name)||"Fehler"), m=String((e&&e.message)||"").slice(0,90); mlog("mikrofon",n+(m?" · "+m:"")+" · Versuch "+(i+1));
+        if(/NotAllowed|Security|PermissionDenied/i.test(n)) return {grund:"mikrofon-gesperrt",text:n};
+        if(/NotFound|DevicesNotFound/i.test(n)) return {grund:"mikrofon-fehlt",text:n};
+        if(i>=2) return {grund:"mikrofon",text:n+" "+m};
+        if(/Overconstrained|Constraint|TypeError/i.test(n)) einfach=true; else { await new Promise(r=>setTimeout(r,i?350:700)); if(i) einfach=true; } } }
+    return {grund:"mikrofon",text:""}; }
+
+  /* Rückgabe: true = Gespräch läuft · false = hier nicht möglich (aus, kein Internet …) · sonst der Grund als Text:
+     "limit" · "mikrofon-gesperrt" · "mikrofon-fehlt" · "mikrofon" · "ton" · "ticket" · "verbindung" – die App sagt es dem Kind freundlich. */
   async function start(o){ await ready(); if(!possible()) return false; if(S) stop("neu"); window.MynaWake&&MynaWake.pause();
     const s=S={o,offen:true,mitschrift:"",kindText:"",quellen:[],warte:[],zeit:0,letzte:Date.now(),blockiert:null,beendet:null,
       verbunden:0,gezaehlt:0,einSek:0,ausSek:0,tok:{einA:0,einT:0,ausA:0,ausT:0},vad:{boden:.004,spricht:false,nach:0,vor:null,pakete:0,still:0,ms:0},gehalten:[],frei:false,pruefungen:[]};
-    let t; try{ t=await ticket(o); }catch(e){ S=null; console.warn("MynaLive",e); if(e.limit) return "limit"; return false; } if(S!==s) return false;
-    s.ac=new (window.AudioContext||window.webkitAudioContext)(); try{ await s.ac.resume(); }catch(e){}
-    try{ s.mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}}); }catch(e){ ende("mikrofon"); return false; }
+    try{ window.Mikro&&Mikro.live(true); }catch(e){}                       /* alle anderen Zuhörer machen Platz; Musik und Geräusche ruhen, solange das Kind mit Myna redet */
+    const raus=(grund,text)=>{ const meins=S===s; if(meins){ S=null; s.offen=false; s.beendet=grund; } try{ s.mic&&s.mic.getTracks().forEach(t=>t.stop()); }catch(e){} try{ s.ac&&s.ac.close(); }catch(e){}
+      if(meins){ try{ window.Mikro&&Mikro.live(false); }catch(e){} window.__mynaLetzte={grund}; mlog("nicht gestartet",grund+(text?" · "+String(text).slice(0,120):"")); } return meins?grund:false; };
+    /* 1. Ton-Ausgang für Mynas Stimme sofort anlegen – noch im Tippen (Safari/iPad lässt Ton sonst nicht zu) */
+    try{ s.ac=new (window.AudioContext||window.webkitAudioContext)(); const pr=s.ac.resume(); pr&&pr.catch&&pr.catch(()=>{}); }catch(e){ return raus("ton",e&&e.message); }
+    /* 2. zuerst das Mikrofon (die Erlaubnis-Frage gehört zum Tippen; ohne Mikrofon braucht es kein Ticket) */
+    const mk=await holeMikro(); if(S!==s){ try{ mk.mic&&mk.mic.getTracks().forEach(t=>t.stop()); }catch(e){} try{ s.ac.close(); }catch(e){} return false; }
+    if(!mk.mic) return raus(mk.grund,mk.text); s.mic=mk.mic;
+    try{ if(s.ac.state!=="running") await Promise.race([s.ac.resume(),new Promise(r=>setTimeout(r,1500))]); }catch(e){}       /* mit offenem Mikrofon darf der Ton überall starten */
+    if(S!==s) return raus("neu");
+    /* 3. Ticket beim Myna-Vermittler */
+    let t; try{ t=await ticket(o); }catch(e){ console.warn("MynaLive",e); return raus(e.limit?"limit":"ticket",e&&e.message); } if(S!==s) return raus("neu");
     const T=s.T=TR[t.anbieter]; s.anbieter=t.anbieter; s.halten=!!(T.moderation&&t.moderation!==false); window.__mynaAnbieter=t.anbieter;
     const vb=T.verbinden(t); const WSK=window.__MynaWS||WebSocket; const ws=s.ws=vb.protokolle?new WSK(vb.url,vb.protokolle):new WSK(vb.url);
-    const bereit=new Promise((res,rej)=>{ s.bereit=res; ws.onerror=()=>rej(new Error("ws")); setTimeout(()=>rej(new Error("timeout")),9000); });
+    let bereitNein=null; const bereit=new Promise((res,rej)=>{ s.bereit=res; bereitNein=rej; ws.onerror=()=>rej(new Error("ws")); setTimeout(()=>rej(new Error("timeout")),9000); });
     ws.onopen=()=>{ T.oeffnen(ws,t); };
     ws.onmessage=async ev=>{ let d=ev.data; if(typeof d!=="string") d=d.text?await d.text():new TextDecoder().decode(d); let m; try{ m=JSON.parse(d); }catch(e){ return; } if(S!==s) return; T.lesen(m).forEach(e=>ereignis(s,e)); };
-    ws.onclose=()=>{ if(S===s) ende(s.blockiert?"filter":"verbindung"); };
-    try{ await bereit; }catch(e){ ende("verbindung"); return false; } if(S!==s) return false;
+    ws.onclose=()=>{ if(S!==s) return; if(!s.verbunden&&!s.blockiert){ bereitNein&&bereitNein(new Error("geschlossen")); return; } ende(s.blockiert?"filter":"verbindung"); };
+    try{ await bereit; }catch(e){ mlog("verbindung",e&&e.message); if(S===s){ ende("verbindung",true); return "verbindung"; } return false; } if(S!==s) return false;
+    mlog("verbunden",t.anbieter+" · Ton "+s.ac.state+" "+s.ac.sampleRate+" Hz");
     // Mikrofon → 16 kHz PCM
     const src=s.ac.createMediaStreamSource(s.mic), pr=s.proc=s.ac.createScriptProcessor(4096,1,1), still=s.ac.createGain(); still.gain.value=0;
     const senden=buf=>{ T.audio(ws,b64(down16(buf,s.ac.sampleRate,T.inRate))); const d=buf.length/s.ac.sampleRate; s.einSek+=d; s.vad.pakete++; s.vad.ms+=d*1000; };
@@ -104,16 +128,18 @@
     const g=o.gruss||(o.sprache==="en"?"What do you want?":o.sprache==="ar"?"ماذا تريد؟":"Was willst du?");
     T.gruss(ws,"(Das Kind hat dich gerufen. Sag genau: «"+g+"» und warte, was das Kind sagt.)");
     s.uhr=setInterval(()=>{ if(S!==s) return clearInterval(s.uhr); const max=(C.maxMinuten||8)*60e3, ruhe=(C.stilleSekunden||25)*1e3;
+      try{ if(s.ac.state!=="running"&&s.ac.state!=="closed") s.ac.resume().catch(()=>{}); }catch(e){}                       /* iPad: nach einer Unterbrechung (Systemton, Anruf) weiterhören */
       if(Date.now()-s.start>max) return tschuess(s);
       if(s.verbunden){ const jetzt=(Date.now()-s.verbunden)/1000, neu=jetzt-s.gezaehlt; s.gezaehlt=jetzt; zeitPlus(neu); if(limitErreicht()) return limitEnde(s); } if(!s.quellen.length&&!s.warte.length&&!s.gehalten.length&&Date.now()-s.letzte>ruhe) tschuess(s); },1000);
     s.start=Date.now(); o.banner&&o.banner("🐦 "+g); return true; }
 
+  const sag=(s,t)=>{ try{ window.Mikro&&Mikro.live(false); }catch(e){} s.o.sagen&&s.o.sagen(t); };   /* Mynas Schluss-Satz: das Mikrofon ist ab hier zu */
   function zaehleTokens(s,n){ s.tok.einA+=zuNum(n.einA); s.tok.einT+=zuNum(n.einT); s.tok.ausA+=zuNum(n.ausA); s.tok.ausT+=zuNum(n.ausT); s.tok.cache=(s.tok.cache||0)+zuNum(n.cache); }
-  function limitEnde(s){ if(S!==s) return; const t=limitSatz(s.o.sprache); leeren(s); s.o.banner&&s.o.banner("🐦 "+t); s.o.sagen&&s.o.sagen(t); ende("limit"); }
+  function limitEnde(s){ if(S!==s) return; const t=limitSatz(s.o.sprache); leeren(s); s.o.banner&&s.o.banner("🐦 "+t); sag(s,t); ende("limit"); }
   function melden(s){ if(!C||!C.vermittler||!s.verbunden) return; const sek=s.gezaehlt; if(sek<=0) return;
     const body=JSON.stringify({kind:kindId(),sekunden:Math.round(sek),ein:Math.round(s.einSek),aus:Math.round(s.ausSek),tokEinA:s.tok.einA,tokEinT:s.tok.einT,tokAusA:s.tok.ausA,tokAusT:s.tok.ausT,tokCache:s.tok.cache||0,anbieter:s.anbieter});
     window.__mynaMeldung=JSON.parse(body); try{ fetch(C.vermittler.replace(/\/$/,"")+"/verbrauch",{method:"POST",headers:{"content-type":"application/json"},body,keepalive:true}).catch(()=>{}); }catch(e){} }
-  function tschuess(s){ if(S!==s) return; const t=s.o.sprache==="en"?"Bye! Call me anytime: just say Myna!":s.o.sprache==="ar"?"إلى اللقاء!":"Tschüss! Ruf mich, wenn du willst: sag einfach Myna!"; s.o.banner&&s.o.banner("🐦 "+t); s.o.sagen&&s.o.sagen(t); ende("zeit"); }
+  function tschuess(s){ if(S!==s) return; const t=s.o.sprache==="en"?"Bye! Call me anytime: just say Myna!":s.o.sprache==="ar"?"إلى اللقاء!":"Tschüss! Ruf mich, wenn du willst: sag einfach Myna!"; s.o.banner&&s.o.banner("🐦 "+t); sag(s,t); ende("zeit"); }
 
   /* ---------- Ereignisse (für alle Anbieter gleich) ---------- */
   function ereignis(s,e){ if(S!==s) return;
@@ -142,7 +168,7 @@
     s.o.banner&&s.o.banner("🐦 "+String(text).trim().slice(-160)); if((s.zug||0)===zug) s.frei=true; const g=s.gehalten; s.gehalten=[]; g.forEach(ab=>spielen(s,ab)); }
   function hilfe(s){ s.blockiert="kind"; leeren(s); s.T.abbrechen&&s.T.abbrechen(s.ws); const sp=s.o.sprache;
     const t=sp==="en"?"That sounds important. Please go to Mum or Dad or another grown-up you trust right now.":sp==="ar"?"هذا مهم. اذهب الآن إلى ماما أو بابا أو شخص كبير تثق به.":"Das klingt wichtig. Geh bitte jetzt zu Mama, Papa oder einem anderen Erwachsenen, dem du vertraust.";
-    s.o.banner&&s.o.banner("🐦 "+t); s.o.sagen&&s.o.sagen(t); ende("hilfe"); }
+    s.o.banner&&s.o.banner("🐦 "+t); sag(s,t); ende("hilfe"); }
   /* Meldeweg: Treffer und die letzten Myna-Antworten bleiben NUR auf diesem Gerät (24 h), sichtbar im Elternbereich zum Melden */
   function notiz(rolle,text,kat){ try{ const l=JSON.parse(LS.get("luno.ki.meldungen")||"[]"); l.unshift({zeit:Date.now(),rolle,kat,text:String(text).slice(0,400)}); LS.set("luno.ki.meldungen",JSON.stringify(l.slice(0,20))); }catch(e){} }
   function merke(text){ text=String(text||"").trim(); if(!text) return; try{ const l=JSON.parse(LS.get("luno.ki.verlauf")||"[]").filter(x=>Date.now()-x.zeit<864e5); l.unshift({zeit:Date.now(),text:text.slice(0,400)}); LS.set("luno.ki.verlauf",JSON.stringify(l.slice(0,5))); }catch(e){} }
@@ -161,7 +187,7 @@
     if(LS.get("luno.ki.lern")===l) return {ok:true};
     LS.set("luno.ki.lern",l); s.o.aktion&&s.o.aktion("sprache",l);
     // neue Sitzung mit Lern-Anweisung (der Kinderschutz-Text kommt immer vom Vermittler)
-    setTimeout(()=>{ if(S!==s) return; const o=s.o; ende("sprache",true); start(Object.assign({},o,{gruss:o.sprache==="en"?"Let's go!":"Los geht's!"})); },ausModell?2600:600);
+    setTimeout(()=>{ if(S!==s) return; const o=s.o; ende("sprache",true); start(Object.assign({},o,{gruss:o.sprache==="en"?"Let's go!":"Los geht's!"})).then(r=>{ if(r!==true){ try{ window.Mikro&&Mikro.live(false); }catch(e){} o.sprichtGerade&&o.sprichtGerade(false); o.ende&&o.ende(typeof r==="string"?r:"verbindung"); window.MynaWake&&MynaWake.resume(); } }); },ausModell?2600:600);
     return {ok:true}; }
 
   // Wiedergabe mit Verzögerung: der Filter prüft die Mitschrift, bevor das Kind etwas hört
@@ -174,9 +200,10 @@
   function leeren(s){ s.gehalten=[]; s.warte.forEach(clearTimeout); s.warte=[]; s.quellen.forEach(q=>{ try{ q.stop(); }catch(e){} }); s.quellen=[]; s.zeit=0; }
   function sperren(s,w){ s.blockiert=w; leeren(s); s.T&&s.T.abbrechen&&s.T.abbrechen(s.ws); notiz("myna",s.mitschrift||"",[w==="moderation"?"moderation":"wortfilter"]); const sp=/[\u0600-\u06FF]/.test(s.mitschrift)?"ar":(s.o.sprache==="en"?"en":"de"); const t=((C.sicher||{})[sp])||"Darüber reden wir lieber nicht.";
     try{ const n=+(LS.get("luno.ki.gefiltert")||0)+1; LS.set("luno.ki.gefiltert",String(n)); }catch(e){}
-    s.o.banner&&s.o.banner("🐦 "+t); s.o.sagen&&s.o.sagen(t); ende("filter"); }
+    s.o.banner&&s.o.banner("🐦 "+t); sag(s,t); ende("filter"); }
 
   function ende(grund,still){ const s=S; if(!s) return; S=null; s.offen=false; s.beendet=grund; clearInterval(s.uhr);
+    try{ if(grund!=="sprache") window.Mikro&&Mikro.live(false); }catch(e){} mlog("ende",grund+(s.verbunden?" · "+Math.round((Date.now()-s.verbunden)/1000)+" s · gesendet "+s.vad.pakete:""));
     if(s.verbunden){ const jetzt=(Date.now()-s.verbunden)/1000; zeitPlus(Math.max(0,jetzt-s.gezaehlt)); s.gezaehlt=jetzt; } melden(s); window.__mynaLetzte={grund,sek:s.gezaehlt,ein:s.einSek,aus:s.ausSek,pakete:s.vad.pakete,still:s.vad.still};
     if(grund!=="filter") s.warte.forEach(clearTimeout); else leeren(s);
     try{ s.proc&&(s.proc.onaudioprocess=null,s.proc.disconnect()); }catch(e){} try{ s.mic&&s.mic.getTracks().forEach(t=>t.stop()); }catch(e){}
@@ -190,11 +217,12 @@
   /* ---------- «Myna» rufen: Spracherkennung des Geräts im Leerlauf ---------- */
   let W={cb:null,rec:null,pause:false,an:false};
   const SR=()=>window.SpeechRecognition||window.webkitSpeechRecognition;
-  function hoeren(){ if(!W.an||W.pause||W.rec||!SR()||document.hidden) return; let r; try{ r=new (SR())(); }catch(e){ return; }
+  function hoeren(){ if(!W.an||W.pause||W.rec||!SR()||document.hidden) return; let r; try{ window.__mikroQuelle="ruf"; r=new (SR())(); }catch(e){ return; }
     r.lang=((window.I18N&&I18N.lang)==="en")?"en-US":"de-CH"; r.continuous=true; r.interimResults=true; r.maxAlternatives=3; W.rec=r;
     r.onresult=e=>{ for(let i=e.resultIndex||0;i<e.results.length;i++) for(let j=0;j<e.results[i].length;j++){ const t=(e.results[i][j].transcript||"").toLowerCase();
       if(/\b(myna|maina|meina|mina|maynah|mynah|ميناء|مينا)\b/.test(t)){ W.pause=true; try{ r.abort(); }catch(x){} W.rec=null; const cb=W.cb; cb&&setTimeout(cb,150); return; } } };
-    r.onend=()=>{ if(W.rec===r) W.rec=null; if(W.an&&!W.pause) setTimeout(hoeren,700); }; r.onerror=e=>{ if(e&&(e.error==="not-allowed"||e.error==="service-not-allowed")) W.an=false; };
+    r.onend=()=>{ if(W.rec===r) W.rec=null; if(W.an&&!W.pause) setTimeout(hoeren,(W.fehl||0)>2?9000:700); };
+    r.onerror=e=>{ const f=(e&&e.error)||""; if(/not-allowed|service-not-allowed|service-unavailable|language-not-supported/.test(f)) W.an=false; else if(/failed|network|audio-capture/.test(f)) W.fehl=(W.fehl||0)+1; }; r.onstart=()=>{ W.fehl=0; };
     try{ r.start(); }catch(e){ W.rec=null; } }
   window.MynaWake={ start(cb){ W.cb=cb; W.an=true; W.pause=false; hoeren(); }, stop(){ W.an=false; try{ W.rec&&W.rec.abort(); }catch(e){} W.rec=null; },
     pause(){ W.pause=true; try{ W.rec&&W.rec.abort(); }catch(e){} W.rec=null; }, resume(){ if(!W.an) return; W.pause=false; setTimeout(hoeren,800); }, aktiv:()=>W.an&&!W.pause };

@@ -15,7 +15,10 @@
   function mesh(g,geo,mat,x,y,z,o){ const m=new T.Mesh(geo,mat); m.position.set(x,y,z); if(o&&o.ry) m.rotation.y=o.ry; if(o&&o.rx) m.rotation.x=o.rx; m.castShadow=!(o&&o.noShadow); m.receiveShadow=true; g.add(m); return m; }
   const B=(w,h,d)=>new T.BoxGeometry(w,h,d);
   /* feste Zellen (man kann darauf stehen): x0..x1, z0..z1, Höhe y0..y1 in Blöcken */
-  function solid(x0,x1,z0,z1,y0,y1){ for(let x=Math.floor(x0);x<=Math.ceil(x1);x++) for(let z=Math.floor(z0);z<=Math.ceil(z1);z++) for(let y=y0;y<y1;y++) A.addSolid(x,y,z); }
+  /* 1.0.5: Die festen Zellen gehören an den Ort der Gegend (ORT) – vorher landeten sie alle am Welt-Ursprung: rund um das eigene Haus stand ein
+     unsichtbarer Berg (Laufen blockiert, Haus nicht baubar, Kamera sprang), und auf dem echten Berg konnte man nicht stehen. */
+  let ORT={x:0,z:0};
+  function solid(x0,x1,z0,z1,y0,y1){ for(let x=Math.floor(x0);x<=Math.ceil(x1);x++) for(let z=Math.floor(z0);z<=Math.ceil(z1);z++) for(let y=y0;y<y1;y++) A.addSolid(x+ORT.x,y,z+ORT.z); }
   function canvasTex(w,h,draw){ const c=document.createElement("canvas"); c.width=w; c.height=h; draw(c.getContext("2d"),w,h); const t=new T.CanvasTexture(c); t.anisotropy=4; return t; }
   function sign(text,bg){ return canvasTex(512,128,(x,W,H)=>{ x.fillStyle=bg||"#7a4a22"; x.fillRect(0,0,W,H); x.strokeStyle="#4a2a10"; x.lineWidth=10; x.strokeRect(5,5,W-10,H-10); x.fillStyle="#fff8e1"; x.textAlign="center"; x.textBaseline="middle"; x.font="900 54px Nunito, Arial, sans-serif"; x.fillText(text,W/2,H*.55); }); }
   const L=(de,en)=>A.lang()==="en"?en:de;
@@ -32,7 +35,7 @@
     for(let i=0;i<20;i++){ const a=i*2.4, r=4+(i*53%18), x=Math.round(Math.cos(a)*r), z=Math.round(Math.sin(a)*r), h=2+(i%4), cr=1.6+(i%3)*.6;
       mesh(g,new T.CylinderGeometry(.5,.7,h,12),stemM,x,h/2,z); const cap=mesh(g,new T.SphereGeometry(cr,16,10,0,Math.PI*2,0,Math.PI/2),lam(caps[i%4],{emissive:caps[i%4],emissiveIntensity:.15}),x,h,z);
       for(let k=0;k<5;k++){ const b=k*1.3; mesh(g,new T.SphereGeometry(.18,8,6),dot,x+Math.cos(b)*cr*.6,h+cr*.75,z+Math.sin(b)*cr*.6,{noShadow:true}); }
-      solid(x,x,z,z,0,h); const top=Math.ceil(h+cr*.5); for(let dx=-Math.floor(cr*.7);dx<=Math.floor(cr*.7);dx++) for(let dz=-Math.floor(cr*.7);dz<=Math.floor(cr*.7);dz++) A.addSolid(x+dx,top-1,z+dz);
+      solid(x,x,z,z,0,h); const top=Math.ceil(h+cr*.5); for(let dx=-Math.floor(cr*.7);dx<=Math.floor(cr*.7);dx++) for(let dz=-Math.floor(cr*.7);dz<=Math.floor(cr*.7);dz++) A.addSolid(x+dx+ORT.x,top-1,z+dz+ORT.z);
       pads.push({x:R.x+x,z:R.z+z,top,cr,cap}); }
     for(let i=0;i<24;i++){ const a=i*1.7, r=3+(i*29%20); mesh(g,new T.SphereGeometry(.35,8,6,0,Math.PI*2,0,Math.PI/2),lam(0x9cf6ff,{emissive:0x6ef0ff,emissiveIntensity:.7}),Math.cos(a)*r,.1,Math.sin(a)*r,{noShadow:true}); }
     let cool=0;
@@ -79,7 +82,7 @@
 
   let t=0; const ticks=[];
   function init(api){ A=api; T=api.T; let found={}; try{ found=A.store.get("rg.entdeckt",{})||{}; }catch(e){}
-    for(const R of LIST){ const g=new T.Group(); g.position.set(R.x,0,R.z); A.scene.add(g); let tk=null; try{ tk=BUILD[R.id](g,R); }catch(e){ console.error("Gegend",R.id,e); }
+    for(const R of LIST){ const g=new T.Group(); g.position.set(R.x,0,R.z); A.scene.add(g); let tk=null; ORT={x:Math.round(R.x),z:Math.round(R.z)}; try{ tk=BUILD[R.id](g,R); }catch(e){ console.error("Gegend",R.id,e); } ORT={x:0,z:0};
       /* Namensschild am Eingang */ const s=new T.Mesh(new T.PlaneGeometry(6,1.5),new T.MeshBasicMaterial({map:sign(R.e+" "+L(R.de,R.en),"#1f2340"),side:T.DoubleSide})); s.position.set(R.door[0]-R.x,4.2,R.door[1]-R.z); g.add(s);
       const p=new T.Mesh(new T.CylinderGeometry(.12,.12,4.2,8),lam(0xdddddd)); p.position.set(R.door[0]-R.x,2.1,R.door[1]-R.z); g.add(p);
       groups.push({R,g,tk,sign:s}); }
